@@ -12,7 +12,8 @@ import {
 } from "@t3tools/contracts";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
+import { ProviderIcon } from "../../components/ProviderIcon";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
@@ -43,6 +44,8 @@ export function AgentOrchestrationEditor(props: {
   const canWrite = useAtomValue(serverEnvironment.updateSettings.permissionAtom(environmentId));
   const update = useAtomCommand(serverEnvironment.updateSettings);
   const [draft, setDraft] = useState<AgentProfileDraft | null>(null);
+  const [advanced, setAdvanced] = useState(false);
+  const quick = !!chat && !advanced;
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const editor = agentProfileEditor({
@@ -121,60 +124,104 @@ export function AgentOrchestrationEditor(props: {
     return null;
   return (
     <View className="gap-3 px-4 py-3">
-      <View className="gap-1">
-        <Text className="font-t3-semibold text-base text-foreground">{gt`Agent orchestration`}</Text>
-        <Text className="text-sm text-foreground-muted">
-          {gt`The orchestrator can do the work itself or delegate to the executor and review the result. Both use the chat’s permissions.`}
-        </Text>
-      </View>
-      <View className="gap-1">
-        <Text className="font-t3-medium text-sm text-foreground-muted">{gt`Profile`}</Text>
-        <View className="flex-row items-center rounded-xl bg-subtle">
-          <View className="min-w-0 flex-1">
-            <Menu
-              accessibilityLabel={[gt`Profile`, profileName].join(", ")}
-              actions={profiles.map((profile) => ({
-                id: profile.id,
-                title: profile.name,
-                state: id === profile.id ? "on" : "off",
-              }))}
-              onPressAction={({ nativeEvent }) => {
-                if (!saving) setDraft(editor.select(nativeEvent.event));
-              }}
-            >
-              <View className="min-h-12 flex-row items-center gap-2 px-3">
-                <Text
-                  className="min-w-0 flex-1 font-t3-medium text-base text-foreground"
-                  numberOfLines={1}
-                >
-                  {profileName}
+      {quick ? (
+        <View className="gap-1">
+          <Text className="font-t3-medium text-sm text-foreground-muted">{gt`Profile`}</Text>
+          {profiles.map((profile) => {
+            const model = models.find(
+              (item) => item.selection.instanceId === profile.orchestrator?.instanceId,
+            );
+            return (
+              <Pressable
+                key={profile.id}
+                accessibilityRole="button"
+                accessibilityState={{ selected: profile.id === id }}
+                className="min-h-12 flex-row items-center gap-2 rounded-xl bg-subtle px-3 active:opacity-60"
+                onPress={() => setDraft(editor.select(profile.id))}
+              >
+                {model ? (
+                  <ProviderIcon
+                    provider={model.providerDriver}
+                    iconUrl={model.providerIconUrl}
+                    size={19}
+                  />
+                ) : (
+                  <SymbolView name="person.2" size={18} tintColorClassName="accent-icon" />
+                )}
+                <Text className="flex-1 font-t3-medium text-base text-foreground" numberOfLines={1}>
+                  {profile.name}
                 </Text>
-                <SymbolView name="chevron.down" size={14} tintColorClassName="accent-icon" />
-              </View>
-            </Menu>
-          </View>
-          {!chat && editable ? (
-            <Menu
-              actions={profileActions}
-              accessibilityLabel={[profileName, gt`More options`].join(", ")}
-              onPressAction={({ nativeEvent }) => editProfile(nativeEvent.event)}
-            >
-              <View className="size-12 items-center justify-center">
-                <SymbolView name="ellipsis" size={19} tintColorClassName="accent-icon" />
-              </View>
-            </Menu>
-          ) : null}
+                {profile.id === id && (
+                  <SymbolView name="checkmark" size={16} tintColorClassName="accent-primary-text" />
+                )}
+              </Pressable>
+            );
+          })}
         </View>
-        {chat ? (
-          <Text className="text-sm text-foreground-muted">{gt`Changes only apply to this chat.`}</Text>
-        ) : null}
-      </View>
+      ) : (
+        <>
+          <View className="gap-1">
+            <Text className="font-t3-semibold text-base text-foreground">{gt`Agent orchestration`}</Text>
+            <Text className="text-sm text-foreground-muted">
+              {gt`The orchestrator answers quick questions, plans tasks and reviews results. The executor investigates, edits and tests. Both use the chat’s permissions.`}
+            </Text>
+          </View>
+          <View className="gap-1">
+            <Text className="font-t3-medium text-sm text-foreground-muted">{gt`Profile`}</Text>
+            <View className="flex-row items-center rounded-xl bg-subtle">
+              <View className="min-w-0 flex-1">
+                <Menu
+                  accessibilityLabel={[gt`Profile`, profileName].join(", ")}
+                  actions={profiles.map((profile) => ({
+                    id: profile.id,
+                    title: profile.name,
+                    state: id === profile.id ? "on" : "off",
+                  }))}
+                  onPressAction={({ nativeEvent }) => {
+                    if (!saving) setDraft(editor.select(nativeEvent.event));
+                  }}
+                >
+                  <View className="min-h-12 flex-row items-center gap-2 px-3">
+                    <Text
+                      className="min-w-0 flex-1 font-t3-medium text-base text-foreground"
+                      numberOfLines={1}
+                    >
+                      {profileName}
+                    </Text>
+                    <SymbolView name="chevron.down" size={14} tintColorClassName="accent-icon" />
+                  </View>
+                </Menu>
+              </View>
+              {!chat && editable ? (
+                <Menu
+                  actions={profileActions}
+                  accessibilityLabel={[profileName, gt`More options`].join(", ")}
+                  onPressAction={({ nativeEvent }) => editProfile(nativeEvent.event)}
+                >
+                  <View className="size-12 items-center justify-center">
+                    <SymbolView name="ellipsis" size={19} tintColorClassName="accent-icon" />
+                  </View>
+                </Menu>
+              ) : null}
+            </View>
+            {chat ? (
+              <Text className="text-sm text-foreground-muted">{gt`Changes only apply to this chat.`}</Text>
+            ) : null}
+          </View>
+        </>
+      )}
       {(["orchestrator", "executor"] as const).map((role) => {
-        const { rows, choices, canAdd, pick } = agentChainRows(config, role, models, {
-          up: gt`Move up`,
-          down: gt`Move down`,
-          remove: gt`Remove`,
-        });
+        const { rows, choices, canAdd, pick } = agentChainRows(
+          config,
+          role,
+          models,
+          {
+            up: gt`Move up`,
+            down: gt`Move down`,
+            remove: gt`Remove`,
+          },
+          quick,
+        );
         const title = role === "orchestrator" ? gt`Orchestrator` : gt`Executor`;
         const add = rows.length ? gt`Add fallback` : gt`Choose model`;
         return (
@@ -196,7 +243,7 @@ export function AgentOrchestrationEditor(props: {
                   key={row.key}
                   className="flex-row items-center gap-2 rounded-xl bg-subtle pl-3"
                 >
-                  <Text className="text-sm text-foreground-muted">{index + 1}</Text>
+                  {!quick && <Text className="text-sm text-foreground-muted">{index + 1}</Text>}
                   <View className="min-w-0 flex-1">
                     {editable && choices.length ? (
                       <Menu
@@ -212,14 +259,14 @@ export function AgentOrchestrationEditor(props: {
                       model
                     )}
                   </View>
-                  {editable ? (
+                  {editable && row.actions.length > 0 ? (
                     <Menu
                       accessibilityLabel={[row.label, gt`More options`].join(", ")}
                       actions={row.actions.map((action, i) => ({
                         id: String(i),
                         title: action.title,
                         state: action.selected ? "on" : "off",
-                        attributes: { destructive: i === row.actions.length - 1 },
+                        attributes: { destructive: !quick && i === row.actions.length - 1 },
                       }))}
                       onPressAction={({ nativeEvent }) => {
                         const action = row.actions[Number(nativeEvent.event)];
@@ -259,6 +306,13 @@ export function AgentOrchestrationEditor(props: {
       ) : null}
       {chat ? (
         <>
+          <Button
+            label={quick ? gt`Orchestration settings` : gt`Back`}
+            icon={quick ? "gearshape" : "chevron.left"}
+            tone="text"
+            fullWidth
+            onPress={() => setAdvanced(!advanced)}
+          />
           {blocked ? (
             <Text className="text-sm text-danger-foreground">{gt`Model unavailable`}</Text>
           ) : null}

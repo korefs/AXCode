@@ -168,7 +168,12 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
     }
     const selectedItem = Array.from(
       content.querySelectorAll<HTMLElement>("[data-model-picker-provider]"),
-    ).find((item) => item.dataset.modelPickerProvider === props.selectedInstanceId);
+    ).find((item) =>
+      props.orchestrationActive
+        ? item.hasAttribute("data-orchestration-tab")
+        : !item.hasAttribute("data-orchestration-tab") &&
+          item.dataset.modelPickerProvider === props.selectedInstanceId,
+    );
     if (!selectedItem) {
       setSelectedIndicatorTop(null);
       return;
@@ -178,6 +183,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
     // Adding, removing or reordering providers moves the selected item, so the indicator re-measures.
     props.instanceEntries,
     props.selectedInstanceId,
+    props.orchestrationActive,
     showFavorites,
     props.onOpenOrchestration,
   ]);
@@ -216,7 +222,9 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
                       onClick={() => props.onSelectInstance("favorites")}
                       type="button"
                       aria-label={m(msg("Favorites"))}
-                      aria-pressed={props.selectedInstanceId === "favorites"}
+                      aria-pressed={
+                        !props.orchestrationActive && props.selectedInstanceId === "favorites"
+                      }
                     >
                       <StarIcon className="size-5 fill-current shrink-0" aria-hidden />
                     </Toolbar.Button>
@@ -245,7 +253,8 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
                     onClick={props.onOpenOrchestration}
                     type="button"
                     aria-label={m(msg("Agent orchestration"))}
-                    aria-haspopup="dialog"
+                    data-model-picker-provider="orchestration"
+                    data-orchestration-tab
                     aria-pressed={props.orchestrationActive}
                   >
                     <NetworkIcon className="size-5 shrink-0" aria-hidden />
@@ -267,7 +276,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
               entry={entry}
               instanceEntries={props.instanceEntries}
               badgeText={props.badgeTextByInstanceId.get(entry.instanceId)}
-              selected={props.selectedInstanceId === entry.instanceId}
+              selected={!props.orchestrationActive && props.selectedInstanceId === entry.instanceId}
               hovered={hoveredInstanceId === entry.instanceId}
               disabledInstanceIds={props.disabledInstanceIds}
               selectableUnavailableInstanceIds={props.selectableUnavailableInstanceIds}

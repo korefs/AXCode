@@ -16,10 +16,20 @@ import { act, render } from "../../../test/render";
 import { deriveProviderInstanceEntries } from "../../providerInstances";
 import { PortalContainerContext } from "../ui/portal-container";
 import { ComposerModelPicker } from "./ComposerFooterControls";
+import { ComposerPickerFooter } from "./ComposerModelEffort";
+import { resolveRuntimeModeOption } from "./runtimeModeConfig";
+import type { AgentProfileSettings } from "@t3tools/client-runtime/agent-orchestration";
+import { createModelCapabilities } from "@t3tools/shared/model";
 
 const instanceId = ProviderInstanceId.make("codex");
 
-function Picker({ keybindings = [] }: { keybindings?: ResolvedKeybindingsConfig }) {
+function Picker({
+  keybindings = [],
+  profiles,
+}: {
+  keybindings?: ResolvedKeybindingsConfig;
+  profiles?: AgentProfileSettings;
+}) {
   const [selection, setSelection] = useState<ModelSelection>({ instanceId, model: "original" });
   return (
     <>
@@ -28,7 +38,17 @@ function Picker({ keybindings = [] }: { keybindings?: ResolvedKeybindingsConfig 
         multipleModelsEnabled={false}
         multipleModelSelections={null}
         onMultipleModelSelectionsChange={() => {}}
-        orchestrationSettings={{ agentOrchestration: null, agentOrchestrationProfiles: {} }}
+        orchestrationSettings={
+          profiles ?? { agentOrchestration: null, agentOrchestrationProfiles: {} }
+        }
+        footer={
+          <ComposerPickerFooter
+            traits={null}
+            runtimeMode="full-access"
+            runtimeModeOptions={[resolveRuntimeModeOption("full-access")]}
+            onRuntimeModeChange={() => {}}
+          />
+        }
         selectedModelSelection={selection}
         environmentId={null}
         activeInstanceId={instanceId}
@@ -44,7 +64,28 @@ function Picker({ keybindings = [] }: { keybindings?: ResolvedKeybindingsConfig 
             status: "ready",
             auth: { status: "authenticated" },
             checkedAt: "2026-01-01T00:00:00.000Z",
-            models: [],
+            models: profiles
+              ? ["original", "target"].map((slug) => ({
+                  slug,
+                  name: slug,
+                  isCustom: false,
+                  capabilities: createModelCapabilities({
+                    optionDescriptors: [
+                      {
+                        id: "effort",
+                        label: "Effort",
+                        type: "select",
+                        role: "reasoning",
+                        currentValue: "medium",
+                        options: [
+                          { id: "medium", label: "Medium" },
+                          { id: "high", label: "High" },
+                        ],
+                      },
+                    ],
+                  }),
+                }))
+              : [],
             slashCommands: [],
             skills: [],
           },
@@ -70,6 +111,70 @@ function Picker({ keybindings = [] }: { keybindings?: ResolvedKeybindingsConfig 
   );
 }
 
+it("keeps the chat's single model until both roles of an empty profile are filled", async () => {
+  await using screen = await render(<Picker />);
+  const trigger = screen.getByRole("button", { name: /Choose model/ });
+  await trigger.click();
+  await page.getByRole("button", { name: "Agent orchestration" }).click();
+  await expect.element(page.getByText("Choose a profile")).toBeVisible();
+  await page.getByPlaceholder("Search profiles...").fill("Def");
+  await page.getByRole("option", { name: "Default" }).click();
+  const supervisor = page.getByRole("region", { name: "Orchestrator" });
+  const executor = page.getByRole("region", { name: "Executor" });
+  await supervisor.getByRole("button", { name: "Choose model" }).click();
+  await page.getByRole("option", { name: /Target model/ }).click();
+  await expect.element(page.getByPlaceholder("Search models...")).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("status", { name: "Selected model" }))
+    .toHaveTextContent("original");
+  await expect.element(page.getByRole("button", { name: "Turn off" })).not.toBeInTheDocument();
+  await expect.element(page.getByText("Choose a model for each role.")).toBeVisible();
+  await executor.getByRole("button", { name: "Choose model" }).click();
+  await page.getByRole("option", { name: /Original model/ }).click();
+  await expect.element(trigger).toHaveTextContent("Orchestrator Target model");
+  await expect.element(page.getByRole("button", { name: "Turn off" })).toBeVisible();
+});
+
+it("applies saved profiles inline and keeps quick changes local when editing fallbacks", async () => {
+  const original = { instanceId, model: "original" };
+  const target = { instanceId, model: "target" };
+  const profiles = {
+    agentOrchestration: { orchestrator: [original], executor: [target] },
+    agentOrchestrationProfiles: {
+      fast: { name: "Fast", config: { orchestrator: [target], executor: [original, target] } },
+    },
+  };
+  await using screen = await render(<Picker profiles={profiles} />);
+  const trigger = screen.getByRole("button", { name: /Choose model/ });
+  await trigger.click();
+  await page.getByRole("button", { name: "Agent orchestration" }).click();
+  await page.getByRole("option", { name: "Default" }).click();
+  await expect.element(trigger).toHaveTextContent("Orchestrator Original model");
+  await page.getByRole("option", { name: "Fast" }).click();
+  await expect.element(trigger).toHaveTextContent("Orchestrator Target model");
+  const supervisor = page.getByRole("region", { name: "Orchestrator" });
+  const executor = page.getByRole("region", { name: "Executor" });
+  await supervisor.getByRole("button", { name: /Medium/ }).click();
+  await page.getByRole("menuitemradio", { name: /High/ }).click();
+  await expect.element(supervisor.getByRole("button", { name: /High/ })).toBeVisible();
+  await expect.element(executor.getByRole("button", { name: /Medium/ })).toBeVisible();
+  await expect
+    .element(page.getByRole("button", { name: "Permissions: Full access" }))
+    .toBeVisible();
+  await page
+    .getByRole("region", { name: "Orchestrator" })
+    .getByRole("button", { name: /Target model/ })
+    .click();
+  await page.getByRole("option", { name: /Original model/ }).click();
+  await expect.element(trigger).toHaveTextContent("Orchestrator Original model");
+  await page.getByRole("button", { name: "Orchestration settings" }).click();
+  await expect.element(page.getByText("Fallback 1")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await trigger.click();
+  await page.getByRole("option", { name: "Fast" }).click();
+  await expect.element(trigger).toHaveTextContent("Orchestrator Target model");
+});
+
 it.each(["Turn off", "model list"])(
   "uses the first executor after reordering and exits orchestration via %s",
   async (choice) => {
@@ -77,6 +182,7 @@ it.each(["Turn off", "model list"])(
     const trigger = screen.getByRole("button", { name: /Choose model/ });
     await trigger.click();
     await page.getByRole("button", { name: "Agent orchestration" }).click();
+    await page.getByRole("button", { name: "Orchestration settings" }).click();
     const orchestrator = page.getByRole("region", { name: "Orchestrator" });
     const executor = page.getByRole("region", { name: "Executor" });
     const apply = page.getByRole("button", { name: "Use in this chat" });
@@ -96,9 +202,9 @@ it.each(["Turn off", "model list"])(
     await expect.element(trigger).toHaveTextContent("Orchestrator Original model");
     await trigger.click();
     if (choice === "Turn off") {
-      await page.getByRole("button", { name: "Agent orchestration", exact: true }).click();
       await page.getByRole("button", { name: "Turn off" }).click();
     } else {
+      await page.getByRole("button", { name: "Codex", exact: true }).click();
       await page.getByRole("option", { name: /Target model/ }).click();
     }
     await expect.element(trigger).toHaveAccessibleName("Choose model");

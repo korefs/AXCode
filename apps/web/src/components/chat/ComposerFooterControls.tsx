@@ -1,5 +1,6 @@
 import type { ModelSelection, ProviderInstanceId, RuntimeMode } from "@t3tools/contracts";
 import {
+  type AgentProfileDraft,
   type AgentProfileSettings,
   singleModelSelection,
 } from "@t3tools/client-runtime/agent-orchestration";
@@ -16,6 +17,7 @@ import { ComposerPrimaryActions, type ComposerStopHandle } from "./ComposerPrima
 import { resolveModelPickerSelectedModel } from "./ModelPickerContent";
 import { ProviderModelPicker } from "./ProviderModelPicker";
 import { AgentOrchestrationDialog } from "./AgentOrchestrationDialog";
+import { useAgentProfilePicker } from "./AgentProfilePicker";
 import { resolveRuntimeModeOption } from "./runtimeModeConfig";
 import { useComposerMenuState } from "./useComposerMenuState";
 import {
@@ -306,8 +308,29 @@ export function ComposerModelPicker({
   ) => void;
 }) {
   const { instanceEntries, modelOptionsByInstance } = pickerProps;
-  const [editingOrchestration, setEditingOrchestration] = useState(false);
+  const [dialog, setDialog] = useState<{ draft: AgentProfileDraft | null } | null>(null);
+  const [open, setOpen] = useState(false);
   const active = selectedModelSelection.orchestration;
+  const applyProfile = (selection: ModelSelection, focusComposer: boolean) => {
+    onMultipleModelSelectionsChange(null);
+    onProviderModelSelect(selection.instanceId, selection.model, { selection, focusComposer });
+  };
+  const changeOpen = (next: boolean) => {
+    if (pickerProps.open === undefined) setOpen(next);
+    pickerProps.onOpenChange?.(next);
+    if (!next) profiles.reset();
+  };
+  const profiles = useAgentProfilePicker({
+    catalog: pickerProps,
+    settings: orchestrationSettings,
+    selection: selectedModelSelection,
+    onSelect: (selection) => applyProfile(selection, false),
+    onConfigure: (draft) => {
+      changeOpen(false);
+      setDialog({ draft });
+    },
+    onClose: () => changeOpen(false),
+  });
   const toggleModel = (instanceId: ProviderInstanceId, model: string) => {
     const current = multipleModelSelections ?? [selectedModelSelection];
     const matchesModel = (selection: ModelSelection) => {
@@ -338,7 +361,12 @@ export function ComposerModelPicker({
     <>
       <ProviderModelPicker
         {...pickerProps}
-        onOpenOrchestration={() => setEditingOrchestration(true)}
+        open={pickerProps.open ?? open}
+        onOpenChange={changeOpen}
+        onOrchestrationTabChange={profiles.setTab}
+        profileList={profiles.list}
+        effortColumn={profiles.panel ?? pickerProps.effortColumn}
+        orchestrationControls={profiles.controls}
         orchestrator={active?.orchestrator[0]}
         {...(multipleModelsEnabled && !active
           ? {
@@ -353,9 +381,10 @@ export function ComposerModelPicker({
           onProviderModelSelect(instanceId, model);
         }}
       />
-      {editingOrchestration && (
+      {dialog && (
         <AgentOrchestrationDialog
           mode="chat"
+          initialDraft={dialog.draft}
           selection={selectedModelSelection}
           settings={orchestrationSettings}
           environmentId={pickerProps.environmentId}
@@ -365,11 +394,9 @@ export function ComposerModelPicker({
           {...(pickerProps.getModelDisabledReason
             ? { getModelDisabledReason: pickerProps.getModelDisabledReason }
             : {})}
-          onClose={() => setEditingOrchestration(false)}
+          onClose={() => setDialog(null)}
           onSelect={(next) => {
-            const selection = next ?? singleModelSelection(selectedModelSelection);
-            onMultipleModelSelectionsChange(null);
-            onProviderModelSelect(selection.instanceId, selection.model, { selection });
+            applyProfile(next ?? singleModelSelection(selectedModelSelection), true);
           }}
         />
       )}

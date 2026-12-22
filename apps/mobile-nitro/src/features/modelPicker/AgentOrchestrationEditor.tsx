@@ -20,6 +20,8 @@ import { randomUUID } from "../../platform/native.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { serverEnvironment } from "../../state/server.ts";
 import { Icon } from "../../ui/Icon.tsx";
+import { Pressable } from "../../ui/Pressable.tsx";
+import { ProviderIcon } from "./ProviderIcon.tsx";
 import { MenuOverlay } from "../../ui/MenuButton.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { alert, confirmAlert, prompt } from "../../ui/uikit.ts";
@@ -45,6 +47,8 @@ export function AgentOrchestrationEditor(props: {
   const server = useAtomValue(serverEnvironment.configValueAtom(environmentId));
   const canWrite = useAtomValue(serverEnvironment.updateSettings.permissionAtom(environmentId));
   const [draft, setDraft] = useState<AgentProfileDraft | null>(null);
+  const [advanced, setAdvanced] = useState(false);
+  const quick = !!chat && !advanced;
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   const editor = agentProfileEditor({
@@ -122,78 +126,133 @@ export function AgentOrchestrationEditor(props: {
     return null;
   return (
     <View layout={{ gap: 12, padding: 14 }}>
-      <Text fontSize={17} fontWeight="semibold" color={theme.foreground} numberOfLines={0}>
-        {m(msg("Agent orchestration"))}
-      </Text>
-      <Note>
-        {m(
-          msg(
-            "The orchestrator can do the work itself or delegate to the executor and review the result. Both use the chat’s permissions.",
-          ),
-        )}
-      </Note>
-      <View layout={{ gap: 4 }}>
-        <Text fontSize={14} fontWeight="medium" color={theme.secondary}>
-          {m(msg("Profile"))}
-        </Text>
-        <View
-          layout={{ flexDirection: "row", alignItems: "center" }}
-          style={{ background: chat ? theme.groupedCard : theme.screen, cornerRadius: 12 }}
-        >
-          <View
-            layout={{
-              flex: 1,
-              flexDirection: "row",
-              alignItems: "center",
-              minHeight: 48,
-              gap: 8,
-              paddingHorizontal: 12,
-            }}
-          >
-            <Text
-              fontSize={16}
-              fontWeight="medium"
-              color={theme.foreground}
-              numberOfLines={1}
-              layout={{ flex: 1 }}
-            >
-              {profileName}
-            </Text>
-            <Icon name="chevron.down" size={14} color={theme.icon} />
-            <MenuOverlay
-              items={profiles.map((profile) => ({
-                id: profile.id,
-                title: profile.name,
-                on: id === profile.id,
-                group: "profiles",
-              }))}
-              accessibilityTitle={[m(msg("Profile")), profileName].join(", ")}
-              onSelect={(key) => {
-                if (!saving) setDraft(editor.select(key));
-              }}
-            />
-          </View>
-          {!chat && editable ? (
-            <View
-              layout={{ width: 46, height: 46, alignItems: "center", justifyContent: "center" }}
-            >
-              <Icon name="ellipsis" size={19} color={theme.icon} />
-              <MenuOverlay
-                items={profileActions.map((action) => ({ ...action, on: false, group: "edit" }))}
-                accessibilityTitle={[profileName, m(msg("More options"))].join(", ")}
-                onSelect={(key) => void editProfile(key)}
-              />
-            </View>
-          ) : null}
+      {quick ? (
+        <View layout={{ gap: 4 }}>
+          <Text fontSize={14} fontWeight="medium" color={theme.secondary}>
+            {m(msg("Profile"))}
+          </Text>
+          {profiles.map((profile) => {
+            const model = models.find(
+              (item) => item.selection.instanceId === profile.orchestrator?.instanceId,
+            );
+            return (
+              <Pressable
+                key={profile.id}
+                onPress={() => setDraft(editor.select(profile.id))}
+                layout={{
+                  minHeight: 48,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 8,
+                  paddingHorizontal: 12,
+                }}
+                style={{ background: theme.groupedCard, cornerRadius: 12 }}
+              >
+                {model ? (
+                  <ProviderIcon driver={model.driver} iconUrl={model.providerIconUrl} size={19} />
+                ) : (
+                  <Icon name="person.2" size={18} color={theme.icon} />
+                )}
+                <Text
+                  fontSize={16}
+                  fontWeight="medium"
+                  numberOfLines={1}
+                  color={theme.foreground}
+                  layout={{ flex: 1 }}
+                >
+                  {profile.name}
+                </Text>
+                {profile.id === id && <Icon name="checkmark" color={theme.primaryText} size={16} />}
+              </Pressable>
+            );
+          })}
         </View>
-        {chat ? <Note>{m(msg("Changes only apply to this chat."))}</Note> : null}
-      </View>
+      ) : (
+        <>
+          <Text fontSize={17} fontWeight="semibold" color={theme.foreground} numberOfLines={0}>
+            {m(msg("Agent orchestration"))}
+          </Text>
+          <Note>
+            {m(
+              msg(
+                "The orchestrator answers quick questions, plans tasks and reviews results. The executor investigates, edits and tests. Both use the chat’s permissions.",
+              ),
+            )}
+          </Note>
+          <View layout={{ gap: 4 }}>
+            <Text fontSize={14} fontWeight="medium" color={theme.secondary}>
+              {m(msg("Profile"))}
+            </Text>
+            <View
+              layout={{ flexDirection: "row", alignItems: "center" }}
+              style={{ background: chat ? theme.groupedCard : theme.screen, cornerRadius: 12 }}
+            >
+              <View
+                layout={{
+                  flex: 1,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  minHeight: 48,
+                  gap: 8,
+                  paddingHorizontal: 12,
+                }}
+              >
+                <Text
+                  fontSize={16}
+                  fontWeight="medium"
+                  color={theme.foreground}
+                  numberOfLines={1}
+                  layout={{ flex: 1 }}
+                >
+                  {profileName}
+                </Text>
+                <Icon name="chevron.down" size={14} color={theme.icon} />
+                <MenuOverlay
+                  items={profiles.map((profile) => ({
+                    id: profile.id,
+                    title: profile.name,
+                    on: id === profile.id,
+                    group: "profiles",
+                  }))}
+                  accessibilityTitle={[m(msg("Profile")), profileName].join(", ")}
+                  onSelect={(key) => {
+                    if (!saving) setDraft(editor.select(key));
+                  }}
+                />
+              </View>
+              {!chat && editable ? (
+                <View
+                  layout={{ width: 46, height: 46, alignItems: "center", justifyContent: "center" }}
+                >
+                  <Icon name="ellipsis" size={19} color={theme.icon} />
+                  <MenuOverlay
+                    items={profileActions.map((action) => ({
+                      ...action,
+                      on: false,
+                      group: "edit",
+                    }))}
+                    accessibilityTitle={[profileName, m(msg("More options"))].join(", ")}
+                    onSelect={(key) => void editProfile(key)}
+                  />
+                </View>
+              ) : null}
+            </View>
+            {chat ? <Note>{m(msg("Changes only apply to this chat."))}</Note> : null}
+          </View>
+        </>
+      )}
       {(["orchestrator", "executor"] as const).map((role) => {
-        const { rows, choices, canAdd, pick } = agentChainRows(config, role, models, {
-          up: m(msg("Move up")),
-          down: m(msg("Move down")),
-          remove: m(msg("Remove")),
-        });
+        const { rows, choices, canAdd, pick } = agentChainRows(
+          config,
+          role,
+          models,
+          {
+            up: m(msg("Move up")),
+            down: m(msg("Move down")),
+            remove: m(msg("Remove")),
+          },
+          quick,
+        );
         const title = role === "orchestrator" ? m(msg("Orchestrator")) : m(msg("Executor"));
         const add = rows.length ? m(msg("Add fallback")) : m(msg("Choose model"));
         return (
@@ -208,9 +267,11 @@ export function AgentOrchestrationEditor(props: {
                   layout={{ flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 10 }}
                   style={{ background: chat ? theme.groupedCard : theme.screen, cornerRadius: 12 }}
                 >
-                  <Text fontSize={14} color={theme.secondary}>
-                    {String(index + 1)}
-                  </Text>
+                  {!quick && (
+                    <Text fontSize={14} color={theme.secondary}>
+                      {String(index + 1)}
+                    </Text>
+                  )}
                   <View layout={{ flex: 1, minHeight: 50, justifyContent: "center", gap: 2 }}>
                     <Text
                       fontSize={16}
@@ -231,7 +292,7 @@ export function AgentOrchestrationEditor(props: {
                       />
                     ) : null}
                   </View>
-                  {editable ? (
+                  {editable && row.actions.length > 0 ? (
                     <View
                       layout={{
                         width: 46,
@@ -248,7 +309,7 @@ export function AgentOrchestrationEditor(props: {
                           title: action.title,
                           on: action.selected,
                           group: i < row.effortChoices.length ? "effort" : "edit",
-                          destructive: i === row.actions.length - 1,
+                          destructive: !quick && i === row.actions.length - 1,
                         }))}
                         onSelect={(id) => {
                           const action = row.actions[Number(id)];
@@ -294,6 +355,11 @@ export function AgentOrchestrationEditor(props: {
       {failed && patch ? <Note tone="danger">{m(msg("Could not save settings"))}</Note> : null}
       {chat ? (
         <>
+          <ActionRow
+            title={quick ? m(msg("Orchestration settings")) : m(msg("Back"))}
+            icon={quick ? "gearshape" : "chevron.left"}
+            onPress={() => setAdvanced(!advanced)}
+          />
           {blocked ? <Note tone="danger">{m(msg("Model unavailable"))}</Note> : null}
           <ActionRow
             title={m(msg("Use orchestration"))}

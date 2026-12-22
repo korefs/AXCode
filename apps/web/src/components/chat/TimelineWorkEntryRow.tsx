@@ -48,10 +48,10 @@ import * as DateTime from "effect/DateTime";
 import {
   ChevronRightIcon,
   CircleAlertIcon,
+  CpuIcon,
   ExternalLinkIcon,
   XIcon,
   RotateCcwIcon,
-  ZapIcon,
 } from "lucide-react";
 import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
 import { Button, InlineButton } from "../ui/button";
@@ -496,7 +496,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           notice?.type === "system_notice" && notice.level === "warning" ? (
             <CircleAlertIcon aria-hidden className="size-4 text-warning" />
           ) : (
-            <ZapIcon aria-hidden className="size-4 text-icon-muted" />
+            <CpuIcon aria-hidden className="size-4 text-icon-muted" />
           )
         }
         label={<AgentStageLabel environmentId={ctx.activeThreadEnvironmentId} {...stage} />}

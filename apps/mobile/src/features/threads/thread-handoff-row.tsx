@@ -7,6 +7,7 @@ import {
   type HandoffEndpoints,
 } from "@t3tools/client-runtime/handoff";
 import { resolveModelShortName } from "@t3tools/client-runtime/provider-clients";
+import { DIAGRAM_FLOW_HORIZONTAL_PATH } from "@t3tools/client-runtime/work-log/entry-icon";
 import {
   normalizeProviderAccentColor,
   resolveProviderInstanceDisplayName,
@@ -24,6 +25,7 @@ import { Atom } from "effect/reactivity";
 import { useGT } from "gt-react-native";
 import { useMemo } from "react";
 import { Pressable, View, type ColorValue } from "react-native";
+import { Path, Svg } from "react-native-svg";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { ProviderIcon, ProviderInstanceIcon } from "../../components/ProviderIcon";
@@ -182,7 +184,15 @@ export function ThreadAgentStageNotice(props: {
         {props.label}
       </Text>
       <View className="min-w-0 max-w-full flex-row items-center gap-1.5">
-        <SymbolView name="arrow.right" size={12} tintColor={props.iconColor} />
+        <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
+          <Path
+            d={DIAGRAM_FLOW_HORIZONTAL_PATH}
+            stroke={props.iconColor}
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </Svg>
         <View className="min-w-0 shrink">
           <HandoffEndpoint instanceId={props.instanceId} model={props.model} {...endpointProps} />
         </View>

@@ -172,7 +172,6 @@ export function ComposerControlsBar(props: {
         promptUltrathink,
         onPromptEdit,
       });
-  // The popup still edits the executor. Only the collapsed trigger summarizes the orchestrator.
   const orchestrator = selectedModelSelection.orchestration?.orchestrator[0];
   const orchestratorEntry =
     orchestrator &&

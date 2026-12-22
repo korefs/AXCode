@@ -230,6 +230,7 @@ export function agentProfileEditor(input: {
   const options = Object.entries(profiles).map(([key, profile]) => ({
     id: key,
     name: profile.name,
+    orchestrator: profile.config.orchestrator[0],
   }));
   const select = (key: string): AgentProfileDraft => ({
     id: Object.hasOwn(profiles, key) ? key : id,
@@ -286,6 +287,7 @@ export function agentChainRows(
   role: AgentRole,
   catalog: ReadonlyArray<AgentCatalogModel>,
   labels: { readonly up: string; readonly down: string; readonly remove: string },
+  primaryOnly = false,
 ) {
   const chain = config[role];
   const providerLabel = (item: AgentCatalogModel) =>
@@ -297,7 +299,7 @@ export function agentChainRows(
         (sub) => sub.name === item.subtitle && sub.unavailableReason !== undefined,
       ),
   );
-  const rows = chain.map((model, index) => {
+  const rows = (primaryOnly ? chain.slice(0, 1) : chain).map((model, index) => {
     const option = catalog.find(
       ({ selection }) =>
         selection.instanceId === model.instanceId && selection.model === model.model,
@@ -331,32 +333,34 @@ export function agentChainRows(
         .filter(Boolean)
         .join(" · "),
       effortChoices,
-      actions: [
-        ...effortChoices,
-        ...(index > 0
-          ? [
-              {
-                title: labels.up,
-                selected: false,
-                change: () => moveAgentModel(config, role, index, index - 1),
-              },
-            ]
-          : []),
-        ...(index + 1 < chain.length
-          ? [
-              {
-                title: labels.down,
-                selected: false,
-                change: () => moveAgentModel(config, role, index, index + 1),
-              },
-            ]
-          : []),
-        {
-          title: labels.remove,
-          selected: false,
-          change: () => updateAgentModel(config, role, index, null),
-        },
-      ],
+      actions: primaryOnly
+        ? effortChoices
+        : [
+            ...effortChoices,
+            ...(index > 0
+              ? [
+                  {
+                    title: labels.up,
+                    selected: false,
+                    change: () => moveAgentModel(config, role, index, index - 1),
+                  },
+                ]
+              : []),
+            ...(index + 1 < chain.length
+              ? [
+                  {
+                    title: labels.down,
+                    selected: false,
+                    change: () => moveAgentModel(config, role, index, index + 1),
+                  },
+                ]
+              : []),
+            {
+              title: labels.remove,
+              selected: false,
+              change: () => updateAgentModel(config, role, index, null),
+            },
+          ],
     };
   });
   return {
@@ -368,7 +372,8 @@ export function agentChainRows(
       group: item.selection.instanceId,
       on: false,
     })),
-    canAdd: chain.length < MAX_AGENT_MODELS && available.length > 0,
+    canAdd:
+      (!primaryOnly || !chain.length) && chain.length < MAX_AGENT_MODELS && available.length > 0,
     pick: (index: number, key: string) => {
       const option = available.find((item) => item.key === key);
       return option ? updateAgentModel(config, role, index, option.selection) : config;

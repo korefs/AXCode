@@ -34,6 +34,22 @@ const shown = (...messages: ReadonlyArray<string>) =>
   })) as unknown as OrchestrationV2ThreadProjection["turnItems"];
 
 describe("modelSwitchSince", () => {
+  it("does not report a switch to the executor when the same profile sends another message", () => {
+    const planner = selection("planner");
+    const executor = selection("worker");
+    const orchestration = { orchestrator: [planner], executor: [executor] };
+    const previous = {
+      ...run("first", 1, "planner"),
+      modelSelection: { ...planner, orchestration },
+    };
+    expect(
+      modelSwitchSince(
+        { runs: [previous], turnItems: shown("first") },
+        { ...executor, orchestration },
+      ),
+    ).toEqual({});
+  });
+
   it("measures from the latest run whose message is in the timeline", () => {
     // B failed before it started; its message shows "a -> b", so the next one must show "b -> a".
     expect(

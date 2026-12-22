@@ -1328,7 +1328,12 @@ const ThreadWorkLogRow = function ThreadWorkLogRow(
     !isSystemNotice && !isUsageLimit && (row.icon === "alert" || row.icon === "warning");
   const failed = row.status === "failure";
   const toolIcon = row.workEntry.toolIcon ?? row.workEntry.toolSource?.icon ?? serverIcon;
-  const icon = reasoning ? "brain" : (toolPresentation?.icon ?? workRowSymbolName(row.icon));
+  const icon =
+    agentStage && notice.type === "system_notice" && notice.level !== "warning"
+      ? "cpu"
+      : reasoning
+        ? "brain"
+        : (toolPresentation?.icon ?? workRowSymbolName(row.icon));
 
   return (
     <Animated.View

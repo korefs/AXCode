@@ -127,6 +127,31 @@ describe("pending context handoff", () => {
 });
 
 describe("model switch change", () => {
+  it("hides stored internal switches while preserving real changes of orchestrator", () => {
+    const planner = { instanceId: from, model: "planner" };
+    const executor = { instanceId: to, model: "worker" };
+    const orchestration = { orchestrator: [planner], executor: [executor] };
+    const previous = { ...planner, orchestration };
+    expect(
+      resolveModelSwitchChange({ from: previous, to: { ...executor, orchestration } }, []),
+    ).toBeNull();
+    expect(
+      resolveModelSwitchChange(
+        {
+          from: previous,
+          to: {
+            ...executor,
+            orchestration: {
+              ...orchestration,
+              orchestrator: [{ ...planner, model: "new-planner" }],
+            },
+          },
+        },
+        [],
+      )?.modelChanged,
+    ).toBe(true);
+  });
+
   const selection = (model: string, options?: Record<string, string>) => ({
     instanceId: from,
     model,

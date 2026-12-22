@@ -65,7 +65,7 @@ import {
 } from "../workspace/restoreMissingWorktree.ts";
 import type * as TaskFolders from "../workspace/TaskFolders.ts";
 import * as DelegateLaunches from "./DelegateLaunches.ts";
-import { agentPrompt, makeAgentAttempts } from "./AgentOrchestration.ts";
+import { agentPrompt, makeAgentAttempts, plannerHistory } from "./AgentOrchestration.ts";
 import type { ProviderAdapterRegistryV2 } from "./ProviderAdapterRegistry.ts";
 import * as EventSink from "./EventSink.ts";
 import { withMessageReferences } from "./NotificationMailbox.ts";
@@ -1975,7 +1975,7 @@ export const layer: Layer.Layer<
       }).pipe(Effect.provideService(ProjectionStore.ProjectionStoreV2, projectionStore));
       // Part of the user text, so every way a turn starts carries it, after the user's own words.
       let history = "";
-      if (isolated && !run.freshContext) {
+      if (isOrchestrator && !run.freshContext) {
         const prior = projection.runs
           .filter(
             (source) =>
@@ -1990,10 +1990,7 @@ export const layer: Layer.Layer<
             messageRunIds: prior.map((source) => source.id),
             recentMessageLimit: 16,
           });
-          history = messages
-            .map((source) => `${source.role}: ${source.text}`)
-            .join("\n")
-            .slice(-16_000);
+          history = plannerHistory(messages);
         }
       }
       const request = run.agentStage

@@ -14,6 +14,7 @@ import { T, useGT } from "gt-react";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  ChevronDownIcon,
   CopyIcon,
   EllipsisIcon,
   ListChecksIcon,
@@ -46,7 +47,7 @@ import { ProviderModelPicker } from "./ProviderModelPicker";
 import { TraitsPicker } from "./TraitsPicker";
 import { modelPickerModelKey } from "./modelPickerKeys";
 
-type Catalog = Pick<
+export type AgentCatalog = Pick<
   ComponentProps<typeof ProviderModelPicker>,
   | "environmentId"
   | "workspaceCwd"
@@ -55,8 +56,9 @@ type Catalog = Pick<
   | "getModelDisabledReason"
 >;
 
-function RoleModels(props: {
-  catalog: Catalog;
+export function RoleModels(props: {
+  catalog: AgentCatalog;
+  quick?: boolean;
   role: AgentRole;
   config: AgentOrchestration;
   onChange: (next: AgentOrchestration) => void;
@@ -97,7 +99,14 @@ function RoleModels(props: {
         lockedProvider={null}
         activeInstanceId={instanceId}
         model={available && selection ? selection.model : ""}
-        triggerClassName="border-input bg-background"
+        triggerClassName={
+          props.quick ? "w-full max-w-none text-start" : "border-input bg-background"
+        }
+        triggerSuffix={
+          props.quick && (
+            <ChevronDownIcon className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+          )
+        }
         {...(!selection
           ? { triggerLabel: index === 0 ? gt`Choose model` : gt`Add fallback` }
           : !available
@@ -116,6 +125,50 @@ function RoleModels(props: {
       />
     );
   };
+  const traits = (index: number, selection: ModelSelection) => {
+    const entry = catalog.instanceEntries.find((item) => item.instanceId === selection.instanceId);
+    return (
+      entry && (
+        <TraitsPicker
+          provider={entry.driverKind}
+          instanceId={entry.instanceId}
+          models={entry.models}
+          model={selection.model}
+          modelOptions={selection.options ?? []}
+          allowPromptInjectedEffort={false}
+          {...(props.quick
+            ? {
+                size: "xs",
+                triggerClassName:
+                  "w-full min-w-0 justify-start overflow-hidden text-muted-foreground",
+              }
+            : {})}
+          onModelOptionsChange={(options) =>
+            onChange(
+              updateAgentModel(
+                config,
+                role,
+                index,
+                createModelSelection(entry.instanceId, selection.model, options),
+              ),
+            )
+          }
+        />
+      )
+    );
+  };
+  if (props.quick) {
+    const primary = chain[0];
+    return (
+      <section aria-label={title} className="grid min-w-0 gap-1.5">
+        <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
+        <div className="flex min-w-0 flex-col gap-0.5 rounded-lg border border-border/70 bg-background/60 p-1">
+          {picker(0, primary)}
+          {primary && traits(0, primary)}
+        </div>
+      </section>
+    );
+  }
   return (
     <section aria-label={title} className="grid gap-2">
       <h3 className="flex items-center gap-2 text-sm font-medium">
@@ -141,26 +194,7 @@ function RoleModels(props: {
                 </div>
                 <div className="flex flex-wrap items-center gap-1">
                   {picker(index, selection)}
-                  {entry && (
-                    <TraitsPicker
-                      provider={entry.driverKind}
-                      instanceId={entry.instanceId}
-                      models={entry.models}
-                      model={selection.model}
-                      modelOptions={selection.options ?? []}
-                      allowPromptInjectedEffort={false}
-                      onModelOptionsChange={(options) =>
-                        onChange(
-                          updateAgentModel(
-                            config,
-                            role,
-                            index,
-                            createModelSelection(entry.instanceId, selection.model, options),
-                          ),
-                        )
-                      }
-                    />
-                  )}
+                  {traits(index, selection)}
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-0.5">
@@ -383,21 +417,40 @@ function ProfileControls(props: {
   );
 }
 
+export function disabledAgentModel(
+  catalog: AgentCatalog,
+  configs: ReadonlyArray<AgentOrchestration | null | undefined>,
+) {
+  return configs
+    .flatMap((entry) => (entry ? [...entry.orchestrator, ...entry.executor] : []))
+    .map((model) => catalog.getModelDisabledReason?.(model.instanceId, model.model))
+    .find(Boolean);
+}
+
+export function agentExecutorAvailable(catalog: AgentCatalog, selection: ModelSelection) {
+  return catalog.instanceEntries.some(
+    (entry) => entry.instanceId === selection.instanceId && entry.enabled && entry.isAvailable,
+  );
+}
+
 export function AgentOrchestrationDialog(
-  props: Catalog & {
+  props: AgentCatalog & {
     settings: AgentProfileSettings;
     onClose: () => void;
   } & (
       | { mode: "settings"; onSave: (patch: AgentProfilePatch) => void }
       | {
           mode: "chat";
+          initialDraft?: AgentProfileDraft | null;
           selection: ModelSelection;
           onSelect: (selection: ModelSelection | null) => void;
         }
     ),
 ) {
   const gt = useGT();
-  const [draft, setDraft] = useState<AgentProfileDraft | null>(null);
+  const [draft, setDraft] = useState<AgentProfileDraft | null>(
+    props.mode === "chat" ? (props.initialDraft ?? null) : null,
+  );
   const editor = agentProfileEditor({
     settings: props.settings,
     draft,
@@ -418,17 +471,10 @@ export function AgentOrchestrationDialog(
           ),
         ];
   const unavailableExecutor =
-    props.mode === "chat" &&
-    selection &&
-    !props.instanceEntries.some(
-      (entry) => entry.instanceId === selection.instanceId && entry.enabled && entry.isAvailable,
-    );
+    props.mode === "chat" && selection && !agentExecutorAvailable(props, selection);
   const disabledReason = unavailableExecutor
     ? gt`Choose an available primary executor before sending.`
-    : toValidate
-        .flatMap((entry) => (entry ? [...entry.orchestrator, ...entry.executor] : []))
-        .map((model) => props.getModelDisabledReason?.(model.instanceId, model.model))
-        .find(Boolean);
+    : disabledAgentModel(props, toValidate);
   return (
     <Dialog
       open
@@ -443,8 +489,8 @@ export function AgentOrchestrationDialog(
           </DialogTitle>
           <DialogDescription>
             <T>
-              The orchestrator can do the work itself or delegate to the executor and review the
-              result. Both use the chat’s permissions.
+              The orchestrator answers quick questions, plans tasks and reviews results. The
+              executor investigates, edits and tests. Both use the chat’s permissions.
             </T>
           </DialogDescription>
         </DialogHeader>

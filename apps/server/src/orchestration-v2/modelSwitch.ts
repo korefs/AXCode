@@ -4,7 +4,7 @@ import {
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2TurnItem,
 } from "@t3tools/contracts";
-import { modelSelectionsEqual } from "@t3tools/shared/model";
+import { chatModelSelection, modelSelectionsEqual } from "@t3tools/shared/model";
 import { runRanAfter } from "@t3tools/shared/orchestrationV2ThreadError";
 
 /**
@@ -49,6 +49,9 @@ export function modelSwitchSince(
     if (!anchorsModelSwitch(run, shown)) continue;
     if (previous === undefined || runRanAfter(run, previous)) previous = run;
   }
-  const from = previous?.modelSelection ?? baseline;
-  return from === undefined || modelSelectionsEqual(from, to) ? {} : { modelSwitch: { from, to } };
+  const source = previous?.modelSelection ?? baseline;
+  if (!source) return {};
+  const from = chatModelSelection(source);
+  const target = chatModelSelection(to);
+  return modelSelectionsEqual(from, target) ? {} : { modelSwitch: { from, to: target } };
 }

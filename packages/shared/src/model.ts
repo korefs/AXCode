@@ -97,6 +97,12 @@ function canonicalModelSelectionOptions(
   );
 }
 
+// During orchestration the run holds the current stage's model and the composer holds the executor.
+// The model shown to the user for either selection is the profile's primary orchestrator.
+export function chatModelSelection(selection: ModelSelection): ModelSelection {
+  return selection.orchestration?.orchestrator[0] ?? selection;
+}
+
 export function modelSelectionsEqual(left: ModelSelection, right: ModelSelection): boolean {
   if (left.instanceId !== right.instanceId || left.model !== right.model) {
     return false;

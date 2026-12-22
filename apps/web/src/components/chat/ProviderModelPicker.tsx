@@ -17,6 +17,7 @@ import {
   createContext,
   memo,
   type ReactNode,
+  type RefObject,
   useContext,
   useEffect,
   useEffectEvent,
@@ -102,7 +103,10 @@ function lockBackgroundScroll(popup: HTMLElement | null) {
 }
 
 /** What a docked effort column needs from its picker: the model it serves. */
-export const DockedPickerContext = createContext<{ modelLabel: string }>({ modelLabel: "" });
+export const DockedPickerContext = createContext<{
+  modelLabel: string;
+  orchestrationControls?: ReactNode;
+}>({ modelLabel: "" });
 
 export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   environmentId: EnvironmentId | null;
@@ -132,7 +136,9 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   onOpenProviderSetup?: (instanceId: ProviderInstanceId) => void;
   /** Shows a + under the provider rail; the picker closes before this runs. */
   onAddProvider?: () => void;
-  onOpenOrchestration?: () => void;
+  onOrchestrationTabChange?: (open: boolean) => void;
+  orchestrationControls?: ReactNode;
+  profileList?: ((ref: RefObject<HTMLInputElement | null>) => ReactNode) | undefined;
   orchestrator?: ModelSelection | undefined;
   getModelDisabledReason?: (instanceId: ProviderInstanceId, model: string) => string | null;
   onInstanceModelChange: (instanceId: ProviderInstanceId, model: string) => void;
@@ -153,6 +159,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
   const [uncontrolledIsMenuOpen, setUncontrolledIsMenuOpen] = useState(false);
   const isMenuOpen = props.open ?? uncontrolledIsMenuOpen;
   const registry = useContext(RegistryContext);
+  const parentPicker = useContext(DockedPickerContext);
   const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, {
     reportFailure: false,
   });
@@ -223,7 +230,9 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
     const row =
       level ??
       (rows === "any"
-        ? column?.querySelector<HTMLElement>("[data-effort-row]:not(:disabled)")
+        ? column?.querySelector<HTMLElement>(
+            "[data-effort-row]:not(:disabled), [data-chat-provider-model-picker]:not(:disabled)",
+          )
         : null);
     row?.focus({ preventScroll: true });
     row?.scrollIntoView({ block: "nearest" });
@@ -371,15 +380,8 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
       modelOptionsByInstance={props.modelOptionsByInstance}
       terminalOpen={props.terminalOpen ?? false}
       onRequestClose={() => setIsMenuOpen(false)}
-      {...(props.onOpenOrchestration
-        ? {
-            onOpenOrchestration: () => {
-              setIsMenuOpen(false);
-              props.onOpenOrchestration?.();
-            },
-            orchestrationActive: Boolean(orchestrator),
-          }
-        : {})}
+      onOrchestrationTabChange={props.onOrchestrationTabChange}
+      profileList={props.profileList?.(searchInputRef)}
       {...(props.onOpenProviderSetup ? { onOpenProviderSetup: props.onOpenProviderSetup } : {})}
       {...(props.onAddProvider
         ? {
@@ -540,8 +542,11 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         aria-label={gt`Choose model`}
         ref={(popup) => {
           popupRef.current = popup;
-          // The orchestration dialog can open while this popup is still animating out.
-          const unlock = isMenuOpen ? lockBackgroundScroll(popup) : undefined;
+          // The outer picker owns the lock while either role's model menu opens and closes.
+          const unlock =
+            isMenuOpen && !parentPicker.orchestrationControls
+              ? lockBackgroundScroll(popup)
+              : undefined;
           return () => {
             popupRef.current = null;
             unlock?.();
@@ -559,8 +564,15 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         touchBackdrop
       >
         {props.effortColumn ? (
-          <DockedPickerContext value={{ modelLabel: triggerTitle }}>
-            <div className="flex max-h-(--available-height) flex-col">
+          <DockedPickerContext
+            value={{ modelLabel: triggerTitle, orchestrationControls: props.orchestrationControls }}
+          >
+            <div
+              className={cn(
+                "flex max-h-(--available-height) flex-col",
+                props.profileList && "max-sm:w-[min(22.5rem,var(--available-width))]",
+              )}
+            >
               {/* One fixed height, so a model with more options never resizes the popup. Short
                   windows shrink it and keep the footer. */}
               <div className="flex h-86.5 min-h-0 max-sm:h-auto max-sm:flex-col">
@@ -569,7 +581,13 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                   data-model-picker-effort
                   className="flex min-h-0 w-48 flex-col sm:shrink-0 border-l border-border/70 bg-muted/40 max-sm:h-64 max-sm:w-full max-sm:border-t max-sm:border-l-0"
                   onKeyDown={(event) => {
-                    if (event.key !== "ArrowLeft" || event.altKey || event.ctrlKey || event.metaKey)
+                    if (
+                      !event.currentTarget.contains(event.target as Node) ||
+                      event.key !== "ArrowLeft" ||
+                      event.altKey ||
+                      event.ctrlKey ||
+                      event.metaKey
+                    )
                       return;
                     event.preventDefault();
                     event.stopPropagation();
@@ -579,7 +597,12 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                   {props.effortColumn}
                 </div>
               </div>
-              {props.footer}
+              {props.footer ??
+                (props.orchestrationControls && (
+                  <div className="flex items-center gap-2 border-t border-border/70 bg-muted/40 px-3 py-2">
+                    {props.orchestrationControls}
+                  </div>
+                ))}
             </div>
           </DockedPickerContext>
         ) : (

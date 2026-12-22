@@ -10,6 +10,7 @@ import { expect, it } from "vite-plus/test";
 
 import {
   type AgentProfileDraft,
+  agentChainRows,
   agentProfileEditor,
   moveAgentModel,
   updateAgentModel,
@@ -52,12 +53,34 @@ it("saves independent edits across profile switches and discards a new profile r
   const shorter = updateAgentModel(original.config, "executor", 1, null);
   const again = edit(edit(original.change(shorter)).select("fast"));
   expect(again.config).toEqual(fast);
+  expect(again.profiles.map((profile) => profile.orchestrator)).toEqual([planner, backup]);
   const renamed = edit(again.rename("Economy"));
   expect(decodePatch(renamed.patch)).toEqual({
     agentOrchestration: shorter,
     agentOrchestrationProfiles: { fast: { name: "Economy", config: fast } },
   });
   expect(edit(renamed.remove()).patch).toEqual({ agentOrchestration: shorter });
+});
+
+it("keeps fallback models out of the mobile quick picker and preserves them on replacement", () => {
+  const catalog = [planner, executor, backup].map((selection) => ({
+    key: selection.model,
+    label: selection.model,
+    providerLabel: selection.instanceId,
+    capabilities: null,
+    selection,
+  }));
+  const quick = agentChainRows(
+    defaults,
+    "executor",
+    catalog,
+    { up: "Up", down: "Down", remove: "Remove" },
+    true,
+  );
+  expect(quick.canAdd).toBe(false);
+  expect(quick.rows).toMatchObject([{ label: "executor", actions: [] }]);
+  expect(quick.choices.map((choice) => choice.id)).toEqual(["planner"]);
+  expect(quick.pick(0, "planner")).toEqual({ ...defaults, executor: [planner, backup] });
 });
 
 it("retains a chat's exact chains across a profile rename, replacement or deletion", () => {

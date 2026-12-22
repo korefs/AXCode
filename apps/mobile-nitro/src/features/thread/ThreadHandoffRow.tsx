@@ -6,6 +6,7 @@ import {
   type HandoffEndpoints,
 } from "@t3tools/client-runtime/handoff";
 import { resolveModelShortName } from "@t3tools/client-runtime/provider-clients";
+import { DIAGRAM_FLOW_HORIZONTAL_PATH } from "@t3tools/client-runtime/work-log/entry-icon";
 import {
   normalizeProviderAccentColor,
   resolveProviderInstanceDisplayName,
@@ -22,7 +23,7 @@ import {
 import { Atom } from "effect/reactivity";
 import { msg } from "gt-i18n";
 import { type ReactNode, useMemo } from "react";
-import { Text, View } from "nitro-ui-renderer";
+import { Image, Text, View } from "nitro-ui-renderer";
 
 import { useMessages } from "../../i18n/messages.ts";
 import { environmentPresentations } from "../../state/environments.ts";
@@ -30,6 +31,7 @@ import { serverEnvironment } from "../../state/server.ts";
 import { environmentThreadDetails } from "../../state/threads.ts";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
+import { svgImageLoaderFor } from "../../ui/RemoteImage.tsx";
 import { Shimmer } from "../../ui/Shimmer.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { alert } from "../../ui/uikit.ts";
@@ -242,6 +244,12 @@ function useHandoffProviders(environmentId: EnvironmentId): ReadonlyArray<Handof
   });
 }
 
+const diagramFlowHorizontal =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${DIAGRAM_FLOW_HORIZONTAL_PATH}"/></svg>`,
+  );
+
 export function ThreadAgentStageNotice(props: {
   readonly environmentId: EnvironmentId;
   readonly label: string;
@@ -258,7 +266,11 @@ export function ThreadAgentStageNotice(props: {
         {props.label}
       </Text>
       <View layout={{ flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "100%" }}>
-        <Icon name="arrow.right" size={12} color={theme.iconSubtle} />
+        <Image
+          image={svgImageLoaderFor(diagramFlowHorizontal, 42)}
+          layout={{ width: 14, height: 14 }}
+          style={{ tintColor: theme.iconSubtle }}
+        />
         <View layout={{ flexShrink: 1, minWidth: 0 }}>
           <HandoffEndpoint
             instanceId={props.instanceId}

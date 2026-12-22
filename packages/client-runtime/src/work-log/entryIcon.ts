@@ -7,6 +7,15 @@ import {
   type WorkLogPresentationEntry,
 } from "./presentation.ts";
 
+// Lucide's DiagramFlowHorizontal on its 24px grid, missing from lucide-react 0.564.
+export const DIAGRAM_FLOW_HORIZONTAL_PATH = [
+  "M8 12h.5A3.5 3.5 0 0 1 12 15.5 3.5 3.5 0 0 0 15.5 19h.5",
+  "M8.5 12A3.5 3.5 0 0 0 12 8.5 3.5 3.5 0 0 1 15.5 5h.5",
+  "M3 9h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Z",
+  "M17 2h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Z",
+  "M17 16h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Z",
+].join(" ");
+
 /** The glyph a work-log row shows when no tool icon replaces it. */
 export type WorkEntryIconName =
   | "bot"

@@ -34,17 +34,23 @@ it.effect.each([
   "denied",
   "startup",
   "direct",
-  "direct-work",
+  "quick-lookup",
+  "audit",
+  "audit-steer",
+  "audit-respond",
+  "audit-fallback",
   "plan-only",
   "supervise",
-  "limit",
+  "many-reviews",
+  "legacy-progress",
+  "follow-up",
   "repair",
   "blocked",
   "steer",
   "steer-review",
   "restart",
   "native",
-  "milestone",
+  "long-execution",
   "review-fallback",
 ] as const)("a single orchestrated run can %s across provider instances", (scenario) =>
   Effect.gen(function* () {
@@ -52,8 +58,9 @@ it.effect.each([
     const cwd = yield* checkpointWorkspace("agent-orchestration");
     const turns: Array<ScriptedStartedTurn> = [];
     const steers = yield* Queue.unbounded<string>();
-    const liveSteering =
-      scenario === "steer" || scenario === "milestone" || scenario === "steer-review";
+    const liveSteering = ["steer", "long-execution", "steer-review", "audit-steer"].includes(
+      scenario,
+    );
     const planner = { instanceId: ProviderInstanceId.make("claudeAgent"), model: "plan" };
     const executor = { instanceId: ProviderInstanceId.make("proxy"), model: "build" };
     const backup = { ...planner, model: "backup", options: [{ id: "effort", value: "high" }] };
@@ -137,7 +144,9 @@ it.effect.each([
         type: "message.dispatch",
         commandId: CommandId.make("ask"),
         messageId: MessageId.make("message:ask"),
-        text: "Implement the change",
+        text: scenario.startsWith("audit")
+          ? "Audit this project for bugs, duplication and test coverage. Do not change files."
+          : "Implement the change",
         attachments: [],
         dispatchMode: { type: "start_immediately" },
       });
@@ -214,12 +223,27 @@ it.effect.each([
             scenario === "steer-review" ? "Keep the public API unchanged." : "BLOCKED",
           );
         }
-        if (
-          ((scenario === "blocked" || scenario === "milestone") && model === "build") ||
-          scenario === "direct-work"
-        ) {
-          const count = scenario === "blocked" ? 2 : scenario === "milestone" ? 20 : 1;
+        const plannerCalls: Partial<Record<typeof scenario, number>> = {
+          "quick-lookup": 1,
+          audit: 77,
+          "audit-steer": 3,
+          "audit-respond": 3,
+          "audit-fallback": 1,
+          "plan-only": 4,
+        };
+        const count =
+          turns.length === 1
+            ? (plannerCalls[scenario] ?? 0)
+            : model === "build" && scenario === "blocked"
+              ? 2
+              : model === "build" && scenario === "long-execution"
+                ? 55
+                : 0;
+        if (count > 0) {
           for (let ordinal = 1; ordinal <= count; ordinal++) {
+            const failed =
+              scenario === "blocked" ||
+              (["audit", "long-execution"].includes(scenario) && ordinal <= 2);
             yield* Queue.offer(events, {
               type: "turn_item.updated",
               driver,
@@ -233,20 +257,40 @@ it.effect.each([
                 nativeItemRef: null,
                 parentItemId: null,
                 ordinal,
-                status: scenario === "blocked" ? "failed" : "completed",
+                status: failed ? "failed" : "completed",
                 title: null,
                 startedAt: now,
                 completedAt: now,
                 updatedAt: now,
                 type: "command_execution",
                 input: "pnpm test parser",
-                exitCode: scenario === "blocked" ? 1 : 0,
+                exitCode: failed ? 1 : 0,
               },
             });
           }
-          if (scenario === "milestone") assert.include(yield* Queue.take(steers), "PROGRESS");
+          if (scenario === "audit-steer") assert.include(yield* Queue.take(steers), "EXECUTE");
         }
         if (status === "completed" && (scenario !== "empty" || turns.length === 1)) {
+          if (scenario === "follow-up" && turns.length === 1) {
+            yield* Queue.offer(events, {
+              type: "message.updated",
+              driver,
+              message: {
+                id: MessageId.make(`message:${turn.attemptId}`),
+                threadId,
+                runId: turn.runId,
+                nodeId: turn.rootNodeId,
+                role: "assistant",
+                createdBy: "agent",
+                creationSource: "provider",
+                text: body,
+                attachments: [],
+                streaming: false,
+                createdAt: now,
+                updatedAt: now,
+              },
+            });
+          }
           yield* Queue.offer(events, {
             type: "turn_item.updated",
             driver,
@@ -310,38 +354,154 @@ it.effect.each([
           Stream.runDrain,
         );
       });
+      if (scenario === "follow-up") {
+        const report =
+          "A01: Parser loses tabs.\n" + "unrelated notes\n".repeat(1700) + "A02: Wrong path.";
+        yield* settle("plan", "completed", "RESPOND", report);
+        yield* worker.drain();
+        yield* orchestrator.dispatch({
+          ...source,
+          type: "message.dispatch",
+          commandId: CommandId.make("implement"),
+          messageId: MessageId.make("message:implement"),
+          text: "Implement A01.",
+          attachments: [],
+          dispatchMode: { type: "start_immediately" },
+        });
+        const plan =
+          "A01: Preserve tabs in src/parser.ts parse(). Add a tab round-trip test.\n" +
+          "Details. ".repeat(3600) +
+          "Keep the API unchanged.";
+        yield* settle("plan", "completed", "EXECUTE", plan);
+        assert.include(turns[1]!.turn.message.text, report);
+        yield* settle("build", "failed");
+        yield* settle("backup", "completed", "BLOCKED", "Which tab width is required?");
+        for (const { turn } of turns.slice(2)) {
+          assert.include(turn.message.text, "Implement A01.");
+          assert.include(turn.message.text, plan);
+          assert.equal(turn.message.text.split("Keep the API unchanged.").length, 2);
+          assert.notInclude(turn.message.text, "unrelated notes");
+        }
+        const revisedPlan =
+          "A01: Preserve each literal tab in parse(). Test a round trip without expanding tabs.";
+        yield* settle("plan", "completed", "EXECUTE", revisedPlan);
+        assert.include(turns[4]!.turn.message.text, "Which tab width is required?");
+        assert.include(turns[4]!.turn.message.text, report);
+        yield* settle("backup", "completed", "DONE", "Test passed.");
+        assert.equal(turns[5]!.turn.providerThread.id, turns[3]!.turn.providerThread.id);
+        assert.include(turns[5]!.turn.message.text, revisedPlan);
+        assert.notInclude(turns[5]!.turn.message.text, "unrelated notes");
+        assert.notInclude(turns[5]!.turn.message.text, "Details. ");
+        yield* settle("plan", "completed", "COMPLETE", "Verified.");
+        yield* worker.drain();
+        assert.equal(
+          (yield* orchestrator.getThreadProjection(threadId)).runs.at(-1)?.status,
+          "completed",
+        );
+        return;
+      }
       if (
         [
           "direct",
-          "direct-work",
+          "quick-lookup",
+          "audit",
+          "audit-steer",
+          "audit-respond",
+          "audit-fallback",
           "plan-only",
           "supervise",
-          "limit",
+          "many-reviews",
+          "legacy-progress",
           "repair",
           "blocked",
           "steer",
           "steer-review",
           "restart",
           "native",
-          "milestone",
+          "long-execution",
           "review-fallback",
         ].includes(scenario)
       ) {
         if (scenario === "direct") {
           yield* settle("plan", "completed", "RESPOND", "Here is your answer.");
-        } else if (scenario === "direct-work") {
-          yield* settle("plan", "completed", "COMPLETE", "The parser tests passed.");
-          assert.notInclude(turns[0]!.turn.message.text, "Read and inspect only");
+        } else if (scenario === "quick-lookup") {
+          yield* settle("plan", "completed", "RESPOND", "The parser is in src/parser.ts.");
+        } else if (scenario.startsWith("audit")) {
+          const handoff = scenario === "audit-steer";
+          const decision = handoff
+            ? "EXECUTE"
+            : scenario === "audit-respond"
+              ? "RESPOND"
+              : "COMPLETE";
+          yield* settle(
+            "plan",
+            "completed",
+            decision,
+            handoff ? "Trace parser usage." : "Parser has no coverage.",
+          );
+          assert.equal(
+            (yield* orchestrator.getThreadProjection(threadId)).runs[0]?.agentStage?.role,
+            "executor",
+          );
+          if (scenario === "audit-fallback") {
+            yield* settle("build", "failed");
+            yield* settle("backup", "completed", "DONE", "Checked test directory.");
+            assert.include(turns[2]!.turn.message.text, "Verify only");
+            yield* settle("plan", "completed", "CONTINUE", "Confirm coverage.");
+            yield* settle("backup", "completed", "DONE", "Coverage confirmed.");
+            assert.include(turns[4]!.turn.message.text, "Verify only");
+            yield* settle("plan", "completed", "COMPLETE", "Confirmed.");
+            yield* worker.drain();
+            assert.equal(
+              (yield* orchestrator.getThreadProjection(threadId)).runs[0]?.status,
+              "completed",
+            );
+            return;
+          }
+          yield* settle("build", "completed", "DONE", "Parser has tests in test/parser.ts.");
+          assert.include(turns[1]!.turn.message.text, "Do not change files.");
+          if (handoff) {
+            assert.include(turns[1]!.turn.message.text, "Trace parser usage.");
+          } else {
+            assert.include(turns[1]!.turn.message.text, "Verify only");
+            assert.include(turns[1]!.turn.message.text, "Parser has no coverage.");
+          }
+          yield* settle("plan", "completed", "COMPLETE", "Parser coverage confirmed.");
+          assert.include(turns[2]!.turn.message.text, "Parser has tests in test/parser.ts.");
+          assert.deepEqual(
+            turns.map(({ turn }) => turn.modelSelection.model),
+            ["plan", "build", "plan"],
+          );
         } else if (scenario === "plan-only") {
           yield* settle("plan", "completed");
         } else {
           yield* settle("plan", "completed");
-          yield* settle("build", "completed", "PROGRESS", "Parser updated.");
-          if (scenario === "limit") {
-            for (let round = 1; round <= 5; round++) {
-              yield* settle("plan", "completed", "CONTINUE", "Review the remaining files.");
-              if (round < 5) yield* settle("build", "completed", "PROGRESS");
+          yield* settle(
+            "build",
+            "completed",
+            scenario === "blocked"
+              ? "BLOCKED"
+              : scenario === "legacy-progress"
+                ? "PROGRESS"
+                : "DONE",
+            "Parser updated.",
+          );
+          if (scenario === "many-reviews") {
+            for (let round = 1; round <= 6; round++) {
+              yield* settle("plan", "completed", "CONTINUE", `Check case ${round}.`);
+              assert.equal(
+                (yield* orchestrator.getThreadProjection(threadId)).runs[0]?.agentStage?.role,
+                "executor",
+              );
+              yield* settle("build", "completed", "DONE", `Case ${round} passed.`);
+              assert.equal(turns.at(-1)!.turn.providerThread.id, turns[1]!.turn.providerThread.id);
+              assert.include(turns.at(-1)!.turn.message.text, `Check case ${round}.`);
             }
+            yield* settle("plan", "completed", "COMPLETE", "All cases verified.");
+          } else if (scenario === "legacy-progress") {
+            yield* settle("build", "completed", "DONE", "Tests passed.");
+            assert.equal(turns[2]!.turn.providerThread.id, turns[1]!.turn.providerThread.id);
+            yield* settle("plan", "completed", "COMPLETE", "Verified.");
           } else if (scenario === "steer-review") {
             yield* settle("plan", "completed", "COMPLETE", "Stale result");
             yield* settle("plan", "completed", "RESPOND", "What interface should be preserved?");
@@ -365,6 +525,7 @@ it.effect.each([
               assert.include(turns[3]!.turn.message.text, "Check the missing branch.");
               assert.include(turns[4]!.turn.message.text, "Missing fixture.");
               assert.include(turns[5]!.turn.message.text, "Use a generated fixture.");
+              assert.notInclude(turns[5]!.turn.message.text, "Check the missing branch.");
               assert.include(turns[8]!.turn.message.text, "Add whitespace coverage.");
               assert.equal(turns[8]!.turn.providerThread.id, turns[1]!.turn.providerThread.id);
             }
@@ -385,22 +546,22 @@ it.effect.each([
         yield* worker.drain();
         const final = yield* orchestrator.getThreadProjection(threadId);
         assert.lengthOf(final.runs, 1);
-        assert.equal(final.runs[0]?.status, scenario === "limit" ? "failed" : "completed");
+        assert.equal(final.runs[0]?.status, "completed");
         assert.isFalse(
           final.turnItems.some(
             (item) => item.type === "assistant_message" && item.text.includes("AXCODE:"),
           ),
         );
-        if (scenario === "direct" || scenario === "direct-work" || scenario === "plan-only")
+        if (scenario === "direct" || scenario === "quick-lookup" || scenario === "plan-only")
           assert.lengthOf(turns, 1);
-        if (scenario === "limit") {
-          assert.lengthOf(turns, 11);
-          assert.isTrue(
-            final.turnItems.some(
-              (item) =>
-                item.type === "error" && item.failure.message.includes("5 execution rounds"),
-            ),
+        if (scenario === "long-execution") {
+          assert.equal(yield* Queue.size(steers), 0);
+          assert.lengthOf(turns, 3);
+          assert.lengthOf(
+            final.turnItems.filter((item) => item.type === "command_execution"),
+            55,
           );
+          assert.notInclude(turns[1]!.turn.message.text, "PROGRESS");
         }
         if (scenario === "supervise")
           assert.equal(final.thread.activeProviderThreadId, turns[1]!.turn.providerThread.id);
@@ -416,11 +577,15 @@ it.effect.each([
       );
       const stopped = scenario === "interrupt" || scenario === "denied";
       if (!stopped) {
-        yield* settle("backup", scenario === "exhaust" ? "failed" : "completed");
+        yield* settle(
+          "backup",
+          scenario === "exhaust" ? "failed" : "completed",
+          scenario === "startup" ? "DONE" : "EXECUTE",
+        );
       }
       if (scenario === "complete") {
         yield* settle("build", "failed");
-        yield* settle("backup", "completed");
+        yield* settle("backup", "completed", "DONE");
         assert.deepEqual(
           turns.map(({ turn }) => turn.modelSelection.instanceId),
           [planner.instanceId, planner.instanceId, executor.instanceId, planner.instanceId],
@@ -497,7 +662,7 @@ it.effect.each([
           dispatchMode: { type: "start_immediately" },
         });
         yield* settle("plan", "completed");
-        yield* settle("build", "completed");
+        yield* settle("build", "completed", "DONE");
         yield* settle("plan", "completed", "COMPLETE");
         assert.include(turns[5]!.turn.message.text, "Implement the change");
         assert.deepEqual(

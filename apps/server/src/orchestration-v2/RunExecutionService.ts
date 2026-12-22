@@ -67,8 +67,8 @@ import type { ProviderAdapterRegistryV2 } from "./ProviderAdapterRegistry.ts";
 import {
   agentDecision,
   agentOutput,
-  executorCheckpoint,
   makeAgentAttempts,
+  plannerCheckpoint,
 } from "./AgentOrchestration.ts";
 import {
   knownProviderFailureMessage,
@@ -866,7 +866,7 @@ export const layer: Layer.Layer<
       readonly lostToolCalls?: ReadonlyArray<OrchestrationV2TurnItem>;
       readonly restoredHandoffs?: ReadonlyArray<OrchestrationV2ContextHandoff>;
       readonly terminal: ProviderTerminalEvent;
-      readonly executorBlocked?: boolean;
+      readonly handoffRequested?: boolean;
       readonly completedAt?: DateTime.Utc;
       readonly failureItemPersisted: boolean;
       readonly refreshAfterTurn: Effect.Effect<void>;
@@ -993,7 +993,7 @@ export const layer: Layer.Layer<
               ],
             })).turnItems,
             input.attempt,
-            input.executorBlocked,
+            input.handoffRequested,
           )
         : undefined;
       const failed =
@@ -1175,13 +1175,11 @@ export const layer: Layer.Layer<
                     itemOrdinal: input.run.ordinal * 100 + 99,
                     failure: makeProviderFailure({
                       message:
-                        "error" in decision
-                          ? decision.error
-                          : outcome === "failed" || outcome === "repair"
-                            ? "No orchestrator returned a valid decision. The task was not confirmed complete."
-                            : outcome === "continue" || outcome === "execute"
-                              ? "No configured executor is available for this project."
-                              : "No orchestrator is available to review the work.",
+                        outcome === "failed" || outcome === "repair"
+                          ? "No agent returned a valid decision. The task was not confirmed complete."
+                          : outcome === "continue" || outcome === "execute" || outcome === "verify"
+                            ? "No configured executor is available for this project."
+                            : "No orchestrator is available to review the work.",
                     }),
                     occurredAt: completedAt,
                   }),
@@ -1540,9 +1538,11 @@ export const layer: Layer.Layer<
           }),
         );
         const rootTerminalSeen = yield* Ref.make(false);
-        const checkpoint =
-          input.run.agentStage?.role === "executor" ? executorCheckpoint() : undefined;
-        let executorBlocked = false;
+        const checkPlanner =
+          input.run.agentStage && input.attempt.startedModes?.interactionMode !== "plan"
+            ? plannerCheckpoint(input.run.agentStage)
+            : undefined;
+        let handoffRequested = false;
         const rootRunFinalized = yield* Ref.make(false);
         const providerThreadOwnerLost = yield* Ref.make(false);
         const pendingBackgroundProviderTurns = new Set<ProviderTurnId>();
@@ -1590,7 +1590,7 @@ export const layer: Layer.Layer<
                   : undefined;
               return yield* writeFinalRunEvents({
                 run: input.run,
-                executorBlocked,
+                handoffRequested,
                 rootNode: input.rootNode,
                 checkpointScope: input.checkpointScope,
                 providerThread,
@@ -2424,15 +2424,15 @@ export const layer: Layer.Layer<
             );
             const item = event.turnItem;
             if (
-              checkpoint &&
+              checkPlanner &&
               item.runId === input.run.id &&
               item.providerThreadId === input.providerThread.id &&
               item.providerTurnId !== null &&
               !(yield* Ref.get(rootTerminalSeen))
             ) {
-              const signal = checkpoint(item);
-              if (signal) {
-                executorBlocked = signal.blocked;
+              const instruction = checkPlanner(item);
+              if (instruction) {
+                handoffRequested = true;
                 const capabilities = input.session.providerSession.capabilities.turns;
                 if (
                   capabilities.supportsActiveSteering &&
@@ -2456,7 +2456,7 @@ export const layer: Layer.Layer<
                       providerTurnId,
                       message: {
                         messageId,
-                        text: signal.text,
+                        text: instruction,
                         attachments: [],
                         createdBy: "system",
                         creationSource: "server",
@@ -2464,7 +2464,7 @@ export const layer: Layer.Layer<
                     });
                   }).pipe(
                     Effect.catch(() =>
-                      Effect.logDebug("Agent checkpoint deferred until the executor returns"),
+                      Effect.logDebug("Agent checkpoint deferred until the current stage returns"),
                     ),
                     Effect.forkIn(scope),
                   );

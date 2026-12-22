@@ -9,6 +9,7 @@ import type {
 } from "@t3tools/contracts";
 import {
   DEFAULT_VARIANT_CHOICE_ID,
+  chatModelSelection,
   getModelSelectionStringOptionValue,
   getProviderOptionCurrentValue,
 } from "@t3tools/shared/model";
@@ -128,9 +129,11 @@ export interface ModelSwitchChange {
  * effort. The composer omits an untouched effort, so an unset effort reads as the model's default.
  */
 export function resolveModelSwitchChange(
-  { from, to }: OrchestrationV2ModelSwitch,
+  modelSwitch: OrchestrationV2ModelSwitch,
   providers: ReadonlyArray<ServerProvider>,
 ): ModelSwitchChange | null {
+  const from = chatModelSelection(modelSwitch.from);
+  const to = chatModelSelection(modelSwitch.to);
   const modelsOf = (selection: ModelSelection) =>
     providers.find((provider) => provider.instanceId === selection.instanceId)?.models;
   const fromEffort = resolveEffort(from, modelsOf(from));
@@ -157,7 +160,8 @@ export function resolveModelSwitchLabel(
 ): string | null {
   const change = resolveModelSwitchChange(modelSwitch, providers);
   if (change === null) return null;
-  const nameOf = (selection: ModelSelection) => {
+  const nameOf = (endpoint: ModelSelection) => {
+    const selection = chatModelSelection(endpoint);
     const provider = providers.find((candidate) => candidate.instanceId === selection.instanceId);
     const model = provider?.models.find((candidate) => candidate.slug === selection.model);
     return model ? displayModelName(model, provider) : selection.model;

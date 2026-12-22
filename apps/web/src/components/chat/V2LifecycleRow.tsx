@@ -7,6 +7,7 @@ import { projectedSubagentsToRuntime } from "@t3tools/client-runtime/state/subag
 import { use, type ReactNode } from "react";
 import { useThreadShell, useProject } from "../../state/entities";
 import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
+import { DIAGRAM_FLOW_HORIZONTAL_PATH } from "@t3tools/client-runtime/work-log/entry-icon";
 import { SideThreadsOpenContext, useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
 import { useLinkedThreadOpener } from "../../state/linkedThreadView";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
@@ -59,6 +60,7 @@ import {
   CircleStopIcon,
   ArrowRightLeftIcon,
   ArrowRightIcon,
+  createLucideIcon,
   EraserIcon,
   GitForkIcon,
   MessageSquareIcon,
@@ -825,6 +827,10 @@ function useTimelineProviderEntries(
   return settings ? applyProviderInstanceSettings(derived, settings, null) : derived;
 }
 
+const DiagramFlowHorizontalIcon = createLucideIcon("diagram-flow-horizontal", [
+  ["path", { d: DIAGRAM_FLOW_HORIZONTAL_PATH, key: "flow" }],
+]);
+
 export function AgentStageLabel(props: {
   readonly environmentId: EnvironmentId;
   readonly label: string;
@@ -837,7 +843,7 @@ export function AgentStageLabel(props: {
     <span className="flex min-w-0 flex-wrap items-center gap-1.5">
       <span>{props.label}</span>
       <span className="inline-flex min-w-0 items-center gap-1.5">
-        <ArrowRightIcon aria-hidden="true" className="size-3 shrink-0" />
+        <DiagramFlowHorizontalIcon aria-hidden="true" className="size-3.5 shrink-0" />
         <TimelineModel entries={entries} instanceId={props.instanceId} model={props.model} />
       </span>
     </span>

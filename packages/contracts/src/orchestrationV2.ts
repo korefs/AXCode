@@ -969,6 +969,7 @@ export const OrchestrationV2Run = Schema.Struct({
       orchestratorStep: Schema.optionalKey(Schema.Literals(["review", "replan"])),
       peerIndex: Schema.optionalKey(NonNegativeInt),
       repairing: Schema.optionalKey(Schema.Literal(true)),
+      verifyOnly: Schema.optionalKey(Schema.Literal(true)),
     }),
   ),
   providerThreadId: Schema.NullOr(ProviderThreadId),
