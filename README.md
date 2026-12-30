@@ -1,52 +1,151 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<p align="center">
+  <img src="assets/icon.svg" width="96" height="96" alt="">
+</p>
 
-# AXCode
+<h1 align="center">AXCode</h1>
 
-**AXCode** é a abreviação de **Axurion Code**, uma interface para trabalhar com agentes de programação. O servidor roda na sua máquina e conecta os provedores que você já configurou aos clientes web, desktop e mobile.
+<p align="center">
+  <strong>Give your project a bot that remembers how you work.</strong>
+</p>
 
-Este projeto é um fork independente e não oficial do T3 Code. A T3 Tools, Inc. não mantém nem endossa o AXCode.
+<p align="center">
+  AXCode brings your coding agents, terminal, and Git changes into one workspace.<br>
+  Run Codex, Claude Code, OpenCode, and more on your machine with your own accounts.<br>
+  Pick up the same conversation on desktop, web, or mobile.
+</p>
 
-## Rodar a partir do código-fonte
+<p align="center">
+  <strong><a href="#run-from-source">Run from source</a></strong> ·
+  <a href="#features">Features</a> ·
+  <a href="#create-a-bot">Create a bot</a> ·
+  <a href="#what-a-bot-remembers">Memory</a> ·
+  <a href="#pair-two-models">Orchestration</a> ·
+  <a href="#connect-another-device">Remote access</a>
+</p>
 
-Instale o [Vite+](https://viteplus.dev/guide/) e abra um terminal na raiz do repositório. O projeto especifica as versões de Node.js e pnpm no [package.json](./package.json).
+<img src="assets/landscapes/starlight.gif" width="100%" alt="Starry night, an animated AXCode background with a crescent moon over a mountain lake.">
+
+## Features
+
+- **[Project bots](docs/user/project-bots.md)** stay above your chats in the sidebar. Give each one a name, an animated avatar, instructions, a model, and its own permissions.
+- **[Selective memory](#what-a-bot-remembers)** lets a bot keep decisions and corrections across sessions. You can read and edit every saved note.
+- **[Bot routines](#schedule-a-routine)** run on a schedule and post results in the bot’s conversation. Open the [activity log](docs/user/project-bots.md#conversations-and-activity) to inspect commands, tools, and subagents.
+- **[Connected apps](#connect-your-apps)** let bots look up a Slack discussion, find a document in Drive, or check which pull requests still need review.
+- **[Orchestration profiles](#pair-two-models)** pair a model that plans and reviews with one that does the work. Each role can use a different provider and its own fallback models.
+- **Parallel development** lets you run agents in separate Git worktrees. Review their diffs, run tests in the terminal, and open pull requests from the same workspace.
+- **[Animated backgrounds](docs/user/project-bots.md#chat-backgrounds)** include the pixel landscapes on this page. In **Settings → Appearance**, pick a scene, turn off motion, or use your own image. You can set different widths for chats and bots.
+
+## Create a bot
+
+**Nova** writes release notes for Orbit, a fictional podcast player. Tell Nova once who the notes are for.
+The next time you start a session, just give it the release tag.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/user/images/axcode-bot-chat-dark.png">
+  <img src="docs/user/images/axcode-bot-chat-light.png" width="100%" alt="Nova remembers that release notes are for listeners and drafts three changes for Orbit 1.5 below the fresh start divider.">
+</picture>
+
+_The AXCode interface with a scripted conversation. [See Nova’s saved note](docs/user/images/axcode-bot-memory.png)._
+
+1. Open a project. Choose **+** next to **Bots** or search for **Create bot** in the command palette. On mobile, go to **Settings → Scheduled tasks → Create bot**.
+2. Choose a model and permissions. New bots default to **Full access** where supported, so they can run commands and edit files without asking, even on a schedule. Choose **Supervised** if you want approval prompts.
+3. Add optional instructions and create the bot. In the chat, try “Remember that our release notes are for listeners. Skip internal changes.”
+4. Open the bot’s profile and check **What I remember**. On desktop and web, click the bot’s name and choose **Memory**.
+5. Choose **Start fresh**, then ask for a draft based on the commits since your last release.
+
+You can switch models without losing the bot’s history, notes, or routines. Add up to three fallback models in its profile. If you hit a usage limit, AXCode tries them in order. The next request starts with your primary model again.
+
+## What a bot remembers
+
+Each bot keeps its own notes. In the same project, Nova can remember who reads the release notes while Scout remembers which tests need a real device. Regular chats share short excerpts from recent agent replies within the project.
+
+**During a chat**, bots with the memory tool can save preferences and project decisions as you talk. Ask the bot to correct an outdated fact or edit the note yourself.
+
+**Start fresh** keeps earlier messages visible above a divider. The next session gets the bot’s instructions and saved notes without the old conversation.
+
+**Daily review** runs at **22:00 in the server’s time zone** by default. The bot compares recent messages with its notes, updates decisions, and summarizes unfinished work. The review appears in chat and uses provider quota. Change the time or pause it in **Scheduled tasks**.
+
+<details>
+<summary>Choose a memory backend or turn memory off</summary>
+
+Open **Settings → Threads → Agent memory** for the server or a specific project. On mobile, use the server settings.
+
+AXCode supports **Etch** (default), **Engram**, and **Basic Memory**. [Install the matching tool](docs/user/project-bots.md#local-memory) on the machine running AXCode. Each backend keeps separate notes. If the tool is unavailable, AXCode uses the latest local summary for that backend.
+
+Choose **Off** to stop reading and writing memory. Existing notes stay on disk. To stop the daily model call too, pause or delete the review in **Scheduled tasks**.
+
+</details>
+
+## Schedule a routine
+
+In **Scheduled tasks**, choose the bot’s existing conversation and set a schedule. Here’s a Friday routine for Nova.
+
+> Compare the current branch with the latest release tag. Draft the release notes and flag anything that still needs testing. Leave the draft here for me to review.
+
+Choose **Run now** to try it. Keep the AXCode server running for scheduled work. On desktop and web, use the calendar in the bot’s chat to pause or resume a routine.
+
+## Connect your apps
+
+Open **Settings → Tools → Connected apps**, add a [Composio project key](docs/user/project-bots.md#connected-apps), and choose **Connect** for the app you want.
+Bots can search Gmail, Google Calendar, Google Drive, Notion, and Slack. On GitHub they can find issues and pull requests.
+
+These tools are read-only. **Each connected account is shared by default across all bots and projects on that server**, including scheduled routines. Turn off access for individual bots in their **Apps** tab. Disconnecting an account removes it for everyone on the server.
+
+## Pair two models
+
+Create a profile in **Settings → Threads → Agent orchestration** or **Settings → Providers** on mobile. Pick the profile from the chat’s model picker.
+
+- The **Orchestrator** answers quick questions, plans larger tasks, and reviews the results. It can ask for a specific fix or revise the plan.
+- The **Executor** investigates, makes changes, and runs checks until the work is complete or it needs help. **Executor · Verify** marks an independent check of preliminary findings.
+
+Each role gets a primary model and up to seven fallbacks. If a model fails, its replacement can finish the request. The next request starts with the primary models again.
+
+Changes to a model or reasoning effort in the picker apply only to that chat. Existing chats keep their choices when you edit a saved profile. Select the profile again to pick up edits, or choose **Turn off** to return to one model.
+
+**Plan** stops before execution. Every stage uses the chat’s [permissions](docs/user/permission-modes.md), including fallbacks. Stopping a run or denying permission never triggers a fallback.
+
+## Run from source
+
+Install [Git](https://git-scm.com/) and [Vite+](https://viteplus.dev/guide/). The repository pins Node.js and pnpm in [package.json](package.json).
 
 ```sh
+git clone https://github.com/korefs/AXCode.git
+cd AXCode
 vp i
-vp run dev --home-dir .t3 --no-seed
+vp run dev --home-dir "$HOME/.axcode-dev" --no-seed
 ```
 
-Abra no navegador a URL de pareamento exibida no terminal. A opção `--home-dir .t3` mantém os dados de desenvolvimento nesta cópia do projeto e `--no-seed` inicia sem importar o histórico de outra instalação.
+Open the full pairing URL printed in the terminal. Keep it private. These flags store development data in `~/.axcode-dev` and skip importing history from another installation.
 
-Para testar sem consumir créditos, selecione **Replay (dev)** no chat. Para trabalhar com um provedor real, instale e autentique a CLI correspondente. Consulte a [configuração de provedores](./docs/user/install.md#providers).
+- **Desktop** — Run `vp run dev:desktop --home-dir "$HOME/.axcode-dev" --no-seed` in place of the last command.
+- **iOS and Android** — Follow the [mobile build guide](apps/mobile/README.md#development) or the [Nitro client guide](apps/mobile-nitro/README.md).
+- **Providers** — Open **Settings → Providers** and [set up an agent](docs/user/install.md#providers) on the machine running AXCode. To explore the interface without spending credits, choose **Replay (dev)** for recorded replies.
 
-Para iniciar o cliente desktop em desenvolvimento, use `vp run dev:desktop --home-dir .t3 --no-seed` no lugar de `vp run dev`.
+## Connect another device
 
-## Orquestração de agentes
+**Tailscale** works without a beta invitation. Join the same private network on both devices.
 
-1. Na web e no desktop, abra **Configurações → Threads → Orquestração de agentes**. Nos clientes móveis, abra **Configurações → Provedores**.
-2. Sua configuração anterior fica no perfil **Padrão**. Escolha **Novo perfil** para começar em branco ou **Duplicar perfil** no menu de opções para partir de uma cópia. Nesse menu você também pode renomear e excluir os perfis que criou.
-3. Em cada perfil, escolha quem planeja e quem executa. Cada papel aceita um modelo principal e até sete alternativas, na ordem em que devem assumir. Os modelos podem vir de provedores diferentes, inclusive de um proxy. Você pode alternar entre perfis antes de salvar todas as alterações.
-4. No chat, abra o seletor de modelos e clique no ícone de orquestração abaixo dos favoritos. Cada perfil mostra o ícone do provedor do orquestrador. Na web e no desktop, escolher um perfil completo já ativa a orquestração. Nos aplicativos móveis, confirme a escolha.
-5. Ajuste o modelo e o esforço de cada agente no próprio seletor. Para editar os modelos de reserva, abra a engrenagem ao lado das permissões. Para voltar a um único modelo, escolha **Desativar**.
+1. On the host, open **Settings → Sharing & access** and enable **Tailscale HTTPS**. Enable **Network access** if prompted.
+2. Under **Authorized clients**, create a link and select the Tailscale HTTPS address.
+3. On the other device, choose **Add environment → Connect with Tailscale**. Scan the QR code or paste the link.
 
-Os ajustes feitos no chat valem apenas para aquela conversa. Se você editar ou excluir um perfil nas configurações, as conversas anteriores mantêm seus modelos. Para usar uma versão atualizada, selecione o perfil novamente no chat.
+Keep the host running. Revoke individual devices under **Authorized clients**.
 
-Na Orquestração V2, o orquestrador responde a perguntas rápidas e prepara um plano para tarefas como auditorias, investigações em vários arquivos, implementações e testes. Se você pedir para implementar uma auditoria anterior, cabe ao orquestrador detalhar cada problema relevante no plano, com evidências, arquivos conhecidos, resultado esperado, restrições e formas de validar a correção.
+**Axurion Connect** is in [private beta](docs/operations/02_connect-setup.md) and disabled in a fresh clone. On a configured build, sign in with your invited email under **Sharing & access**, link the host, and use the same account on your other devices. Enable device approval on the host to review each new connection.
 
-O executor trabalha até concluir a tarefa e as verificações ou precisar de ajuda. Se faltar uma informação essencial, ele deve pedir o detalhe ao orquestrador. Ao receber o resultado, o orquestrador confere as evidências, pode pedir ajustes específicos ou revisar o plano e entrega a resposta final.
+## Where your data goes
 
-Na conversa, procure a etapa **Executor** para saber quando o segundo modelo foi acionado. Se o orquestrador declarar o trabalho concluído já no planejamento ou fizer uma investigação extensa sem delegar, o AXCode pede uma conferência independente em **Executor · Verify**. Nessa etapa, a instrução é verificar as evidências sem alterar arquivos nem repetir ações externas. Para trabalhar com um único modelo, desative a orquestração.
+AXCode stores chats and memory on the machine running the server. Your chosen providers can receive prompts, saved notes, attachments, file contents, and command output. Each model call, including reviews and retries, can count toward your bill.
 
-Cada etapa começa com as permissões selecionadas no chat, inclusive quando um modelo reserva assume. A orientação para planejar e revisar em modo de leitura não reduz as permissões de **Full access**. Se você selecionar **Plan**, o orquestrador entrega o plano sem iniciar a execução. As [restrições do provedor e da organização](./docs/user/permission-modes.md) continuam valendo.
+Composio processes connected app requests. Results can reach the model and remain in chat history after you disconnect an account. Keep secrets out of saved notes.
 
-O AXCode não limita o número de rodadas nem interrompe o executor por contagem de ferramentas ou falhas de comando. Os limites do provedor continuam valendo. Use a opção de orientar a execução para mudar o rumo do trabalho ou **Parar** para interrompê-lo. Mensagens deixadas na fila aguardam o próximo turno.
+## Documentation
 
-Se um modelo ficar indisponível, o AXCode tenta o próximo da lista daquela função. O substituto continua nas rodadas seguintes do pedido. Um novo pedido volta a tentar os modelos principais. Interromper a execução ou negar uma permissão não aciona um modelo reserva para contornar a restrição.
+[Bot guide](docs/user/project-bots.md) · [Development](docs/operations/00_development.md) · [Architecture](docs/internals/01_architecture.md) · [Security](SECURITY.md) · [Releases](https://github.com/korefs/AXCode/releases)
 
-Os provedores acionados podem receber o pedido, anexos, contexto da conversa, relatórios, nomes de arquivos e informações sobre os comandos executados. Cada tentativa e revisão pode gerar cobrança. Se um executor falhar depois de alterar arquivos, as alterações ficam disponíveis para o próximo.
+## Credits and license
 
-## Licença e créditos
+Thanks to the [T3 Code](https://github.com/pingdotgg/t3code) team and contributors for the [original source code](https://github.com/pingdotgg/t3code/tree/9068108e5e24afcb71df4d414b3b7da4e01f82d8).
+AXCode is an independent product and an unofficial fork. T3 Tools, Inc. is unaffiliated with AXCode and does not maintain or endorse it.
 
-O código-fonte é distribuído sob a [licença MIT](./LICENSE). A licença do código não concede direitos sobre as marcas e os ícones do projeto original. Consulte a [política de marcas do upstream](./TRADEMARK.md).
-
-O AXCode deriva do [T3 Code](https://github.com/pingdotgg/t3code), desenvolvido pela T3 Tools, Inc. e pelos colaboradores do projeto. Agradecemos à equipe e à comunidade pela [base de código original](https://github.com/pingdotgg/t3code/tree/9068108e5e24afcb71df4d414b3b7da4e01f82d8).
+The source code is available under the [MIT license](LICENSE). T3 Tools, Inc. retains its [trademarks and branding](TRADEMARK.md).
