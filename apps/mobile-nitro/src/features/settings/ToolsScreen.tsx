@@ -1,3 +1,5 @@
+import { ConnectedApps } from "./ConnectedApps.tsx";
+import { appLabels } from "@t3tools/client-runtime/bot-apps";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import {
   type AtomCommandResult,
@@ -155,6 +157,9 @@ function EnvironmentTools(props: {
   return (
     <View layout={{ gap: SETTINGS_SECTION_GAP }}>
       {error === null ? null : <Note tone="danger">{error}</Note>}
+      {!props.projectScoped ? (
+        <ConnectedApps environmentId={environmentId} title={titled(m(appLabels.title))} />
+      ) : null}
       <McpServerSections
         environmentId={environmentId}
         title={titled(m(msg("MCP servers")))}
@@ -319,8 +324,8 @@ function McpServerRow(props: {
     const confirmed = await confirmAlert({
       title: m(msg`Remove ${{ server: server.name }}?`),
       message: http
-        ? m(msg("T3 Code signs out unless another configuration uses this sign-in."))
-        : m(msg("Agents stop getting it from T3 Code.")),
+        ? m(msg("AXCode signs out unless another configuration uses this sign-in."))
+        : m(msg("Agents stop getting it from AXCode.")),
       confirmTitle: m(msg("Remove")),
       destructive: true,
     });
@@ -449,7 +454,7 @@ function AgentMcpServerSection(props: {
     />,
   ];
   const footer = [
-    m(msg("Servers from your agents' own configs. Add one to T3 Code from web or desktop.")),
+    m(msg("Servers from your agents' own configs. Add one to AXCode from web or desktop.")),
     props.lockedReason,
   ]
     .filter((line) => line !== undefined)

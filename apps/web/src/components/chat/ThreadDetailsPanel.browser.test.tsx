@@ -270,12 +270,14 @@ function setup(input: {
       )
     : null;
   useRightPanelStore.setState({ threadPanelVisibilityByThreadKey: {} });
+  useRightPanelStore.getState().setThreadPanelOpen(threadRef, "inline", true);
   const anchor = document.createElement("div");
   document.body.append(anchor);
   return {
     anchor: { current: anchor },
     handle: PopoverCreateHandle(),
     [Symbol.dispose]: () => {
+      useRightPanelStore.getState().setThreadPanelOpen(threadRef, "inline", false);
       if (input.draftId) useComposerDraftStore.getState().clearDraftThread(input.draftId);
       anchor.remove();
     },

@@ -1,11 +1,13 @@
 import { CHAT_WIDTH_CHOICES } from "@t3tools/client-runtime/chat-width";
 import { Wallpaper } from "../../ui/Wallpaper.tsx";
+import { landscapes } from "../../ui/landscapes.ts";
 import { pickChatWallpaper } from "../../state/composerAttachments.ts";
 import { showAlert } from "../../ui/uikit.ts";
 import { t3Platform } from "../../platform/native.ts";
 import {
   BACKDROP_LABELS,
   BACKDROP_PRESETS,
+  backdropNeighbors,
   isWallpaperId,
   wallpaperFilename,
   type MobileBackdrop,
@@ -21,7 +23,7 @@ import { mixThemePreviewBase } from "@t3tools/shared/themePreview";
 import { msg, type Msg } from "gt-i18n";
 import { useEffect, useState } from "react";
 import { Platform } from "nitro-ui-core";
-import { Text, View } from "nitro-ui-renderer";
+import { Image, Text, View } from "nitro-ui-renderer";
 
 import { type MessageResolver, useFormattingLocale, useMessages } from "../../i18n/messages.ts";
 import {
@@ -581,7 +583,11 @@ function TerminalPreview(props: { readonly fontSize: number }) {
 export function AppearanceScreen() {
   const preferences = useAtomValue(preferencesAtom);
   const [picking, setPicking] = useState(false);
+  const [showBackgrounds, setShowBackgrounds] = useState(false);
+  const backdrop = preferences.chatBackdrop;
+  const { previous, next } = backdropNeighbors(backdrop);
   const changeBackdrop = async (chatBackdrop: MobileBackdrop) => {
+    setShowBackgrounds(false);
     await savePreferences({ chatBackdrop });
     const old = preferences.chatBackdrop;
     if (isWallpaperId(old) && old !== chatBackdrop)
@@ -684,32 +690,109 @@ export function AppearanceScreen() {
         ))}
       </GroupedSection>
       <GroupedSection title={m(msg("Chat background"))}>
-        {preferences.chatBackdrop !== "plain" ? (
-          <Wallpaper
-            backdrop={preferences.chatBackdrop}
-            animate={preferences.chatBackdropMotion}
-            preview
-          />
+        <View>
+          <Pressable disabled={picking} onPress={() => setShowBackgrounds(!showBackgrounds)}>
+            {backdrop === "plain" ? (
+              <View
+                layout={{ height: 112, alignItems: "center", justifyContent: "center" }}
+                style={{ background: theme.screen }}
+              >
+                <Icon name="minus" size={18} color={theme.muted} />
+              </View>
+            ) : (
+              <Wallpaper backdrop={backdrop} animate={preferences.chatBackdropMotion} preview />
+            )}
+            <View
+              layout={{
+                height: 48,
+                paddingLeft: 14,
+                paddingRight: 142,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <Icon name="square.grid.2x2" size={16} color={theme.icon} />
+              <Text fontSize={15} color={theme.foreground} layout={{ flex: 1 }} numberOfLines={2}>
+                {m(BACKDROP_LABELS[isWallpaperId(backdrop) ? "custom" : backdrop])}
+              </Text>
+            </View>
+          </Pressable>
+          <View layout={{ position: "absolute", bottom: 2, right: 4, flexDirection: "row" }}>
+            {(
+              [
+                ["chevron.left", previous],
+                ["chevron.right", next],
+                ["photo", "custom"],
+              ] as const
+            ).map(([icon, id]) => (
+              <Pressable
+                key={icon}
+                disabled={picking}
+                layout={{ width: 44, height: 44, justifyContent: "center", alignItems: "center" }}
+                onPress={() => (id === "custom" ? void chooseImage() : void changeBackdrop(id))}
+              >
+                <Icon name={icon} size={17} color={theme.icon} />
+              </Pressable>
+            ))}
+          </View>
+        </View>
+        {showBackgrounds ? (
+          <View
+            layout={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              gap: 10,
+              padding: 12,
+            }}
+          >
+            {([...BACKDROP_PRESETS, "custom"] as const).map((id) => (
+              <Pressable
+                key={id}
+                layout={{ width: "48%", gap: 5, alignItems: "center" }}
+                disabled={picking}
+                onPress={() => (id === "custom" ? void chooseImage() : void changeBackdrop(id))}
+              >
+                <View
+                  layout={{
+                    width: "100%",
+                    height: 56,
+                    overflow: "hidden",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                  style={{ cornerRadius: 8, background: theme.screen }}
+                >
+                  {id === "plain" || id === "custom" ? (
+                    <Icon name={id === "plain" ? "minus" : "photo"} size={18} color={theme.icon} />
+                  ) : (
+                    <Image
+                      image={landscapes[id]}
+                      layout={{ width: "100%", height: 56 }}
+                      resizeMode="cover"
+                    />
+                  )}
+                  {id === backdrop ? (
+                    <View
+                      layout={{ position: "absolute", right: 4, bottom: 4 }}
+                      style={{ background: theme.screen, cornerRadius: 9 }}
+                    >
+                      <Icon name="checkmark.circle.fill" size={18} color={theme.primaryText} />
+                    </View>
+                  ) : null}
+                </View>
+                <Text fontSize={13} numberOfLines={1} color={theme.foreground}>
+                  {id === "custom" ? m(msg("Choose image")) : m(BACKDROP_LABELS[id])}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
         ) : null}
         <ToggleRow
           title={m(msg("Animate background"))}
           value={preferences.chatBackdropMotion}
           onChange={(chatBackdropMotion) => void savePreferences({ chatBackdropMotion })}
-        />
-        {BACKDROP_PRESETS.map((id) => (
-          <ChoiceRow
-            key={id}
-            title={m(BACKDROP_LABELS[id])}
-            selected={preferences.chatBackdrop === id}
-            disabled={picking}
-            onPress={() => void changeBackdrop(id)}
-          />
-        ))}
-        <ChoiceRow
-          title={m(msg("Choose image"))}
-          selected={isWallpaperId(preferences.chatBackdrop)}
-          disabled={picking}
-          onPress={() => void chooseImage()}
         />
       </GroupedSection>
       {belowFoldReady ? (

@@ -5,8 +5,10 @@ import { useReducedMotion } from "react-native-reanimated";
 import { uuidv4 } from "../../../../lib/uuid";
 import * as Dialog from "../../../../components/ui/Dialog";
 import {
+  BACKDROP_CONTROLS,
   BACKDROP_LABELS,
   BACKDROP_PRESETS,
+  backdropNeighbors,
   WALLPAPER_MAX_BYTES,
   WallpaperId,
   isWallpaperId,
@@ -370,8 +372,14 @@ export function ThemeAppearanceSection() {
   } = useAppearancePreferences();
 
   const [picking, setPicking] = useState(false);
+  const [showBackgrounds, setShowBackgrounds] = useState(false);
+  const { previous, next } = backdropNeighbors(chatBackdrop);
+  const disabled = !isReady || picking;
   const reducedMotion = useReducedMotion();
+  const animate = chatBackdropMotion && !reducedMotion;
+  const currentLabel = m(BACKDROP_LABELS[isWallpaperId(chatBackdrop) ? "custom" : chatBackdrop]);
   const changeBackdrop = async (next: MobileBackdrop) => {
+    setShowBackgrounds(false);
     setChatBackdrop(next);
     if (isWallpaperId(chatBackdrop) && next !== chatBackdrop) {
       await removeWallpaper(chatBackdrop);
@@ -434,45 +442,115 @@ export function ThemeAppearanceSection() {
       ))}
       <View className="gap-2">
         <SectionLabel>{gt`Chat background`}</SectionLabel>
-        {!isWallpaperId(chatBackdrop) && chatBackdrop !== "plain" ? (
-          <Image
-            accessible={false}
-            source={sceneAsset(chatBackdrop, chatBackdropMotion && !reducedMotion)}
-            contentFit="cover"
-            style={{ width: "100%", height: 112, borderRadius: 12 }}
-          />
-        ) : null}
-        <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
-          {BACKDROP_PRESETS.map((id) => (
-            <Pressable
-              key={id}
-              disabled={!isReady || picking}
-              onPress={() => void changeBackdrop(id)}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: id === chatBackdrop }}
-              className={cn(
-                "items-center justify-center rounded-xl border px-3 py-3",
-                id === chatBackdrop ? "border-foreground bg-foreground/10" : "border-border-subtle",
-              )}
-            >
-              <Text className="text-sm text-foreground">{m(BACKDROP_LABELS[id])}</Text>
-            </Pressable>
-          ))}
+        <View className="overflow-hidden rounded-xl border border-border-subtle bg-card">
           <Pressable
-            disabled={!isReady || picking}
-            onPress={() => void chooseImage()}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: isWallpaperId(chatBackdrop) }}
-            className={cn(
-              "items-center justify-center rounded-xl border px-3 py-3",
-              isWallpaperId(chatBackdrop)
-                ? "border-foreground bg-foreground/10"
-                : "border-border-subtle",
-            )}
+            disabled={disabled}
+            accessibilityRole="button"
+            accessibilityLabel={m(BACKDROP_CONTROLS.browse)}
+            accessibilityValue={{ text: currentLabel }}
+            accessibilityState={{ expanded: showBackgrounds }}
+            onPress={() => setShowBackgrounds(!showBackgrounds)}
           >
-            <Text className="text-sm text-foreground">{gt`Choose image`}</Text>
+            <View className="h-28 items-center justify-center bg-background">
+              {chatBackdrop === "plain" ? (
+                <SymbolView name="minus" size={16} tintColorClassName="accent-icon" />
+              ) : (
+                <Image
+                  key={animate ? "live" : "still"}
+                  accessible={false}
+                  source={sceneAsset(chatBackdrop, animate)}
+                  autoplay={animate}
+                  contentFit="cover"
+                  style={{ width: "100%", height: "100%" }}
+                />
+              )}
+            </View>
+            <View className="h-12 flex-row items-center gap-2 pl-3 pr-36">
+              <SymbolView name="square.grid.2x2" size={16} tintColorClassName="accent-icon" />
+              <Text className="shrink text-sm font-medium text-foreground" numberOfLines={2}>
+                {currentLabel}
+              </Text>
+            </View>
           </Pressable>
+          <View className="absolute bottom-0 right-1 h-12 flex-row items-center">
+            {(
+              [
+                ["chevron.left", m(BACKDROP_CONTROLS.previous), previous],
+                ["chevron.right", m(BACKDROP_CONTROLS.next), next],
+                ["photo", gt`Choose image`, "custom"],
+              ] as const
+            ).map(([icon, label, id]) => (
+              <Pressable
+                key={icon}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                disabled={disabled}
+                className="size-11 items-center justify-center active:opacity-60"
+                onPress={() => (id === "custom" ? void chooseImage() : void changeBackdrop(id))}
+              >
+                <SymbolView name={icon} size={17} tintColorClassName="accent-icon" />
+              </Pressable>
+            ))}
+          </View>
         </View>
+        {showBackgrounds && (
+          <View
+            accessibilityRole="radiogroup"
+            className="flex-row flex-wrap justify-between gap-y-3"
+          >
+            {BACKDROP_PRESETS.map((id) => (
+              <Pressable
+                key={id}
+                disabled={disabled}
+                onPress={() => void changeBackdrop(id)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: id === chatBackdrop }}
+                className="w-[48%] items-center gap-1"
+              >
+                <View
+                  className={cn(
+                    "h-14 w-full items-center justify-center overflow-hidden rounded-lg border bg-background",
+                    id === chatBackdrop ? "border-foreground" : "border-border-subtle",
+                  )}
+                >
+                  {id === "plain" ? (
+                    <SymbolView name="minus" size={16} tintColorClassName="accent-icon" />
+                  ) : (
+                    <Image
+                      accessible={false}
+                      source={sceneAsset(id, false)}
+                      contentFit="cover"
+                      style={{ width: "100%", height: "100%" }}
+                    />
+                  )}
+                  {id === chatBackdrop && (
+                    <View className="absolute bottom-1 right-1 rounded-full bg-card">
+                      <SymbolView
+                        name="checkmark.circle.fill"
+                        size={18}
+                        tintColorClassName="accent-icon"
+                      />
+                    </View>
+                  )}
+                </View>
+                <Text numberOfLines={1} className="text-xs text-foreground">
+                  {m(BACKDROP_LABELS[id])}
+                </Text>
+              </Pressable>
+            ))}
+            <Pressable
+              accessibilityRole="button"
+              disabled={disabled}
+              className="w-[48%] items-center gap-1"
+              onPress={() => void chooseImage()}
+            >
+              <View className="h-14 w-full items-center justify-center rounded-lg border border-dashed border-border">
+                <SymbolView name="photo" size={18} tintColorClassName="accent-icon" />
+              </View>
+              <Text className="text-xs text-foreground">{gt`Choose image`}</Text>
+            </Pressable>
+          </View>
+        )}
         <View className="flex-row items-center justify-between gap-2 py-1">
           <Text className="text-sm text-foreground">{gt`Animate background`}</Text>
           <ThemedSwitch

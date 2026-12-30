@@ -226,7 +226,7 @@ export const EnvironmentIdentificationMode = Schema.Literals([
   "none",
 ]);
 export type EnvironmentIdentificationMode = typeof EnvironmentIdentificationMode.Type;
-export const DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE: EnvironmentIdentificationMode = "artwork";
+export const DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE: EnvironmentIdentificationMode = "none";
 
 export const SnapShotKeyChord = KeybindingShortcut.check(
   Schema.makeFilter(
@@ -368,7 +368,15 @@ export const LoadBalancingWeights = Schema.Record(
 
 export const DiffColorScheme = Schema.Literals(["red-green", "blue-orange"]);
 
-export const Landscape = Schema.Literals(["valley", "islands", "ridge"]);
+export const Landscape = Schema.Literals([
+  "valley",
+  "islands",
+  "ridge",
+  "starlight",
+  "fireflies",
+  "dunes",
+  "beacon",
+]);
 export const DEFAULT_CHAT_BACKDROP = "ridge";
 export const ChatBackdrop = Schema.Literals(["plain", "aurora", ...Landscape.literals, "custom"]);
 export type ChatBackdrop = typeof ChatBackdrop.Type;
@@ -600,7 +608,8 @@ export const ClientSettingsSchema = Schema.Struct({
   ),
   proactivePanelsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   showSkillsInSlashMenu: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
-  boringSidebarEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  sidebarNavigationVersion: Schema.optionalKey(Schema.Literal(1)),
+  boringSidebarEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   boringSidebarMultilineRows: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),
@@ -698,7 +707,9 @@ export const ClientSettingsSchema = Schema.Struct({
 export type ClientSettings = typeof ClientSettingsSchema.Type;
 export type ClientSettingsPatch = Partial<ClientSettings>;
 
-export const DEFAULT_CLIENT_SETTINGS: ClientSettings = Schema.decodeSync(ClientSettingsSchema)({});
+export const DEFAULT_CLIENT_SETTINGS: ClientSettings = Schema.decodeSync(ClientSettingsSchema)({
+  sidebarNavigationVersion: 1,
+});
 
 const UsageModelTokenPrice = Schema.Number.check(
   Schema.isFinite(),

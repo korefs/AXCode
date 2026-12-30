@@ -1,3 +1,4 @@
+import { ConnectedApps } from "./ConnectedApps.tsx";
 import {
   botWidthOptions,
   getBotChatWidth,
@@ -27,6 +28,7 @@ import {
   projectBotInput,
   randomBotName,
   botProfileDraft,
+  botWorkspaceLines,
   botProfileUpdate,
   botModelChoices,
 } from "@t3tools/client-runtime/project-bots";
@@ -826,7 +828,7 @@ function ScheduledTaskEditor(props: {
       void showAlert(
         m(msg("Once is not available here")),
         m(
-          msg`This environment runs an older ${{ product: "T3 Code" }}. Update it to schedule a one-time task, or pick another schedule.`,
+          msg`This environment runs an older ${{ product: "AXCode" }}. Update it to schedule a one-time task, or pick another schedule.`,
         ),
       );
       return;
@@ -1833,11 +1835,16 @@ function WebhookFilterRows(props: {
   );
 }
 
-export function BotPanel(props: {
+type BotPanelProps = {
   threadRef: ScopedThreadRef;
+  environmentLabel: string | null;
+  status: string;
+  onViewLog: (() => void) | undefined;
   onFreshStart: (() => void) | undefined;
   onClose: () => void;
-}) {
+};
+
+export function BotPanel(props: BotPanelProps) {
   const detail = useAtomValue(environmentThreadDetails.threadAtom(props.threadRef));
   const thread = detail?.projection.thread;
   return thread?.bot ? (
@@ -1845,13 +1852,12 @@ export function BotPanel(props: {
   ) : null;
 }
 
-function BotPanelForm(props: {
-  threadRef: ScopedThreadRef;
-  thread: OrchestrationV2AppThread;
-  profile: ProjectBot;
-  onFreshStart: (() => void) | undefined;
-  onClose: () => void;
-}) {
+function BotPanelForm(
+  props: BotPanelProps & {
+    thread: OrchestrationV2AppThread;
+    profile: ProjectBot;
+  },
+) {
   const m = useMessages();
   const locale = useLocale();
   const {
@@ -1972,6 +1978,29 @@ function BotPanelForm(props: {
   };
   const provider = config?.providers.find((p) => p.instanceId === draft.models[0]?.instanceId);
   const routines = tasks?.tasks.filter((t) => t.threadId === threadId) ?? [];
+  const project = useAtomValue(
+    environmentProjects.projectAtom({ environmentId, projectId: thread.projectId }),
+  );
+  const workspace = botWorkspaceLines(thread, project?.title, props.environmentLabel, available);
+  const access = RUNTIME_MODE_CHOICES.find((choice) => choice.mode === thread.runtimeMode);
+  const canSchedule = useAtomValue(
+    serverEnvironment.setScheduledTaskEnabled.permissionAtom(environmentId),
+  );
+  const setRoutine = async (task: ScheduledTask, enabled: boolean) => {
+    if (busy || !canSchedule) return;
+    setBusy(true);
+    const result = await runAtomCommand(
+      appAtomRegistry,
+      serverEnvironment.setScheduledTaskEnabled,
+      {
+        environmentId,
+        input: { id: task.id, enabled },
+      },
+    );
+    setBusy(false);
+    if (result._tag === "Failure") fail(atomCommandFailureMessage(result, m));
+  };
+  const theme = useTheme();
   const changedMemory = !!memory && memory.text !== memory.previous;
   return (
     <SettingsPage>
@@ -1990,6 +2019,46 @@ function BotPanelForm(props: {
           layout={{ width: 60, height: 60 }}
         />
       </View>
+      <GroupedSection title={m(msg("Activity and project"))}>
+        <TextBlock
+          lines={[
+            [props.status, access && m(access.label)].filter(Boolean).join(" · "),
+            ...workspace,
+          ]}
+        />
+        {props.onViewLog && (
+          <ActionRow
+            title={m(msg("View activity log"))}
+            icon="list.bullet.rectangle"
+            disabled={busy || draft !== initial || width !== initialWidth || changedMemory}
+            onPress={props.onViewLog}
+          />
+        )}
+      </GroupedSection>
+      {routines.length > 0 && (
+        <GroupedSection title={m(msg("Routines"))}>
+          {routines.map((task) => (
+            <View
+              key={task.id}
+              layout={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14 }}
+            >
+              <View layout={{ flex: 1, gap: 4 }}>
+                <Text fontSize={17} color={theme.foreground}>
+                  {task.title}
+                </Text>
+                <Text fontSize={14} color={theme.secondary}>
+                  {describeSchedule(task, tasks?.timeZone, m, locale)}
+                </Text>
+              </View>
+              <Switch
+                value={task.enabled}
+                disabled={!canSchedule || busy}
+                onChange={(enabled) => void setRoutine(task, enabled)}
+              />
+            </View>
+          ))}
+        </GroupedSection>
+      )}
       <GroupedSection title={m(msg("Edit profile"))}>
         <FormField
           label={m(msg("Name"))}
@@ -2058,13 +2127,7 @@ function BotPanelForm(props: {
         onPress={() => void saveProfile()}
         disabled={!update || busy || (draft === initial && width === initialWidth) || changedMemory}
       />
-      <GroupedSection title={m(msg("Routines"))}>
-        {routines.map((task) => (
-          <Note key={task.id}>
-            {task.title + " · " + describeSchedule(task, tasks?.timeZone, m, locale)}
-          </Note>
-        ))}
-      </GroupedSection>
+      <ConnectedApps environmentId={environmentId} threadId={threadId} />
       <GroupedSection title={m(msg("What I remember"))}>
         {memory ? <Note>{memory.engine}</Note> : null}
         {memory && memory.engine !== "off" ? (

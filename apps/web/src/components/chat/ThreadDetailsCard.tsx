@@ -26,6 +26,7 @@ export function ThreadDetailsCard({
   anchor,
   handle,
   contentKey,
+  label,
   onContextMenu,
   children,
 }: {
@@ -34,12 +35,13 @@ export function ThreadDetailsCard({
   handle: ReturnType<typeof PopoverCreateHandle>;
   /** Changes when the set of rendered items changes, so cached heights are measured again. */
   contentKey: string;
+  label?: string | undefined;
   onContextMenu?: MouseEventHandler<HTMLDivElement>;
   children: (density: "full" | "compact" | "essential") => ReactNode;
 }) {
   const gt = useGT();
   const ownerDocument = useOwnerWindow().document;
-  const detailsArea = workspaceAreaProps("details", 3, gt`Thread details`);
+  const detailsArea = workspaceAreaProps("details", 3, label ?? gt`Thread details`);
   const canvas = useChatCanvas();
   const preferredPlacement = canvas?.preferredDetailsCard ?? null;
   const placement = canvas?.detailsCardPlacement ?? null;

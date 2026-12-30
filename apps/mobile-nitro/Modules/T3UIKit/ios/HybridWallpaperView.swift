@@ -48,7 +48,7 @@ final class WallpaperImageView: UIImageView {
     guard window != nil, UIApplication.shared.applicationState == .active,
       !UIAccessibility.isReduceMotionEnabled else { return }
     let url: URL?
-    if ["valley", "islands", "ridge", "aurora"].contains(source) {
+    if ["valley", "islands", "ridge", "starlight", "fireflies", "dunes", "beacon", "aurora"].contains(source) {
       contentMode = source == "aurora" ? .scaleAspectFill : .scaleAspectFit
       url = Bundle.main.url(forResource: source, withExtension: "gif", subdirectory: "landscapes")
     } else if source.hasPrefix("axcode-wallpaper-"), !source.contains("/") {

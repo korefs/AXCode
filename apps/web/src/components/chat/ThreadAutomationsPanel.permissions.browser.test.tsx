@@ -49,11 +49,15 @@ async function setup() {
   await using stack = new AsyncDisposableStack();
   const screen = stack.use(await renderUi(null));
   const container = screen.container;
-  async function renderPanel() {
+  async function renderPanel(bot?: { name: string; onManage: () => void }) {
     await act(
       async () =>
         await screen.rerender(
-          <ThreadAutomationsPanel environmentId={environmentId} threadId={threadId} />,
+          <ThreadAutomationsPanel
+            environmentId={environmentId}
+            threadId={threadId}
+            {...(bot ? { bot } : {})}
+          />,
         ),
     );
   }
@@ -71,4 +75,22 @@ it.each([true, false])("runs scheduled work only with task permission (%s)", asy
   await renderPanel();
   await act(async () => byLabel("Run Daily review now").click());
   expect(state.run).toHaveBeenCalledTimes(allowed ? 1 : 0);
+});
+
+it.each([true, false])("respects task permissions in the bot calendar (%s)", async (allowed) => {
+  await using fixture = await setup();
+  const onManage = vi.fn();
+  state.allowed = allowed;
+  await fixture.renderPanel({ name: "Groova", onManage });
+  await act(async () => fixture.byLabel("Pause Daily review").click());
+  expect(state.toggle).toHaveBeenCalledTimes(allowed ? 1 : 0);
+  if (allowed) {
+    expect(state.toggle).toHaveBeenCalledWith({
+      environmentId,
+      input: { id: task.id, enabled: false },
+    });
+  }
+  expect(fixture.byLabel("Run Daily review now")).toBeNull();
+  await act(async () => fixture.byLabel("Manage scheduled tasks").click());
+  expect(onManage).toHaveBeenCalledOnce();
 });

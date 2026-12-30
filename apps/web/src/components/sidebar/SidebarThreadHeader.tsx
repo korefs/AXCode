@@ -8,21 +8,24 @@ import {
   type RefObject,
 } from "react";
 
+import { openCommandPalette } from "~/commandPaletteBus";
 import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { textDirection } from "~/textDirection";
 
-export interface SidebarThreadHeaderProps {
-  hasProjects: boolean;
-  projectScope: ReactNode;
+interface NewThreadButtonProps {
   onNewThread: (event: ReactMouseEvent) => void;
   newThreadDisabled: boolean;
   newThreadShortcutLabel: string | null | undefined;
   newThreadInProjectShortcutLabel: string | null | undefined;
   showNewThreadInProjectHint: boolean;
+}
+
+interface SidebarThreadHeaderProps {
   searchInputRef: RefObject<HTMLInputElement | null>;
+  commandShortcut: string | null | undefined;
   searchQuery: string;
   onSearchQueryChange: (value: string) => void;
   onSearchFocus: () => void;
@@ -34,13 +37,7 @@ export interface SidebarThreadHeaderProps {
 }
 
 export function SidebarThreadHeader({
-  hasProjects,
-  projectScope,
-  onNewThread,
-  newThreadDisabled,
-  newThreadShortcutLabel,
-  newThreadInProjectShortcutLabel,
-  showNewThreadInProjectHint,
+  commandShortcut,
   searchInputRef,
   searchQuery,
   onSearchQueryChange,
@@ -56,77 +53,91 @@ export function SidebarThreadHeader({
   // Shrinking results can remove the active option; never leave aria-activedescendant pointing at it.
   const activeResultExists =
     activeSearchResultIndex >= 0 && activeSearchResultIndex < searchResultCount;
+  return (
+    <div className="isolate mx-1 flex h-9 min-w-0 flex-1 items-center gap-2 rounded-xl bg-sidebar-control-surface px-2.5 text-sm text-sidebar-muted-foreground ring-1 ring-inset ring-sidebar-border/60 focus-within:ring-ring/70 dark:bg-foreground/10">
+      <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
+      <SidebarInput
+        ref={searchInputRef}
+        nativeInput
+        type="search"
+        dir={textDirection(searchQuery) ?? "auto"}
+        value={searchQuery}
+        onChange={(event) => onSearchQueryChange(event.currentTarget.value)}
+        onFocus={onSearchFocus}
+        onKeyDown={onSearchKeyDown}
+        placeholder={gt({ context: "search field placeholder" })`Search`}
+        aria-label={gt`Search threads`}
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={resultsVisible}
+        aria-controls={resultsVisible ? "sidebar-thread-search-results" : undefined}
+        aria-activedescendant={
+          activeResultExists ? `sidebar-thread-search-result-${activeSearchResultIndex}` : undefined
+        }
+        className="min-w-0 flex-1"
+      />
+      {isSearching ? (
+        <Button
+          type="button"
+          size="icon-micro"
+          variant="ghost-muted"
+          className="shrink-0"
+          aria-label={gt`Clear thread search`}
+          onClick={() => {
+            onClearSearch();
+            searchInputRef.current?.focus();
+          }}
+        >
+          <XIcon className="size-3" />
+        </Button>
+      ) : commandShortcut ? (
+        <Button
+          size="xs"
+          variant="ghost-muted"
+          aria-label={gt`Command palette`}
+          onClick={() => openCommandPalette()}
+        >
+          <kbd className="font-sans text-xs">{commandShortcut}</kbd>
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+export function SidebarNewThreadButton({
+  onNewThread,
+  newThreadDisabled,
+  newThreadShortcutLabel,
+  newThreadInProjectShortcutLabel,
+  showNewThreadInProjectHint,
+}: NewThreadButtonProps) {
+  const gt = useGT();
   const newThreadLabel = newThreadShortcutLabel
     ? gt`New thread (${{ shortcut: newThreadShortcutLabel }})`
     : gt`New thread`;
 
   return (
-    <div className="isolate flex items-center gap-1">
-      <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-within:bg-sidebar-row-hover focus-within:text-sidebar-foreground focus-within:ring-1 focus-within:ring-inset focus-within:ring-ring/70">
-        <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
-        <SidebarInput
-          ref={searchInputRef}
-          nativeInput
-          type="search"
-          dir={textDirection(searchQuery) ?? "auto"}
-          value={searchQuery}
-          onChange={(event) => onSearchQueryChange(event.currentTarget.value)}
-          onFocus={onSearchFocus}
-          onKeyDown={onSearchKeyDown}
-          placeholder={gt({ context: "search field placeholder" })`Search`}
-          aria-label={gt`Search threads`}
-          role="combobox"
-          aria-autocomplete="list"
-          aria-expanded={resultsVisible}
-          aria-controls={resultsVisible ? "sidebar-thread-search-results" : undefined}
-          aria-activedescendant={
-            activeResultExists
-              ? `sidebar-thread-search-result-${activeSearchResultIndex}`
-              : undefined
-          }
-          className="min-w-0 flex-1"
-        />
-        {isSearching ? (
-          <Button
-            type="button"
-            size="icon-micro"
-            variant="ghost-muted"
-            className="shrink-0"
-            aria-label={gt`Clear thread search`}
-            onClick={() => {
-              onClearSearch();
-              searchInputRef.current?.focus();
-            }}
-          >
-            <XIcon className="size-3" />
-          </Button>
-        ) : null}
-      </div>
-      <div className="flex shrink-0 items-center">
-        {hasProjects ? projectScope : null}
-        <SidebarHeaderIconButton
-          label={gt`New thread`}
-          tooltip={
-            showNewThreadInProjectHint ? (
-              <span className="flex flex-col gap-0.5">
-                <span>{newThreadLabel}</span>
-                <span className="text-muted-foreground">
-                  {newThreadInProjectShortcutLabel
-                    ? gt`New thread in current project: Shift+click (${{ shortcut: newThreadInProjectShortcutLabel }})`
-                    : gt`New thread in current project: Shift+click`}
-                </span>
-              </span>
-            ) : (
-              newThreadLabel
-            )
-          }
-          disabled={newThreadDisabled}
-          onClick={onNewThread}
-        >
-          <SquarePenIcon />
-        </SidebarHeaderIconButton>
-      </div>
-    </div>
+    <SidebarHeaderIconButton
+      label={gt`New thread`}
+      tooltip={
+        showNewThreadInProjectHint ? (
+          <span className="flex flex-col gap-0.5">
+            <span>{newThreadLabel}</span>
+            <span className="text-muted-foreground">
+              {newThreadInProjectShortcutLabel
+                ? gt`New thread in current project: Shift+click (${{ shortcut: newThreadInProjectShortcutLabel }})`
+                : gt`New thread in current project: Shift+click`}
+            </span>
+          </span>
+        ) : (
+          newThreadLabel
+        )
+      }
+      disabled={newThreadDisabled}
+      onClick={onNewThread}
+    >
+      <SquarePenIcon />
+    </SidebarHeaderIconButton>
   );
 }
 

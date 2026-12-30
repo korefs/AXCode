@@ -163,6 +163,7 @@ interface GitActionsViewProps {
   compact?: boolean;
   showActions?: boolean;
   showChanges?: boolean;
+  showChangesBase?: boolean;
   onOpenChanges?: () => void;
   workspaceMutationId?: string | null;
 }
@@ -1013,6 +1014,7 @@ function CheckoutGitActionsControl({
   compact = false,
   showActions = true,
   showChanges = true,
+  showChangesBase = true,
   onOpenChanges,
   workspaceMutationId = null,
 }: GitActionsControlProps) {
@@ -1816,6 +1818,7 @@ function CheckoutGitActionsControl({
                 part="row"
                 disabled={!onOpenChanges}
                 onClick={onOpenChanges}
+                aria-description={showChangesBase ? undefined : (changesBaseLabel ?? undefined)}
               />
             }
           >
@@ -1824,7 +1827,7 @@ function CheckoutGitActionsControl({
               <span className="shrink-0">
                 <T>Changes</T>
               </span>
-              {changesBaseLabel ? (
+              {showChangesBase && changesBaseLabel ? (
                 <SharedTooltipTrigger
                   render={
                     <span className="pointer-events-auto min-w-0 truncate font-normal text-muted-foreground" />
@@ -1876,12 +1879,15 @@ function CheckoutGitActionsControl({
           {changesBreakdown && (changesTotals.insertions > 0 || changesTotals.deletions > 0) ? (
             // Base UI fixes the popup width on open; remeasure when the breakdown changes.
             <TooltipPopup key={JSON.stringify(changesBreakdown)} side="bottom">
+              {!showChangesBase && changesBaseLabel && <div>{changesBaseLabel}</div>}
               <ChangeBreakdownGrid
                 breakdown={changesBreakdown}
                 total={{ additions: changesTotals.insertions, deletions: changesTotals.deletions }}
                 formatCount={formatDiffCount}
               />
             </TooltipPopup>
+          ) : !showChangesBase && changesBaseLabel ? (
+            <TooltipPopup side="bottom">{changesBaseLabel}</TooltipPopup>
           ) : null}
         </Tooltip>
       ) : null}

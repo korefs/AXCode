@@ -38,7 +38,9 @@ class HybridWallpaperView private constructor(
 private class WallpaperImageView(context: Context) : ImageView(context) {
   companion object {
     private val worker = Executors.newSingleThreadExecutor()
-    private val presets = setOf("valley", "islands", "ridge", "aurora")
+    private val presets = setOf(
+      "valley", "islands", "ridge", "starlight", "fireflies", "dunes", "beacon", "aurora"
+    )
   }
   private var revision = 0
   private var legacy: android.graphics.Movie? = null

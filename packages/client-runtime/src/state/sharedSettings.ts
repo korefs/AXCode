@@ -4,9 +4,29 @@ import type {
   ProjectId,
   ServerSettings,
 } from "@t3tools/contracts";
+import { DEFAULT_CLIENT_SETTINGS, type ClientSettings } from "@t3tools/contracts/settings";
 import { msg } from "gt-i18n";
 import type { ProjectGroup } from "./projectGrouping.ts";
 import type { EnvironmentConnectionPhase } from "../connection/presentation.ts";
+
+export function restoreClientSettings(saved: ClientSettings): ClientSettings {
+  const settings = { ...DEFAULT_CLIENT_SETTINGS, ...saved };
+  // Older clients persisted even the untouched sidebar defaults. A later opt-out must stick.
+  if (
+    saved.sidebarNavigationVersion === undefined &&
+    saved.environmentIdentificationMode === "artwork" &&
+    saved.boringSidebarEnabled === false &&
+    !settings.sidebarRowLayoutSetAt &&
+    Object.keys(settings.sidebarRowLayout).length === 0
+  ) {
+    return {
+      ...settings,
+      environmentIdentificationMode: DEFAULT_CLIENT_SETTINGS.environmentIdentificationMode,
+      boringSidebarEnabled: DEFAULT_CLIENT_SETTINGS.boringSidebarEnabled,
+    };
+  }
+  return settings;
+}
 
 interface SettingsEnvironmentState {
   readonly connection: { readonly phase: EnvironmentConnectionPhase };
@@ -63,7 +83,7 @@ export function isSettingsScopeConfigPending(
   return isSettingsConfigPending(inScope);
 }
 
-export const T3_TOOLS_TITLE = msg("T3 Code tools");
+export const T3_TOOLS_TITLE = msg("AXCode tools");
 export const alwaysAllowedCount = (count: number) => msg`${{ count }} always allowed`;
 
 export function projectToolApprovals(

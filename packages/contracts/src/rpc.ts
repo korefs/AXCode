@@ -213,6 +213,8 @@ import {
   McpGatewayServersInput,
   McpServerIcons,
   McpGatewaySignInCompleteInput,
+  BotAppCommand,
+  BotAppStatus,
   McpGatewaySignInStartResult,
   ProviderUploadFeedbackError,
   ProviderUploadFeedbackInput,
@@ -577,6 +579,7 @@ export const WS_METHODS = {
   providerMcpSignInStart: "provider.mcpSignIn.start",
   mcpGatewayServers: "mcpGateway.servers",
   mcpServerIcons: "mcpGateway.serverIcons",
+  botApps: "provider.botApps",
   mcpGatewaySignInStart: "mcpGateway.signIn.start",
   mcpGatewaySignInComplete: "mcpGateway.signIn.complete",
   mcpGatewaySignOut: "mcpGateway.signOut",
@@ -2039,6 +2042,12 @@ const WsMcpServerIconsRpc = Rpc.make(WS_METHODS.mcpServerIcons, {
   error: Schema.Union([ServerSettingsError, EnvironmentAuthorizationError]),
 });
 
+const WsBotAppsRpc = Rpc.make(WS_METHODS.botApps, {
+  payload: BotAppCommand,
+  success: BotAppStatus,
+  error: Schema.Union([ProviderMcpSignInError, EnvironmentAuthorizationError]),
+});
+
 const WsMcpGatewaySignInStartRpc = Rpc.make(WS_METHODS.mcpGatewaySignInStart, {
   payload: McpGatewayServerInput,
   success: McpGatewaySignInStartResult,
@@ -2984,6 +2993,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsProviderMcpSignInCompleteRpc,
   WsMcpGatewayServersRpc,
   WsMcpServerIconsRpc,
+  WsBotAppsRpc,
   WsMcpGatewaySignInStartRpc,
   WsMcpGatewaySignInCompleteRpc,
   WsMcpGatewaySignOutRpc,

@@ -1,3 +1,4 @@
+import { ConnectedApps } from "./ConnectedApps";
 import {
   botWidthOptions,
   getBotChatWidth,
@@ -28,6 +29,7 @@ import {
   projectBotInput,
   randomBotName,
   botProfileDraft,
+  botWorkspaceLines,
   botProfileUpdate,
   botModelChoices,
 } from "@t3tools/client-runtime/project-bots";
@@ -124,7 +126,7 @@ import { tryCopyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { usePreparedConnection } from "../../state/session";
 import { buildModelOptions } from "../../lib/modelOptions";
 import { withImplicitFastModeSelection } from "../../lib/providerOptions";
-import { useProjects, useEnvironmentServerConfig } from "../../state/entities";
+import { useProject, useProjects, useEnvironmentServerConfig } from "../../state/entities";
 import { useEnvironmentQuery } from "../../state/query";
 import { usePaginatedBranches } from "../../state/queries";
 import { serverEnvironment } from "../../state/server";
@@ -981,7 +983,7 @@ function TaskForm({
     if (draft.schedule.mode === "once" && !offersOnce) {
       Dialog.alert(
         gt`Once is not available here`,
-        gt`This environment runs an older ${{ product: "T3 Code" }}. Update it to schedule a one-time task, or pick another schedule.`,
+        gt`This environment runs an older ${{ product: "AXCode" }}. Update it to schedule a one-time task, or pick another schedule.`,
       );
       return;
     }
@@ -2117,11 +2119,16 @@ function ScheduledTaskTemplates({
   );
 }
 
-export function BotPanel(props: {
+type BotPanelProps = {
   threadRef: ScopedThreadRef;
+  environmentLabel: string | null;
+  status: string;
+  onViewLog: (() => void) | undefined;
   onFreshStart: (() => void) | undefined;
   onClose: () => void;
-}) {
+};
+
+export function BotPanel(props: BotPanelProps) {
   const detail = useAtomValue(environmentThreadDetails.threadAtom(props.threadRef));
   const thread = detail?.projection.thread;
   return thread?.bot ? (
@@ -2129,13 +2136,12 @@ export function BotPanel(props: {
   ) : null;
 }
 
-function BotPanelForm(props: {
-  threadRef: ScopedThreadRef;
-  thread: OrchestrationV2AppThread;
-  profile: ProjectBot;
-  onFreshStart: (() => void) | undefined;
-  onClose: () => void;
-}) {
+function BotPanelForm(
+  props: BotPanelProps & {
+    thread: OrchestrationV2AppThread;
+    profile: ProjectBot;
+  },
+) {
   const m = useMessages();
   const locale = useLocale();
   const {
@@ -2255,6 +2261,26 @@ function BotPanelForm(props: {
   };
   const provider = config?.providers.find((p) => p.instanceId === draft.models[0]?.instanceId);
   const routines = tasks?.tasks.filter((t) => t.threadId === threadId) ?? [];
+  const project = useProject({ environmentId, projectId: thread.projectId });
+  const workspace = botWorkspaceLines(thread, project?.title, props.environmentLabel, available);
+  const access = RUNTIME_MODE_CHOICES.find((choice) => choice.mode === thread.runtimeMode);
+  const canSchedule = useAtomValue(
+    serverEnvironment.setScheduledTaskEnabled.permissionAtom(environmentId),
+  );
+  const setRoutine = async (task: ScheduledTask, enabled: boolean) => {
+    if (busy || !canSchedule) return;
+    setBusy(true);
+    const result = await runAtomCommand(
+      appAtomRegistry,
+      serverEnvironment.setScheduledTaskEnabled,
+      {
+        environmentId,
+        input: { id: task.id, enabled },
+      },
+    );
+    setBusy(false);
+    if (result._tag === "Failure") fail(atomCommandFailureMessage(result, m));
+  };
   const changedMemory = !!memory && memory.text !== memory.previous;
   return (
     <Sheet
@@ -2269,6 +2295,42 @@ function BotPanelForm(props: {
         <View className="items-center">
           <SvgXml xml={botIconXml(draft.avatar)} width={60} height={60} />
         </View>
+        <SettingsSection title={m(msg("Activity and project"))}>
+          <View className="gap-1 px-4 py-3">
+            <Text className="text-foreground">
+              {[props.status, access && m(access.label)].filter(Boolean).join(" · ")}
+            </Text>
+            <Text className="text-sm text-foreground-muted">{workspace.join("\n")}</Text>
+            {props.onViewLog && (
+              <Button
+                label={m(msg("View activity log"))}
+                tone="secondary"
+                disabled={busy || draft !== initial || width !== initialWidth || changedMemory}
+                onPress={props.onViewLog}
+              />
+            )}
+          </View>
+        </SettingsSection>
+        {routines.length > 0 && (
+          <SettingsSection title={m(msg("Routines"))}>
+            {routines.map((task) => (
+              <View key={task.id} className="min-h-14 flex-row items-center gap-3 px-4 py-3">
+                <View className="min-w-0 flex-1 gap-1">
+                  <Text className="text-foreground">{task.title}</Text>
+                  <Text className="text-sm text-foreground-muted">
+                    {describeSchedule(task, tasks?.timeZone, m, locale)}
+                  </Text>
+                </View>
+                <ThemedSwitch
+                  accessibilityLabel={task.title}
+                  value={task.enabled}
+                  disabled={!canSchedule || busy}
+                  onValueChange={(enabled) => void setRoutine(task, enabled)}
+                />
+              </View>
+            ))}
+          </SettingsSection>
+        )}
         <SettingsSection title={m(msg("Edit profile"))}>
           <FormField
             label={m(msg("Name"))}
@@ -2339,13 +2401,7 @@ function BotPanelForm(props: {
             !update || busy || (draft === initial && width === initialWidth) || changedMemory
           }
         />
-        <SettingsSection title={m(msg("Routines"))}>
-          {routines.map((task) => (
-            <Text className="p-3 text-sm text-foreground" key={task.id}>
-              {task.title + " · " + describeSchedule(task, tasks?.timeZone, m, locale)}
-            </Text>
-          ))}
-        </SettingsSection>
+        <ConnectedApps environmentId={environmentId} threadId={threadId} />
         <SettingsSection title={m(msg("What I remember"))}>
           {memory ? <Text className="p-3 text-sm text-foreground">{memory.engine}</Text> : null}
           {memory && memory.engine !== "off" ? (

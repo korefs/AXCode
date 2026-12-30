@@ -35,6 +35,10 @@ import * as ThreadSearch from "../../../orchestration-v2/ThreadSearch.ts";
 import * as ScheduledTasks from "../../../scheduledTasks/ScheduledTaskService.ts";
 import { queuedRunsInDeliveryOrder } from "../../../orchestration-v2/QueuedRunOrder.ts";
 import { rejectionText } from "../../../orchestration-v2/runOutput.ts";
+import * as ProjectionStore from "../../../orchestration-v2/ProjectionStore.ts";
+import * as ConnectedApps from "../../ConnectedApps.ts";
+import * as McpSignInNotices from "../../McpSignInNotices.ts";
+import { botReviewId } from "../../../scheduledTasks/botReview.ts";
 import * as AgentMemory from "../../../orchestration-v2/AgentMemory.ts";
 import { BotMemoryToolkit, ThreadToolkit } from "./tools.ts";
 
@@ -200,7 +204,79 @@ export const layerBotMemory = McpToolAccess.toLayer(
   BotMemoryToolkit,
   Effect.gen(function* () {
     const remember = yield* AgentMemory.makeRemember;
+    const projections = yield* ProjectionStore.ProjectionStoreV2;
+    const apps = yield* Effect.serviceOption(ConnectedApps.ConnectedApps);
+    const notices = yield* Effect.serviceOption(McpSignInNotices.McpSignInNotices);
     return {
+      bot_apps_read: McpToolAccess.actsAsCaller((input, runId) =>
+        Effect.gen(function* () {
+          const { thread } = yield* McpInvocationContext.McpInvocationContext;
+          const denied = new OrchestratorMcpFailure({
+            code: "capability_denied",
+            message: "Connected apps require an active bot conversation or routine.",
+          });
+          if (!thread?.botApps || thread.subagent || !runId || Option.isNone(apps))
+            return yield* denied;
+          const { threadId } = thread;
+          const validate = Effect.fn("ConnectedApps.validateTurn")(function* () {
+            const shell = yield* projections
+              .getThreadShell(threadId)
+              .pipe(Effect.mapError(unavailable));
+            if (shell?.activeRunId !== runId) return yield* denied;
+            const bot = yield* projections.getThread(threadId).pipe(Effect.mapError(unavailable));
+            const message = yield* projections
+              .getRunMessage(threadId, runId)
+              .pipe(Effect.mapError(unavailable));
+            if (
+              !bot.bot ||
+              bot.deletedAt ||
+              bot.archivedAt ||
+              bot.guestShare ||
+              bot.linkOrigin ||
+              bot.lineage.sideChat ||
+              bot.lineage.relationshipToParent === "subagent" ||
+              bot.delegatedFrom ||
+              bot.workflowRun ||
+              !message ||
+              message.role !== "user" ||
+              message.context?.guest ||
+              message.senderThreadId ||
+              message.linkedSender ||
+              message.scheduledTaskId === botReviewId(threadId) ||
+              (!message.scheduledTaskId && message.createdBy !== "user")
+            )
+              return yield* denied;
+            return message;
+          });
+          const message = yield* validate();
+          const read = apps.value
+            .read(threadId, input)
+            .pipe(
+              Effect.mapError(
+                (error) =>
+                  new OrchestratorMcpFailure({ code: "invalid_request", message: error.detail }),
+              ),
+            );
+          let data = yield* read;
+          if (data === null && !message.scheduledTaskId && Option.isSome(notices)) {
+            yield* notices.value.announce(threadId, "bot-app:" + input.app, true);
+            for (let attempt = 0; attempt < 30 && data === null; attempt++) {
+              yield* Effect.sleep("3 seconds");
+              yield* validate();
+              data = yield* read;
+            }
+          }
+          if (data === null)
+            return yield* new OrchestratorMcpFailure({
+              code: "invalid_request",
+              message:
+                "App not connected. Ask the user to connect it in the bot’s Apps tab, then retry. Never request credentials in chat.",
+            });
+          yield* validate();
+          return { untrustedContent: data };
+        }),
+      ),
+
       t3_remember: McpToolAccess.actsAsCaller((input, runId) =>
         Effect.gen(function* () {
           const { thread } = yield* McpInvocationContext.McpInvocationContext;

@@ -1,8 +1,29 @@
 import { describe, expect, it } from "@effect/vitest";
-import { EnvironmentId } from "@t3tools/contracts";
+import { DEFAULT_CLIENT_SETTINGS, EnvironmentId } from "@t3tools/contracts";
 
 import type { ProjectGroup } from "./projectGrouping.ts";
-import { isSettingsConfigPending, isSettingsScopeConfigPending } from "./sharedSettings.ts";
+import {
+  isSettingsConfigPending,
+  isSettingsScopeConfigPending,
+  restoreClientSettings,
+} from "./sharedSettings.ts";
+
+it("upgrades the old sidebar defaults once and respects custom rows and later opt-outs", () => {
+  const { sidebarNavigationVersion: _version, ...previous } = DEFAULT_CLIENT_SETTINGS;
+  const old = {
+    ...previous,
+    boringSidebarEnabled: false,
+    environmentIdentificationMode: "artwork" as const,
+  };
+  const next = restoreClientSettings(old);
+  expect(next.boringSidebarEnabled).toBe(true);
+  expect(next.environmentIdentificationMode).toBe("none");
+  expect(restoreClientSettings({ ...next, ...old }).boringSidebarEnabled).toBe(false);
+  expect(
+    restoreClientSettings({ ...old, sidebarRowLayout: { hidden: ["provider"] } })
+      .boringSidebarEnabled,
+  ).toBe(false);
+});
 
 const ready = { connection: { phase: "connected" as const }, serverConfig: {} };
 const awaitingConfig = { connection: { phase: "connected" as const }, serverConfig: null };

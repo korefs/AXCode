@@ -1,14 +1,9 @@
 import { Button } from "../../components/ui/Button";
 import { sceneAsset } from "../../components/landscapes";
 import { Image as Wallpaper } from "expo-image";
-import { File as WallpaperFile, Paths as WallpaperPaths } from "expo-file-system";
-import {
-  type MobileBackdrop,
-  isLandscape,
-  isWallpaperId,
-  wallpaperFilename,
-} from "@t3tools/client-runtime/chat-backdrop";
+import { type MobileBackdrop, isLandscape } from "@t3tools/client-runtime/chat-backdrop";
 import { BotPanel } from "../settings/SettingsScheduledTasksRouteScreen";
+import { botActivityLabel } from "@t3tools/client-runtime/project-bots";
 import { BotFace } from "../../components/BotFace";
 import { ChildThreadApprovals } from "./ChildThreadApprovals";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
@@ -409,11 +404,7 @@ function ChatWallpaper({ backdrop }: { backdrop: Exclude<MobileBackdrop, "plain"
   return (
     <Wallpaper
       key={animate ? "live" : "still"}
-      source={
-        isWallpaperId(backdrop)
-          ? { uri: new WallpaperFile(WallpaperPaths.document, wallpaperFilename(backdrop)).uri }
-          : sceneAsset(backdrop, animate)
-      }
+      source={sceneAsset(backdrop, animate)}
       autoplay={animate}
       contentFit={isLandscape(backdrop) ? "contain" : "cover"}
       style={
@@ -1975,6 +1966,25 @@ function ThreadDetailBody(
               {botDetailsOpen ? (
                 <BotPanel
                   threadRef={props.selectedThreadDetailRef}
+                  environmentLabel={props.environmentLabel}
+                  status={messages(
+                    botActivityLabel({
+                      working:
+                        showWorkingControl || props.selectedThread.latestRun?.status === "running",
+                      approval:
+                        !!props.activePendingApproval || props.selectedThread.hasPendingApprovals,
+                      input:
+                        !!props.activePendingUserInput || props.selectedThread.hasPendingUserInput,
+                    }),
+                  )}
+                  onViewLog={
+                    showBotLog
+                      ? undefined
+                      : () => {
+                          setBotDetailsOpen(false);
+                          setShowBotLog(true);
+                        }
+                  }
                   onClose={() => setBotDetailsOpen(false)}
                   onFreshStart={
                     freshSessionAvailable && !showWorkingControl && props.canOperateThread

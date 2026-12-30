@@ -10,6 +10,43 @@ import { ModelSelection } from "./modelSelection.ts";
 import { ProviderInteractionMode } from "./providerPolicy.ts";
 import { SignInUrl } from "./providerSetup.ts";
 
+export const BotApp = Schema.Literals([
+  "gmail",
+  "googlecalendar",
+  "googledrive",
+  "notion",
+  "slack",
+  "github",
+]);
+export type BotApp = typeof BotApp.Type;
+export const BotAppCommand = Schema.Struct({
+  threadId: Schema.optionalKey(ThreadId),
+  change: Schema.optionalKey(
+    Schema.Union([
+      Schema.Struct({
+        action: Schema.Literal("configure"),
+        key: TrimmedNonEmptyString.check(Schema.isMaxLength(512)),
+      }),
+      Schema.Struct({ action: Schema.Literal("forget") }),
+      Schema.Struct({ action: Schema.Literals(["connect", "disconnect"]), app: BotApp }),
+      Schema.Struct({ action: Schema.Literal("access"), app: BotApp, enabled: Schema.Boolean }),
+    ]),
+  ),
+});
+export type BotAppCommand = typeof BotAppCommand.Type;
+export const BotAppStatus = Schema.Struct({
+  configured: Schema.Boolean,
+  authorizationUrl: Schema.optionalKey(SignInUrl),
+  apps: Schema.Array(
+    Schema.Struct({
+      app: BotApp,
+      status: Schema.Literals(["available", "pending", "connected", "expired", "unavailable"]),
+      enabled: Schema.Boolean,
+    }),
+  ),
+});
+export type BotAppStatus = typeof BotAppStatus.Type;
+
 export const ProviderSendTurnInput = Schema.Struct({
   threadId: ThreadId,
   /** Internal recovery: permits empty turns only for adapters supporting promptless continuation. */

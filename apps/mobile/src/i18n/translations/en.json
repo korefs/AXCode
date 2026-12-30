@@ -190,6 +190,7 @@
   "f5d52ecc6e4e824d": ["Sign in to ", ["product"], " to see agents"],
   "48e19f09d546191b": ["Couldn't reach ", ["product"]],
   "46031a631d8ffd36": "Loading agents…",
+  "93b465be78a2c5da": "Ask an agent in AXCode to make a widget",
   "715f10c75e69c6df": "Account",
   "018f9e5edf0f7b0a": ["Open ", ["app"], " to refresh"],
   "b41df0905d0e909e": "No session limit reported",
@@ -275,12 +276,12 @@
   "82bcca755b3375da": "The preview tunnel is off there, so its local servers only open in the streamed browser.",
   "02149a5e94cf92b9": "This device can't open localhost pages",
   "01e9eeba94f16e47": [["reason"], " You can still use the streamed browser for this tab."],
-  "dfeb121b3d5b58c6": ["Update T3 Code on ", ["environment"]],
+  "0283293452836e3d": ["Update AXCode on ", ["environment"]],
   "75468727bc97f171": ["Not connected to ", ["environment"]],
   "ef0966762e0bc8a2": ["Can't reach ", ["host"]],
-  "af5b12bdf2165f3d": [
+  "a475ab13c92cc3bf": [
     ["environment"],
-    " runs a version of T3 Code that can't open its localhost pages on this device. Update it there, then try again."
+    " runs a version of AXCode that can't open its localhost pages on this device. Update it there, then try again."
   ],
   "e0024a2eaf9b5531": [
     "Pages on ",
@@ -337,13 +338,13 @@
       }
     ]
   ],
-  "dc169b011b0738a6": [
+  "90dff80f62b732df": [
     ["device"],
     " connected through ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in T3 Code on that computer."
+    ". If this was not you, remove it in Settings → Access in AXCode on that computer."
   ],
-  "c8b9648b261cadc6": [
+  "6796dc0d3dfeeb97": [
     [
       "count",
       "plural",
@@ -354,15 +355,15 @@
     ],
     " connected through ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in T3 Code on that computer."
+    ". If this was not you, remove them in Settings → Access in AXCode on that computer."
   ],
-  "264a434905bff2fe": [
+  "531802b03ffd9a96": [
     ["device"],
     " connected through ",
     ["product"],
-    ". If this was not you, remove it in Settings → Access in T3 Code on each computer."
+    ". If this was not you, remove it in Settings → Access in AXCode on each computer."
   ],
-  "6d9f3fb9c7f97392": [
+  "419a44607b441bfb": [
     [
       "count",
       "plural",
@@ -373,7 +374,7 @@
     ],
     " connected through ",
     ["product"],
-    ". If this was not you, remove them in Settings → Access in T3 Code on each computer."
+    ". If this was not you, remove them in Settings → Access in AXCode on each computer."
   ],
   "1b724aa461039271": "Deny",
   "24cb27df6ff1c9fc": "Approve",
@@ -452,6 +453,7 @@
   "803b8be95bc84f86": ["Saved to ", ["folder"]],
   "adf5b34fa8c2558e": "Could not save video",
   "5d9ec13a4496fad2": "Could not save image",
+  "c61010672e6512d6": "Allow AXCode to add photos in Settings.",
   "02a856cd05be1a3a": "Share",
   "a2abf7c762846f68": "Image",
   "0b303b3ba7026e1f": "Files",
@@ -632,12 +634,18 @@
   "20de429f218cecde": [["name"], " is overloaded"],
   "cc68f10e6c5a1150": "Agents keep waiting while the system frees up memory, so they may stop responding. Stopping the largest agent helps the rest.",
   "86bfd4007360f1b2": "Agents fail once the disk is full. Remove worktrees you no longer need.",
-  "54088d2b7b56b87b": [
+  "218d2702684de542": [
     ["free"],
-    " left where T3 Code keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
+    " left where AXCode keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need."
   ],
   "a2ef71d438eccb33": "Some tasks are waiting for a free CPU.",
   "17fa2f20e4ca5c3f": "Some tasks are waiting for disk reads or writes.",
+  "cfedd322a613da24": "macOS can include local agents and their tools in AXCode’s memory total.",
+  "434afb3fc5d1c2dd": [
+    "Local agents and their tools use about ",
+    ["usage"],
+    ". macOS can include this in AXCode’s memory total."
+  ],
   "8331636ba4228be0": [["agent"], " (shared)"],
   "c1063e828b48acfd": "Could not force stop the agent",
   "64fc680292b5ee66": "Force stop the agent?",
@@ -816,6 +824,7 @@
   "a8fc51f0b2663813": "Snoozed thread",
   "01d4c303ea0528cd": "Unpinned thread",
   "c9d86f68f5e2e61f": "Undo",
+  "495a50f2a39c6539": "That took too long, so AXCode didn't do it. Try again.",
   "dd633616606eb095": "Search labels",
   "fc859072a76ba3d6": "Search people",
   "07c70cd83e3aa30c": "Couldn't load labels",
@@ -891,7 +900,7 @@
   "06f372b474ad4cc7": "Environment offline",
   "d499607681259951": "Reconnect to load issues.",
   "9d4dd7d1d3c2c1bf": "Issues unavailable",
-  "129754340233135d": "Update the environment's T3 Code server to browse issues.",
+  "7c962bc4f8b733d6": "Update the environment's AXCode server to browse issues.",
   "a20baba0c6f9c47f": "Connect an environment",
   "6302509a41c43566": "Add an environment in Settings to browse its issues.",
   "ee07a37a7d4fa36f": "The next page failed.",
@@ -2428,12 +2437,13 @@
   "8a8ff278f0e01f14": "Refresh cloud environments",
   "27c4ea0622dd8d08": "No environments connected yet.",
   "20fb17df3ae85930": "Tap + to add one.",
+  "50623891147446dc": "Ask an agent for a widget, such as “a widget with my open PRs”. Then add the AXCode widget to your Home Screen and pick it.",
   "30744965b7824336": "Off",
   "a0027242afc82925": "Agents send no feedback to the T3 team.",
   "67b629d0f2dcabdb": "When I ask",
   "0c642bfe7530bfda": "When you ask, you see a short report and send it if you approve.",
   "7649181bd2173f19": "Automatic",
-  "1c3550ca6f3e631a": "Agents also report T3 Code problems they hit on their own.",
+  "c81a53020fcaf129": "Agents also report AXCode problems they hit on their own.",
   "81db114dcfa23e26": "Agent feedback",
   "84629ebbe25ce4a5": ["Agent feedback · ", ["label"]],
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
@@ -2441,7 +2451,7 @@
   "852caba091be79ab": "On a Mac, clone new worktrees from a checkout cached in the T3 home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
   "bfe8496c33b2169d": "Background compaction",
   "889c35cc22f62748": "MCP gateway",
-  "4674823505f89562": "Agents reach HTTP MCP servers through T3 Code, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
+  "c4bc4360ac3a2f9c": "Agents reach HTTP MCP servers through AXCode, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
   "6bcab932555ed08c": "Reports go to the T3 team. A report you ask for is shown to you first in a card, with an outline of recent turns. Turn on Include the conversation there to add the messages of the turns the report is about.",
   "e16a9dad2a2b646f": "Connect an environment to try its betas.",
   "2e9a0d339c3466d9": "The bottom bar shows the first three enabled sections alongside Settings. Remaining sections appear at the top of Settings. Hidden sections appear only here. Settings always stays last. Saved on this device.",
@@ -3663,7 +3673,6 @@
   "08ace06c89b1257e": "Finish sign-in",
   "702686f194689cec": "Don't ask again",
   "688280f8a1e75025": "Turn off",
-  "6a8ce5846e51d3bd": ["Turn off ", ["server"], " for agents in T3 Code"],
   "2f534072153fe558": "Turned off",
   "a10f79215faceff5": [["preview"], ", turned off"],
   "9fe86c1eda93d28b": ["Image unavailable. ", ["detail"]],
@@ -3684,7 +3693,7 @@
   "6d49600afc9dede2": "No messages waiting in this queue.",
   "509a461bc24d0107": "Attachments",
   "7ac271fd763812bc": "Queued message",
-  "202218c66cf95127": "Sent by T3 Code",
+  "f64d1e7624d123d5": "Sent by AXCode",
   "79dc8f0e03d92a29": "Editing",
   "a4a5a4c55a65e00d": ["Actions for queued message ", ["number"]],
   "30acc752519ca54c": "Send now",
@@ -3929,7 +3938,7 @@
   "16b4c53c12aac779": "Choose folder",
   "82bae19370780d87": "Check again",
   "0019e97b2f3494a0": "Turn on",
-  "10ebf59714ace649": "Servers from your agents' own configs. Add one to T3 Code from web or desktop.",
+  "81360f9c6081bcec": "Servers from your agents' own configs. Add one to AXCode from web or desktop.",
   "9f91196ac3d30cab": "Reading your agents' configs…",
   "8deba54eb5e045d1": "Couldn't read your agents' configs",
   "c0de756bfd28035a": "No MCP servers found",
@@ -4513,9 +4522,17 @@
   "4cdb2df34a972b7a": "Bring this thread's latest turn into its source",
   "2a91e070e09c10f2": "Commit, branches, repositories",
   "0bd50ddaa62021e1": "Commit, files, branches",
+  "844c78b75a6d162c": "Connected apps",
+  "62d108a1c0910cf0": "Apps",
+  "2d60da4ff02981e9": "All bots on this server can read connected apps, including during routines. Review the permissions requested by Composio.",
+  "1f2dc42c0e0f3deb": "Composio project key",
   "70c283123e7cf520": "Moonlit valley",
   "949a1ec2c138e184": "Silent isles",
   "4d1ca1d3b45b246d": "Lookout",
+  "f427ab832b4e478f": "Starry night",
+  "05a73e2604a039a1": "Fireflies",
+  "cabb1566bfeaa36b": "Amber dunes",
+  "c2a56514e752e6fa": "Violet coast",
   "ee478f4526b4ca8f": "Thread",
   "e059497cb4d3306a": ["Thread on ", ["machine"]],
   "921d084f1108785b": "Machine",
@@ -4527,10 +4544,10 @@
   "ece7c59acc26a52f": "Resolving deltas",
   "72ff7998c0bc5796": "Checking out files",
   "f999afca00c8768e": "Stalled",
-  "1c0b60942485e277": [["organization"], " manages T3 Code updates."],
-  "3790963245580be2": [
+  "97db710ec35add55": [["organization"], " manages AXCode updates."],
+  "047f7bd7cb1c1134": [
     ["organization"],
-    " manages T3 Code updates. Only stable releases can be installed."
+    " manages AXCode updates. Only stable releases can be installed."
   ],
   "78f24f0bffc911e5": [["organization"], " limits threads to Supervised."],
   "3d01047596ba4f86": [["organization"], " limits threads to Auto-accept edits."],
@@ -4552,12 +4569,12 @@
     ["organization"],
     "'s policy does not allow project worktree layout commands."
   ],
-  "b13dfb8a465528df": [
+  "455e8fcf8b725341": [
     "Prepare context while the agent works with ",
     ["providers"],
     ". For ",
     ["openCode"],
-    ", changes apply the next time T3 Code starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."
+    ", changes apply the next time AXCode starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."
   ],
   "5d32a2f2dc3fa825": "Use default",
   "9166fb07e13f1ba7": "When you return",
@@ -4566,7 +4583,7 @@
   "173fdc5b4643db9d": "Not installed on this machine.",
   "844111bf06abda7b": "Needs Keychain access to read its cookies.",
   "5200d1e06ba2b6af": "No encryption key in your Keychain. Sign in to that browser once, then retry.",
-  "5ca851d41763ed6e": "Give T3 Code Full Disk Access in System Settings → Privacy & Security, then retry.",
+  "a9d005156b2cc420": "Give AXCode Full Disk Access in System Settings → Privacy & Security, then retry.",
   "0014fd338f658c7e": "Quit the browser first so its cookie database can be read.",
   "a9c9b92f663fa340": "Importing from this browser isn't possible on this platform.",
   "d8429a8868b599d8": "The system keyring could not be accessed. Make sure your desktop keyring is running and unlocked, then retry.",
@@ -4712,12 +4729,6 @@
   "883d489d2c10e9c0": ["Accepted for ", ["machine"]],
   "9438f05ee269d191": "Declined",
   "d507ee6caf81d7fd": "Closed",
-  "127f416f5b8ac336": "macOS can include local agents and their tools in T3 Code’s memory total.",
-  "0720c6a62e83b5b4": [
-    "Local agents and their tools use about ",
-    ["usage"],
-    ". macOS can include this in T3 Code’s memory total."
-  ],
   "cd1f04ec5213bc69": ["closed this as ", ["reason"]],
   "37e7b53aa3d58048": "closed this",
   "1dde5015333c008e": "reopened this",
@@ -7187,13 +7198,13 @@
   "ebdbdde697bb064d": "The MCP gateway is off, so agents don't use these sign-ins.",
   "8fe865d8891b046f": "The MCP gateway is off. Turn it on in Labs to use sign-ins here.",
   "62f675cebd956a18": "Turned off",
-  "e2ee6e4a9f2bcaaa": "Turned off in settings. T3 Code still holds its sign-in.",
+  "ce185f3334958e4b": "Turned off in settings. AXCode still holds its sign-in.",
   "0462bb0803bc46c8": "Local",
-  "cc1a9b02fe13c9a9": "Runs on this machine. T3 Code still holds its sign-in.",
+  "962f5b6a9112941b": "Runs on this machine. AXCode still holds its sign-in.",
   "4fb23f60717d69d3": "Plain HTTP",
-  "507dc2d8e54de112": "Plain HTTP to another machine; T3 Code won't send it a sign-in. T3 Code still holds its sign-in.",
+  "386dbeacdf1ffe3c": "Plain HTTP to another machine; AXCode won't send it a sign-in. AXCode still holds its sign-in.",
   "500ee9f256ddaf2f": "Untrusted certificate",
-  "75bda118b81be0be": "T3 Code couldn't verify the MCP server's TLS certificate when checking for sign-in. If you use a private CA, set NODE_EXTRA_CA_CERTS to its PEM file and restart the T3 Code server.",
+  "bf3b96e5ef0291d0": "AXCode couldn't verify the MCP server's TLS certificate when checking for sign-in. If you use a private CA, set NODE_EXTRA_CA_CERTS to its PEM file and restart the AXCode server.",
   "eb18941d08cbd941": "Unreachable",
   "56f2dbd498ad43c7": "Couldn't reach it to check for a sign-in.",
   "6e26e63dc5feafca": "Uses headers",
@@ -7203,7 +7214,7 @@
   "c81395b5770debd2": "Needs no sign-in. Every agent in this project gets it.",
   "9eac33b5dfe37339": "Needs no sign-in. Every agent gets it.",
   "df44fd2648fe2216": "Runs on this machine; agents start it themselves.",
-  "9707bea3eb79cb1a": "Plain HTTP to another machine; T3 Code won't send it a sign-in.",
+  "9438186c082b554c": "Plain HTTP to another machine; AXCode won't send it a sign-in.",
   "87f474254f5564fe": "Turned off in settings.",
   "d6064ab3de2ceb9b": "Forget this send attempt?",
   "95f6e6eb39eb739a": "Delivery is unconfirmed. The original message may still arrive.",
@@ -7268,23 +7279,23 @@
     ["host"],
     "."
   ],
-  "c74f5d4944999841": [
-    "This client requires a newer server. Update T3 Code on ",
+  "2dccd2edfc7dc175": [
+    "This client requires a newer server. Update AXCode on ",
     ["host"],
     " to connect."
   ],
   "061db4286660c980": "This device is offline",
   "7ada273df5553bca": "This device is still loading its T3 Connect sign-in",
   "bc1e9f13486ec3a5": [["host"], " is waiting for someone to approve this device"],
-  "48914c27b7c236c1": [["host"], " runs an older T3 Code"],
+  "9d7d8656e27db0b6": [["host"], " runs an older AXCode"],
   "1264a8595d7f54c0": "This device's clock is off",
   "7f1fbbeca06af652": [["host"], " is not linked to your T3 Connect account"],
   "a74cb03733de05dd": "T3 Connect returned an error",
   "9cb566bb725d2984": [["host"], "'s tunnel is still being set up"],
   "57dea97fc7fb406f": ["T3 Connect is not turned on for ", ["host"]],
   "ec84381209552a7a": [["host"], "'s tunnel is offline"],
-  "ff7dd3aab2eb7853": ["Tunnel works, but T3 Code on ", ["host"], " did not answer"],
-  "d5e292bd317ce0f5": ["T3 Code on ", ["host"], " sent an unexpected answer"],
+  "2ef646752278ffd8": ["Tunnel works, but AXCode on ", ["host"], " did not answer"],
+  "f122959538ede7d8": ["AXCode on ", ["host"], " sent an unexpected answer"],
   "1eaee247ae41504e": [["host"], "'s tunnel address did not resolve"],
   "e10f24b8aaffb6cc": ["Secure connection to ", ["host"], "'s tunnel failed"],
   "89afd6fd3f7e1da0": [["host"], "'s tunnel refused the connection"],
@@ -7294,16 +7305,14 @@
   "c987a6d0235cc6c4": "This device can't reach T3 Connect",
   "8f820ec6dbabefd2": ["This device can't reach ", ["host"], "'s tunnel"],
   "5ec39810fe974f5c": ["T3 Connect could not reach ", ["host"], "'s tunnel"],
-  "51ae508ed80acee6": ["T3 Code on ", ["host"], " did not accept this device"],
-  "0bdc021cb93821d7": ["T3 Code on ", ["host"], " did not answer"],
   "bb54c41bcdcd711b": [
     "On ",
     ["host"],
     ", check Settings > Sharing & access or run `t3 connect status`."
   ],
-  "b3fb340aca1c3cf1": "Connect this device to the internet. T3 Code reconnects on its own.",
-  "6c121f1343c70355": "Wait a moment. T3 Code retries on its own.",
-  "50aa3d832d08ed63": "If it keeps waiting, reload or restart T3 Code on this device.",
+  "080261ba66cdf5a4": "Connect this device to the internet. AXCode reconnects on its own.",
+  "03d1bef2272482a5": "Wait a moment. AXCode retries on its own.",
+  "ce5412e1c5e17981": "If it keeps waiting, reload or restart AXCode on this device.",
   "d8acbd125d2486c5": [
     "On a device already connected to ",
     ["host"],
@@ -7317,7 +7326,7 @@
     ", open Settings > Sharing & access and approve this device."
   ],
   "f3e316ff9ac84c8f": ["Or run `t3 auth connect-device approve ", ["code"], "` on ", ["host"], "."],
-  "2cdb53a074eaf3e2": ["Update T3 Code on ", ["host"], "."],
+  "e02ee6803e2f5fc2": ["Update AXCode on ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Turn on automatic date and time on this device and on ",
     ["host"],
@@ -7329,18 +7338,18 @@
     ["host"],
     ", open Settings > Sharing & access and turn T3 Connect on."
   ],
-  "5aa542d96a0586e4": "Wait a minute. T3 Code retries on its own.",
-  "da20a85d67fc4a71": "Wait a few minutes. T3 Code retries on its own.",
+  "fb097b7585e7fcce": "Wait a minute. AXCode retries on its own.",
+  "955eb7e449e5d725": "Wait a few minutes. AXCode retries on its own.",
   "e3f82d69d5f4af68": "If it keeps failing, copy the diagnostics and report it.",
-  "22c061bbf746d551": ["Make sure ", ["host"], " is awake and T3 Code is running on it."],
+  "31613bdfeb6385f7": ["Make sure ", ["host"], " is awake and AXCode is running on it."],
   "39eb7a38b5f05efa": [
     "A VPN or Tailscale exit node on ",
     ["host"],
     " can block the tunnel (port 7844). Turn it off or allow the tunnel."
   ],
-  "3819e28f9f4791d8": ["Open or restart T3 Code on ", ["host"], "."],
+  "892c338b7cbd62a9": ["Open or restart AXCode on ", ["host"], "."],
   "9bf7e48e6694d2cf": ["Make sure ", ["host"], " is awake and online."],
-  "66be29976146fa46": "Restart T3 Code on this device.",
+  "2ba2345f6b29798f": "Restart AXCode on this device.",
   "a06bdd94d9a766d7": [
     "If it keeps failing, remove ",
     ["host"],
@@ -7358,10 +7367,10 @@
     ["host"],
     "."
   ],
-  "af6e26f55b8534f4": ["Make sure T3 Code is running on ", ["host"], "."],
+  "9dac6e91b2ec9e03": ["Make sure AXCode is running on ", ["host"], "."],
   "908211dc25baaa25": "Retry. If it keeps failing, copy the diagnostics.",
   "febd60fc49e52e52": [["host"], " tunnel"],
-  "77cf0dd437e97fc8": ["T3 Code on ", ["host"]],
+  "4266d24441bdf6b8": ["AXCode on ", ["host"]],
   "19525502f7f9d83d": "Cause",
   "142615b813f083e3": "HTTP status",
   "5097e97ca9105f0b": "Attempts",
@@ -7375,8 +7384,8 @@
   "1a0b465bc6ae14a6": [["host"], " did not answer on any saved route."],
   "f5ab5f07f6647836": ["Connection profile ", ["connectionId"], " is unavailable."],
   "1b71a62f4551088c": ["Connection credential ", ["connectionId"], " is unavailable."],
-  "14c3786a3f156c23": [
-    "This address now runs a different T3 Code install (",
+  "df4c7d2a75c3c6a1": [
+    "This address now runs a different AXCode install (",
     ["actual"],
     ", not ",
     ["expected"],
@@ -7403,7 +7412,7 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": ["T3 Code on ", ["host"], " was too busy to answer."],
+  "2df92834dfd4e924": ["AXCode on ", ["host"], " was too busy to answer."],
   "8abbb805af80b2a5": "The pairing details are invalid.",
   "f0d1a3ad1f6a872f": [
     "That address reaches ",
@@ -7413,8 +7422,8 @@
   "9e0bfb0117e752dd": "The environment URL is invalid.",
   "78b74c9039fcde9a": "Only saved bearer environments can be edited.",
   "3aebd53b885b54da": "The saved bearer credential is unavailable.",
-  "b621c5f18bf15dbe": ["Update T3 Code on ", ["host"], " manually; it cannot update itself."],
-  "eb5348123c451d7e": [["host"], " did not come back on a compatible T3 Code version."],
+  "e5ed024ea1136146": ["Update AXCode on ", ["host"], " manually; it cannot update itself."],
+  "108cf9d32619bcb6": [["host"], " did not come back on a compatible AXCode version."],
   "967e098b5f1cd486": "Available",
   "e5178e2feb17b236": "Connecting...",
   "fc6c336587b4276a": "Waiting for approval on the host",
@@ -7424,6 +7433,7 @@
   "783fe8721ae775b4": ["Connection failed. Reason: ", ["error"]],
   "9dbe8b76006179c9": "Connection failed",
   "d6cc08524015978e": "Waiting for approval",
+  "2c6e7c5d7dfb9dff": "Waiting for your reply",
   "1519e7e4a83d00bb": "Failed to connect. Reconnecting...",
   "279a88b41264b2ee": "Pull request routing preferences are unavailable on this client.",
   "6321741d2a855181": "This environment does not have a saved connection endpoint.",
@@ -7536,7 +7546,7 @@
   "95690dfe04bff138": ["Relay encountered an internal error (", ["reason"], ")."],
   "451052f59781a678": "Relay timed out before it finished the request (HTTP 504). Try again in a few minutes. If it keeps failing, copy the trace ID when you report it.",
   "cd1b7f7fe4209f60": ["Relay returned an unexpected HTTP ", ["status"], "."],
-  "9aaa21da01497d8d": "Offline for a while, so its T3 Connect tunnel was removed. Start T3 Code on that computer and update it to the latest version to reconnect.",
+  "188f177a562f6111": "Offline for a while, so its T3 Connect tunnel was removed. Start AXCode on that computer and update it to the latest version to reconnect.",
   "2047a3b7ca77f365": "Could not load relay DPoP proof key.",
   "9516251633488486": "Relay DPoP access token exchange timed out.",
   "1860144bdea16f13": "Relay environment listing timed out.",
@@ -7666,7 +7676,7 @@
   "805d4132c9755233": "Versions have not been checked. Reconnect the host and check versions.",
   "ee8f10f9673d9aa2": "Update pending. Required tools will install automatically when next used. The host needs network access; an older install is not used as a fallback.",
   "97ecf466ac79272d": "Required tools are installed automatically when needed. Checking versions does not install or start anything.",
-  "6f99299bcc321604": "This environment's T3 server chooses device tool versions for itself and its SSH hosts. Update that server to receive newer tool versions; updating only your browser or mobile app does not update a remote server.",
+  "7ef7ce2376a9b716": "This environment's AXCode server chooses device tool versions for itself and its SSH hosts. Update that server to receive newer tool versions; updating only your browser or mobile app does not update a remote server.",
   "eb6ece736b73c30b": "No DPoP signer is available to authorize the environment request.",
   "1cc3606699b32265": "Could not create the environment request authorization proof.",
   "b99d23b1147d1483": "No relay authorization service is available for the environment request.",
@@ -7908,12 +7918,11 @@
   "94e485621988ab44": ["Path: ", ["path"]],
   "ff56417bdb195448": ["Environment: ", ["environment"]],
   "d4c2ae84e841347e": ["This removes ", ["count"], " grouped project entries."],
-  "883dcb0264d65bf1": "Those threads and any archived threads are deleted from T3 Code. Provider sessions are kept.",
-  "f8991a490732b907": "Any archived threads are deleted from T3 Code. Provider sessions are kept.",
+  "78705e3659ef129c": "Those threads and any archived threads are deleted from AXCode. Provider sessions are kept.",
+  "eedeadaed9e565d6": "Any archived threads are deleted from AXCode. Provider sessions are kept.",
   "bebcd316dae945d9": "This removes only the project entries, not the files on disk.",
   "35dbd4fa0d95b57e": "Other entries in this grouped project are unaffected.",
   "0e54bead1984a4c7": "This action cannot be undone.",
-  "fc2ffe5f298d89fa": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen T3 Code.",
   "f35ed412353e4761": "The environment did not respond to the PR request.",
   "fbd8f6c6e68baa18": "The environment was removed.",
   "d08ccb18ce9f350f": "The environment HTTP connection is not ready.",
@@ -7975,7 +7984,7 @@
     "."
   ],
   "bea831d808c58a30": "Server update failed:",
-  "806f44c2bf6a1aa6": "T3 Code tools",
+  "8fc372a0de5e4c88": "AXCode tools",
   "4794fd5ae2302a97": [["count"], " always allowed"],
   "7d58eea9b7b3617b": "Could not synchronize environment data.",
   "1f18ce565b54190e": [
@@ -8030,6 +8039,7 @@
     ]
   ],
   "f5655e9e3559a718": "Working",
+  "8ac7383058617d75": "Available",
   "8f87dd57633cf866": "Needs approval",
   "775c4a4f12684201": "Needs your input",
   "7648cd8201317d85": "Failed",
@@ -8157,7 +8167,7 @@
   "86fd5e56fce46f08": "Configured hook",
   "983f531acc51c3c2": "Why am I being asked this?",
   "2f74dfe54d8347e3": "Full access skips approvals, but an ask rule in the agent's own settings matches this action, so it still asks. Remove or narrow that rule to stop these prompts.",
-  "ec72bcb7a2beb08b": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. T3 Code can't turn these off, so check the request and approve it if it's what you expect.",
+  "0c412b786da0190b": "Full access skips approvals, but the agent still stops for a few safety checks of its own that no setting can skip, such as a delete whose path it can't verify. AXCode can't turn these off, so check the request and approve it if it's what you expect.",
   "1c7d050a23500052": [
     [
       "count",
@@ -8930,87 +8940,87 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
+  "7953a401941755b0": [
     [
       "status",
       "select",
       {
-        "completed": "Created T3 threads",
-        "declined": "Declined to create T3 threads",
-        "failed": "Failed to create T3 threads",
-        "inProgress": "Creating T3 threads",
-        "other": "Creating T3 threads",
-        "stopped": "Stopped creating T3 threads"
+        "completed": "Created AXCode threads",
+        "declined": "Declined to create AXCode threads",
+        "failed": "Failed to create AXCode threads",
+        "inProgress": "Creating AXCode threads",
+        "other": "Creating AXCode threads",
+        "stopped": "Stopped creating AXCode threads"
       }
     ]
   ],
-  "8cba2374c6af2325": [
+  "f989c97b07288db4": [
     [
       "status",
       "select",
       {
-        "completed": "Started a T3 thread",
-        "declined": "Declined to start a T3 thread",
-        "failed": "Failed to start a T3 thread",
-        "inProgress": "Starting a T3 thread",
-        "other": "Starting a T3 thread",
-        "stopped": "Stopped starting a T3 thread"
+        "completed": "Started an AXCode thread",
+        "declined": "Declined to start an AXCode thread",
+        "failed": "Failed to start an AXCode thread",
+        "inProgress": "Starting an AXCode thread",
+        "other": "Starting an AXCode thread",
+        "stopped": "Stopped starting an AXCode thread"
       }
     ]
   ],
-  "7143e444132a8d5a": [
+  "f4da6ad17755535d": [
     [
       "status",
       "select",
       {
-        "completed": "Listed T3 threads",
-        "declined": "Declined to list T3 threads",
-        "failed": "Failed to list T3 threads",
-        "inProgress": "Listing T3 threads",
-        "other": "Listing T3 threads",
-        "stopped": "Stopped listing T3 threads"
+        "completed": "Listed AXCode threads",
+        "declined": "Declined to list AXCode threads",
+        "failed": "Failed to list AXCode threads",
+        "inProgress": "Listing AXCode threads",
+        "other": "Listing AXCode threads",
+        "stopped": "Stopped listing AXCode threads"
       }
     ]
   ],
-  "9361a5a94ab1a281": [
+  "92e7d0a2d73a8fd5": [
     [
       "status",
       "select",
       {
-        "completed": "Read a T3 thread",
-        "declined": "Declined to read a T3 thread",
-        "failed": "Failed to read a T3 thread",
-        "inProgress": "Reading a T3 thread",
-        "other": "Reading a T3 thread",
-        "stopped": "Stopped reading a T3 thread"
+        "completed": "Read an AXCode thread",
+        "declined": "Declined to read an AXCode thread",
+        "failed": "Failed to read an AXCode thread",
+        "inProgress": "Reading an AXCode thread",
+        "other": "Reading an AXCode thread",
+        "stopped": "Stopped reading an AXCode thread"
       }
     ]
   ],
-  "6a0a61799496d235": [
+  "3c296741e1924e3b": [
     [
       "status",
       "select",
       {
-        "completed": "Sent to a T3 thread",
-        "declined": "Declined to send to a T3 thread",
-        "failed": "Failed to send to a T3 thread",
-        "inProgress": "Sending to a T3 thread",
-        "other": "Sending to a T3 thread",
-        "stopped": "Stopped sending to a T3 thread"
+        "completed": "Sent to an AXCode thread",
+        "declined": "Declined to send to an AXCode thread",
+        "failed": "Failed to send to an AXCode thread",
+        "inProgress": "Sending to an AXCode thread",
+        "other": "Sending to an AXCode thread",
+        "stopped": "Stopped sending to an AXCode thread"
       }
     ]
   ],
-  "3632732db1ce1416": [
+  "fda129b4f8df1242": [
     [
       "status",
       "select",
       {
-        "completed": "Waited for a T3 thread",
-        "declined": "Declined to wait for a T3 thread",
-        "failed": "Failed to wait for a T3 thread",
-        "inProgress": "Waiting for a T3 thread",
-        "other": "Waiting for a T3 thread",
-        "stopped": "Stopped waiting for a T3 thread"
+        "completed": "Waited for an AXCode thread",
+        "declined": "Declined to wait for an AXCode thread",
+        "failed": "Failed to wait for an AXCode thread",
+        "inProgress": "Waiting for an AXCode thread",
+        "other": "Waiting for an AXCode thread",
+        "stopped": "Stopped waiting for an AXCode thread"
       }
     ]
   ],
@@ -9042,17 +9052,17 @@
       }
     ]
   ],
-  "0f51af35ebc9e0b0": [
+  "f22b350cac317a89": [
     [
       "status",
       "select",
       {
-        "completed": "Requested an interrupt of a T3 thread",
-        "declined": "Declined to interrupt a T3 thread",
-        "failed": "Failed to interrupt a T3 thread",
-        "inProgress": "Interrupting a T3 thread",
-        "other": "Interrupting a T3 thread",
-        "stopped": "Stopped interrupting a T3 thread"
+        "completed": "Requested an interrupt of an AXCode thread",
+        "declined": "Declined to interrupt an AXCode thread",
+        "failed": "Failed to interrupt an AXCode thread",
+        "inProgress": "Interrupting an AXCode thread",
+        "other": "Interrupting an AXCode thread",
+        "stopped": "Stopped interrupting an AXCode thread"
       }
     ]
   ],
@@ -9700,17 +9710,17 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
+  "7a142c2aa965eda7": [
     [
       "status",
       "select",
       {
-        "completed": "Updated T3 thread metadata",
-        "declined": "Declined to update T3 thread metadata",
-        "failed": "Failed to update T3 thread metadata",
-        "inProgress": "Updating T3 thread metadata",
-        "other": "Updating T3 thread metadata",
-        "stopped": "Stopped updating T3 thread metadata"
+        "completed": "Updated AXCode thread metadata",
+        "declined": "Declined to update AXCode thread metadata",
+        "failed": "Failed to update AXCode thread metadata",
+        "inProgress": "Updating AXCode thread metadata",
+        "other": "Updating AXCode thread metadata",
+        "stopped": "Stopped updating AXCode thread metadata"
       }
     ]
   ],
@@ -10260,15 +10270,15 @@
   "b6696b946a92478c": [["name"], " (setup, on settle)"],
   "28876a1af0f91aaf": [["name"], " (setup)"],
   "88cabe9d3d76aa3c": [["name"], " (on settle)"],
-  "1d532ae8b2574e59": [
+  "1ba6ca5b15ab64bb": [
     "This prompt is longer than ",
     ["maxLength"],
-    " characters, so T3 Code did not open it."
+    " characters, so AXCode did not open it."
   ],
-  "6c259b0d84925fb1": "This prompt had only hidden characters, so it may be malicious. T3 Code did not open it.",
-  "5ce2e1997e265e92": "This link names a pull request T3 Code cannot read.",
+  "d4468ffc3d36ce7e": "This prompt had only hidden characters, so it may be malicious. AXCode did not open it.",
+  "e4f88a48cbc0fc9d": "This link names a pull request AXCode cannot read.",
   "7e2a2a42f64ae9aa": "This link has no prompt.",
-  "a1c2c8fb58478ef7": "This link names a repository T3 Code cannot read.",
+  "e02d65684f2e5640": "This link names a repository AXCode cannot read.",
   "f6dd82054d2c8b75": [
     "After you stop, ",
     ["environment"],
@@ -10317,15 +10327,15 @@
   "40c8e225eed10ca7": "Update a scheduled task",
   "0e50139ae52e8574": "Delete a scheduled task",
   "426e688beafeafb5": "Ask for a secret",
-  "65c6ae1b8c479bd9": "Create T3 threads",
-  "0bf893cf81f4d690": "Start a T3 thread",
-  "991645bf3b64de7e": "List T3 threads",
-  "fd3ad10da61be23e": "Read a T3 thread",
-  "a4ec28193a956093": "Send to a T3 thread",
-  "aff5dac41c1f2c66": "Wait for a T3 thread",
+  "2eecdcc975c79d7d": "Create AXCode threads",
+  "c8e6b0f6b3aa1dfb": "Start an AXCode thread",
+  "9d2599608d87f334": "List AXCode threads",
+  "366040eea0261de4": "Read an AXCode thread",
+  "9ea11a3441302973": "Send to an AXCode thread",
+  "0c02b3b6bb1da6f5": "Wait for an AXCode thread",
   "6c0f36e93d8e8707": "Stop a workflow",
   "ad9eee7524568002": "Update background waits",
-  "19b48fcc52328f1a": "Interrupt a T3 thread",
+  "8548865fafcb67a9": "Interrupt an AXCode thread",
   "c2df5bdda884d8bc": "Hand off thread to a git worktree",
   "d27ed5407327d529": "Get thread worktree status",
   "fc504215ae399b8d": "Get preview browser status",
@@ -10356,6 +10366,7 @@
   "98523561eba124b7": "Manage queued messages",
   "d2979ed0d123c217": "Handle pending questions",
   "8d6121f852cb7856": "List queued messages",
+  "cd90a3fbf3d23294": "Read a connected app",
   "5e3c7c602e902d63": "Read a queued message",
   "ecc34acb8b61856f": "Edit a queued message",
   "744a9a7c84032115": "Cancel a queued run",
@@ -10372,7 +10383,7 @@
   "b8f026420851a65e": "Search thread content",
   "5f92fd5ae0997594": "Read thread transfers",
   "51dba0dc3fafe4af": "Organize a thread",
-  "aabc7679b1936396": "Update T3 thread metadata",
+  "ff8a5cdfc0ef691b": "Update AXCode thread metadata",
   "bfe15d7f26aa7012": "List workspace branches",
   "509b376752a0aaac": "List preview tabs",
   "289a225a6b746ff3": "Close a preview tab",
@@ -10449,6 +10460,9 @@
   "27b24e3e8eaada60": ["Read ", ["path"], " +", ["count"], " more"],
   "1eda8f0046341481": ["Read ", ["path"]],
   "15166c1be00d83be": "Unavailable",
+  "39ff97855503f532": "Browse backgrounds",
+  "139d76ab5af84358": "Previous background",
+  "3bc6a2f119ba31fd": "Next background",
   "9934be8a15d616f3": [["amount"], " (partial)"],
   "730cbd27813906fc": [
     [
@@ -10545,7 +10559,6 @@
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Preview",
   "72204cfcf2944f48": "Mobile control surface for your live coding environments",
-  "4dff75c6cde64b6e": "T3 Code, Threads",
   "fef8fba3d31d6e90": ["Retry uploading ", ["name"]],
   "c487d01b5d9e8bf4": ["Uploading ", ["name"], ", ", ["percent"], "%"],
   "b7fc3c8b11777d62": ["Open ", ["name"]],
@@ -11226,7 +11239,7 @@
       "t": "s"
     }
   },
-  "bb42e5259b4a0da4": "Helps the T3 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T3 Code > Diagnostics.",
+  "d2530c0dba337302": "Helps the T3 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About AXCode > Diagnostics.",
   "303f9e0e53a6ce33": ["Actions for ", ["environment"]],
   "380ac33a4ff9f22e": "Loading environments",
   "5db99c0d6e154509": "Connections on this device are managed in Settings.",
@@ -11483,6 +11496,7 @@
       ]
     }
   ],
+  "ca51eee9940b17a5": "AXCode, Threads",
   "da26d922c7e1895b": ["Force stop ", ["name"]],
   "c4664e872a13bbbb": "Filter threads by environment",
   "52df2c66071357de": "Filter threads by project",
@@ -12009,6 +12023,8 @@
   "d0f53e556b50a470": "Select a diff line or range first.",
   "98ba6c0ffc74249f": "Comment",
   "f685b6f885e3b148": "Back to chat",
+  "9c48a3ea913e9fde": "Activity and project",
+  "d273e2160d426ae3": "View activity log",
   "a132f783b3f42c9d": "Edit profile",
   "5e86ed2338772555": "Routines",
   "d48f58d4f7d2188e": "What I remember",
@@ -12055,6 +12071,12 @@
   "3f8f50ccfe32de0f": "Saved key · enter a new one to replace",
   "b42f1e77c4462130": "Everyone using it for dictation will lose access.",
   "ecfde332cd778baf": "Remove key",
+  "8694667e24e59159": "Disconnect for all bots?",
+  "923ef0313291c843": "Allow this bot",
+  "d897f26fe82fe62e": "Block this bot",
+  "923433741e1c10a2": "Connected",
+  "359966e8568ba4ec": "Waiting for authorization",
+  "41b2af309bcf5a67": "Reconnect required",
   "a2f4d7c36423bbe5": "No transcription model matches.",
   "13ae98076a9970ef": ["Remove ", ["route"], "?"],
   "78901263cee625c0": "Your permissions",
@@ -12278,8 +12300,8 @@
   "ab2634e4754978dc": "No MCP servers",
   "474caea13d8fc842": "No MCP servers configured on this environment.",
   "68175de4e6df4d1d": ["Remove ", ["server"], "?"],
-  "b29ec552c308203a": "T3 Code signs out unless another configuration uses this sign-in.",
-  "4f168b63675a02e1": "Agents stop getting it from T3 Code.",
+  "a498bd5505bbf837": "AXCode signs out unless another configuration uses this sign-in.",
+  "5ee499da9d4d9c40": "Agents stop getting it from AXCode.",
   "5debd2174f396089": "Selected project checkouts use different values",
   "2e07ac73a545eb58": "Selected environments use different values",
   "3c65f5fcf5915911": "Mixed",
@@ -12302,8 +12324,8 @@
   "7eb7d22f232d5a47": ["Hide ", ["item"]],
   "3945df5ce3096fc9": ["Sign out of ", ["server"]],
   "ca1bdac0c5379462": ["Check ", ["server"], " again"],
-  "2354a8fa6832f30f": ["Turn ", ["server"], " back on for agents in T3 Code"],
-  "961326a902d7b9df": ["Remove ", ["server"], " from T3 Code"],
+  "238ba468322433f5": ["Turn ", ["server"], " back on for agents in AXCode"],
+  "f489fc5d8ecc6148": ["Remove ", ["server"], " from AXCode"],
   "51193c00b6c7443c": "This environment",
   "8fad9df87dfc16db": "Search models or languages",
   "840f960ceb691cbb": "Close transcription models",
@@ -12649,6 +12671,7 @@
     " app"
   ],
   "22061afc7cad5f74": "Address of the page your browser opened",
+  "b95d9870da419ff5": ["Turn off ", ["server"], " for agents in AXCode"],
   "8aecbd38f1facf71": "Approve access in your browser. It then opens a page that may not load: copy that page's address and paste it here.",
   "4740c38b2edd194d": "Read only. These subagents cannot take messages.",
   "5a0125dd9241cdec": "Loading…",
@@ -13229,7 +13252,7 @@
   ],
   "1f8486f9b5a75976": "Could not save usage access",
   "411d9136c9e0dae3": "Show agent usage?",
-  "b8621dc367f22530": "T3 Code reads these from each agent, system-wide. Pick which agents to allow.",
+  "dc59c8b56d915fdf": "AXCode reads these from each agent, system-wide. Pick which agents to allow.",
   "16d1331d666983ae": "You can change this for each agent in web or desktop Settings → Providers.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Allow",
@@ -13381,7 +13404,7 @@
   "7b24d6356be51736": "Start dictation",
   "6cd19936ba9f9f89": "Retry dictation",
   "136e886dfbe5951a": "The voice recorder isn’t ready. Try again.",
-  "8aa3e3ac3bbc5255": "Update T3 Code to transcribe on an environment.",
+  "a4b215c283e917fd": "Update AXCode to transcribe on an environment.",
   "60fbd9ca94b40a70": ["Reason for ", ["title"]],
   "15cf3d003cde7ed7": [
     {
@@ -13684,10 +13707,12 @@
   "d026e4c5624bd14c": ["Pin ", ["title"]],
   "4b3c32488aeb6888": ["This device's session on ", ["host"], " expired"],
   "4f999b756625e3c9": ["This device's access to ", ["host"], " was revoked"],
-  "2c0262f6931c8c4d": ["T3 Code on ", ["host"], " did not receive this device's sign-in"],
+  "094493e534b9b735": ["AXCode on ", ["host"], " did not receive this device's sign-in"],
   "96b19540d3b0d48b": "T3 Connect rejected this device's sign-in proof",
-  "133b5b6c6db541b9": ["T3 Code on ", ["host"], " rejected this device's sign-in proof"],
+  "672e136eef85c0a9": ["AXCode on ", ["host"], " rejected this device's sign-in proof"],
   "99764ff16fb386f2": ["This device does not have permission to access ", ["host"]],
+  "8b1d239d101cda27": ["AXCode on ", ["host"], " did not accept this device"],
+  "8e2db7651623dad3": ["AXCode on ", ["host"], " did not answer"],
   "f121312ffb55e385": [
     "This device's session on ",
     ["host"],
@@ -13739,8 +13764,8 @@
     ["host"],
     " that grants the needed permissions."
   ],
-  "a424fe10a4cfed9d": [
-    "T3 Code on ",
+  "5731f6ed0b573f08": [
+    "AXCode on ",
     ["host"],
     " did not accept this device's sign-in. Retry, or sign out of T3 Connect and sign in again."
   ],
@@ -13749,6 +13774,7 @@
   "3db2fe8775c0c11c": "The environment session was revoked.",
   "dfed99393c514126": "This environment session has expired. Refresh the page or pair this device again.",
   "e86e515f1ecc08b7": "This environment session was revoked. Pair this device again to restore access.",
+  "040546556b1a173c": "This environment session is no longer valid (invalid_credential). Refresh the page or quit and reopen AXCode.",
   "efe351f7ec99eea8": "Could not read this response.",
   "15dd6ee655517763": "Could not resume speech.",
   "e91952ce5869d80c": "now",
@@ -13947,7 +13973,7 @@
   "06159fe223ae0433": "Skip code blocks",
   "95be9183d2878d55": "Stop preview",
   "92d17671e6a4dff8": "Play preview",
-  "184c28e16922152d": "This is T3 Code. Your agent’s response is ready to read aloud.",
+  "ace2a94ba03dda8b": "This is AXCode. Your agent’s response is ready to read aloud.",
   "8ed56457c94b3078": "Runs on the selected environment, so replies are read without leaving it.",
   "635dac88b4f0e978": ["Cancel ", ["name"], " download"],
   "f3df412f1662e110": [["percent"], "% downloaded"],
@@ -14185,12 +14211,10 @@
   "3191668c53a48a74": "Stop recording video",
   "b3e9819921187846": "Could not open the camera.",
   "ee904ce2d9eb12e8": "This image could not be loaded.",
-  "3b4425712658dc07": "Allow T3 Code to add photos in Settings.",
   "9cbfb8fc9be6b579": ["Watching pull requests ", ["references"]],
   "8aa9ad39cfb09049": "Relay is limiting agent activity updates from this environment.",
   "a00650204a67f954": "Only an address T3 Connect found can be paired directly.",
   "3706b4712aa54731": "Connect to this environment before pairing directly.",
-  "19ec7f443ee94399": "Update T3 Code on this environment to pair directly.",
   "2f27f3ecb9bf8c15": ["The environment could not issue a pairing code: ", ["cause"]],
   "fdf05ae83a79abfe": "This environment is no longer saved.",
   "515cd49a93147b17": "This device could not sign the pairing request.",
@@ -14198,6 +14222,7 @@
   "ef47854ab3206640": "Pairing…",
   "38d7dab5d4d934bd": "Pair directly",
   "4d46008614db6682": "Connect to this environment through T3 Connect before pairing directly.",
+  "bc5285aaefa2f991": "Update AXCode on this environment to pair directly.",
   "392aee0f679754d8": "You signed out of T3 Connect while pairing.",
   "7277ba8fdbec9bf4": "paired directly",
   "e5b172ccc7d67441": "Paired directly",
@@ -14332,8 +14357,8 @@
   "36f90da0385c22bf": ["Connecting to ", ["target"], "…"],
   "a225a064cdcfc41a": [["target"], " has not approved this device yet."],
   "9a0dec0467a9d35e": ["Could not connect to ", ["target"], "."],
-  "308d0f4d21435be5": [["target"], " is not online in T3 Code."],
-  "8b02d3cdb4d6ac64": "Start T3 Code there, then reconnect to link without a pairing code.",
+  "a0d4f238df164c69": [["target"], " is not online in AXCode."],
+  "7396f06d2b720973": "Start AXCode there, then reconnect to link without a pairing code.",
   "652e3e4292197762": "Only when a thread needs you",
   "c484a6192b725afd": "Approvals, questions and failures. Finished turns stay quiet.",
   "733b1f24386eec96": "Couldn't update notifications",
@@ -14408,6 +14433,26 @@
       }
     ]
   ],
+  "edd5b9c2bacf2514": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Searched AXCode tools ", ["count"], " time"],
+        "other": ["Searched AXCode tools ", ["count"], " times"]
+      }
+    ]
+  ],
+  "069e3c2374250541": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to search AXCode tools ", ["count"], " time"],
+        "other": ["Tried to search AXCode tools ", ["count"], " times"]
+      }
+    ]
+  ],
   "99d5c1ebf7b55fa5": [
     [
       "status",
@@ -14422,45 +14467,23 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Searched T3 tools ", ["count"], " time"],
-        "other": ["Searched T3 tools ", ["count"], " times"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to search T3 tools ", ["count"], " time"],
-        "other": ["Tried to search T3 tools ", ["count"], " times"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
+  "39dddf84b4389cf9": [
     [
       "status",
       "select",
       {
-        "completed": "Searched T3 tools",
-        "declined": "Declined to search T3 tools",
-        "failed": "Failed to search T3 tools",
-        "inProgress": "Searching T3 tools",
-        "other": "Searching T3 tools",
-        "stopped": "Stopped searching T3 tools"
+        "completed": "Searched AXCode tools",
+        "declined": "Declined to search AXCode tools",
+        "failed": "Failed to search AXCode tools",
+        "inProgress": "Searching AXCode tools",
+        "other": "Searching AXCode tools",
+        "stopped": "Stopped searching AXCode tools"
       }
     ]
   ],
-  "5743338afcf5b9ca": "Ask an agent in T3 Code to make a widget",
   "16c8e9fab922a117": "This widget was deleted",
   "78ec8705c8d14b46": "Updated {time}",
   "90edb9eecfedfd91": "Home Screen widgets",
-  "ae51556a21bc11d2": "Ask an agent for a widget, such as “a widget with my open PRs”. Then add the T3 Code widget to your Home Screen and pick it.",
   "c543325e531ea56f": "The connection dropped before the widgets loaded.",
   "4d7489f5c0d58939": "This environment's server does not support Home Screen widgets yet.",
   "1a6d5148c6afc7b2": "Loading widgets…",
@@ -14532,6 +14555,7 @@
   "25bccb6a4e3571f5": "That thread didn't load. Check that its environment is connected.",
   "159da61a487ae4d0": ["Sent to ", ["title"], "."],
   "200b4b8a0e780bff": "That project didn't load. Check that its environment is connected.",
+  "0438680f895a1f0f": "AXCode couldn't read the project's branches. Try again.",
   "bde35a67a94a3e42": [
     "Saved a chat in ",
     ["project"],
@@ -14539,26 +14563,24 @@
   ],
   "6310de4b0aa9e385": ["Started a chat in ", ["project"], "."],
   "af14d98ea14638ce": ["Started ", ["title"], "."],
-  "96443cf98fb8d972": "T3 Code couldn't do that.",
-  "d1ff4e050cceab22": "That took too long, so T3 Code didn't do it. Try again.",
-  "62fbb03140bb2a52": "T3 Code couldn't read the project's branches. Try again.",
+  "bad7259c6feecf80": "AXCode couldn't do that.",
   "f4b11cba3f95acdb": "Home Screen widget",
   "3de27c47288a73e8": "Loading widget…",
   "79660b93d914e497": "This widget was deleted.",
   "c9dfe145a351c5d0": "Home Screen widget",
   "2c8c9a369371dbc7": "Home Screen widgets aren't supported in this app.",
   "6759f4c70136add9": "Add to Home Screen",
-  "24efeff49e81ac53": [
-    "Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget. Search for T3 Code and add Custom Widget. Then touch and hold it, tap Edit Widget, and choose “",
+  "710587169b128ae5": [
+    "Touch and hold an empty spot on your Home Screen, tap Widgets, and add Custom Widget from AXCode. Then choose “",
+    ["title"],
+    "”."
+  ],
+  "1e79954ef5289af7": [
+    "Touch and hold an empty spot on your Home Screen, tap Edit, then Add Widget. Search for AXCode and add Custom Widget. Then touch and hold it, tap Edit Widget, and choose “",
     ["title"],
     "”."
   ],
   "4db0f99622091c2c": "This widget couldn't load. Check that its environment is connected.",
-  "443675ffe9650859": [
-    "Touch and hold an empty spot on your Home Screen, tap Widgets, and add Custom Widget from T3 Code. Then choose “",
-    ["title"],
-    "”."
-  ],
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "184a922d82984a2b": "These skill instructions would make the message too long to send. Shorten the draft or choose a shorter skill.",
   "0a0aefcbfebac904": [["hop"], " · Failed"],

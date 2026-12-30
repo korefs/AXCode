@@ -15,10 +15,28 @@ export const MobileBackdrop = Schema.Union([Schema.Literals(BACKDROP_PRESETS), W
 export type MobileBackdrop = typeof MobileBackdrop.Type;
 export const isMobileBackdrop = Schema.is(MobileBackdrop);
 export const wallpaperFilename = (id: typeof WallpaperId.Type) => "axcode-wallpaper-" + id;
+export const BACKDROP_CONTROLS = {
+  browse: msg("Browse backgrounds"),
+  previous: msg("Previous background"),
+  next: msg("Next background"),
+};
+
+export function backdropNeighbors(current: ChatBackdrop | MobileBackdrop) {
+  const index = BACKDROP_PRESETS.findIndex((id) => id === current);
+  return {
+    previous: BACKDROP_PRESETS.at(index > 0 ? index - 1 : -1) ?? "plain",
+    next: BACKDROP_PRESETS[index + 1] ?? "plain",
+  };
+}
+
 export const BACKDROP_LABELS = {
   valley: msg("Moonlit valley"),
   islands: msg("Silent isles"),
   ridge: msg("Lookout"),
+  starlight: msg("Starry night"),
+  fireflies: msg("Fireflies"),
+  dunes: msg("Amber dunes"),
+  beacon: msg("Violet coast"),
   plain: msg("Plain"),
   aurora: msg("Aurora"),
   custom: msg("Your image"),

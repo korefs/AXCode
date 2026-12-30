@@ -140,10 +140,10 @@ function readStoredSidebarOpen(storageKey: string | undefined): boolean | null {
   }
 }
 
-// An offcanvas sidebar turns inert once collapsed, which drops focus to the body.
+// Collapsing can hide or unmount the focused row.
 function moveFocusOutOfCollapsingSidebar() {
   const sidebar = document.activeElement?.closest<HTMLElement>(
-    '[data-slot="sidebar"][data-collapsible-mode="offcanvas"]',
+    '[data-slot="sidebar"][data-collapsible-mode]',
   );
   const wrapper = sidebar?.closest<HTMLElement>('[data-slot="sidebar-wrapper"]');
   if (!sidebar || !wrapper) return;
@@ -424,14 +424,14 @@ function Sidebar({
               : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
             variant === "floating" || variant === "inset"
               ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
-              : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
+              : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l group-data-[collapsible=icon]:border-0!",
             className,
           )}
           data-slot="sidebar-container"
           {...props}
         >
           <div
-            className="flex h-full w-full flex-col bg-sidebar surface-grain group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm/5"
+            className="flex h-full w-full flex-col bg-sidebar surface-grain group-data-[collapsible=icon]:bg-transparent! group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm/5"
             data-sidebar="sidebar"
             data-slot="sidebar-inner"
           >
@@ -439,8 +439,8 @@ function Sidebar({
           </div>
         </div>
       </div>
-      {offcanvasCollapsed && side === "left" && resolvedResizable?.collapseOnResize && (
-        <SidebarRestoreHandle options={resolvedResizable} />
+      {state === "collapsed" && side === "left" && resolvedResizable?.collapseOnResize && (
+        <SidebarRestoreHandle options={resolvedResizable} icon={collapsible === "icon"} />
       )}
     </SidebarInstanceContext>
   );
@@ -495,7 +495,13 @@ function commitSidebarWidth(
   options.onResize?.(width);
 }
 
-function SidebarRestoreHandle({ options }: { options: SidebarResolvedResizableOptions }) {
+function SidebarRestoreHandle({
+  options,
+  icon,
+}: {
+  options: SidebarResolvedResizableOptions;
+  icon: boolean;
+}) {
   const { setOpen } = useSidebar();
   const gt = useGT();
   const [near, setNear] = React.useState(false);
@@ -507,23 +513,24 @@ function SidebarRestoreHandle({ options }: { options: SidebarResolvedResizableOp
     const container = sidebar?.querySelector<HTMLElement>('[data-slot="sidebar-container"]');
     const gap = sidebar?.querySelector<HTMLElement>('[data-slot="sidebar-gap"]');
     if (!wrapper || !container || !gap) return null;
+    const collapsedWidth = icon ? gap.offsetWidth : 0;
     let restorePending = false;
     wrapper.dataset.sidebarDragState = "collapsed";
     return {
-      width: 0,
+      width: collapsedWidth,
       edge: "right",
       bounds: { min: 0, max: options.maxWidth },
       cancelOnInterrupt: true,
       resize(nextWidth) {
-        const shouldRestore = nextWidth >= 48;
+        const shouldRestore = nextWidth >= collapsedWidth + 48;
         if (shouldRestore !== restorePending) {
           restorePending = shouldRestore;
           wrapper.dataset.sidebarDragState = restorePending ? "expanded" : "collapsed";
         }
         const width = clampSidebarWidth(nextWidth, options);
-        container.style.left = restorePending ? "0px" : `${-width}px`;
+        container.style.left = restorePending || icon ? "0px" : `${-width}px`;
         for (const element of [container, gap]) {
-          element.style.width = `${restorePending || element === container ? width : 0}px`;
+          element.style.width = `${restorePending || (!icon && element === container) ? width : collapsedWidth}px`;
           element.style.transitionDuration = "0ms";
         }
         return width;
@@ -548,7 +555,10 @@ function SidebarRestoreHandle({ options }: { options: SidebarResolvedResizableOp
   const { ref: handleRef, ...drag } = resize;
   return (
     <div
-      className="fixed top-1/2 left-[8px] z-41 h-16 w-[16px] -translate-y-1/2 [-webkit-app-region:no-drag]"
+      className={cn(
+        "fixed top-1/2 z-41 h-16 w-[16px] -translate-y-1/2 [-webkit-app-region:no-drag]",
+        icon ? "left-[calc(var(--sidebar-width-icon)-8px)]" : "left-[8px]",
+      )}
       data-slot="sidebar-restore-edge"
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setNear(true);
@@ -614,6 +624,7 @@ function SidebarRail({
 
     const side = sidebarInstance?.side ?? "left";
     const canCollapse = open && side === "left" && options.collapseOnResize;
+    const icon = sidebarRoot.dataset.collapsibleMode === "icon";
     let collapsePending = false;
     if (canCollapse) wrapper.dataset.sidebarDragState = "expanded";
     let width = clampSidebarWidth(sidebarContainer.getBoundingClientRect().width, options);
@@ -625,13 +636,14 @@ function SidebarRail({
     ].filter((element): element is HTMLElement => element !== null);
     const setTargetWidth = (value: number) => {
       widthTargets.forEach((element) => {
-        element.style.setProperty(
-          "width",
-          `${collapsePending && element !== sidebarContainer ? 0 : value}px`,
-        );
+        element.style.width =
+          collapsePending && icon
+            ? "var(--sidebar-width-icon)"
+            : `${collapsePending && element !== sidebarContainer ? 0 : value}px`;
       });
       // Match the offcanvas left offset so releasing a drag cannot restart the slide.
-      if (canCollapse) sidebarContainer.style.left = collapsePending ? `${-value}px` : "0px";
+      if (canCollapse && !icon)
+        sidebarContainer.style.left = collapsePending ? `${-value}px` : "0px";
     };
     widthTargets.forEach((element) => {
       element.style.setProperty("transition-duration", "0ms");
@@ -667,7 +679,7 @@ function SidebarRail({
       },
       finish(finalWidth, moved) {
         suppressClickRef.current = moved;
-        commitSidebarWidth(wrapper, options, finalWidth);
+        if (!icon || !collapsePending) commitSidebarWidth(wrapper, options, finalWidth);
         if (moved && collapsePending) setOpen(false);
       },
       cleanup() {

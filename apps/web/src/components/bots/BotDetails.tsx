@@ -46,6 +46,7 @@ import {
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
+import { ConnectedApps } from "./ConnectedApps";
 import { BotAvatar } from "./BotAvatar";
 import { BotAvatarPicker, BotModelPicker } from "./BotPickers";
 
@@ -69,7 +70,7 @@ export default function BotDetails({
   const gt = useGT();
   const m = useMessages();
   const { environmentId, projectId, id: threadId } = thread;
-  const [panel, setPanel] = useState<"details" | "skills" | "memory">("details");
+  const [panel, setPanel] = useState<"details" | "skills" | "apps" | "memory">("details");
   const [initial] = useState(() => botProfileDraft(profile, thread.title, thread.modelSelection));
   const [avatar, setAvatar] = useState(initial.avatar);
   const [editIdentity, setEditIdentity] = useState(false);
@@ -101,6 +102,9 @@ export default function BotDetails({
   const update = useOrchestrationCommand(threadEnvironment.updateMetadata, {
     reportFailure: false,
   });
+  const appsSupported = useAtomValue(serverEnvironment.configValueAtom(environmentId))?.environment
+    .capabilities.botApps;
+  const canManageApps = useAtomValue(serverEnvironment.botApps.permissionAtom(environmentId));
   const canReadMemory = useAtomValue(
     orchestrationEnvironment.botMemory.permissionAtom(environmentId),
   );
@@ -238,6 +242,7 @@ export default function BotDetails({
                 [
                   ["details", gt`Details`],
                   ["skills", gt`Skills`],
+                  ...(appsSupported && canManageApps ? [["apps", gt`Apps`] as const] : []),
                   ["memory", gt`Memory`],
                 ] as const
               ).map(([key, label]) => (
@@ -409,6 +414,8 @@ export default function BotDetails({
                 </button>
               </div>
             </div>
+          ) : panel === "apps" ? (
+            <ConnectedApps environmentId={environmentId} threadId={threadId} />
           ) : panel === "skills" ? (
             <div className="grid min-h-48 content-start gap-3">
               <Input

@@ -52,6 +52,7 @@ import * as ThreadViewers from "../../orchestration-v2/ThreadViewers.ts";
 import * as PreviewBrowser from "../../preview/PreviewBrowser.ts";
 import * as DocumentText from "../../provider/DocumentText.ts";
 import * as ScheduledTaskService from "../../scheduledTasks/ScheduledTaskService.ts";
+import * as ConnectedApps from "../ConnectedApps.ts";
 import * as McpHttpServer from "../McpHttpServer.ts";
 import * as McpInvocationContext from "../McpInvocationContext.ts";
 import { makeMessage } from "../../../testkit/PersistenceFixtures.ts";
@@ -252,6 +253,52 @@ const layerOrchestratorServer = (options: CoreSupportOptions = {}) =>
     Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
     Layer.provide(layerCoreSupport(options)),
   );
+
+it.effect("only the bot's own turn can read connected apps even with a stale credential", () => {
+  const support = layerCoreSupport({
+    seedThreads: [
+      { ...McpToolAccessTestkit.liveThreadShell(threadId), botAvatar: "iris" },
+      McpToolAccessTestkit.liveThreadShell(fullAccessThreadId, {
+        activeRunId: RunId.make("regular"),
+      }),
+    ],
+  });
+  return Effect.gen(function* () {
+    const server = yield* McpServer.McpServer;
+    const call = (thread: typeof scope.thread) =>
+      server
+        .callTool({ name: "bot_apps_read", arguments: { app: "gmail" } })
+        .pipe(
+          Effect.provideService(McpInvocationContext.McpInvocationContext, { ...scope, thread }),
+          Effect.provideService(McpSchema.McpServerClient, client),
+        );
+    expect(String(yield* call(scope.thread).pipe(Effect.flip))).toMatch(/not found/);
+    const bot = { ...scope.thread!, botApps: true };
+    expect(String(yield* call({ ...bot, subagent: true }).pipe(Effect.flip))).toMatch(/not found/);
+    expect((yield* call({ ...bot, threadId: fullAccessThreadId })).isError).toBe(true);
+    expect(yield* call(bot)).toMatchObject({ structuredContent: { untrustedContent: "Inbox" } });
+  }).pipe(
+    Effect.provide(
+      McpHttpServer.layerBotMemoryToolkit.pipe(
+        Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
+        Layer.provideMerge(support),
+        Layer.provide(
+          Layer.succeed(
+            ConnectedApps.ConnectedApps,
+            ConnectedApps.ConnectedApps.of({
+              manage: () =>
+                Effect.succeed({
+                  configured: true,
+                  apps: [{ app: "gmail" as const, status: "connected" as const, enabled: true }],
+                }),
+              read: () => Effect.succeed("Inbox"),
+            }),
+          ),
+        ),
+      ),
+    ),
+  );
+});
 
 it.effect(
   "only an active bot can add or revise its own memory and stale edits never erase a fact",

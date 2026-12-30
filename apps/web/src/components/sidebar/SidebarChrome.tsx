@@ -1,5 +1,13 @@
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ChartNoAxesColumnIcon,
+  SettingsIcon,
+  ChevronUpIcon,
+  ServerIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
+import type { EnvironmentMachineKind } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
 import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
@@ -19,6 +27,8 @@ import { hasMcpFailuresAtom } from "../../state/presentation";
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { cn } from "../../lib/utils";
 import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
+import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
+import { Menu, MenuTrigger, MenuPopup, MenuItem } from "../ui/menu";
 import { T3Wordmark } from "../T3Wordmark";
 import {
   resolveEnvironmentIdentificationPillLabel,
@@ -68,8 +78,8 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   return (
     <div
       className={cn(
-        "relative flex h-[var(--workspace-topbar-height)] shrink-0 flex-row items-center gap-2 pr-3",
-        isElectron && "drag-region",
+        "group/titlebar relative flex h-[var(--workspace-topbar-height)] shrink-0 flex-row items-center gap-2 pr-3",
+        isElectron && "drag-region md:ps-(--workspace-controls-left) md:pe-11",
       )}
     >
       {backdropVariant ? <SidebarStageBackdrop variant={backdropVariant} /> : null}
@@ -81,10 +91,10 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
         />
       </div>
       <div className="relative z-10 flex h-8 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 overflow-hidden py-0.5">
-        <div className="flex shrink-0 items-center gap-1">
+        <div className={cn("flex min-w-0 items-center gap-1", !isElectron && "mx-auto")}>
           <SidebarBrand onBackdrop={backdropVariant !== null} />
           {isElectron ? (
-            <div className="hidden items-center md:flex">
+            <div className="hidden items-center opacity-0 transition-opacity group-hover/titlebar:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 md:flex">
               <HistoryNavigationButton direction="back" onBackdrop={backdropVariant !== null} />
               <HistoryNavigationButton direction="forward" onBackdrop={backdropVariant !== null} />
             </div>
@@ -173,14 +183,21 @@ function HistoryNavigationButton({
   );
 }
 
-function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
+export function SidebarBrand({
+  onBackdrop,
+  compact = false,
+}: {
+  onBackdrop: boolean;
+  compact?: boolean;
+}) {
   const gt = useGT();
   const router = useRouter();
   return (
     <Link
       aria-label={gt`${{ product: APP_BASE_NAME }} home`}
       className={cn(
-        "relative z-10 ml-[var(--workspace-titlebar-content-left)] hidden h-7 w-fit min-w-0 shrink-0 items-center overflow-hidden rounded-md outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex",
+        "relative z-10 hidden min-w-0 shrink-0 items-center justify-center overflow-hidden rounded-md outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset md:flex [-webkit-app-region:no-drag]",
+        compact ? "size-9 hover:bg-sidebar-row-hover" : "h-7 w-fit",
         onBackdrop ? "text-white" : "text-foreground",
       )}
       onClick={(event) => {
@@ -191,7 +208,7 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
       }}
       to="/"
     >
-      <SidebarBrandMark />
+      {compact ? <T3Wordmark aria-hidden className="size-6" /> : <SidebarBrandMark />}
     </Link>
   );
 }
@@ -228,7 +245,19 @@ function SidebarUtilityItem({
   );
 }
 
-const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
+interface SidebarFooterProps {
+  compact: boolean;
+  environmentLabel: string | null | undefined;
+  machine: EnvironmentMachineKind | null | undefined;
+  connected: boolean;
+}
+
+const SidebarUtilityMenu = memo(function SidebarUtilityMenu({
+  compact,
+  environmentLabel,
+  machine,
+  connected,
+}: SidebarFooterProps) {
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
   const gt = useGT();
@@ -273,20 +302,85 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
     void navigateToMainApp();
   };
 
+  const deviceName = environmentLabel ?? gt`Environments`;
   return (
-    // Keep room for undo and updates at the minimum sidebar width.
-    <SidebarMenu className="flex-row items-center @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6">
+    <SidebarMenu className={cn("items-center", !compact && "flex-row")}>
       {isOnUtilityPage ? (
         <SidebarMenuItem className="min-w-0 flex-1">
           <SidebarMenuButton onClick={handleBackClick}>
             <ArrowLeftIcon />
-            <span>
+            <span className={cn(compact && "sr-only")}>
               <T>Back</T>
             </span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       ) : (
         <>
+          <SidebarMenuItem className={compact ? "shrink-0" : "min-w-0 flex-1"}>
+            <Menu>
+              <MenuTrigger
+                render={
+                  <SidebarMenuButton
+                    size={compact ? "icon" : "default"}
+                    aria-label={deviceName}
+                    title={deviceName}
+                  />
+                }
+              >
+                <span className="relative shrink-0 overflow-visible!">
+                  <EnvironmentMachineIcon
+                    kind={machine ?? "server"}
+                    className="size-4.5 text-sidebar-foreground/90"
+                  />
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "absolute -end-1 -top-0.5 size-1.5 rounded-full ring-2 ring-sidebar",
+                      connected ? "bg-success" : "bg-sidebar-muted-foreground",
+                    )}
+                  />
+                </span>
+                {!compact && (
+                  <span
+                    className="min-w-0 flex-1 truncate text-xs text-sidebar-foreground/90"
+                    dir="auto"
+                  >
+                    {deviceName}
+                  </span>
+                )}
+                {!compact && <ChevronUpIcon className="size-3 opacity-60" />}
+              </MenuTrigger>
+              <MenuPopup side={compact ? "right" : "top"} align={compact ? "end" : "start"}>
+                <MenuItem
+                  onClick={() => {
+                    closeMobileSidebar();
+                    void navigate({ to: "/settings/connections" });
+                  }}
+                >
+                  <ServerIcon />
+                  {gt`Environments`}
+                </MenuItem>
+                {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
+                  <MenuItem onClick={handlePullRequestsClick}>
+                    <PullRequestGlyph.pullRequest />
+                    {gt`Pull requests`}
+                  </MenuItem>
+                ) : null}
+                {issuesSupported && !hiddenEntries.includes("issues") ? (
+                  <MenuItem onClick={handleIssuesClick}>
+                    <IssueGlyph.issue />
+                    {gt({ context: "sidebar link to the list of issues" })`Issues`}
+                  </MenuItem>
+                ) : null}
+                {!hiddenEntries.includes("usage") ? (
+                  <MenuItem onClick={handleUsageClick}>
+                    <ChartNoAxesColumnIcon />
+                    {gt`Usage`}
+                  </MenuItem>
+                ) : null}
+              </MenuPopup>
+            </Menu>
+          </SidebarMenuItem>
           <SidebarUtilityItem
             icon={
               <>
@@ -302,50 +396,32 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             label={gt`Settings`}
             onClick={handleSettingsClick}
           />
-          {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
-            <SidebarUtilityItem
-              icon={<PullRequestGlyph.pullRequest />}
-              label={gt`Pull requests`}
-              onClick={handlePullRequestsClick}
-            />
-          ) : null}
-          {issuesSupported && !hiddenEntries.includes("issues") ? (
-            <SidebarUtilityItem
-              icon={<IssueGlyph.issue />}
-              label={gt({ context: "sidebar link to the list of issues" })`Issues`}
-              onClick={handleIssuesClick}
-            />
-          ) : null}
-          {!hiddenEntries.includes("usage") ? (
-            <SidebarUtilityItem
-              icon={<ChartNoAxesColumnIcon />}
-              label={gt`Usage`}
-              onClick={handleUsageClick}
-            />
-          ) : null}
         </>
       )}
-      <SidebarThreadUndoNotice />
-      <SidebarUpdatePill />
-      <SidebarHostPressureWarning />
+      {!compact && <SidebarThreadUndoNotice />}
+      {!compact && <SidebarUpdatePill />}
+      {!compact && <SidebarHostPressureWarning />}
     </SidebarMenu>
   );
 });
 
 export const SidebarChromeFooter = memo(function SidebarChromeFooter({
   isElectron,
-}: {
+  ...props
+}: SidebarFooterProps & {
   isElectron: boolean;
 }) {
+  if (props.compact) return <SidebarUtilityMenu {...props} />;
   return (
     <SidebarFooter className="@container">
+      <div className="mx-1 border-t border-sidebar-border" />
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
       <div className="-mb-1 flex flex-col gap-2 empty:hidden">
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
       </div>
       <div className={cn(isElectron && "drag-region")}>
-        <SidebarUtilityMenu />
+        <SidebarUtilityMenu {...props} />
       </div>
     </SidebarFooter>
   );

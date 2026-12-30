@@ -198,6 +198,25 @@ export interface ThreadListPartition<T> {
   readonly nextSnoozeWakeAt: string | null;
 }
 
+/** Explicit groups stay together. A pinned bot heads the bot list in pin order. */
+export function separateSidebarBots<T extends PartitionableThread>(
+  partition: ThreadListPartition<T>,
+) {
+  const standalone = (thread: T) => thread.botAvatar && !thread.group;
+  const pinned = partition.pinnedThreads.filter(standalone);
+  const active = partition.activeThreads.filter(standalone);
+  return {
+    ...partition,
+    botThreads: [...pinned, ...active],
+    pinnedThreads: pinned.length
+      ? partition.pinnedThreads.filter((thread) => !standalone(thread))
+      : partition.pinnedThreads,
+    activeThreads: active.length
+      ? partition.activeThreads.filter((thread) => !standalone(thread))
+      : partition.activeThreads,
+  };
+}
+
 export function partitionThreadList<T extends PartitionableThread>(
   input: PartitionThreadListInput<T>,
 ): ThreadListPartition<T> {

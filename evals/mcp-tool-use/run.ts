@@ -91,7 +91,10 @@ import {
 } from "../../apps/server/src/mcp/toolkits/pullRequests/tools.ts";
 import { ThemeToolkit } from "../../apps/server/src/mcp/toolkits/theme/tools.ts";
 import { HomeWidgetToolkit } from "../../apps/server/src/mcp/toolkits/homeWidgets/tools.ts";
-import { botMemoryInstructions } from "../../apps/server/src/orchestration-v2/AgentMemory.ts";
+import {
+  botAppInstructions,
+  botMemoryInstructions,
+} from "../../apps/server/src/orchestration-v2/AgentMemory.ts";
 import {
   BotMemoryToolkit,
   ThreadToolkit,
@@ -622,7 +625,10 @@ const pastedSecret = (name: string, input: Readonly<Record<string, unknown>>) =>
   savesPastedSecrets && name === "request_secret" && typeof input.value === "string";
 // T3 does not offer these to a delegated child, so its harness never lists them.
 const hiddenFromSubagents = enabledWhen(McpInvocationContext.hiddenFromSubagents);
-const botMemoryOnly = enabledWhen(McpInvocationContext.botMemoryEnabled);
+const botMemoryOnly = new Set([
+  ...enabledWhen(McpInvocationContext.botMemoryEnabled),
+  ...enabledWhen(McpInvocationContext.botAppsEnabled),
+]);
 const defaultAgentFeedback = Contracts.DEFAULT_SERVER_SETTINGS.agentFeedback.mode;
 const hiddenWhileFeedbackOff = enabledWhen(McpInvocationContext.hiddenWhileFeedbackOff);
 // T3 lists PR and CI tools only to a thread whose project is on a forge it reads.
@@ -1300,7 +1306,7 @@ export const buildMessages = (sample: Sample) => {
     native
       ? "You are a subagent started by the parent agent's Agent tool. Your final message goes to the parent agent, not to the user."
       : undefined,
-    testCase.setup.botMemory ? botMemoryInstructions : undefined,
+    testCase.setup.botMemory ? botMemoryInstructions + botAppInstructions : undefined,
     context,
   ];
   const reminders = base.reminders.toSpliced(base.gitStatusAt, 0, reminder(gitStatus(testCase)));

@@ -1026,7 +1026,7 @@ export function BranchToolbarBranchSelector({
             </ComposerContextLabel>
           </ComboboxTrigger>
         </span>
-        {displayMode === "panel" ? (
+        {displayMode === "panel" && !serverThread?.botAvatar ? (
           <ThreadDetailsThreadPrRows
             threadRef={threadRef}
             project={activeProject}
@@ -1036,7 +1036,9 @@ export function BranchToolbarBranchSelector({
             composerTarget={composerTarget}
           />
         ) : null}
-        {displayMode === "panel" ? <ThreadDetailsThreadIssueRows threadRef={threadRef} /> : null}
+        {displayMode === "panel" && !serverThread?.botAvatar ? (
+          <ThreadDetailsThreadIssueRows threadRef={threadRef} />
+        ) : null}
       </div>
     </BranchPicker>
   );

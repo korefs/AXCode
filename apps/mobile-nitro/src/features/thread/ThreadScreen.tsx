@@ -1,4 +1,5 @@
 import { BotPanel } from "../settings/ScheduledTasksScreen.tsx";
+import { botActivityLabel } from "@t3tools/client-runtime/project-bots";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { setFreshSessionPending } from "../../state/composerDrafts.ts";
 import { Wallpaper } from "../../ui/Wallpaper.tsx";
@@ -759,6 +760,16 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
   const [botDetailsOpen, setBotDetailsOpen] = useState(false);
   const [botLogOpen, setBotLogOpen] = useState(false);
   const threadMenuItems = [
+    ...(shell?.botAvatar && canOperate && thread?.projection.thread.bot
+      ? [
+          {
+            id: "bot-project",
+            title: m(msg("Activity and project")),
+            icon: "folder",
+            onPress: () => setBotDetailsOpen(true),
+          },
+        ]
+      : []),
     ...(shell?.botAvatar
       ? [
           {
@@ -1333,6 +1344,22 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
     return (
       <BotPanel
         threadRef={threadRef}
+        environmentLabel={environmentLabel ?? null}
+        status={m(
+          botActivityLabel({
+            working: activeWorkStartedAt !== null,
+            approval: !!approval || shell.hasPendingApprovals,
+            input: !!userInput || shell.hasPendingUserInput,
+          }),
+        )}
+        onViewLog={
+          botLogOpen
+            ? undefined
+            : () => {
+                setBotDetailsOpen(false);
+                setBotLogOpen(true);
+              }
+        }
         onClose={() => setBotDetailsOpen(false)}
         onFreshStart={
           latestRun && activeWorkStartedAt === null && hasComposer

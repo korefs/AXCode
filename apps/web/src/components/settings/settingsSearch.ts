@@ -1348,6 +1348,14 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/scheduled-tasks",
   },
   {
+    id: "connected-apps",
+    title: msg("Connected apps"),
+    to: "/settings/tools",
+    scope: "environment",
+    mcpGatewayOnly: true,
+    searchTerms: [msg("Composio Gmail Google Calendar Drive Notion Slack GitHub")],
+  },
+  {
     id: "mcp-servers",
     title: msg("MCP servers"),
     to: "/settings/tools",
@@ -1459,7 +1467,7 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "pull-request-links-open-in-app",
-    title: msg("Open pull requests in T3 Code"),
+    title: msg("Open pull requests in AXCode"),
     to: "/settings/diffs",
     searchTerms: [
       `pr commit links ${SOURCE_CONTROL_HOST_LABELS} browser external click default pull request view panel`,

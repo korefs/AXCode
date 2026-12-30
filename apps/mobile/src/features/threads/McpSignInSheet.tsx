@@ -1,3 +1,5 @@
+import { ConnectedApps } from "../settings/ConnectedApps";
+import { noticeApp, appLabels } from "@t3tools/client-runtime/bot-apps";
 import { useAtomValue } from "@effect/atom-react";
 import {
   AuthSettingsWriteScope,
@@ -155,6 +157,22 @@ export function McpSignInSheet(props: {
     else failed(result);
   };
 
+  const app = noticeApp(server);
+  if (app && "threadId" in target)
+    return (
+      <Sheet title={m(appLabels.title)} onClose={close}>
+        <ScrollView
+          contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 20 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <ConnectedApps
+            environmentId={props.environmentId}
+            threadId={target.threadId}
+            only={app}
+          />
+        </ScrollView>
+      </Sheet>
+    );
   return (
     <Sheet title={gt`Sign in to ${{ server }}`} onClose={close}>
       <ScrollView
@@ -215,7 +233,7 @@ export function McpSignInSheet(props: {
         {canDismiss && settings != null && ownServer ? (
           <Button
             label={gt`Turn off`}
-            accessibilityLabel={gt`Turn off ${{ server }} for agents in T3 Code`}
+            accessibilityLabel={gt`Turn off ${{ server }} for agents in AXCode`}
             tone="secondary"
             disabled={busy}
             onPress={async () => {

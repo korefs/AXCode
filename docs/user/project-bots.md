@@ -10,7 +10,9 @@ On mobile, open **Settings → Scheduled tasks**, then select **Create bot**. Ch
 
 Bots stay at the top of the active list in creation order. They keep their place while they work and when they finish. You can pin bots. Snooze and Settle are available only for ordinary chats.
 
-The bot’s avatar and a short status in your app language stay visible while it works, including between replies. The status disappears when the bot finishes or needs your input. All its messages stay in the conversation. Open **Activity log** to inspect commands, tools and subagents, then choose **Back to chat** to return. Requests for approval and questions still appear in the conversation.
+The bot’s avatar and a short status in your app language stay visible while it works, including between replies. The status disappears when the bot finishes or needs your input. All its messages stay in the conversation, including requests for approval and questions.
+
+On desktop and web, open **… → Activity and project** to check the bot’s status, current model, permissions and checkout. Select **View activity log** for recent actions, then **View full log** to inspect commands, tools and subagents. On mobile, open **Activity log**. Choose **Back to chat** to return.
 
 ## Bot details
 
@@ -32,7 +34,17 @@ In bot details, add up to three fallback models. If the provider reaches its usa
 
 Open a bot like any other conversation. It can use its provider's tools, project files and terminal within the permissions you grant. A supervised bot may need approval to continue. Keep the AXCode server running for scheduled work. The app can be closed when a separate server or [background service](./background-service.md) is running.
 
-On desktop and web, select the bot’s name, then **+** next to **Routines** to add a routine. On any device, you can also use **Scheduled tasks** and choose the bot's existing thread as the destination. Use **Run now** to check the result, or pause, edit or delete a routine there.
+On desktop and web, open the calendar at the top of the conversation to pause or resume a routine. Select **Manage scheduled tasks** to add or edit one. On any device, you can also use **Scheduled tasks** and choose the bot's existing thread as the destination. Use **Run now** to check the result, or pause, edit or delete a routine there.
+
+## Connected apps
+
+Open **Settings → Tools → Connected apps** or the **Apps** tab in a bot’s profile. On mobile, use **Settings → Tools** or open a bot in **Scheduled tasks**. Save a [Composio project key](https://dashboard.composio.dev/~/project/settings/api-keys) on the server, select **Connect** for an app, then approve in the browser. Use a dedicated project key. The server creates a separate Composio user for this environment. It does not import accounts from other installations.
+
+One account per app is shared by existing and future bots across projects on this server, including their routines. To exclude a bot, turn off its access in its profile. Disconnecting an account removes it for all bots. To change accounts, disconnect first. To change keys, disconnect every app and remove the key.
+
+Try “Show my unread email”, “What’s on my calendar tomorrow?” or “Search Drive for invoices”. Bots can search Gmail, Calendar, Drive, Notion, Slack and GitHub issues and pull requests, and open individual Gmail messages. A bot can also prompt you to connect an app during a chat. If authorization takes too long, repeat the request once connected.
+
+The app tools only read data. Check the consent screen because Composio may request broader permissions. The service processes your requests, and results reach the selected model and may remain in conversation history after disconnection. Use a trusted server. Bots with full shell access can read files as the server user.
 
 ## What a bot remembers
 

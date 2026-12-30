@@ -271,7 +271,11 @@ function useSettingsIndexSections(): SettingsListSection[] {
         serverPage("SettingsThreads", "text.bubble", gt`Threads`),
         page("SettingsScheduledTasks", "clock", gt`Scheduled tasks`),
         // As on web, only once an environment has MCP servers or the Labs gateway on.
-        ...(selectedTargets.some((target) => hasToolsSettings(target.serverConfig.settings))
+        ...(selectedTargets.some(
+          (target) =>
+            target.serverConfig.environment.capabilities.botApps ||
+            hasToolsSettings(target.serverConfig.settings),
+        )
           ? [serverPage("SettingsTools", "wrench.and.screwdriver", gt`Tools`)]
           : []),
       ],

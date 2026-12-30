@@ -3,7 +3,7 @@ import { ChatWidthPicker } from "../chat/ChatWidthPicker";
 import { BackgroundPicker } from "../chat/ChatBackground";
 import type { CSSProperties } from "react";
 import { useState } from "react";
-import { msg, useGT, useMessages, type Msg } from "gt-react";
+import { T, msg, useGT, useMessages, type Msg } from "gt-react";
 import {
   DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE,
   DEFAULT_UNIFIED_SETTINGS,
@@ -291,6 +291,28 @@ export function AppearanceSettingsPanel() {
         <SettingsRow
           {...searchableSetting("chat-backdrop")}
           description={gt`Choose a preset or upload an image or animated GIF. Saved on this device.`}
+          status={
+            <div className="grid max-w-72 gap-2 pt-2 text-sm text-foreground">
+              <label className="flex items-center justify-between gap-3">
+                <T>Animate background</T>
+                <Switch
+                  checked={settings.chatBackdropMotion}
+                  onCheckedChange={(chatBackdropMotion) => updateSettings({ chatBackdropMotion })}
+                  aria-label={gt`Animate background`}
+                />
+              </label>
+              <label className="flex items-center justify-between gap-3">
+                <T>Extend behind sidebar</T>
+                <Switch
+                  checked={settings.chatBackdropPanorama}
+                  onCheckedChange={(chatBackdropPanorama) =>
+                    updateSettings({ chatBackdropPanorama })
+                  }
+                  aria-label={gt`Extend behind sidebar`}
+                />
+              </label>
+            </div>
+          }
           control={<BackgroundPicker settings={settings} update={updateSettings} />}
         />
 

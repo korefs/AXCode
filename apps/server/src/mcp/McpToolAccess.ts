@@ -450,6 +450,7 @@ const linksUnavailable = new OrchestratorMcpFailure({
 });
 
 const THREAD_ONLY = new Set<unknown>([
+  McpInvocationContext.botAppsEnabled,
   McpInvocationContext.botMemoryEnabled,
   McpInvocationContext.hiddenFromOutsideClients,
   McpInvocationContext.hiddenWithoutBackgroundWait,

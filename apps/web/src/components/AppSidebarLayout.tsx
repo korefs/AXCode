@@ -392,6 +392,11 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
       ref={appShellCommandsRef}
       className={cn(
         "pointer-events-none fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 flex h-[var(--workspace-topbar-height)] items-center",
+        isElectron &&
+          isSidebarVisible &&
+          "md:left-[calc(var(--sidebar-width)-var(--workspace-titlebar-control-size)-0.75rem)]",
+        !isSidebarVisible &&
+          "md:left-[max(var(--workspace-controls-left),calc((var(--sidebar-width-icon)-var(--workspace-titlebar-control-size))/2))]",
         mobileSidebarSheetMounted && "hidden",
       )}
       data-sidebar-control=""
@@ -469,6 +474,7 @@ export function AppSidebarLayout({
       : {}
   ) as CSSProperties;
   const sidebarProviderStyle = {
+    "--sidebar-width-icon": "5rem",
     "--sidebar-width": `${clampThreadSidebarWidth(sidebarWidth, sidebarMinimumWidth, sidebarMaximumWidth)}px`,
     "--panel-animation-duration": `${panelAnimationDurationMs}ms`,
     ...windowControlsInsetStyle,
@@ -488,7 +494,7 @@ export function AppSidebarLayout({
             <SidebarBrandWidthProbe isElectron={isElectron} onWidthChange={setBrandWidth} />
             <Sidebar
               side="left"
-              collapsible="offcanvas"
+              collapsible="icon"
               data-app-sidebar=""
               {...sidebarArea}
               role="navigation"
@@ -506,7 +512,10 @@ export function AppSidebarLayout({
               style={windowControlsInsetStyle}
             >
               <ThreadSidebar routeReveal={sidebarRouteReveal} />
-              <SidebarRail onDoubleClick={resetSidebarWidth} />
+              <SidebarRail
+                className="group-data-[collapsible=icon]:hidden!"
+                onDoubleClick={resetSidebarWidth}
+              />
             </Sidebar>
           </>
         ) : null}

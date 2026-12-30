@@ -13,6 +13,8 @@ import type {
   ManagedPolicySummary,
   BotAvatar,
   ModelSelection,
+  OrchestrationV2AppThread,
+  OrchestrationV2ProjectedTurnItem,
   ProjectBot,
   ProjectId,
   ThreadId,
@@ -101,6 +103,48 @@ const BOT_THOUGHTS = [
   msg("Gathering my thoughts"),
   msg("Putting the pieces together"),
 ];
+
+export function botActivityLabel(state: { working: boolean; approval: boolean; input: boolean }) {
+  if (state.approval) return msg("Waiting for approval");
+  if (state.input) return msg("Waiting for your reply");
+  return state.working ? msg("Working") : msg("Available");
+}
+
+export function botWorkspaceLines(
+  thread: Pick<OrchestrationV2AppThread, "branch" | "modelSelection">,
+  project: string | undefined,
+  environment: string | null,
+  models: readonly { selection: ModelSelection; providerLabel: string; label: string }[],
+) {
+  const current = models.find(
+    ({ selection }) =>
+      selection.instanceId === thread.modelSelection.instanceId &&
+      selection.model === thread.modelSelection.model,
+  );
+  return [
+    [project, thread.branch].filter(Boolean).join(" · "),
+    environment,
+    current ? `${current.providerLabel} · ${current.label}` : thread.modelSelection.model,
+  ].filter((line): line is string => !!line);
+}
+
+export function recentBotActions(rows: readonly OrchestrationV2ProjectedTurnItem[]) {
+  const result: OrchestrationV2ProjectedTurnItem[] = [];
+  for (let i = rows.length - 1; i >= 0 && result.length < 4; i--) {
+    const row = rows[i]!;
+    switch (row.item.type) {
+      case "command_execution":
+      case "dynamic_tool":
+      case "file_change":
+      case "file_search":
+      case "web_search":
+      case "subagent":
+        result.push(row);
+        break;
+    }
+  }
+  return result;
+}
 
 export const BOT_THOUGHT_INTERVAL_MS = 5000;
 

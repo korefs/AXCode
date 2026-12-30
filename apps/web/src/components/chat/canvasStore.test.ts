@@ -39,6 +39,18 @@ describe("chat canvas model", () => {
     expect(resolve(1400, 900)).toBe("popover");
   });
 
+  it("keeps a bot's details in a popover even on a wide canvas", () => {
+    const model = resolveChatCanvasModel({
+      measurements: measurements(1600),
+      detailsCardMeasurement: null,
+      threadRef: null,
+      preview: null,
+      detailsCardInlineOpen: false,
+    });
+    expect(model.detailsCardMode).toBe("popover");
+    expect(model.chatLaneInsetEnd).toBe("0px");
+  });
+
   it("gives a closed card the presentation it opens in beside a dragged preview", () => {
     const resolve = (detailsCardInlineOpen: boolean, fullContentHeight: number | null = 400) =>
       resolveChatCanvasModel({

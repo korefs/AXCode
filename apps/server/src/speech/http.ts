@@ -371,10 +371,10 @@ export const speechHttpApiLayer = HttpApiBuilder.group(
             signInPage(
               signedIn ? "Signed in to OpenRouter" : "OpenRouter sign-in didn’t finish",
               signedIn
-                ? "Return to T3 Code. You can close this tab."
+                ? "Return to AXCode. You can close this tab."
                 : outcome?._tag === "Failure"
                   ? outcome.failure.message
-                  : "OpenRouter didn’t send a sign-in. Return to T3 Code and sign in again.",
+                  : "OpenRouter didn’t send a sign-in. Return to AXCode and sign in again.",
             ),
             {
               status: signedIn ? 200 : 400,

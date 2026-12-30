@@ -244,8 +244,10 @@ export function useSettingsEnvironmentMenu(): {
   return {
     noServerTargets: selectedTargets.length === 0,
     // As on web, Tools shows once an environment has MCP servers or the Labs gateway on.
-    hasToolsSettings: selectedTargets.some((target) =>
-      hasToolsSettings(target.serverConfig.settings),
+    hasToolsSettings: selectedTargets.some(
+      (target) =>
+        target.serverConfig.environment.capabilities.botApps ||
+        hasToolsSettings(target.serverConfig.settings),
     ),
     hasAgentFeedback:
       selectedProjectKey === null &&

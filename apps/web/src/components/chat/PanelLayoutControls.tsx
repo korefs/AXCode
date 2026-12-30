@@ -1,4 +1,6 @@
 import {
+  EllipsisIcon,
+  TerminalIcon,
   PanelBottomIcon,
   PanelRightIcon,
   SquareMenuIcon,
@@ -23,6 +25,7 @@ import { preloadThreadTerminalDrawer } from "../PersistentThreadTerminals";
 const THREAD_PANEL_HEADER_INSET_PX = 12;
 
 export interface PanelLayoutControlsProps {
+  botRoutines?: ReactNode;
   showThreadPanelControl?: boolean;
   showTerminalControl?: boolean;
   showRightPanelControl?: boolean;
@@ -43,6 +46,7 @@ export interface PanelLayoutControlsProps {
 }
 
 export const PanelLayoutControls = memo(function PanelLayoutControls({
+  botRoutines,
   showThreadPanelControl = true,
   showTerminalControl = true,
   showRightPanelControl = true,
@@ -64,25 +68,30 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
   const gt = useGT();
   const ownerDocument = useOwnerWindow().document;
   const closeFromPanelByPointer = useRef(false);
+  const bot = botRoutines != null;
   const threadPanelToggle = (
     <Toggle
       className="relative shrink-0 [-webkit-app-region:no-drag]"
       pressed={threadPanelOpen}
       onPressedChange={threadPanelPresentation === "popover" ? undefined : onToggleThreadPanel}
-      aria-label={gt`Toggle thread details panel`}
+      aria-label={bot ? gt`Activity and project` : gt`Toggle thread details panel`}
       variant="ghost"
       size="sm"
     >
-      <SquareMenuIcon className="size-4" />
+      {bot ? <EllipsisIcon className="size-4.5" /> : <SquareMenuIcon className="size-4" />}
     </Toggle>
   );
   const threadPanelControl = (
     <SharedTooltipTrigger
       render={<span className="flex shrink-0" data-thread-panel-toggle />}
       label={
-        threadPanelShortcutLabel
-          ? gt`Toggle thread details (${{ shortcut: threadPanelShortcutLabel }})`
-          : gt`Toggle thread details`
+        bot
+          ? threadPanelShortcutLabel
+            ? gt`Activity and project (${{ shortcut: threadPanelShortcutLabel }})`
+            : gt`Activity and project`
+          : threadPanelShortcutLabel
+            ? gt`Toggle thread details (${{ shortcut: threadPanelShortcutLabel }})`
+            : gt`Toggle thread details`
       }
       side="bottom"
     >
@@ -99,7 +108,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
       className="flex h-full shrink-0 items-center gap-1 [-webkit-app-region:no-drag]"
       data-panel-layout-controls
     >
-      {showThreadPanelControl ? threadPanelControl : null}
+      {showThreadPanelControl ? (botRoutines ?? threadPanelControl) : null}
       {showTerminalControl ? (
         <SharedTooltipTrigger
           render={<span className="flex shrink-0" />}
@@ -123,7 +132,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
             size="sm"
             disabled={!terminalAvailable}
           >
-            <PanelBottomIcon className="size-4" />
+            {bot ? <TerminalIcon className="size-4.5" /> : <PanelBottomIcon className="size-4" />}
           </Toggle>
         </SharedTooltipTrigger>
       ) : null}
@@ -167,6 +176,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
           </Toggle>
         </SharedTooltipTrigger>
       ) : null}
+      {showThreadPanelControl && bot ? threadPanelControl : null}
     </div>
   );
 });

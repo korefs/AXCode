@@ -1,3 +1,5 @@
+import { ConnectedApps } from "../settings/ConnectedApps.tsx";
+import { noticeApp, appLabels } from "@t3tools/client-runtime/bot-apps";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { writeAgentMcpServerOff } from "@t3tools/client-runtime/state/server";
@@ -106,7 +108,9 @@ export function openMcpSignInSheet(target: SheetTarget) {
   }
   uikit().presentSheet(
     sheet,
-    mNow(msg`Sign in to ${{ server: target.target.server }}`),
+    noticeApp(target.target.server)
+      ? mNow(appLabels.title)
+      : mNow(msg`Sign in to ${{ server: target.target.server }}`),
     "",
     () => {},
     () => {
@@ -119,6 +123,17 @@ const isOpen = (session: number) => appAtomRegistry.get(sheetTargetAtom)?.sessio
 
 function SheetContent() {
   const target = useAtomValue(sheetTargetAtom);
+  const app = target && noticeApp(target.target.server);
+  if (target && app && "threadId" in target.target)
+    return (
+      <ScrollPage lazy gap={20} paddingTop={20} paddingBottom={20} paddingHorizontal={20}>
+        <ConnectedApps
+          environmentId={target.environmentId}
+          threadId={target.target.threadId}
+          only={app}
+        />
+      </ScrollPage>
+    );
   return target === null ? null : (
     <McpSignIn
       key={target.session}

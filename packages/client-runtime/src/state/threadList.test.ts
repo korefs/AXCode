@@ -2,7 +2,7 @@ import { EnvironmentId, ProjectId, ProviderInstanceId, ThreadId } from "@t3tools
 import { describe, expect, it } from "vite-plus/test";
 
 import { type EnvironmentThreadShell, resolveThreadProviderStack } from "./models.ts";
-import { partitionThreadList } from "./threadList.ts";
+import { partitionThreadList, separateSidebarBots } from "./threadList.ts";
 
 function shell(id: string, snoozedUntil: string | null): EnvironmentThreadShell {
   const thread: Partial<EnvironmentThreadShell> = {
@@ -73,6 +73,9 @@ describe("partitionThreadList", () => {
       });
       expect(list.activeThreads.map((t) => t.id)).toEqual(["first", "second", "chat"]);
       expect(list.workingThreads.map((t) => t.id)).toEqual(["work"]);
+      const sidebar = separateSidebarBots(list);
+      expect(sidebar.botThreads).toEqual([first, second]);
+      expect(sidebar.activeThreads.map((t) => t.id)).toEqual(["chat"]);
     }
   });
 

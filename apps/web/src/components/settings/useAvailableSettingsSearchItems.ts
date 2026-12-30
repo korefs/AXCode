@@ -36,7 +36,9 @@ export function useHasMcpGatewayEnvironment() {
   return (
     hasFailures ||
     environments.some(
-      ({ serverConfig }) => serverConfig !== null && hasToolsSettings(serverConfig.settings),
+      ({ serverConfig }) =>
+        serverConfig !== null &&
+        (serverConfig.environment.capabilities.botApps || hasToolsSettings(serverConfig.settings)),
     )
   );
 }

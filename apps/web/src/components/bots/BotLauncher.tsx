@@ -18,7 +18,7 @@ import {
   type RuntimeMode,
 } from "@t3tools/contracts";
 import { useGT, useMessages, T } from "gt-react";
-import { AlarmClockIcon, BotIcon, DicesIcon, MessagesSquareIcon, PlusIcon } from "lucide-react";
+import { AlarmClockIcon, DicesIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { useEnvironmentSettings } from "~/hooks/useSettings";
 import { newThreadId } from "~/lib/utils";
@@ -54,14 +54,12 @@ type Project = ReturnType<typeof useProjects>[number];
 const projectKey = (project: Project) => `${project.environmentId}:${project.id}`;
 
 export function BotLauncher({
-  botsOnly,
-  filter,
+  compact = false,
   selectedProject,
   connected,
   labels,
 }: {
-  botsOnly: boolean;
-  filter: (bots: boolean) => void;
+  compact?: boolean;
   selectedProject: string | null;
   connected: readonly string[];
   labels: ReadonlyMap<string, string>;
@@ -77,28 +75,10 @@ export function BotLauncher({
       ? (projects.find((project) => projectKey(project) === selectedProject) ?? projects[0])
       : projects.find((project) => projectKey(project) === target);
   return (
-    <div className="flex items-center gap-1.5 px-1 py-1.5">
-      <div className="flex min-w-0 flex-1 rounded-xl bg-foreground/[.045] p-0.5">
-        {[false, true].map((bots) => (
-          <button
-            key={String(bots)}
-            type="button"
-            aria-pressed={bots === botsOnly}
-            onClick={() => filter(bots)}
-            className="flex h-7 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs dark:aria-pressed:bg-white/10"
-          >
-            {bots ? (
-              <BotIcon className="size-4 text-primary" />
-            ) : (
-              <MessagesSquareIcon className="size-3.5" />
-            )}
-            <span className="truncate">{bots ? gt`Bots` : gt`Chats`}</span>
-          </button>
-        ))}
-      </div>
+    <>
       <Button
-        variant={botsOnly ? "default" : "ghost"}
-        size="icon-sm-pill"
+        variant="ghost-muted"
+        size={compact ? "icon" : "icon-sm"}
         aria-label={gt`Create bot`}
         title={gt`Create bot`}
         disabled={!projects.length}
@@ -120,10 +100,7 @@ export function BotLauncher({
           <DialogPopup className="max-w-md">
             <BotForm
               project={current}
-              onCreated={() => {
-                setTarget(null);
-                filter(true);
-              }}
+              onCreated={() => setTarget(null)}
               onCancel={() => setTarget(null)}
               picker={
                 <Select
@@ -150,7 +127,7 @@ export function BotLauncher({
           </DialogPopup>
         </Dialog>
       )}
-    </div>
+    </>
   );
 }
 

@@ -1,13 +1,10 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { useGT } from "gt-react";
-import {
-  CalendarClockIcon,
-  ChevronRightIcon,
-  MessagesSquareIcon,
-  ScrollTextIcon,
-} from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { CalendarIcon, ChevronRightIcon, MessagesSquareIcon } from "lucide-react";
+import { lazy, Suspense, useImperativeHandle, useState, type Ref } from "react";
 import { Button } from "../ui/button";
+import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import { ThreadAutomationsPanel } from "../chat/ThreadAutomationsPanel";
 import { BotAvatar } from "./BotAvatar";
 
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -31,7 +28,52 @@ const Schedule = lazy(async () => {
   };
 });
 
+export function BotRoutinesButton({
+  thread,
+  onManage,
+}: {
+  thread: EnvironmentThreadShell;
+  onManage: () => void;
+}) {
+  const gt = useGT();
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <SharedTooltipTrigger
+        label={gt`Routines`}
+        side="bottom"
+        render={<span className="flex shrink-0" />}
+      >
+        <PopoverTrigger
+          render={<Button size="icon-sm" variant="ghost" aria-label={gt`Routines`} />}
+        >
+          <CalendarIcon className="size-4" />
+        </PopoverTrigger>
+      </SharedTooltipTrigger>
+      <PopoverPopup width="md" align="end" padding="none" aria-label={gt`Routines`}>
+        <ThreadAutomationsPanel
+          environmentId={thread.environmentId}
+          threadId={thread.id}
+          bot={{
+            name: thread.title,
+            onManage: () => {
+              setOpen(false);
+              onManage();
+            },
+          }}
+        />
+      </PopoverPopup>
+    </Popover>
+  );
+}
+
+export type BotControlsHandle = {
+  openRoutines: () => void;
+  openProfile: () => void;
+};
+
 export function BotControls({
+  ref,
   thread,
   profile,
   skills,
@@ -40,6 +82,7 @@ export function BotControls({
   logOpen,
   onToggleLog,
 }: {
+  ref: Ref<BotControlsHandle>;
   thread: EnvironmentThreadShell;
   profile: ProjectBot | undefined;
   skills: ServerProvider["skills"];
@@ -51,35 +94,26 @@ export function BotControls({
   const [open, setOpen] = useState(false);
   const [details, setDetails] = useState(false);
   const gt = useGT();
+  useImperativeHandle(ref, () => ({
+    openRoutines: () => setOpen(true),
+    openProfile: () => setDetails(true),
+  }));
   if (!thread.botAvatar) return null;
-  const logLabel = logOpen ? gt`Back to chat` : gt`Activity log`;
   return (
-    <div className="grid min-w-0 flex-1 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-1">
-      <div className="[-webkit-app-region:no-drag] flex w-fit items-center gap-1">
-        <Button
-          size="sm-pill"
-          variant="glass"
-          aria-label={gt`Scheduled tasks`}
-          title={gt`Scheduled tasks`}
-          onClick={() => setOpen(true)}
-        >
-          <CalendarClockIcon className="size-3.5" />
-        </Button>
-        <Button
-          size="sm-pill"
-          variant={logOpen ? "secondary" : "glass"}
-          title={logLabel}
-          aria-label={logLabel}
-          aria-pressed={logOpen}
-          onClick={onToggleLog}
-        >
-          {logOpen ? (
+    <div className="@container/bot-header grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_8.5rem] items-center gap-1">
+      <div className="[-webkit-app-region:no-drag]">
+        {logOpen && (
+          <Button
+            size="sm-pill"
+            variant="glass"
+            aria-label={gt`Back to chat`}
+            title={gt`Back to chat`}
+            onClick={onToggleLog}
+          >
             <MessagesSquareIcon className="size-3.5" />
-          ) : (
-            <ScrollTextIcon className="size-3.5" />
-          )}
-          {logOpen && <span className="hidden sm:inline">{logLabel}</span>}
-        </Button>
+            <span className="hidden @min-[30rem]/bot-header:inline">{gt`Back to chat`}</span>
+          </Button>
+        )}
       </div>
       <SharedTooltipTrigger
         label={gt`Details and conversations`}
@@ -88,7 +122,8 @@ export function BotControls({
             type="button"
             aria-haspopup="dialog"
             aria-label={gt`Details and conversations`}
-            className="group/bot [-webkit-app-region:no-drag] inline-flex h-8 max-w-[min(17rem,40vw)] cursor-pointer items-center justify-center gap-1.5 justify-self-center rounded-full border border-border/60 bg-foreground/[.055] px-3 text-sm font-medium hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="group/bot [-webkit-app-region:no-drag] inline-flex h-8 min-w-0 max-w-full cursor-pointer @min-[28rem]/bot-header:absolute @min-[28rem]/bot-header:left-1/2 @min-[28rem]/bot-header:max-w-[min(17rem,calc(100%-19rem))] @min-[28rem]/bot-header:-translate-x-1/2 items-center justify-center gap-1.5 justify-self-center rounded-full border border-border/60 bg-foreground/[.055] px-3 text-sm font-medium hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            disabled={!profile}
             onClick={() => setDetails(true)}
           />
         }

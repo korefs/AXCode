@@ -1,7 +1,8 @@
 import { resolveChatWidth } from "@t3tools/client-runtime/chat-width";
 import { botArt } from "@t3tools/client-runtime/project-bots";
 import { ChatBackground } from "./chat/ChatBackground";
-import { BotControls } from "./bots/BotControls";
+import { resolveThreadCurrentProvider } from "@t3tools/client-runtime/state/models";
+import { BotControls, BotRoutinesButton, type BotControlsHandle } from "./bots/BotControls";
 import {
   composerRequiresModifier,
   composerShortcutEmpty,
@@ -1326,6 +1327,7 @@ export default function ChatView(props: ChatViewProps) {
   })();
   const activeThreadRef = useActiveThreadRef(activeThread);
   const activeThreadKey = activeThreadRef ? scopedThreadKey(activeThreadRef) : null;
+  const botControlsRef = useRef<BotControlsHandle>(null);
   const [botLogKey, setBotLogKey] = useState<string | null>(null);
   const botLogOpen = activeThreadKey !== null && activeThreadKey === botLogKey;
   const activeEnvironmentServerBrowser = useEnvironmentSupportsServerBrowser(
@@ -1333,6 +1335,10 @@ export default function ChatView(props: ChatViewProps) {
   );
   const browserAvailable = isPreviewSupportedInRuntime() || activeEnvironmentServerBrowser;
   const activeThreadShell = serverThread;
+  const botThread = activeThreadShell?.botAvatar ? activeThreadShell : null;
+  const openBotRoutines = useStableCallback(() => botControlsRef.current?.openRoutines());
+  const openBotProfile = useStableCallback(() => botControlsRef.current?.openProfile());
+  const toggleBotLog = useStableCallback(() => setBotLogKey(botLogOpen ? null : activeThreadKey));
   const limitRecoveryRun =
     serverRuntime?.status === "failed" && serverRuntime.lastErrorClass === "usage_limit"
       ? (activeThreadShell?.latestRun ?? null)
@@ -2223,11 +2229,15 @@ export default function ChatView(props: ChatViewProps) {
   // Provider-native subagents cannot take messages; approvals and questions go to the top-level parent.
   const showProviderSubagentBar = isProviderSubagent;
   const composerMounted = !showProviderSubagentBar;
-  const activeThreadModels = selectedProviderEntry?.models ?? EMPTY_PROVIDER_MODELS;
+  const botProviderId = botThread ? resolveThreadCurrentProvider(botThread) : null;
+  const threadProviderEntry = botProviderId
+    ? providerInstanceEntries.find((entry) => entry.instanceId === botProviderId)
+    : selectedProviderEntry;
+  const activeThreadModels = threadProviderEntry?.models ?? EMPTY_PROVIDER_MODELS;
   // Providers can report dated model ids or aliases.
-  const activeThreadModelSlug = selectedProviderEntry
+  const activeThreadModelSlug = threadProviderEntry
     ? resolveSelectableModel(
-        selectedProviderEntry.driverKind,
+        threadProviderEntry.driverKind,
         activeThread?.modelSelection.model,
         activeThreadModels,
       )
@@ -2236,7 +2246,7 @@ export default function ChatView(props: ChatViewProps) {
     (model) => model.slug === activeThreadModelSlug,
   );
   const activeThreadModelLabel = activeThreadCatalogModel
-    ? getTriggerDisplayModelName(activeThreadCatalogModel, selectedProviderEntry?.driverKind)
+    ? getTriggerDisplayModelName(activeThreadCatalogModel, threadProviderEntry?.driverKind)
     : formatModelSlugName(activeThread?.modelSelection.model ?? "");
   const activeThreadEffortLabel =
     activeThread === undefined
@@ -2437,7 +2447,7 @@ export default function ChatView(props: ChatViewProps) {
       ? activePreviewMiniPlayer
       : null;
   const canvasPreview = useThreadPreviewCanvasSource(activeThreadRef, shownPreviewMiniPlayer);
-  const detailsCardThread = embedded ? null : activeThreadRef;
+  const detailsCardThread = embedded || botThread ? null : activeThreadRef;
   const threadPanelInlineOpen = useRightPanelStore((state) =>
     selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, detailsCardThread, "inline"),
   );
@@ -3533,7 +3543,7 @@ export default function ChatView(props: ChatViewProps) {
         : serverConfig === null
           ? gt`Side chats are not ready yet. Try again in a moment.`
           : serverConfig.environment.capabilities.sideChats !== true
-            ? gt`Update this environment's T3 Code server to use side chats.`
+            ? gt`Update this environment's AXCode server to use side chats.`
             : poppedOut
               ? gt`Return to the main window to start a side chat.`
               : sideChatsOffered && !isServerThread
@@ -4114,6 +4124,9 @@ export default function ChatView(props: ChatViewProps) {
     />
   ) : null;
   const panelToggleControlProps = {
+    botRoutines: botThread && (
+      <BotRoutinesButton key={activeThreadKey} thread={botThread} onManage={openBotRoutines} />
+    ),
     terminalAvailable: activeProject !== null,
     terminalOpen: terminalUiState.terminalOpen,
     terminalShortcutLabel: shortcutLabelForCommand(keybindings, "terminal.toggle"),
@@ -4218,10 +4231,11 @@ export default function ChatView(props: ChatViewProps) {
             {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
             <ChatHeader
               botControls={
-                activeThreadShell?.botAvatar && (
+                botThread && (
                   <BotControls
+                    ref={botControlsRef}
                     key={activeThreadKey}
-                    thread={activeThreadShell}
+                    thread={botThread}
                     profile={serverProjection?.thread.bot}
                     skills={
                       activeProviderStatus
@@ -4235,7 +4249,7 @@ export default function ChatView(props: ChatViewProps) {
                         : undefined
                     }
                     logOpen={botLogOpen}
-                    onToggleLog={() => setBotLogKey(botLogOpen ? null : activeThreadKey)}
+                    onToggleLog={toggleBotLog}
                   />
                 )
               }
@@ -4842,6 +4856,22 @@ export default function ChatView(props: ChatViewProps) {
                 />
 
                 <ThreadDetailsPanel
+                  bot={
+                    botThread
+                      ? {
+                          thread: botThread,
+                          provider: threadProviderEntry ?? null,
+                          modelLabel: activeThreadModelLabel,
+                          effortLabel: activeThreadEffortLabel,
+                          working: isWorking || hasActiveSubagents,
+                          approval: activePendingApproval != null || botThread.hasPendingApprovals,
+                          input: activePendingUserInput != null || botThread.hasPendingUserInput,
+                          logOpen: botLogOpen,
+                          onToggleLog: toggleBotLog,
+                          onOpenProfile: serverProjection?.thread.bot ? openBotProfile : undefined,
+                        }
+                      : undefined
+                  }
                   anchor={threadPanelPopoverAnchorRef}
                   handle={threadPanelPopoverHandle}
                   forceNewWorktree={multipleModelSelections !== null}

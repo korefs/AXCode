@@ -43,6 +43,8 @@ import { findRevealRef } from "./markdownFindContext";
 import { workGroupImageGallery } from "./markdownImageGallery";
 import { McpSignInAction } from "./McpSignInAction";
 import { useMcpServerIcon } from "./McpServerIconsContext";
+import { noticeApp } from "@t3tools/client-runtime/bot-apps";
+import { ConnectedApps } from "../bots/ConnectedApps";
 import { McpSignInCard } from "./McpSignInCard";
 import * as DateTime from "effect/DateTime";
 import {
@@ -509,6 +511,17 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
     notice.mcpSignIn?.requested === true &&
     notice.providerThreadId !== null
   ) {
+    const app = noticeApp(notice.mcpSignIn.server);
+    if (app)
+      return (
+        <div className="rounded-xl border border-border bg-card p-3">
+          <ConnectedApps
+            environmentId={ctx.activeThreadEnvironmentId}
+            threadId={notice.threadId}
+            only={app}
+          />
+        </div>
+      );
     return (
       <McpSignInCard
         environmentId={ctx.activeThreadEnvironmentId}
