@@ -19,6 +19,7 @@ import {
   latestProviderTurnForAttempt,
   repositoryRewindCheckpoint,
   OrchestrationV2CheckpointScopeJson,
+  ProjectBot,
   OrchestrationV2ProviderCapabilities,
   OrchestrationV2ProviderThread,
   OrchestrationV2ProviderThreadJson,
@@ -45,6 +46,18 @@ const decodeOrchestrationV2ProviderThread = Schema.decodeUnknownSync(Orchestrati
 const decodeOrchestrationV2ProviderCapabilities = Schema.decodeUnknownSync(
   OrchestrationV2ProviderCapabilities,
 );
+
+describe("ProjectBot", () => {
+  it("reads old avatars and allows a general assistant without instructions", () => {
+    const accepts = Schema.is(ProjectBot);
+    const bot = { avatar: { shape: "cloud", color: "blue" }, initialReviewTime: "22:00" };
+    expect(accepts(bot)).toBe(true);
+    expect(accepts({ ...bot, avatar: "iris", instructions: "Review changes" })).toBe(true);
+    expect(accepts({ ...bot, avatar: { shape: "cloud", color: "invalid" } })).toBe(false);
+    expect(accepts({ ...bot, instructions: "a".repeat(2001) })).toBe(false);
+    expect(accepts({ ...bot, initialReviewTime: "24:01" })).toBe(false);
+  });
+});
 
 describe("orchestration V2 contracts", () => {
   it("decodes thread event types from a newer server as skippable items", () => {

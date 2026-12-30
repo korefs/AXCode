@@ -95,7 +95,10 @@ export type ThreadListMenuGroup<A> =
 export const threadListInboxReturns = createInboxReturnTracker();
 
 function resolveThreadListProviderStack(
-  thread: Pick<EnvironmentThreadShell, "providerInstanceHistory" | "modelSelection" | "runtime">,
+  thread: Pick<
+    EnvironmentThreadShell,
+    "providerInstanceHistory" | "modelSelection" | "runtime" | "botAvatar"
+  >,
   providers: ReadonlyArray<ThreadListProvider> | undefined,
 ): ReadonlyArray<ThreadListProvider> {
   if (providers === undefined) return [];
@@ -108,7 +111,10 @@ function resolveThreadListProviderStack(
 }
 
 export function resolveThreadListProviderDrivers(
-  thread: Pick<EnvironmentThreadShell, "providerInstanceHistory" | "modelSelection" | "runtime">,
+  thread: Pick<
+    EnvironmentThreadShell,
+    "providerInstanceHistory" | "modelSelection" | "runtime" | "botAvatar"
+  >,
   providers: ReadonlyArray<ThreadListProvider> | undefined,
 ): ReadonlyArray<string> {
   return resolveThreadListProviderStack(thread, providers).map((provider) => provider.driver);

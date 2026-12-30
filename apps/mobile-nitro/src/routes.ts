@@ -355,6 +355,7 @@ export type SettingsRoutes = {
   ScheduledTask: {
     readonly environmentId: EnvironmentId;
     readonly taskId: string | null;
+    readonly createBot?: boolean;
     /** A new task prefilled from this example. */
     readonly templateId?: ScheduledTaskTemplate["id"];
   };

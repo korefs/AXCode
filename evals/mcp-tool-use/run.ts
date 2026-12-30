@@ -91,7 +91,11 @@ import {
 } from "../../apps/server/src/mcp/toolkits/pullRequests/tools.ts";
 import { ThemeToolkit } from "../../apps/server/src/mcp/toolkits/theme/tools.ts";
 import { HomeWidgetToolkit } from "../../apps/server/src/mcp/toolkits/homeWidgets/tools.ts";
-import { ThreadToolkit } from "../../apps/server/src/mcp/toolkits/thread/tools.ts";
+import { botMemoryInstructions } from "../../apps/server/src/orchestration-v2/AgentMemory.ts";
+import {
+  BotMemoryToolkit,
+  ThreadToolkit,
+} from "../../apps/server/src/mcp/toolkits/thread/tools.ts";
 import { WorktreeToolkit } from "../../apps/server/src/mcp/toolkits/worktree/tools.ts";
 import {
   CLAUDE_PROVIDER,
@@ -392,6 +396,7 @@ export const McpToolUseCase = Schema.Struct({
     harness: Schema.optional(Schema.Literals(["claude", "codex"])),
     /** false: the project is on no forge T3 reads, so T3 hides its forge tools. */
     forge: Schema.optional(Schema.Boolean),
+    botMemory: Schema.optional(Schema.Boolean),
     /** delegate_task `role` for a delegated child. T3 builds the child's first message from it. */
     delegateRole: Schema.optional(OrchestratorMcpTaskRole),
     context: Schema.optional(Schema.String),
@@ -548,6 +553,7 @@ export const normalizeToolInput = (name: string, input: unknown) => {
 const t3SourceTools: ReadonlyArray<Tool.Any> = [
   OrchestratorToolkit,
   ThreadToolkit,
+  BotMemoryToolkit,
   AttachmentToolkit,
   ProjectToolkit,
   EnvironmentToolkit,
@@ -616,6 +622,7 @@ const pastedSecret = (name: string, input: Readonly<Record<string, unknown>>) =>
   savesPastedSecrets && name === "request_secret" && typeof input.value === "string";
 // T3 does not offer these to a delegated child, so its harness never lists them.
 const hiddenFromSubagents = enabledWhen(McpInvocationContext.hiddenFromSubagents);
+const botMemoryOnly = enabledWhen(McpInvocationContext.botMemoryEnabled);
 const defaultAgentFeedback = Contracts.DEFAULT_SERVER_SETTINGS.agentFeedback.mode;
 const hiddenWhileFeedbackOff = enabledWhen(McpInvocationContext.hiddenWhileFeedbackOff);
 // T3 lists PR and CI tools only to a thread whose project is on a forge it reads.
@@ -636,12 +643,14 @@ const forArm = (value: string, arm: Arm | undefined) =>
   arm === "raw" ? value.replace(`\n\n${PULL_REQUEST_LINKING_INSTRUCTIONS}`, "") : value;
 const visibleT3Tools = (options: {
   readonly subagent?: boolean;
+  readonly botMemory?: boolean;
   readonly forge?: boolean;
   readonly agentFeedback?: Contracts.AgentFeedbackMode;
   readonly arm?: Arm;
 }) =>
   t3Tools.filter(
     (tool) =>
+      (options.botMemory || !botMemoryOnly.has(tool.name)) &&
       !(options.arm === "raw" && forgeToolNames.has(tool.name)) &&
       ((options.agentFeedback ?? defaultAgentFeedback) !== "off" ||
         !hiddenWhileFeedbackOff.has(tool.name)) &&
@@ -768,6 +777,7 @@ export const buildBase = (
     readonly model: Model;
     readonly keepUserInstructions: boolean;
     readonly subagent?: boolean;
+    readonly botMemory?: boolean;
     readonly forge?: boolean;
     /** A native subagent starts from its task: T3 appends nothing to its system prompt. */
     readonly nativeSubagent?: boolean;
@@ -870,6 +880,7 @@ const buildCodexBase = (
     readonly keepUserInstructions: boolean;
     readonly effort?: string | undefined;
     readonly subagent?: boolean;
+    readonly botMemory?: boolean;
     readonly forge?: boolean;
     /** false: the thread has no agent device access, so T3's text leaves devices out. */
     readonly deviceAccess?: boolean;
@@ -1289,6 +1300,7 @@ export const buildMessages = (sample: Sample) => {
     native
       ? "You are a subagent started by the parent agent's Agent tool. Your final message goes to the parent agent, not to the user."
       : undefined,
+    testCase.setup.botMemory ? botMemoryInstructions : undefined,
     context,
   ];
   const reminders = base.reminders.toSpliced(base.gitStatusAt, 0, reminder(gitStatus(testCase)));
@@ -3619,6 +3631,7 @@ const main = Effect.gen(function* () {
     browserAccess: boolean,
     forge: boolean,
     agentFeedback: Contracts.AgentFeedbackMode = defaultAgentFeedback,
+    botMemory = false,
   ): Effect.Effect<Base, Schema.SchemaError> =>
     codex
       ? decodeCodexCapture(template).pipe(
@@ -3632,6 +3645,7 @@ const main = Effect.gen(function* () {
               deviceAccess,
               browserAccess,
               agentFeedback,
+              botMemory,
               arm: flags.arm,
             }),
           ),
@@ -3647,6 +3661,7 @@ const main = Effect.gen(function* () {
               deviceAccess,
               browserAccess,
               agentFeedback,
+              botMemory,
               arm: flags.arm,
             });
             return role === "native-subagent"
@@ -3658,14 +3673,15 @@ const main = Effect.gen(function* () {
         );
   // Codex has no native subagents; its cases with that role run as top-level threads.
   const baseKey = ({ setup }: McpToolUseCase) =>
-    `${codex && setup.role === "native-subagent" ? "top" : setup.role}:${setup.world?.deviceAgentAccess !== false}:${setup.world?.browserAgentAccess !== false}:${setup.forge !== false}:${setup.world?.agentFeedback ?? defaultAgentFeedback}`;
+    `${codex && setup.role === "native-subagent" ? "top" : setup.role}:${setup.world?.deviceAgentAccess !== false}:${setup.world?.browserAgentAccess !== false}:${setup.forge !== false}:${setup.world?.agentFeedback ?? defaultAgentFeedback}:${setup.botMemory === true && setup.role === "top"}`;
   const base = yield* buildFor("top", true, true, true);
-  const bases = new Map<string, Base>([[`top:true:true:true:${defaultAgentFeedback}`, base]]);
+  const bases = new Map<string, Base>([[`top:true:true:true:${defaultAgentFeedback}:false`, base]]);
   for (const testCase of selected) {
     const key = baseKey(testCase);
     if (bases.has(key)) continue;
-    const [role, device, browser, forge, feedback] = key.split(":") as [
+    const [role, device, browser, forge, feedback, bot] = key.split(":") as [
       McpToolUseCase["setup"]["role"],
+      string,
       string,
       string,
       string,
@@ -3679,6 +3695,7 @@ const main = Effect.gen(function* () {
         browser === "true",
         forge === "true",
         feedback as Contracts.AgentFeedbackMode,
+        bot === "true",
       ),
     );
   }

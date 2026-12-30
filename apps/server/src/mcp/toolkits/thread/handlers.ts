@@ -35,7 +35,8 @@ import * as ThreadSearch from "../../../orchestration-v2/ThreadSearch.ts";
 import * as ScheduledTasks from "../../../scheduledTasks/ScheduledTaskService.ts";
 import { queuedRunsInDeliveryOrder } from "../../../orchestration-v2/QueuedRunOrder.ts";
 import { rejectionText } from "../../../orchestration-v2/runOutput.ts";
-import { ThreadToolkit } from "./tools.ts";
+import * as AgentMemory from "../../../orchestration-v2/AgentMemory.ts";
+import { BotMemoryToolkit, ThreadToolkit } from "./tools.ts";
 
 const MARK = /^\p{M}/u;
 
@@ -193,6 +194,32 @@ const threadGroupsOn = McpInvocationContext.McpInvocationContext.pipe(
           }),
         ),
   ),
+);
+
+export const layerBotMemory = McpToolAccess.toLayer(
+  BotMemoryToolkit,
+  Effect.gen(function* () {
+    const remember = yield* AgentMemory.makeRemember;
+    return {
+      t3_remember: McpToolAccess.actsAsCaller((input, runId) =>
+        Effect.gen(function* () {
+          const { thread } = yield* McpInvocationContext.McpInvocationContext;
+          if (!thread?.botMemory || thread.subagent || !runId)
+            return yield* new OrchestratorMcpFailure({
+              code: "capability_denied",
+              message: "Memory requires an active bot conversation.",
+            });
+          return yield* remember(thread.threadId, runId, input).pipe(
+            Effect.mapError((error) =>
+              typeof error === "string"
+                ? new OrchestratorMcpFailure({ code: "invalid_request", message: error })
+                : unavailable(),
+            ),
+          );
+        }),
+      ),
+    };
+  }),
 );
 
 export const layer = McpToolAccess.toLayer(ThreadToolkit, {

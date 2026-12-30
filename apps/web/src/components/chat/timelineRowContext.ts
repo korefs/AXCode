@@ -115,6 +115,7 @@ export interface TimelineRowSharedState {
 }
 
 export interface TimelineRowActivityState {
+  botAvatar?: import("@t3tools/contracts").BotAvatar | undefined;
   isWorking: boolean;
   isCompacting: boolean;
   isRevertingCheckpoint: boolean;

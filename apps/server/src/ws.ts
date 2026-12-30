@@ -162,6 +162,7 @@ import * as HomeWidgets from "./homeWidgets.ts";
 import * as Keybindings from "./keybindings.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
 import * as ThreadManagementService from "./orchestration-v2/ThreadManagementService.ts";
+import * as AgentMemory from "./orchestration-v2/AgentMemory.ts";
 import * as ThreadViewers from "./orchestration-v2/ThreadViewers.ts";
 import * as CommandOutputHub from "./orchestration-v2/CommandOutputHub.ts";
 import * as McpAppRequests from "./mcpApps/McpAppRequests.ts";
@@ -3362,6 +3363,7 @@ const layerWsRpc = (
         const currentSessionId = currentSession.sessionId;
         const sql = yield* SqlClient.SqlClient;
         const threadManagement = yield* ThreadManagementService.ThreadManagementService;
+        const memory = yield* AgentMemory.makeStore;
         const intakeContext = yield* Effect.context<
           | ThreadManagementService.ThreadManagementService
           | ThreadLaunchService.ThreadLaunchService
@@ -3715,6 +3717,17 @@ const layerWsRpc = (
             ),
           [ORCHESTRATION_V2_WS_METHODS.getArchivedShellSnapshot]: (input) =>
             getOrchestrationV2ArchivedShellSnapshot(input),
+          [ORCHESTRATION_V2_WS_METHODS.botMemory]: (input) =>
+            threadManagement.getThreadRecords(input.threadId, []).pipe(
+              Effect.flatMap(({ thread }) => memory.botMemory(thread, input.update)),
+              Effect.mapError(
+                (cause) =>
+                  new OrchestrationV2GetShellSnapshotError({
+                    message: typeof cause === "string" ? cause : "Could not access bot memory.",
+                    cause,
+                  }),
+              ),
+            ),
           [ORCHESTRATION_V2_WS_METHODS.getThreadLinkMetadata]: (input) =>
             threadManagement.getThreadLinkMetadata(input.threadIds).pipe(
               Effect.mapError(

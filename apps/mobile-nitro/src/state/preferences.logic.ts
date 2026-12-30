@@ -1,3 +1,7 @@
+import { ConversationWidths, DEFAULT_CONVERSATION_WIDTHS } from "@t3tools/contracts/settings";
+import { DEFAULT_CHAT_BACKDROP } from "@t3tools/contracts";
+import { SYSTEM_LANGUAGE } from "@t3tools/client-runtime/locales";
+import { MobileBackdrop } from "@t3tools/client-runtime/chat-backdrop";
 import {
   DEFAULT_THREAD_SWIPES,
   ThreadSwipePreferences,
@@ -243,6 +247,9 @@ const ThreadRowLayoutSchema = Schema.Record(Schema.String, Schema.Array(Schema.S
 const Preferences = Schema.Struct({
   /** The client `language` setting: a locale code or "system", as apps/mobile saves it. */
   language: Schema.String,
+  conversationWidths: ConversationWidths,
+  chatBackdrop: MobileBackdrop,
+  chatBackdropMotion: Schema.Boolean,
   theme: ThemePreference,
   lightThemeId: ThemeId,
   darkThemeId: ThemeId,
@@ -316,7 +323,10 @@ export type Preferences = typeof Preferences.Type;
 
 /** The RN app's defaults, so both clients start out alike. */
 export const DEFAULT_PREFERENCES: Preferences = {
-  language: "en",
+  language: SYSTEM_LANGUAGE,
+  conversationWidths: DEFAULT_CONVERSATION_WIDTHS,
+  chatBackdrop: DEFAULT_CHAT_BACKDROP,
+  chatBackdropMotion: true,
   theme: "auto",
   lightThemeId: "t3-code",
   darkThemeId: "t3-code",
@@ -447,6 +457,13 @@ export function decodePreferences(raw: string | undefined): Preferences {
       : null;
   return {
     language: stringOr(record.language, DEFAULT_PREFERENCES.language),
+    conversationWidths: fieldOr(
+      ConversationWidths,
+      record.conversationWidths,
+      DEFAULT_CONVERSATION_WIDTHS,
+    ),
+    chatBackdrop: fieldOr(MobileBackdrop, record.chatBackdrop, DEFAULT_PREFERENCES.chatBackdrop),
+    chatBackdropMotion: record.chatBackdropMotion !== false,
     theme: fieldOr(ThemePreference, record.theme, DEFAULT_PREFERENCES.theme),
     lightThemeId: fieldOr(ThemeId, record.lightThemeId, DEFAULT_PREFERENCES.lightThemeId),
     darkThemeId: fieldOr(ThemeId, record.darkThemeId, DEFAULT_PREFERENCES.darkThemeId),

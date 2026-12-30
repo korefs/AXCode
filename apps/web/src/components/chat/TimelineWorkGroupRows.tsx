@@ -19,7 +19,10 @@ import { observeResize } from "~/lib/observeResize";
 import { tickTextContent } from "~/lib/tickTextContent";
 import { observeVisibleAnimation } from "../../lib/visibleAnimation";
 import { T, useGT, useMessages, plural, part } from "gt-react";
-import { memo, use, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { BOT_THOUGHT_INTERVAL_MS, botThinkingPhrase } from "@t3tools/client-runtime/project-bots";
+import type { BotAvatar as Avatar } from "@t3tools/contracts";
+import { BotAvatar } from "../bots/BotAvatar";
+import { memo, use, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
 import { workEntryDisplayIndicatesToolFailure } from "../../session-logic";
 import ChatMarkdown from "../ChatMarkdown";
@@ -503,17 +506,52 @@ function CompactingLabel({ createdAt }: { createdAt: string | null }) {
   );
 }
 
+function BotThinking({ avatar, seed }: { avatar: Avatar; seed: string }) {
+  const m = useMessages();
+  const [step, setStep] = useState(0);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Rotate the live label only while the bot is working.
+  useEffect(() => {
+    const timer = window.setInterval(() => setStep((value) => value + 1), BOT_THOUGHT_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, []);
+  const label = m(botThinkingPhrase(seed, step));
+  return (
+    <div
+      data-bot-thinking=""
+      className="flex min-h-8 items-center gap-2.5 px-1 text-sm text-muted-foreground"
+    >
+      <BotAvatar avatar={avatar} size={22} working />
+      <span
+        ref={observeVisibleAnimation}
+        className="relative min-w-0 overflow-hidden whitespace-nowrap"
+        dir={textDirection(label)}
+      >
+        {label}
+        <ActivityShimmerOverlay>{label}</ActivityShimmerOverlay>
+      </span>
+    </div>
+  );
+}
+
 export function ThinkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "thinking" }> }) {
   const ctx = use(TimelineRowCtx);
   const gt = useGT();
   const m = useMessages();
   const {
+    botAvatar,
+    awaitingUser,
+    latestRunId,
     isCompacting,
     isPreparingWorktree,
     liveAnswerPreview,
     providerStartingLabel,
     providerStarting,
   } = use(TimelineRowActivityCtx);
+  if (botAvatar) {
+    if (awaitingUser || ctx.pendingApprovals.size > 0) return null;
+    const seed = latestRunId ?? row.createdAt ?? row.id;
+    return <BotThinking key={seed} avatar={botAvatar} seed={seed} />;
+  }
   if (isPreparingWorktree || isCompacting) return <WorkLogRow label="" />;
   // A failed group keeps this disclosure while an approval waits, but nothing is thinking then.
   const live = ctx.pendingApprovals.size === 0;

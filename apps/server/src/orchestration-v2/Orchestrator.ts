@@ -4888,6 +4888,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       "orchestration_v2.driver": command.modelSelection.instanceId,
     });
 
+    if (command.bot) yield* ensureSingleBotModel(command);
     // Tombstones reserve their ids too; recreating one would overwrite its history.
     const existing = yield* findThread(command.threadId);
     if (existing !== null) {
@@ -4911,7 +4912,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       id: command.threadId,
       projectId: command.projectId,
       title: command.title,
-      ...(command.titleRenamed === true ? { titleRenamed: true } : {}),
+      ...(command.bot ? { bot: command.bot } : {}),
+      ...(command.bot || command.titleRenamed === true ? { titleRenamed: true } : {}),
       providerInstanceId: command.modelSelection.instanceId,
       modelSelection: command.modelSelection,
       runtimeMode: command.runtimeMode,
@@ -5457,6 +5459,26 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         cause: `Thread ${command.threadId} branch changed before the metadata update could be applied.`,
       });
     }
+    if (
+      thread.bot &&
+      (command.type === "thread.settle" ||
+        command.type === "thread.snooze" ||
+        command.type === "thread.auto-settle.set" ||
+        (command.type === "thread.metadata.update" && command.limitRecovery?.snooze === true))
+    ) {
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: "Project bots cannot be settled or snoozed.",
+      });
+    }
+    if (command.type === "thread.metadata.update" && command.botProfile && !thread.bot) {
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: "Only a project bot can have a bot profile.",
+      });
+    }
     if (command.type === "thread.metadata.update" && command.expectedEmpty === true) {
       const records = yield* projectionStore
         .getThreadRecords(command.threadId, ["runs"])
@@ -5779,6 +5801,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       : null;
     let providerSwitchPlan = null;
     if (command.type === "thread.model-selection.set" || command.type === "provider.switch") {
+      if (thread.bot) yield* ensureSingleBotModel(command);
       yield* providerAdapters.get(command.modelSelection.instanceId).pipe(
         Effect.mapError(
           (cause) =>
@@ -6241,6 +6264,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           return {
             ...thread,
             ...(command.title === undefined ? {} : { title: command.title, titleRenamed: true }),
+            ...(command.botProfile && thread.bot
+              ? { bot: { ...command.botProfile, initialReviewTime: thread.bot.initialReviewTime } }
+              : {}),
             ...(command.limitRecovery === undefined ? {} : { limitRecovery }),
             ...(command.limitRecovery !== undefined &&
             limitRecovery?.snooze === true &&
@@ -8549,6 +8575,20 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     }
   });
 
+  const ensureSingleBotModel = Effect.fn("Orchestrator.ensureSingleBotModel")(function* (
+    command: Pick<OrchestrationV2Command, "commandId" | "type"> & {
+      readonly modelSelection?: ModelSelection | undefined;
+    },
+  ) {
+    if (command.modelSelection?.orchestration) {
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: "Select a single model for this bot.",
+      });
+    }
+  });
+
   const dispatchMessage = Effect.fn("Orchestrator.dispatchMessage")(function* (
     command: Extract<OrchestrationV2Command, { readonly type: "message.dispatch" }>,
     events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
@@ -8579,6 +8619,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           }
         : undefined,
     );
+    if (projection.thread.bot) yield* ensureSingleBotModel(command);
     const launchNotice = isLaunchCompletion(command);
     let stoppedFollowUp = false;
     if (command.steerFollowUpOfRunId !== undefined) {
@@ -9987,9 +10028,17 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       (transfer) => transfer.id !== pendingMergeBackTransfer?.id,
     );
     const now = yield* DateTime.now;
+    // A quota fallback changes the run target only. Future messages and routines retain the primary.
+    const botFallback =
+      command.manualContinuationOfRunId !== undefined &&
+      command.commandId === botFallbackCommandId(command.manualContinuationOfRunId) &&
+      projection.thread.bot?.fallbackModels?.some((candidate) =>
+        modelSelectionsEqual(candidate, modelSelection),
+      );
     if (
-      !modelSelectionsEqual(projection.thread.modelSelection, modelSelection) ||
-      projection.thread.providerInstanceId !== modelSelection.instanceId
+      !botFallback &&
+      (!modelSelectionsEqual(projection.thread.modelSelection, modelSelection) ||
+        projection.thread.providerInstanceId !== modelSelection.instanceId)
     ) {
       yield* emit(
         events,
@@ -14674,6 +14723,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         cause: "A guest's message cannot be edited. Cancel it instead.",
       });
     }
+    if (projection.thread.bot) yield* ensureSingleBotModel(command);
     const modelSelection = command.modelSelection ?? queuedRunModelSelection(projection, queuedRun);
     yield* ensureGoalCommandSupported(
       command,
@@ -20042,6 +20092,79 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       ),
     );
   });
+  function botFallbackCommandId(runId: RunId) {
+    return CommandId.make(`server:bot-fallback:${runId}`);
+  }
+
+  const resumeBotAfterLimit = Effect.fn("Orchestrator.resumeBotAfterLimit")(function* (
+    threadId: ThreadId,
+    run: OrchestrationV2Run,
+  ) {
+    const thread = yield* findThread(threadId);
+    const backups = thread?.bot?.fallbackModels;
+    if (
+      !thread ||
+      !backups?.length ||
+      thread.archivedAt ||
+      thread.deletedAt ||
+      thread.guestShare ||
+      thread.delegatedFrom ||
+      thread.workflowRun ||
+      run.restartContinuationOfRunId ||
+      (yield* projectionStore.hasRunInterruptRequest(threadId, run.id))
+    )
+      return;
+    const { runs, turnItems } = yield* projectionStore.getThreadRecords(
+      threadId,
+      ["runs", "turnItems"],
+      {
+        turnItemTypes: ["error"],
+        turnItemRunIds: [run.id],
+      },
+    );
+    if (
+      latestExecutedRun(runs)?.id !== run.id ||
+      runs.some(isActiveRun) ||
+      latestRootProviderFailure(run, turnItems)?.class !== "usage_limit"
+    )
+      return;
+    const chain = [thread.modelSelection, ...backups];
+    const index = chain.findIndex(
+      (item) =>
+        item.instanceId === run.providerInstanceId && item.model === run.modelSelection.model,
+    );
+    if (index < 0 || index === chain.length - 1) return;
+    const settings = yield* serverSettings.getSettings;
+    const installed = yield* providerAdapters.list();
+    const next = chain
+      .slice(index + 1)
+      .find(
+        (item) =>
+          installed.includes(item.instanceId) &&
+          !instanceDisabledForProject(settings, thread.projectId, item.instanceId) &&
+          !chain
+            .slice(0, index + 1)
+            .some(
+              (attempted) =>
+                attempted.instanceId === item.instanceId && attempted.model === item.model,
+            ),
+      );
+    if (!next) return;
+    yield* dispatchWithReceiptEffect({
+      type: "message.dispatch",
+      threadId,
+      commandId: botFallbackCommandId(run.id),
+      messageId: MessageId.make(`message:bot-fallback:${run.id}`),
+      manualContinuationOfRunId: run.id,
+      modelSelection: next,
+      createdBy: "agent",
+      creationSource: "server",
+      text: "",
+      attachments: [],
+      dispatchMode: { type: "start_immediately" },
+    });
+  });
+
   const handleRunUpdate = Effect.fn("Orchestrator.handleRunUpdate")(
     function* (stored: OrchestrationV2StoredEvent, afterCaptureFailure = false) {
       if (stored.event.type !== "run.updated") return;
@@ -20055,6 +20178,17 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       const awaitingCapture = terminal && (yield* awaitsCheckpointCapture(run));
       if (awaitingCapture) yield* reactAfterFailedCapture(stored);
       if (terminal && !awaitingCapture) {
+        if (run.status === "failed") {
+          yield* threadDispatch.withLock(threadId, resumeBotAfterLimit(threadId, run)).pipe(
+            Effect.catchCause((cause) =>
+              Effect.logWarning("Could not resume bot after a usage limit", {
+                threadId,
+                runId: run.id,
+                cause,
+              }),
+            ),
+          );
+        }
         if (run.restartContinuationOfRunId !== undefined) {
           // Before the parent hears of the failure: a pending continuation keeps the task open.
           const retries =

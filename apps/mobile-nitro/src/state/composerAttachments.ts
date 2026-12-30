@@ -1,3 +1,8 @@
+import {
+  WallpaperId,
+  wallpaperFilename,
+  WALLPAPER_MAX_BYTES,
+} from "@t3tools/client-runtime/chat-backdrop";
 import { useAtomValue } from "@effect/atom-react";
 import { ConnectionTransientError } from "@t3tools/client-runtime/connection";
 import { IMAGE_ATTACHMENT_MAX_EDGE } from "@t3tools/client-runtime/image-attachment-size";
@@ -562,6 +567,33 @@ function pickerOptions(selectionLimit: number, maxVideoBytes = 0) {
     startVideoLabel: mNow(msg("Record video")),
     stopVideoLabel: mNow(msg("Stop recording video")),
   };
+}
+
+export async function pickChatWallpaper() {
+  picker ??= new T3UIKit();
+  const result = await picker.pickMedia({
+    ...pickerOptions(1),
+    // The attachment resizer would flatten a wide GIF to its first frame.
+    maxImageEdge: UNBOUNDED_IMAGE_ATTACHMENT_MAX_EDGE,
+    maxImageBytes: WALLPAPER_MAX_BYTES,
+    imageMimeTypes: ["image/jpeg", "image/png", "image/gif", "image/webp"],
+  });
+  try {
+    const selected = result.attachments[0];
+    if (!selected) {
+      if (result.failedNames.length) throw new Error("Image unavailable");
+      return null;
+    }
+    if (selected.kind !== "image" || selected.sizeBytes > WALLPAPER_MAX_BYTES) {
+      throw new Error("Invalid wallpaper");
+    }
+    const id = WallpaperId.make(randomUUID());
+    const bytes = await t3Platform().readCacheFileBytes(selected.path);
+    await t3Platform().writeCacheFileBytes(wallpaperFilename(id), bytes);
+    return id;
+  } finally {
+    discardAttachmentFiles(result.attachments);
+  }
 }
 
 const ATTACHMENT_LIMIT_MESSAGE = msg`You can attach up to ${{ max: PROVIDER_SEND_TURN_MAX_ATTACHMENTS }} attachments per message.`;

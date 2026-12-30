@@ -1,3 +1,9 @@
+import { BotPanel } from "../settings/ScheduledTasksScreen.tsx";
+import { Pressable } from "../../ui/Pressable.tsx";
+import { setFreshSessionPending } from "../../state/composerDrafts.ts";
+import { Wallpaper } from "../../ui/Wallpaper.tsx";
+import { isLandscape } from "@t3tools/client-runtime/chat-backdrop";
+import { BotFace } from "../../ui/BotFace.tsx";
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import {
@@ -54,6 +60,7 @@ import {
 import {
   AuthOrchestrationOperateScope,
   isProviderNativeSubagentThread,
+  type BotAvatar,
   type RunId,
   type ScopedThreadRef,
   type ThreadGuestMessage,
@@ -146,7 +153,8 @@ import { ThreadTerminalScreen } from "../terminal/ThreadTerminalScreen.tsx";
 import { useThreadTerminalMenu } from "../terminal/useThreadTerminalMenu.ts";
 import { ChildThreadApprovals } from "./ChildThreadApprovals.tsx";
 import { Composer, insertComposerCitation, useComposerQuoteLocked } from "./Composer.tsx";
-import { useThreadContentInsets, useTimelineEmbedWidth } from "./embedWidth.ts";
+import { resolveChatWidth } from "@t3tools/client-runtime/chat-width";
+import { ThreadWidthContext, useThreadContentInsets, useTimelineEmbedWidth } from "./embedWidth.ts";
 import { GitOverviewScreen } from "./git/GitOverviewScreen.tsx";
 import { useThreadGitMenu } from "./git/useThreadGitMenu.ts";
 import { useThreadTitleMenu } from "./useThreadTitleMenu.ts";
@@ -255,6 +263,7 @@ const sameEntryRow = (
   right: { readonly data: TimelineRow },
 ) =>
   left.data.entry === right.data.entry &&
+  left.data.botConversation === right.data.botConversation &&
   left.data.showAssistantMeta === right.data.showAssistantMeta &&
   left.data.compactionActive === right.data.compactionActive &&
   left.data.foldLoadFailed === right.data.foldLoadFailed &&
@@ -437,7 +446,6 @@ function useSyncingMessages(threadRef: ScopedThreadRef, hasDetail: boolean) {
 export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspectorPreviewProps }) {
   const theme = useTheme();
   const bottomInset = useBottomInset();
-  const contentSides = useThreadContentInsets();
   const posture = useIOSChromePosture();
   const navigation = useNavigation<StackNavigationProp<DetailRoutes>>();
   const routeParams = useRoute().params as DetailRoutes["Thread"];
@@ -460,6 +468,10 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
   const thread = useAtomValue(environmentThreadDetails.quietThreadAtom(threadRef));
   const syncingMessages = useSyncingMessages(threadRef, thread !== null);
   const shell = useAtomValue(environmentThreadShells.quietThreadShellAtom(threadRef));
+  const chatWidth = useAtomValue(preferencesAtom, (p) =>
+    resolveChatWidth(p.conversationWidths, shell?.botAvatar ? threadRef : null),
+  );
+  const contentSides = useThreadContentInsets(chatWidth);
   const titleMenu = useThreadTitleMenu(environmentId, inspectorPreview ? null : shell);
   const providers = useAtomValue(serverEnvironment.providersValueAtom(environmentId));
   const requests = useAtomValue(environmentThreadDetails.pendingRequestsAtom(threadRef));
@@ -501,6 +513,8 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
 
   const projectId = shell?.projectId ?? thread?.projection.thread.projectId ?? null;
   const project = useAtomValue(projectAtomOrNone(environmentId, projectId));
+  const backdrop = useAtomValue(preferencesAtom, (p) => p.chatBackdrop);
+  const animate = useAtomValue(preferencesAtom, (p) => p.chatBackdropMotion);
   const projectGroupingMode = useAtomValue(preferencesAtom, (p) => p.projectGroupingMode);
   const m = useMessages();
   // A stable selector runs once per change to the project list, not once per render.
@@ -742,7 +756,19 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
   ];
 
   // apps/mobile reaches these from its command palette and the thread row; Nitro has no palette.
+  const [botDetailsOpen, setBotDetailsOpen] = useState(false);
+  const [botLogOpen, setBotLogOpen] = useState(false);
   const threadMenuItems = [
+    ...(shell?.botAvatar
+      ? [
+          {
+            id: "bot-activity-log",
+            title: botLogOpen ? m(msg("Back to chat")) : m(msg("Activity log")),
+            icon: botLogOpen ? "bubble.left" : "list.bullet.rectangle",
+            onPress: () => setBotLogOpen((value) => !value),
+          },
+        ]
+      : []),
     ...activityMenuItems,
     ...(hasDevin && editorCwd !== null
       ? [
@@ -1303,166 +1329,213 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
     ],
   );
 
+  if (botDetailsOpen && shell?.botAvatar && canOperate && thread?.projection.thread.bot) {
+    return (
+      <BotPanel
+        threadRef={threadRef}
+        onClose={() => setBotDetailsOpen(false)}
+        onFreshStart={
+          latestRun && activeWorkStartedAt === null && hasComposer
+            ? () => setFreshSessionPending(`${threadRef.environmentId}:${threadRef.threadId}`, true)
+            : undefined
+        }
+      />
+    );
+  }
   return (
     <ThreadInspectorPreviewContext.Provider
       value={canUseInspectorColumn ? openInspectorPreview : null}
     >
       {shouldMountInspector ? <SplitInspector config={inspectorConfig} /> : null}
-      {/* Native keyboard avoidance: the composer (last child) rides the keyboard, the list gains inset. */}
-      <KeyboardInset anchorsToEnd layout={{ flex: 1 }} style={{ background: theme.screen }}>
-        <NavigationBar
-          minimization="automatic"
-          title={{
-            text: header.title,
-            subtitle: header.subtitle,
-            ...(titleMenu ? { menu: titleMenu } : {}),
-          }}
-          {...(inspectorPreview !== undefined
-            ? { menu: { title: m(msg("More actions")), items: activityMenuItems } }
-            : {
-                menus: [
-                  {
-                    id: "git",
-                    title: gitMenu.title,
-                    icon: "point.topleft.down.curvedto.point.bottomright.up",
-                    items: [...gitMenu.items, ...threadMenuItems],
-                  },
-                  ...(terminalMenuItems.length === 0
-                    ? []
-                    : [
-                        {
-                          id: "terminal",
-                          title: m(msg("Terminal")),
-                          icon: "terminal",
-                          items: terminalMenuItems,
-                        },
-                      ]),
-                ],
-              })}
-          {...(headerActions.length === 0
-            ? {}
-            : {
-                actions: {
-                  items: headerActions,
-                  onSelect: (id) => {
-                    if (id === "back-to-agents") {
-                      inspectorPreview?.onBackToAgents?.();
-                    } else if (id === "maximize") {
-                      inspectorPreview?.onMaximize();
-                    } else if (id === "host-pressure" && hostPressure !== null) {
-                      showThreadHostPressureNote(hostPressure);
-                    } else if (id === "devices") {
-                      openDevicePreview();
-                    } else if (id === "browser") {
-                      openBrowserPreview();
-                    } else if (id === "git") {
-                      if (canUseInspector) toggleInspectorMode("git");
-                      else navigation.push("GitOverview", { environmentId, threadId });
-                    } else if (id === "terminal") {
-                      if (canUseInspectorColumn) toggleInspectorMode("terminal");
-                      else navigation.push("ThreadTerminal", { environmentId, threadId });
-                    } else if (id === "inspector") {
-                      toggleInspectorMode(activeInspectorMode);
-                    } else if (id === "files") {
-                      if (canUseInspector) toggleInspectorMode("files");
-                      else navigation.push("ThreadFiles", { environmentId, threadId });
-                    }
-                  },
-                },
-              })}
-        />
-        <ThreadTimelinePane
-          threadRef={threadRef}
-          projection={projection}
-          guestShare={guestShare}
-          shellPreparing={shell?.runtime?.status === "preparing"}
-          hasWorktree={shell?.worktreePath != null}
-          syncingMessages={syncingMessages}
-          latestRun={latestRun}
-          runlessWorkStartedAt={runlessWorkStartedAt}
-          activeWorkStartedAt={activeWorkStartedAt}
-          hasSubagents={hasSubagents}
-          cwd={cwd}
-          canQuoteBase={hasComposer && canOperate}
-          openAgents={openAgents}
-          contentSidesLeft={contentSides.left}
-          contentSidesRight={contentSides.right}
-        />
-        {inspectorPreview === undefined && serverBrowserEnabled ? (
-          <ThreadBrowserFloat
-            environmentId={environmentId}
-            threadId={threadId}
-            enabled={serverBrowserEnabled}
-            onOpen={openBrowserPreview}
-          />
-        ) : null}
-        {isProviderSubagent && shell ? (
-          <View
-            layout={{
-              position: "absolute",
-              left: contentSides.left + 12,
-              right: contentSides.right + 12,
-              bottom: bottomInset + 8,
-              gap: 6,
-            }}
-          >
-            <ThreadHandoffCard thread={shell} />
-            <ChildThreadApprovals threadRef={threadRef} />
-            <ProviderSubagentBar
-              provider={providerSubagentProvider}
-              modelLabel={
-                providerSubagentModel?.name ?? formatModelSlugName(shell.modelSelection.model)
-              }
-              effortLabel={formatModelSelectionEffort(
-                shell.modelSelection,
-                providerSubagentProvider?.models,
-              )}
-              status={providerSubagentStatus}
-              inspect={
-                providerSubagentProvider?.driver === "antigravity"
-                  ? { environmentId, threadId }
-                  : null
-              }
-              onOpenParent={
-                shell.lineage.parentThreadId === null
-                  ? null
-                  : () => {
-                      const parent = { environmentId, threadId: shell.lineage.parentThreadId! };
-                      const state = navigation.getState();
-                      if (
-                        inspectorPreview === undefined &&
-                        threadLinkStep(state.routes, state.index, parent) === "pop"
-                      ) {
-                        navigation.goBack();
-                        return;
-                      }
-                      navigation.push("Thread", { ...parent, title: "", subtitle: "" });
-                    }
+      <ThreadWidthContext value={chatWidth}>
+        {/* Native keyboard avoidance: the composer (last child) rides the keyboard, the list gains inset. */}
+        <KeyboardInset anchorsToEnd layout={{ flex: 1 }} style={{ background: theme.screen }}>
+          {backdrop !== "plain" ? (
+            <Wallpaper
+              backdrop={backdrop}
+              animate={animate}
+              opacity={
+                isLandscape(backdrop) && theme.appearance === "dark"
+                  ? shell?.latestRun
+                    ? 0.45
+                    : 0.86
+                  : 0.2
               }
             />
-          </View>
-        ) : handoffClosesComposer && shell ? (
-          <View
-            layout={{
-              position: "absolute",
-              left: contentSides.left + 12,
-              right: contentSides.right + 12,
-              bottom: bottomInset + 8,
-              gap: 6,
+          ) : null}
+          <NavigationBar
+            minimization="automatic"
+            title={{
+              text: header.title,
+              subtitle: header.subtitle,
+              ...(titleMenu ? { menu: titleMenu } : {}),
             }}
-          >
-            <ThreadHandoffCard thread={shell} />
-          </View>
-        ) : (
-          <Composer
-            threadRef={threadRef}
-            bottomInset={bottomInset}
-            workspaceMissing={missingWorkspace !== null}
-            run={composerRun}
-            accessory={composerAccessory}
+            {...(inspectorPreview !== undefined
+              ? { menu: { title: m(msg("More actions")), items: activityMenuItems } }
+              : {
+                  menus: [
+                    {
+                      id: "git",
+                      title: gitMenu.title,
+                      icon: "point.topleft.down.curvedto.point.bottomright.up",
+                      items: [...gitMenu.items, ...threadMenuItems],
+                    },
+                    ...(terminalMenuItems.length === 0
+                      ? []
+                      : [
+                          {
+                            id: "terminal",
+                            title: m(msg("Terminal")),
+                            icon: "terminal",
+                            items: terminalMenuItems,
+                          },
+                        ]),
+                  ],
+                })}
+            {...(headerActions.length === 0
+              ? {}
+              : {
+                  actions: {
+                    items: headerActions,
+                    onSelect: (id) => {
+                      if (id === "back-to-agents") {
+                        inspectorPreview?.onBackToAgents?.();
+                      } else if (id === "maximize") {
+                        inspectorPreview?.onMaximize();
+                      } else if (id === "host-pressure" && hostPressure !== null) {
+                        showThreadHostPressureNote(hostPressure);
+                      } else if (id === "devices") {
+                        openDevicePreview();
+                      } else if (id === "browser") {
+                        openBrowserPreview();
+                      } else if (id === "git") {
+                        if (canUseInspector) toggleInspectorMode("git");
+                        else navigation.push("GitOverview", { environmentId, threadId });
+                      } else if (id === "terminal") {
+                        if (canUseInspectorColumn) toggleInspectorMode("terminal");
+                        else navigation.push("ThreadTerminal", { environmentId, threadId });
+                      } else if (id === "inspector") {
+                        toggleInspectorMode(activeInspectorMode);
+                      } else if (id === "files") {
+                        if (canUseInspector) toggleInspectorMode("files");
+                        else navigation.push("ThreadFiles", { environmentId, threadId });
+                      }
+                    },
+                  },
+                })}
           />
-        )}
-      </KeyboardInset>
+          {shell?.botAvatar && canOperate ? (
+            <Pressable
+              layout={{
+                alignSelf: "center",
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 6,
+                padding: 6,
+              }}
+              onPress={() => setBotDetailsOpen(true)}
+            >
+              <BotFace avatar={shell.botAvatar} working={activeWorkStartedAt !== null} size={24} />
+              <Text fontSize={15} fontWeight="semibold" color={theme.foreground} numberOfLines={1}>
+                {shell.title}
+              </Text>
+            </Pressable>
+          ) : null}
+          <ThreadTimelinePane
+            threadRef={threadRef}
+            projection={projection}
+            guestShare={guestShare}
+            shellPreparing={shell?.runtime?.status === "preparing"}
+            hasWorktree={shell?.worktreePath != null}
+            syncingMessages={syncingMessages}
+            latestRun={latestRun}
+            runlessWorkStartedAt={runlessWorkStartedAt}
+            activeWorkStartedAt={activeWorkStartedAt}
+            botAvatar={shell?.botAvatar}
+            botLogOpen={botLogOpen}
+            hasSubagents={hasSubagents}
+            cwd={cwd}
+            canQuoteBase={hasComposer && canOperate}
+            openAgents={openAgents}
+            contentSidesLeft={contentSides.left}
+            contentSidesRight={contentSides.right}
+          />
+          {inspectorPreview === undefined && serverBrowserEnabled ? (
+            <ThreadBrowserFloat
+              environmentId={environmentId}
+              threadId={threadId}
+              enabled={serverBrowserEnabled}
+              onOpen={openBrowserPreview}
+            />
+          ) : null}
+          {isProviderSubagent && shell ? (
+            <View
+              layout={{
+                position: "absolute",
+                left: contentSides.left + 12,
+                right: contentSides.right + 12,
+                bottom: bottomInset + 8,
+                gap: 6,
+              }}
+            >
+              <ThreadHandoffCard thread={shell} />
+              <ChildThreadApprovals threadRef={threadRef} />
+              <ProviderSubagentBar
+                provider={providerSubagentProvider}
+                modelLabel={
+                  providerSubagentModel?.name ?? formatModelSlugName(shell.modelSelection.model)
+                }
+                effortLabel={formatModelSelectionEffort(
+                  shell.modelSelection,
+                  providerSubagentProvider?.models,
+                )}
+                status={providerSubagentStatus}
+                inspect={
+                  providerSubagentProvider?.driver === "antigravity"
+                    ? { environmentId, threadId }
+                    : null
+                }
+                onOpenParent={
+                  shell.lineage.parentThreadId === null
+                    ? null
+                    : () => {
+                        const parent = { environmentId, threadId: shell.lineage.parentThreadId! };
+                        const state = navigation.getState();
+                        if (
+                          inspectorPreview === undefined &&
+                          threadLinkStep(state.routes, state.index, parent) === "pop"
+                        ) {
+                          navigation.goBack();
+                          return;
+                        }
+                        navigation.push("Thread", { ...parent, title: "", subtitle: "" });
+                      }
+                }
+              />
+            </View>
+          ) : handoffClosesComposer && shell ? (
+            <View
+              layout={{
+                position: "absolute",
+                left: contentSides.left + 12,
+                right: contentSides.right + 12,
+                bottom: bottomInset + 8,
+                gap: 6,
+              }}
+            >
+              <ThreadHandoffCard thread={shell} />
+            </View>
+          ) : (
+            <Composer
+              threadRef={threadRef}
+              bottomInset={bottomInset}
+              workspaceMissing={missingWorkspace !== null}
+              run={composerRun}
+              accessory={composerAccessory}
+            />
+          )}
+        </KeyboardInset>
+      </ThreadWidthContext>
     </ThreadInspectorPreviewContext.Provider>
   );
 }
@@ -1477,6 +1550,8 @@ interface ThreadTimelinePaneProps {
   readonly latestRun: ThreadFeedLatestRun | null;
   readonly runlessWorkStartedAt: string | null;
   readonly activeWorkStartedAt: string | null;
+  readonly botAvatar: BotAvatar | undefined;
+  readonly botLogOpen: boolean;
   readonly hasSubagents: boolean;
   readonly cwd: string | null;
   readonly canQuoteBase: boolean;
@@ -1502,6 +1577,8 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
     latestRun,
     runlessWorkStartedAt,
     activeWorkStartedAt,
+    botAvatar,
+    botLogOpen,
     hasSubagents,
     cwd,
     canQuoteBase,
@@ -1682,7 +1759,8 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
       runlessWorkStartedAt !== null,
       feedCache,
       {
-        toolCallVisibility,
+        toolCallVisibility: botAvatar ? "showAll" : toolCallVisibility,
+        botAvatar: botLogOpen ? undefined : botAvatar,
         revealedMessageId: null,
         windowsHost,
         hasSubagents,
@@ -1735,6 +1813,7 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
         key: entry.id,
         data: {
           entry,
+          botConversation: !!botAvatar && !botLogOpen,
           expandedRowIds: expandedIdsForEntry(entry, expandedRows),
           showAssistantMeta,
           compactionActive,
@@ -1769,6 +1848,7 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
         key: pendingEntry.id,
         data: {
           entry: pendingEntry,
+          botConversation: !!botAvatar && !botLogOpen,
           expandedRowIds: NO_EXPANDED_ROWS,
           showAssistantMeta: false,
           compactionActive: false,
@@ -1930,6 +2010,8 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
     guestShare?.guestName,
     hasMoreHistory,
     childThreadInputs,
+    botAvatar,
+    botLogOpen,
     hasSubagents,
     historyError,
     historyLoading,
@@ -1971,6 +2053,7 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
       threadRef,
       workspaceRoot: cwd,
       canQuote,
+      showMessageFork: !botAvatar,
       onQuote: (citation) => insertComposerCitation(threadRef, citation),
       copyWorkRow: (request, onCopied) => {
         let coordinator = workRowCopyRef.current;
@@ -2010,7 +2093,7 @@ const ThreadTimelinePane = memo(function ThreadTimelinePane(props: ThreadTimelin
           input: { threadId },
         }),
     }),
-    [canQuote, cwd, environmentId, foldExpansion, openAgents, threadId, threadRef],
+    [botAvatar, canQuote, cwd, environmentId, foldExpansion, openAgents, threadId, threadRef],
   );
 
   const timeline = useMemo(

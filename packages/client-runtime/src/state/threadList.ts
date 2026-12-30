@@ -131,6 +131,7 @@ export function resolveThreadListSection(input: {
 
 export type PartitionableThread = Pick<
   EnvironmentThreadShell,
+  | "botAvatar"
   | "archivedAt"
   | "createdAt"
   | "environmentId"
@@ -209,6 +210,7 @@ export function partitionThreadList<T extends PartitionableThread>(
   const checkWorking = input.isWorking ?? isThreadWorking;
   const queuedThreadKeys = input.queuedThreadKeys?.size ? input.queuedThreadKeys : undefined;
   const pinned: T[] = [];
+  const bots: T[] = [];
   const active: T[] = [];
   const working: T[] = [];
   const snoozed: T[] = [];
@@ -216,6 +218,10 @@ export function partitionThreadList<T extends PartitionableThread>(
 
   for (const thread of visibleThreads) {
     const key = scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
+    if (thread.botAvatar && !thread.pinnedAt && !thread.group) {
+      bots.push(thread);
+      continue;
+    }
     const overridden = input.overrideThread?.(thread, key) ?? null;
     if (overridden !== null) {
       pushToSection(
@@ -230,7 +236,10 @@ export function partitionThreadList<T extends PartitionableThread>(
       continue;
     }
     const isSnoozed = effectiveSnoozed(thread, { now: input.now });
-    const isSettled = thread.settledOverride === "settled" && queuedThreadKeys?.has(key) !== true;
+    const isSettled =
+      !thread.botAvatar &&
+      thread.settledOverride === "settled" &&
+      queuedThreadKeys?.has(key) !== true;
     const isPinned = thread.pinnedAt != null;
     const section = resolveThreadListSection({
       snoozed: isSnoozed,
@@ -251,7 +260,7 @@ export function partitionThreadList<T extends PartitionableThread>(
   placePinnedGroups(pinned, active);
   const pinnedThreads = adjacentGroupMembers(sortPinnedThreadsByOrderKey(pinned));
   // Project folders show flat rows, so hidden groups must not change send order.
-  const activeThreads = input.sortActiveBySend
+  const activeChats = input.sortActiveBySend
     ? sortWorkingThreadsBySend(active)
     : adjacentGroupMembers(
         workingShelfEnabled
@@ -259,6 +268,18 @@ export function partitionThreadList<T extends PartitionableThread>(
           : sortActiveThreadsByOrderKey(active, undefined, visibleThreads),
         true,
       );
+  const activeThreads =
+    bots.length === 0
+      ? activeChats
+      : [
+          ...bots.sort(
+            (a, b) =>
+              a.createdAt.localeCompare(b.createdAt) ||
+              a.id.localeCompare(b.id) ||
+              a.environmentId.localeCompare(b.environmentId),
+          ),
+          ...activeChats,
+        ];
   const workingThreads = adjacentGroupMembers(sortWorkingThreadsBySend(working), true);
   const snoozedByWake = sortSnoozedThreads(snoozed);
   const snoozedThreads = adjacentGroupMembers(snoozedByWake, true);

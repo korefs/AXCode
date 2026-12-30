@@ -70,6 +70,12 @@ import { hostedThreadLink } from "@t3tools/shared/threadLinks";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { msg, plural, part } from "gt-i18n";
 import { createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { BotFace } from "../../ui/BotFace.tsx";
+import {
+  BOT_THOUGHT_INTERVAL_MS,
+  botThinkingPhrase,
+  botBubbleWidth,
+} from "@t3tools/client-runtime/project-bots";
 import { useSecondClock } from "../../lib/useSecondClock.ts";
 import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
 import { Text, View } from "nitro-ui-renderer";
@@ -141,6 +147,7 @@ export interface TimelineActions {
   readonly threadRef: ScopedThreadRef;
   readonly workspaceRoot: string | null;
   readonly canQuote: boolean;
+  readonly showMessageFork: boolean;
   readonly onQuote: (citation: AssistantCitation) => void;
   readonly copyWorkRow: (
     request: Omit<WorkRowCopyRequest, "fetchTurnItem">,
@@ -175,6 +182,7 @@ function useCiteSelection(messageId: MessageId) {
 
 /** One feed entry as a list cell, with the screen state that changes how it draws. */
 export interface TimelineRow {
+  readonly botConversation?: boolean;
   readonly entry: ThreadFeedEntry & {
     readonly pendingRecordings?: ReadonlyArray<DraftAttachment>;
     readonly pendingMediaLabel?: string;
@@ -714,6 +722,7 @@ const AutomationMessage = memo(function AutomationMessage(props: {
 
 const UserMessage = memo(function UserMessage(props: {
   readonly entry: Extract<TimelineRow["entry"], { type: "message" }>;
+  readonly botConversation: boolean;
 }) {
   const theme = useTheme();
   const styles = getTimelineThemeStyles(theme);
@@ -721,8 +730,10 @@ const UserMessage = memo(function UserMessage(props: {
   const { threadRef } = useActions();
   const { message } = props.entry;
   const navigation = useNavigation<StackNavigationProp<DetailRoutes>>();
-  // The column right of USER_OUTER_LAYOUT's 56 pt inset.
-  const mediaWidth = Math.max(0, useTimelineEmbedWidth() - 40);
+  const contentWidth = useTimelineEmbedWidth();
+  const mediaWidth = props.botConversation
+    ? botBubbleWidth(contentWidth)
+    : Math.max(0, contentWidth - 40);
   const bubbleViews = useState(() => new Map<string, NativeView>())[0];
   const modelSwitch =
     message.projectedItem?.item.type === "user_message"
@@ -794,7 +805,22 @@ const UserMessage = memo(function UserMessage(props: {
     bubbleAttachments.every((attachment) => voiceMessageDuration(attachment) !== null);
   return (
     <View>
-      <View layout={USER_OUTER_LAYOUT}>
+      {props.botConversation &&
+      message.projectedItem?.item.type === "user_message" &&
+      message.projectedItem.item.freshContext ? (
+        <View layout={{ padding: 12, alignItems: "center" }}>
+          <Text textAlign="center" fontSize={12} color={theme.secondary} numberOfLines={0}>
+            {m(msg("Fresh start · Messages above this line aren't sent to the bot"))}
+          </Text>
+        </View>
+      ) : null}
+      <View
+        layout={
+          props.botConversation
+            ? { ...USER_OUTER_LAYOUT, paddingLeft: 16 + contentWidth - mediaWidth, paddingTop: 10 }
+            : USER_OUTER_LAYOUT
+        }
+      >
         {presentation.attribution === "t3code" ? (
           <Text
             fontSize={11}
@@ -898,11 +924,15 @@ const noStreamingText = Atom.make<string | null>(null);
 const AssistantMessage = memo(function AssistantMessage(props: {
   readonly entry: Extract<ThreadFeedEntry, { type: "message" }>;
   readonly showMeta: boolean;
+  readonly botConversation: boolean;
 }) {
   const theme = useTheme();
-  const { threadRef, workspaceRoot, canQuote, onQuote } = useActions();
+  const { threadRef, workspaceRoot, canQuote, onQuote, showMessageFork } = useActions();
   const { message } = props.entry;
-  const embedWidth = useTimelineEmbedWidth();
+  const contentWidth = useTimelineEmbedWidth();
+  const embedWidth = props.botConversation
+    ? Math.max(0, botBubbleWidth(contentWidth) - 24)
+    : contentWidth;
   const views = useState(() => new Map<string, NativeView>())[0];
   const itemId = message.projectedItem?.item.id;
   const liveText = useAtomValue(
@@ -916,7 +946,24 @@ const AssistantMessage = memo(function AssistantMessage(props: {
   const hasText = text.trim().length > 0;
   if (!hasText && attachments.length === 0) return null;
   return (
-    <View layout={props.showMeta ? ASSISTANT_OUTER_META : ASSISTANT_OUTER_COMPACT}>
+    <View
+      layout={
+        props.botConversation
+          ? {
+              alignSelf: "flex-start",
+              maxWidth: embedWidth + 24,
+              marginLeft: 16,
+              marginTop: 4,
+              paddingHorizontal: 12,
+              paddingVertical: 8,
+              gap: 6,
+            }
+          : props.showMeta
+            ? ASSISTANT_OUTER_META
+            : ASSISTANT_OUTER_COMPACT
+      }
+      style={props.botConversation ? { background: theme.cardAlt, cornerRadius: 16 } : undefined}
+    >
       {hasText ? (
         <MessageMarkdown
           threadRef={threadRef}
@@ -968,7 +1015,7 @@ const AssistantMessage = memo(function AssistantMessage(props: {
               <Icon name="text.bubble" size={13} color={theme.iconSubtle} />
             </Pressable>
           ) : null}
-          {message.projectedItem ? (
+          {showMessageFork && message.projectedItem ? (
             <ForkButton threadRef={threadRef} projectedItem={message.projectedItem} />
           ) : null}
           <Text fontSize={12} fontWeight="medium" color={theme.secondary}>
@@ -1128,14 +1175,14 @@ const SHRINK = { flexShrink: 1 } as const;
 function ShimmerWorkContent(props: {
   readonly active: boolean;
   readonly label: string;
-  readonly icon: string;
+  readonly icon?: string;
   /** Sits in the work log's fixed-width icon column. */
   readonly iconSlot?: boolean;
 }) {
   const theme = useTheme();
   const copy = (highlighted: boolean) => (
     <View layout={SHIMMER_CONTENT}>
-      {props.iconSlot ? (
+      {props.icon === undefined ? null : props.iconSlot ? (
         <View layout={ICON_SLOT}>
           <Icon
             name={props.icon}
@@ -1182,6 +1229,28 @@ const ThinkingRow = memo(function ThinkingRow(props: {
       : noStreamingText,
   );
   const liveLabel = liveText !== null ? formatLiveThoughtPreview(liveText) || undefined : undefined;
+  const { botAvatar } = props.entry;
+  const step = useSecondClock(!!botAvatar, (now) => Math.floor(now / BOT_THOUGHT_INTERVAL_MS));
+  if (botAvatar) {
+    return (
+      <View
+        layout={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 10,
+          minHeight: 32,
+          paddingLeft: 22,
+          paddingRight: 16,
+        }}
+      >
+        <BotFace avatar={botAvatar} working size={22} />
+        <ShimmerWorkContent
+          active
+          label={m(botThinkingPhrase(props.entry.runId ?? props.entry.createdAt, step))}
+        />
+      </View>
+    );
+  }
   const label =
     props.entry.providerStartingLabel ?? liveLabel ?? props.entry.label ?? m(msg("Thinking"));
   return (
@@ -2027,7 +2096,13 @@ function TimelineEntryContent(props: { readonly row: TimelineRow }) {
   switch (entry.type) {
     case "message":
       if (entry.message.role !== "user") {
-        return <AssistantMessage entry={entry} showMeta={props.row.showAssistantMeta} />;
+        return (
+          <AssistantMessage
+            entry={entry}
+            botConversation={!!props.row.botConversation}
+            showMeta={props.row.showAssistantMeta}
+          />
+        );
       }
       if (isAutomationMessage(entry.message)) {
         return (
@@ -2037,7 +2112,7 @@ function TimelineEntryContent(props: { readonly row: TimelineRow }) {
           />
         );
       }
-      return <UserMessage entry={entry} />;
+      return <UserMessage entry={entry} botConversation={!!props.row.botConversation} />;
     case "run-fold":
       return (
         <RunFold

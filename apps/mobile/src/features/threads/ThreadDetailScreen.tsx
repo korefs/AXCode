@@ -1,3 +1,15 @@
+import { Button } from "../../components/ui/Button";
+import { sceneAsset } from "../../components/landscapes";
+import { Image as Wallpaper } from "expo-image";
+import { File as WallpaperFile, Paths as WallpaperPaths } from "expo-file-system";
+import {
+  type MobileBackdrop,
+  isLandscape,
+  isWallpaperId,
+  wallpaperFilename,
+} from "@t3tools/client-runtime/chat-backdrop";
+import { BotPanel } from "../settings/SettingsScheduledTasksRouteScreen";
+import { BotFace } from "../../components/BotFace";
 import { ChildThreadApprovals } from "./ChildThreadApprovals";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
@@ -176,6 +188,7 @@ import { ThreadBrowserFloat } from "../browser/ThreadBrowserFloat";
 import { previewEnvironment, useThreadServerBrowserTabCount } from "../../state/preview";
 import { useHtmlRenderTheme } from "./HtmlRenderWebView";
 import type { QueuedThreadMessage } from "../../state/thread-outbox-model";
+import { mobileConversationMaxWidth, resolveChatWidth } from "@t3tools/client-runtime/chat-width";
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import {
   finishThreadMessageJump,
@@ -385,6 +398,31 @@ export interface ThreadDetailScreenProps {
   readonly onSubmitUserInput: () => Promise<unknown>;
   readonly onDismissUserInput: () => Promise<unknown>;
   readonly showContent?: boolean;
+}
+
+function ChatWallpaper({ backdrop }: { backdrop: Exclude<MobileBackdrop, "plain"> }) {
+  const { chatBackdropMotion } = useAppearancePreferences();
+  const focus = useIsFocused();
+  const active = useAppActive();
+  const reduced = useReducedMotion();
+  const animate = focus && active && chatBackdropMotion && !reduced;
+  return (
+    <Wallpaper
+      key={animate ? "live" : "still"}
+      source={
+        isWallpaperId(backdrop)
+          ? { uri: new WallpaperFile(WallpaperPaths.document, wallpaperFilename(backdrop)).uri }
+          : sceneAsset(backdrop, animate)
+      }
+      autoplay={animate}
+      contentFit={isLandscape(backdrop) ? "contain" : "cover"}
+      style={
+        isLandscape(backdrop)
+          ? { position: "absolute", width: "100%", aspectRatio: 3, bottom: "16%" }
+          : { width: "100%", height: "100%" }
+      }
+    />
+  );
 }
 
 // iOS questions overlay the controls; Android questions stack with child approvals.
@@ -651,16 +689,22 @@ function ThreadDetailBody(
     useAtomValue(threadComposerErrorsAtom)[selectedThreadKey]?.message ?? null,
   );
   const preferences = useAtomValue(mobilePreferencesAtom);
-  const toolCallVisibility = AsyncResult.isSuccess(preferences)
-    ? (preferences.value.toolCallVisibility ?? "showAll")
-    : "showAll";
+  const [botDetailsOpen, setBotDetailsOpen] = useState(false);
+  const [showBotLog, setShowBotLog] = useState(false);
+  const botConversation = !!props.selectedThread.botAvatar && !showBotLog;
+  const toolCallVisibility = props.selectedThread.botAvatar
+    ? "showAll"
+    : AsyncResult.isSuccess(preferences)
+      ? (preferences.value.toolCallVisibility ?? "showAll")
+      : "showAll";
   const openAtLastUserMessage = AsyncResult.isSuccess(preferences)
     ? preferences.value.openThreadsAtLastUserMessage === true
     : false;
   const queuedCount = useThreadQueuedCount(props.selectedThreadDetailRef);
   const hasSubagents = useThreadHasSubagents(props.selectedThreadDetailRef);
   const turnSubagents = useThreadTurnSubagents(props.selectedThreadDetailRef);
-  const agentsSegment = hasSubagents ? resolveSubagentPillSegment(turnSubagents, messages) : null;
+  const agentsSegment =
+    hasSubagents && !botConversation ? resolveSubagentPillSegment(turnSubagents, messages) : null;
   const defaultComposerEditorRef = useRef<ComposerEditorHandle>(null);
   const composerEditorRef = props.draftMode?.editorRef ?? defaultComposerEditorRef;
   const isProviderSubagent = isProviderNativeSubagentThread(props.selectedThread.source);
@@ -1485,12 +1529,19 @@ function ThreadDetailBody(
   );
   const layoutVariant = props.layoutVariant ?? "compact";
   const isSplitLayout = layoutVariant !== "compact";
-  const contentMaxWidth =
+  const { themeAppearance, themeVariables, chatBackdrop, conversationWidths } =
+    useAppearancePreferences();
+  const contentMaxWidth = mobileConversationMaxWidth(
+    resolveChatWidth(
+      conversationWidths,
+      props.selectedThread.botAvatar ? props.selectedThreadDetailRef : null,
+    ),
     Platform.OS === "android"
       ? ANDROID_READING_MAX_WIDTH
       : isSplitLayout
         ? CHAT_CONTENT_MAX_WIDTH
-        : undefined;
+        : undefined,
+  );
   const providerSubagentProvider = props.serverConfig?.providers.find(
     (provider) => provider.instanceId === props.selectedThread.modelSelection.instanceId,
   );
@@ -1719,7 +1770,6 @@ function ThreadDetailBody(
   };
 
   const showScrollToEndButton = !props.draftMode && contentPresentationKind === "ready" && !isAtEnd;
-  const { themeAppearance, themeVariables } = useAppearancePreferences();
   const isDarkMode = themeAppearance === "dark";
 
   const clearFeedLongPress = () => {
@@ -1789,6 +1839,8 @@ function ThreadDetailBody(
 
   const feedProps = {
     toolCallVisibility,
+    botAvatar: botConversation ? props.selectedThread.botAvatar : undefined,
+    showMessageFork: !props.selectedThread.botAvatar,
     windowsHost: props.serverConfig?.environment.platform.os === "windows",
     environmentId: props.environmentId,
     threadId: props.selectedThread.id,
@@ -1890,6 +1942,49 @@ function ThreadDetailBody(
                 : "absolute inset-0 bg-screen"
             }
           />
+          {chatBackdrop !== "plain" ? (
+            <Animated.View
+              pointerEvents="none"
+              key={chatBackdrop}
+              className="absolute inset-0"
+              style={{
+                opacity:
+                  isLandscape(chatBackdrop) && isDarkMode
+                    ? props.selectedThread.latestRun
+                      ? 0.38
+                      : 0.86
+                    : 0.2,
+              }}
+            >
+              <ChatWallpaper backdrop={chatBackdrop} />
+            </Animated.View>
+          ) : null}
+          {props.selectedThread.botAvatar && props.selectedThreadDetailRef && canTriageThread ? (
+            <View className="flex-row items-center gap-1 self-center py-1">
+              <BotFace
+                avatar={props.selectedThread.botAvatar}
+                size={24}
+                working={showWorkingControl || props.selectedThread.latestRun?.status === "running"}
+              />
+              <Button
+                size="compact"
+                tone="secondary"
+                label={props.selectedThread.title}
+                onPress={() => setBotDetailsOpen(true)}
+              />
+              {botDetailsOpen ? (
+                <BotPanel
+                  threadRef={props.selectedThreadDetailRef}
+                  onClose={() => setBotDetailsOpen(false)}
+                  onFreshStart={
+                    freshSessionAvailable && !showWorkingControl && props.canOperateThread
+                      ? () => setFreshSessionPending(selectedThreadKey, true)
+                      : undefined
+                  }
+                />
+              ) : null}
+            </View>
+          ) : null}
           <RenderErrorBoundary
             key={selectedThreadKey}
             resetKeys={[props.threadCwd]}
@@ -1996,6 +2091,16 @@ function ThreadDetailBody(
                 className="w-full"
               >
                 <View className="w-full self-center" style={{ maxWidth: contentMaxWidth }}>
+                  {props.selectedThread.botAvatar && (
+                    <View className="self-center pb-1">
+                      <Button
+                        size="compact"
+                        tone="secondary"
+                        label={showBotLog ? gt`Back to chat` : gt`Activity log`}
+                        onPress={() => setShowBotLog((value) => !value)}
+                      />
+                    </View>
+                  )}
                   <FloatingWorkingControl
                     colorScheme={isDarkMode ? "dark" : "light"}
                     status={floatingStatus}

@@ -256,6 +256,7 @@ import { copyThreadReference } from "../lib/copyThreadReference";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import { blockConfirmationShortcut, isInsideKeybindingCapture } from "../shortcuts/dispatcher";
 import { Button } from "./ui/button";
+import { BotLauncher } from "./bots/BotLauncher";
 import { SidebarContent, SidebarGroup, SidebarMenuButton, useSidebarMobile } from "./ui/sidebar";
 import { textDirection } from "../textDirection";
 import {
@@ -798,7 +799,10 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
                 ? "pinned"
                 : optimisticDrop.section === "settled"
                   ? "settled"
-                  : workingShelfEnabled && !grouped.group && isThreadWorking(projected)
+                  : workingShelfEnabled &&
+                      !grouped.botAvatar &&
+                      !grouped.group &&
+                      isThreadWorking(projected)
                     ? "working"
                     : "active";
             return {
@@ -1244,6 +1248,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     excludedEnvironmentIds.size === 0
       ? allThreads
       : allThreads.filter((thread) => !excludedEnvironmentIds.has(thread.environmentId));
+  const [botsOnly, setBotsOnly] = useState(false);
   const promotingDraftThreadKeys = usePromotingDraftThreadKeys();
   const listedThreads =
     promotingDraftThreadKeys.length === 0
@@ -1500,7 +1505,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     serverConfigs,
     connectedEnvironmentIds,
     optimisticDrop,
-    threads: listedThreads,
+    threads: botsOnly ? listedThreads.filter((thread) => thread.botAvatar) : listedThreads,
     delegatedUnderParent,
     routeRowThreadKey,
     departingThreadKey,
@@ -1975,7 +1980,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const coSettlingKeys = new Set(threadKeys);
     for (const threadKey of threadKeys) {
       const thread = threadByKeyRef.current.get(threadKey);
-      if (!thread || thread.settledOverride === "settled") continue;
+      if (!thread || thread.botAvatar || thread.settledOverride === "settled") continue;
       attemptSettle(scopeThreadRef(thread.environmentId, thread.id), { coSettlingKeys });
     }
   };
@@ -2532,6 +2537,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       items.push({ kind: "marker", marker: "snoozed-header" });
       items.push(...rowsOf(visibleSnoozedThreads, "snoozed"));
     }
+    if (botsOnly && settledCount === 0) return items;
     items.push({ kind: "marker", marker: "settled-header" });
     const settledRows = rowsOf(renderedSettledThreads, "settled");
     items.push({ kind: "marker", marker: "settled-placeholder" });
@@ -2626,7 +2632,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   );
   const { pinnedKeysById, activeKeysById, reorderableKeys } = deriveSidebarReorderKeys({
     enabled: dragState !== null,
-    threads: listedThreads,
+    threads: botsOnly ? listedThreads.filter((thread) => thread.botAvatar) : listedThreads,
     activeThreads,
     visibleThreads,
     workingShelfEnabled,
@@ -3008,7 +3014,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         return thread ? [thread] : [];
       });
       const settlingThreads = selectedThreads.filter(
-        (thread) => thread.settledOverride !== "settled",
+        (thread) => !thread.botAvatar && thread.settledOverride !== "settled",
       );
       const canSnoozeSelection = selectedThreads.every(
         (thread) =>
@@ -3083,11 +3089,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     },
                   ]
                 : []),
-              {
-                id: "settle",
-                label: gt`Settle (${{ count: settlingThreads.length }})`,
-                disabled: settlingThreads.length === 0 || !canOperateThreads(settlingThreads, true),
-              },
+              ...(settlingThreads.length
+                ? [
+                    {
+                      id: "settle",
+                      label: gt`Settle (${{ count: settlingThreads.length }})`,
+                      disabled: !canOperateThreads(settlingThreads, true),
+                    },
+                  ]
+                : []),
               ...(markUnreadThreads.length > 0
                 ? [
                     {
@@ -3143,7 +3153,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   const current = threadByKeyRef.current.get(
                     scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
                   );
-                  return current && current.settledOverride !== "settled" ? [current] : [];
+                  return current && !current.botAvatar && current.settledOverride !== "settled"
+                    ? [current]
+                    : [];
                 })
               : selectedThreads;
       if (clicked.value === "settle" && actionTargets.length === 0) return;
@@ -3417,8 +3429,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   ? { shortcutLabel: (command) => shortcutLabelForCommand(keybindings, command) }
                   : {}),
                 supports: {
-                  settlement: configLoaded,
-                  snooze: configLoaded,
+                  settlement: !thread.botAvatar && configLoaded,
+                  snooze: !thread.botAvatar && configLoaded,
                   pinning: configLoaded,
                   titleRegeneration: configLoaded,
                 },
@@ -3702,6 +3714,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     projectGroups.length,
   );
   const handleNewThreadClick = (event?: ReactMouseEvent) => {
+    setBotsOnly(false);
     const scopedProjectRef = resolveScopedNewThreadProjectRef({
       shiftKey: event?.shiftKey ?? false,
       scopedProjectGroups:
@@ -3768,6 +3781,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               if (showRecentSearches) setSearchHighlightKey(null);
             }}
           >
+            <BotLauncher
+              botsOnly={botsOnly}
+              filter={setBotsOnly}
+              selectedProject={
+                viewed
+                  ? [viewed.environmentId, viewed.projectId].join(":")
+                  : (scopedProjectKeys?.values().next().value ?? null)
+              }
+              connected={connectedEnvironmentIds}
+              labels={environmentLabelById}
+            />
             <SidebarThreadHeader
               hasProjects={projects.length > 0 || excludedIds.length > 0}
               projectScope={
@@ -4132,8 +4156,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 ? "unsettle"
                                 : "settle"
                           }
-                          settlementSupported={serverConfigs.has(thread.environmentId)}
-                          snoozeSupported={serverConfigs.has(thread.environmentId)}
+                          settlementSupported={
+                            !thread.botAvatar && serverConfigs.has(thread.environmentId)
+                          }
+                          snoozeSupported={
+                            !thread.botAvatar && serverConfigs.has(thread.environmentId)
+                          }
                           pinningSupported={serverConfigs.has(thread.environmentId)}
                           multiplePullRequestsSupported={serverConfigs.has(thread.environmentId)}
                           isPinned={thread.pinnedAt != null}

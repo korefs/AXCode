@@ -164,6 +164,7 @@ export function scheduleFromDraft(
 
 type Workspace = "worktree" | "root" | "existing_worktree";
 export type ScheduledTaskDraft = {
+  readonly createBot?: boolean;
   readonly task: ScheduledTask | null;
   readonly title: string;
   readonly prompt: string;

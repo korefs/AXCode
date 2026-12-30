@@ -1,3 +1,4 @@
+import { MEMORY_OPTIONS } from "@t3tools/client-runtime/project-bots";
 import {
   T3_TOOLS_TITLE,
   alwaysAllowedCount,
@@ -75,6 +76,7 @@ const PAGE_PROJECT_KEYS: Record<ServerSettingsPage, readonly ProjectScopedServer
   threads: [
     "defaultThreadEnvMode",
     "defaultRuntimeMode",
+    "agentMemory",
     "responseStreamingMode",
     "enableAgentBrowserAccess",
     "sidebarAutoSettleOnMerge",
@@ -725,6 +727,7 @@ export function ServerSettingsScreen() {
           <>
             {choices("defaultThreadEnvMode", m(msg("Default workspace")), WORKSPACE_CHOICES, true)}
             {choices("defaultRuntimeMode", m(msg("Default permissions")), RUNTIME_MODE_CHOICES)}
+            {choices("agentMemory", m(msg("Agent memory")), MEMORY_OPTIONS)}
             {choices("responseStreamingMode", m(msg("Response streaming")), STREAMING_CHOICES)}
             {projectSelected ? null : (
               <GroupedSection>

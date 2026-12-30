@@ -1,3 +1,4 @@
+import { isMobileBackdrop, type MobileBackdrop } from "@t3tools/client-runtime/chat-backdrop";
 import { ThreadSwipePreferences } from "@t3tools/client-runtime/state/thread-list";
 import { ReadAloudSettings } from "@t3tools/contracts";
 import * as Context from "effect/Context";
@@ -27,7 +28,7 @@ import {
   PullRequestMergeMethod,
   type SidebarProjectGroupingMode,
 } from "@t3tools/contracts";
-import { ToolCallVisibility } from "@t3tools/contracts/settings";
+import { ConversationWidths, ToolCallVisibility } from "@t3tools/contracts/settings";
 import type { AndroidNavigationStyle } from "../lib/androidNavigationStyle";
 import type { MobileFontId, MobileMonoFontId } from "../lib/fontFamilies";
 import type { ComposerEnterBehavior } from "../lib/composerEnterBehavior";
@@ -122,6 +123,7 @@ const PullRequestActivityVisibility = Schema.Struct({
 });
 export type PullRequestActivityVisibility = typeof PullRequestActivityVisibility.Type;
 
+const isConversationWidths = Schema.is(ConversationWidths);
 const isThreadListFilters = Schema.is(ThreadListFilters);
 const isPullRequestActivityVisibility = Schema.is(PullRequestActivityVisibility);
 const isWorkspaceSelections = Schema.is(WorkspaceSelections);
@@ -149,6 +151,9 @@ export interface Preferences {
   readonly themeId?: MobileThemeId;
   readonly lightThemeId?: MobileThemeId;
   readonly darkThemeId?: MobileThemeId;
+  readonly conversationWidths?: ConversationWidths;
+  readonly chatBackdrop?: MobileBackdrop;
+  readonly chatBackdropMotion?: boolean;
   readonly themeMode?: MobileThemeMode;
   readonly androidNavigationStyle?: AndroidNavigationStyle;
   readonly baseFontSize?: number;
@@ -278,6 +283,9 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     themeId?: MobileThemeId;
     lightThemeId?: MobileThemeId;
     darkThemeId?: MobileThemeId;
+    conversationWidths?: ConversationWidths;
+    chatBackdrop?: MobileBackdrop;
+    chatBackdropMotion?: boolean;
     themeMode?: MobileThemeMode;
     androidNavigationStyle?: AndroidNavigationStyle;
     baseFontSize?: number;
@@ -391,6 +399,12 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   ) {
     preferences.darkThemeId = parsed.darkThemeId as MobileThemeId;
   }
+  if (isConversationWidths(parsed.conversationWidths)) {
+    preferences.conversationWidths = parsed.conversationWidths;
+  }
+  if (isMobileBackdrop(parsed.chatBackdrop)) preferences.chatBackdrop = parsed.chatBackdrop;
+  if (typeof parsed.chatBackdropMotion === "boolean")
+    preferences.chatBackdropMotion = parsed.chatBackdropMotion;
   if (
     parsed.themeMode === "system" ||
     parsed.themeMode === "light" ||

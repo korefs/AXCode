@@ -67,6 +67,7 @@ import {
   OrchestrationGetTurnDiffResult,
 } from "./checkpointDiff.ts";
 import { ModelSelection } from "./modelSelection.ts";
+import { AgentMemory } from "./settings.ts";
 import { ThreadIssueKey, ThreadIssueLink, ThreadIssueLinkSource } from "./issue.ts";
 import {
   ThreadLinkedPullRequest,
@@ -599,7 +600,64 @@ export const sameThreadGroup = (
   b: ThreadGroup | null | undefined,
 ) => a?.id === b?.id && a?.name === b?.name && iconKey(a?.icon) === iconKey(b?.icon);
 
+export const BotShape = Schema.Literals([
+  "cloud",
+  "wedge",
+  "hex",
+  "teardrop",
+  "tablet",
+  "squircle",
+  "pebble",
+  "blob",
+]);
+export const BotColor = Schema.Literals([
+  "violet",
+  "blue",
+  "cyan",
+  "green",
+  "yellow",
+  "orange",
+  "red",
+  "magenta",
+  "brown",
+  "gray",
+  "white",
+]);
+export const BotAppearance = Schema.Struct({ shape: BotShape, color: BotColor });
+export type BotAppearance = typeof BotAppearance.Type;
+export const BotAvatar = Schema.Union([
+  BotAppearance,
+  Schema.Literals(["iris", "rose", "sky", "mint", "amber"]),
+]);
+export type BotAvatar = typeof BotAvatar.Type;
+export const BotProfile = Schema.Struct({
+  avatar: BotAvatar,
+  instructions: Schema.optional(Schema.String.check(Schema.isMaxLength(2000))),
+  fallbackModels: Schema.optional(
+    Schema.Array(ModelSelection).check(
+      Schema.isMaxLength(3),
+      Schema.makeFilter(
+        (models) =>
+          models.every(
+            (model, index) =>
+              !model.orchestration &&
+              models.findIndex(
+                (other) => other.instanceId === model.instanceId && other.model === model.model,
+              ) === index,
+          ) || "Choose different single models for bot fallbacks.",
+      ),
+    ),
+  ),
+});
+export type BotProfile = typeof BotProfile.Type;
+export const ProjectBot = Schema.Struct({
+  ...BotProfile.fields,
+  initialReviewTime: Schema.String.check(Schema.isPattern(/^([01]\d|2[0-3]):[0-5]\d$/)),
+});
+export type ProjectBot = typeof ProjectBot.Type;
+
 export const OrchestrationV2AppThread = Schema.Struct({
+  bot: Schema.optional(ProjectBot),
   ...OrchestrationV2CreationFields,
   id: ThreadId,
   projectId: ProjectId,
@@ -2758,6 +2816,7 @@ export type OrchestrationV2LatestVisibleMessageSummary =
   typeof OrchestrationV2LatestVisibleMessageSummary.Type;
 
 export const OrchestrationV2ThreadShell = Schema.Struct({
+  botAvatar: Schema.optional(BotAvatar),
   ...OrchestrationV2CreationFields,
   id: ThreadId,
   projectId: ProjectId,
@@ -2930,6 +2989,7 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   activeOrderAt: OrchestrationV2ThreadShell.fields.activeOrderAt,
   tags: OrchestrationV2ThreadShell.fields.tags,
   group: OrchestrationV2ThreadShell.fields.group,
+  botAvatar: OrchestrationV2ThreadShell.fields.botAvatar,
   toolOverrides: OrchestrationV2ThreadShell.fields.toolOverrides,
   lastVisitedAt: OrchestrationV2ThreadShell.fields.lastVisitedAt,
   opens: OrchestrationV2ThreadShell.fields.opens,
@@ -3603,6 +3663,7 @@ export const OrchestrationV2Command = Schema.Union([
     interactionMode: ProviderInteractionMode,
     branch: Schema.NullOr(GitRefName),
     worktreePath: Schema.NullOr(TrimmedNonEmptyString),
+    bot: Schema.optional(ProjectBot),
     toolOverrides: Schema.optional(ThreadToolOverrides),
     reviewPullRequest: Schema.optional(
       Schema.Struct({
@@ -3778,6 +3839,7 @@ export const OrchestrationV2Command = Schema.Union([
   }),
   Schema.Struct({
     type: Schema.Literal("thread.metadata.update"),
+    botProfile: Schema.optional(BotProfile),
     commandId: CommandId,
     threadId: ThreadId,
     title: Schema.optional(TrimmedNonEmptyString),
@@ -4489,6 +4551,7 @@ export const ORCHESTRATION_V2_WS_METHODS = {
   getArchivedShellSnapshot: "orchestration.getArchivedShellSnapshot",
   getThreadFamily: "orchestration.getThreadFamily",
   getThreadTitles: "orchestration.getThreadTitles",
+  botMemory: "orchestration.botMemory",
   getThreadLinkMetadata: "orchestration.getThreadLinkMetadata",
   getWorktreeThreadIds: "orchestration.getWorktreeThreadIds",
   getOlderSettledThreads: "orchestration.getOlderSettledThreads",
@@ -5335,6 +5398,23 @@ export const OrchestrationV2RpcSchemas = {
   getThreadTitles: {
     input: OrchestrationV2GetThreadTitlesInput,
     output: OrchestrationV2ThreadTitles,
+  },
+  botMemory: {
+    input: Schema.Struct({
+      threadId: ThreadId,
+      update: Schema.optional(
+        Schema.Struct({
+          engine: AgentMemory,
+          previous: Schema.String.check(Schema.isMaxLength(2800)),
+          text: Schema.String.check(Schema.isMaxLength(2800)),
+        }),
+      ),
+    }),
+    output: Schema.Struct({
+      engine: AgentMemory,
+      text: Schema.String,
+      synced: Schema.optional(Schema.Boolean),
+    }),
   },
   getThreadLinkMetadata: {
     input: OrchestrationV2GetThreadTitlesInput,

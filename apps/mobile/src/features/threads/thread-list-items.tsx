@@ -1,3 +1,6 @@
+import { SvgXml } from "react-native-svg";
+import { BotFace } from "../../components/BotFace";
+import { botIconXml } from "@t3tools/client-runtime/project-bots";
 import type { ThreadGroupRow } from "@t3tools/client-runtime/state/thread-groups";
 import { useAtomValue } from "@effect/atom-react";
 import * as Dialog from "../../components/ui/Dialog";
@@ -1726,8 +1729,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const snoozeGateNow = new Date(snoozeGateNowMs).toISOString();
   const swipeActions = resolveThreadListSwipeActions({
     variant,
-    settlementSupported: props.settlementSupported,
-    snoozeSupported: props.snoozeSupported,
+    settlementSupported: !thread.botAvatar && props.settlementSupported,
+    snoozeSupported: !thread.botAvatar && props.snoozeSupported,
     snoozable: canSnooze(thread, { now: snoozeGateNow }),
     snoozed: snoozedRow,
   });
@@ -1793,7 +1796,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   );
   const autoSettleMenuItems = useMemo<MenuAction[]>(
     () =>
-      props.autoSettleOptOutSupported
+      !thread.botAvatar && props.autoSettleOptOutSupported
         ? [
             {
               id: "auto-settle",
@@ -1814,7 +1817,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             } satisfies MenuAction,
           ]
         : [],
-    [gt, props.autoSettleOptOutSupported, thread.autoSettleDisabledAt],
+    [gt, props.autoSettleOptOutSupported, thread.autoSettleDisabledAt, thread.botAvatar],
   );
   const canTurnIntoProject = canTurnThreadIntoProject(thread);
   const groupMenuItems = useMemo<MenuAction[]>(() => {
@@ -1964,7 +1967,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         m,
       );
     }
-    if (!props.settlementSupported) {
+    if (thread.botAvatar || !props.settlementSupported) {
       return layoutThreadListRowMenuActions(
         {
           ...shared,
@@ -2036,6 +2039,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     gt,
     m,
     swipeActions.secondary,
+    thread.botAvatar,
     thread.branch,
   ]);
   const handleMenuAction = useCallback(
@@ -2342,8 +2346,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       value={{
         kind: "run",
         label: statusEntry,
-        timerStartedAt:
-          status === "preparing" || status === "working"
+        timerStartedAt: thread.botAvatar
+          ? null
+          : status === "preparing" || status === "working"
             ? resolveThreadWorkingStartedAt(thread)
             : status === "waiting"
               ? (thread.latestRun?.completedAt ?? null)
@@ -2395,7 +2400,56 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     </View>
   ) : null;
 
-  const cardContent = (
+  const cardContent = thread.botAvatar ? (
+    <View className="flex-row items-center gap-3">
+      {replacesProjectIcon ? (
+        selectionCheckbox
+      ) : (
+        <View>
+          <BotFace
+            avatar={thread.botAvatar}
+            size={40}
+            working={status === "preparing" || status === "working"}
+          />
+          {(status === "preparing" || status === "working") && (
+            <View className="absolute bottom-0 right-0 size-2.5 rounded-full bg-primary" />
+          )}
+        </View>
+      )}
+      <View className="min-w-0 flex-1 gap-0.5">
+        <Text numberOfLines={1} className={rowItemContent.titleClassName}>
+          {thread.title}
+        </Text>
+        {threadRowItemNode(
+          { id: "environment", form: null, key: "environment" },
+          rowItemContent,
+          m,
+        )}
+      </View>
+      <View className="items-end gap-1">
+        {props.project && (props.project.projectIcon || props.project.faviconPath) ? (
+          threadRowItemNode(
+            { id: "projectIcon", form: null, key: "projectIcon" },
+            rowItemContent,
+            m,
+          )
+        ) : (
+          <View className="h-4" />
+        )}
+        {providerInstance && (
+          <ProviderInstanceIcon
+            iconUrl={providerIconUrl}
+            provider={providerInstance.driverKind}
+            size={14}
+            displayName={providerInstance.displayName}
+            accentColor={providerInstance.accentColor}
+            showBadge={providerInstance.showBadge}
+            surfaceColor={rowItemContent.tone.providerSurfaceColor}
+          />
+        )}
+      </View>
+    </View>
+  ) : (
     <ThreadRowLines
       content={rowItemContent}
       layout={props.outline?.differences.layout ?? rowLayout}
@@ -2657,6 +2711,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
               ) : null}
             </>
           )}
+          {thread.botAvatar ? (
+            <SvgXml xml={botIconXml(thread.botAvatar)} width={18} height={18} />
+          ) : null}
           <View className="min-w-0 flex-1">
             <Text
               className={cn(

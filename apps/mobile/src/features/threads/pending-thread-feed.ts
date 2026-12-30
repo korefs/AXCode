@@ -1,5 +1,6 @@
 import {
   isCompactionCommandMessage,
+  type BotAvatar,
   type RunId,
   type ThreadGuestMessage,
   type ThreadGuestShare,
@@ -228,7 +229,7 @@ export function createPendingTurnAppender() {
   let activity: Extract<ThreadFeedEntry, { readonly type: "thinking" }> | null = null;
   return (
     feed: ReadonlyArray<PendingThreadFeedEntry>,
-    options: { readonly zen: boolean },
+    options: { readonly zen: boolean; readonly botAvatar?: BotAvatar | undefined },
     resolve: MessageResolver = mSource,
   ): ReadonlyArray<PendingThreadFeedEntry | PendingFoldFeedEntry> => {
     const last = feed.at(-1);
@@ -247,16 +248,21 @@ export function createPendingTurnAppender() {
       return feed;
     }
     const label = last.acknowledged ? resolve(msg("Starting…")) : resolve(msg("Sending…"));
-    if (activity?.createdAt !== last.createdAt || activity.label !== label) {
+    if (
+      activity?.createdAt !== last.createdAt ||
+      activity.label !== label ||
+      activity.botAvatar !== options.botAvatar
+    ) {
       activity = {
         type: "thinking",
+        ...(options.botAvatar && { botAvatar: options.botAvatar }),
         id: LIVE_ACTIVITY_ROW_ID,
         createdAt: last.createdAt,
         runId: null,
         label,
       };
     }
-    if (options.zen) return [...feed, activity];
+    if (options.botAvatar || options.zen) return [...feed, activity];
     if (fold?.messageId !== last.id) {
       fold = {
         type: "pending-fold",

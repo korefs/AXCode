@@ -5775,6 +5775,7 @@ it.layer(layerTest)("usage-limit recovery", (it) => {
     "archive",
     "stop",
     "manual-snooze",
+    "bot-fallback",
     "auto-settle",
     "auto-settle-disabled",
   ] as const)("guards a scheduled usage-limit continuation against %s", (scenario) =>
@@ -5793,6 +5794,15 @@ it.layer(layerTest)("usage-limit recovery", (it) => {
       yield* orchestrator.dispatch({
         type: "thread.create",
         commandId: CommandId.make(`recovery:create:${scenario}`),
+        ...(scenario === "bot-fallback"
+          ? {
+              bot: {
+                avatar: "mint" as const,
+                initialReviewTime: "22:00",
+                fallbackModels: [{ ...modelSelection, model: "gpt-5.3-codex" }],
+              },
+            }
+          : {}),
         threadId,
         projectId,
         title: "Limited thread",
@@ -5861,6 +5871,20 @@ it.layer(layerTest)("usage-limit recovery", (it) => {
           },
         ],
       });
+      if (scenario === "bot-fallback") {
+        yield* events.stream({ threadId, afterSequence: 0, eventType: "run.created" }).pipe(
+          Stream.filter(
+            (stored) => stored.event.type === "run.created" && stored.event.payload.id !== run.id,
+          ),
+          Stream.runHead,
+        );
+        const after = yield* orchestrator.getThreadProjection(threadId);
+        assert.lengthOf(after.runs, 2);
+        assert.equal(after.runs.at(-1)?.modelSelection.model, "gpt-5.3-codex");
+        assert.equal(after.runs.at(-1)?.manualContinuationOfRunId, run.id);
+        assert.deepEqual(after.thread.modelSelection, modelSelection);
+        return;
+      }
       const delegated = scenario === "auto-settle" || scenario === "auto-settle-disabled";
       if (delegated) {
         const settings = yield* ServerSettings.ServerSettingsService;

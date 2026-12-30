@@ -249,6 +249,7 @@ export interface EnvironmentThreadShell {
   readonly pinOrderKey: string | null;
   readonly activeOrderKey: string | null;
   readonly activeOrderAt?: string | null;
+  readonly botAvatar?: OrchestrationV2ThreadShell["botAvatar"];
   readonly group?: OrchestrationV2ThreadShell["group"];
   readonly pullRequests: ReadonlyArray<import("@t3tools/contracts").ThreadPullRequestLink>;
   readonly linkedPullRequest?: ThreadLinkedPullRequest | null;
@@ -426,19 +427,22 @@ export function presentThreadShell(
     createdAt: iso(thread.createdAt),
     updatedAt,
     archivedAt: nullableIso(thread.archivedAt),
-    settledOverride: thread.settledOverride,
-    settledAt: nullableIso(thread.settledAt),
+    settledOverride: thread.botAvatar ? null : thread.settledOverride,
+    settledAt: thread.botAvatar ? null : nullableIso(thread.settledAt),
     unsettledAt: nullableIso(thread.unsettledAt ?? null),
-    snoozedUntil: nullableIso(thread.snoozedUntil ?? null),
-    snoozedAt: nullableIso(thread.snoozedAt ?? null),
+    snoozedUntil: thread.botAvatar ? null : nullableIso(thread.snoozedUntil ?? null),
+    snoozedAt: thread.botAvatar ? null : nullableIso(thread.snoozedAt ?? null),
     limitRecovery: thread.limitRecovery ?? null,
     pinnedAt: nullableIso(thread.pinnedAt ?? null),
-    autoSettleDisabledAt: nullableIso(thread.autoSettleDisabledAt ?? null),
+    autoSettleDisabledAt: thread.botAvatar
+      ? null
+      : nullableIso(thread.autoSettleDisabledAt ?? null),
     pinOrderKey: thread.pinOrderKey ?? null,
     activeOrderKey: thread.activeOrderKey ?? null,
     ...(thread.activeOrderAt === undefined
       ? {}
       : { activeOrderAt: nullableIso(thread.activeOrderAt) }),
+    ...(thread.botAvatar ? { botAvatar: thread.botAvatar } : {}),
     ...(thread.group ? { group: thread.group } : {}),
     ...(thread.lastVisitedAt === undefined
       ? {}
@@ -465,10 +469,24 @@ export function scopeThreadShell(
 
 const THREAD_PROVIDER_STACK_LIMIT = 3;
 
+export function resolveThreadCurrentProvider(
+  thread: Pick<EnvironmentThreadShell, "botAvatar" | "modelSelection" | "runtime">,
+): ProviderInstanceId {
+  const { runtime, modelSelection } = thread;
+  if (thread.botAvatar && (!runtime || !threadRunStatusIsActive(runtime.status))) {
+    return modelSelection.instanceId;
+  }
+  return runtime?.providerInstanceId ?? modelSelection.instanceId;
+}
+
 export function resolveThreadProviderStack(
-  thread: Pick<EnvironmentThreadShell, "providerInstanceHistory" | "modelSelection" | "runtime">,
+  thread: Pick<
+    EnvironmentThreadShell,
+    "providerInstanceHistory" | "modelSelection" | "runtime" | "botAvatar"
+  >,
 ): ReadonlyArray<ProviderInstanceId> {
-  const current = thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId;
+  const current = resolveThreadCurrentProvider(thread);
+  if (thread.botAvatar) return [current];
   const previous = thread.providerInstanceHistory.filter((instanceId) => instanceId !== current);
   return [...previous.slice(-(THREAD_PROVIDER_STACK_LIMIT - 1)), current];
 }

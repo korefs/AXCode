@@ -521,6 +521,28 @@ const HIDEABLE_TOOL_CALL_ITEM_TYPES: ReadonlySet<WorkLogPresentationEntry["itemT
   "dynamic_tool",
 ]);
 
+export function botConversationItem(item: OrchestrationV2TurnItem | undefined): boolean {
+  switch (item?.type) {
+    case "system_notice":
+    case "proposed_plan":
+    case "secret_request":
+    case "feedback_request":
+    case "handoff_request":
+    case "link_request":
+      return true;
+    case "notification":
+      return item.outcome === "failed";
+    case "error":
+      return item.status !== "completed";
+    case "user_input_request":
+      return item.questionAnswer !== undefined || item.status === "running";
+    case "approval_request":
+      return item.status === "running";
+    default:
+      return false;
+  }
+}
+
 export function workEntryHiddenByToolCallVisibility(
   entry: WorkLogPresentationEntry,
   visibility: ToolCallVisibility,

@@ -217,6 +217,42 @@ describe("resolveIdleCompaction", () => {
   });
 });
 
+describe("ClientSettings appearance", () => {
+  it("uses the system language and animated Lookout on first launch", () => {
+    expect(decodeClientSettings({})).toMatchObject({
+      chatBackdrop: "ridge",
+      chatBackdropMotion: true,
+      chatBackdropPanorama: true,
+      chatWidth: "comfortable",
+      botChatWidth: "full",
+      botChatWidthOverrides: {},
+      language: "system",
+    });
+  });
+
+  it.each(["dusk", "orbit"])("migrates %s without resetting saved preferences", (chatBackdrop) => {
+    const settings = decodeClientSettings({
+      chatBackdrop,
+      chatWidth: "wide",
+      botChatWidthOverrides: { "work:alpha": "comfortable" },
+      chatBackdropMotion: false,
+      chatBackdropPanorama: false,
+      language: "en",
+    });
+    expect(settings.chatBackdrop).toBe("ridge");
+    const updated = { ...settings, chatBackdrop: "valley" as const };
+    expect(decodeClientSettings(encodeClientSettings(updated))).toMatchObject({
+      chatBackdrop: "valley",
+      chatWidth: "wide",
+      botChatWidth: "full",
+      botChatWidthOverrides: { "work:alpha": "comfortable" },
+      chatBackdropMotion: false,
+      chatBackdropPanorama: false,
+      language: "en",
+    });
+  });
+});
+
 describe("ClientSettings quit confirmation", () => {
   it.each([
     [true, "hold"],

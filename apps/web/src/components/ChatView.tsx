@@ -1,3 +1,7 @@
+import { resolveChatWidth } from "@t3tools/client-runtime/chat-width";
+import { botArt } from "@t3tools/client-runtime/project-bots";
+import { ChatBackground } from "./chat/ChatBackground";
+import { BotControls } from "./bots/BotControls";
 import {
   composerRequiresModifier,
   composerShortcutEmpty,
@@ -331,6 +335,7 @@ import { FORK_UNAVAILABLE } from "@t3tools/client-runtime/state/composer-dispatc
 import { environmentThreadDetails, threadEnvironment } from "../state/threads";
 import {
   resolveProviderMentionSkillsForCwd,
+  resolveProviderSkillsForCwd,
   resolveProvidersForCwd,
 } from "@t3tools/client-runtime/providerSkills";
 import { chatGitStatusAtom, NO_CHAT_GIT_STATUS_ATOM, vcsEnvironment } from "../state/vcs";
@@ -1321,6 +1326,8 @@ export default function ChatView(props: ChatViewProps) {
   })();
   const activeThreadRef = useActiveThreadRef(activeThread);
   const activeThreadKey = activeThreadRef ? scopedThreadKey(activeThreadRef) : null;
+  const [botLogKey, setBotLogKey] = useState<string | null>(null);
+  const botLogOpen = activeThreadKey !== null && activeThreadKey === botLogKey;
   const activeEnvironmentServerBrowser = useEnvironmentSupportsServerBrowser(
     activeThreadRef?.environmentId ?? null,
   );
@@ -2216,27 +2223,27 @@ export default function ChatView(props: ChatViewProps) {
   // Provider-native subagents cannot take messages; approvals and questions go to the top-level parent.
   const showProviderSubagentBar = isProviderSubagent;
   const composerMounted = !showProviderSubagentBar;
-  const providerSubagentModels = selectedProviderEntry?.models ?? EMPTY_PROVIDER_MODELS;
+  const activeThreadModels = selectedProviderEntry?.models ?? EMPTY_PROVIDER_MODELS;
   // Providers can report dated model ids or aliases.
-  const providerSubagentModelSlug = selectedProviderEntry
+  const activeThreadModelSlug = selectedProviderEntry
     ? resolveSelectableModel(
         selectedProviderEntry.driverKind,
         activeThread?.modelSelection.model,
-        providerSubagentModels,
+        activeThreadModels,
       )
     : null;
-  const providerSubagentCatalogModel = providerSubagentModels.find(
-    (model) => model.slug === providerSubagentModelSlug,
+  const activeThreadCatalogModel = activeThreadModels.find(
+    (model) => model.slug === activeThreadModelSlug,
   );
-  const providerSubagentModelLabel = providerSubagentCatalogModel
-    ? getTriggerDisplayModelName(providerSubagentCatalogModel, selectedProviderEntry?.driverKind)
+  const activeThreadModelLabel = activeThreadCatalogModel
+    ? getTriggerDisplayModelName(activeThreadCatalogModel, selectedProviderEntry?.driverKind)
     : formatModelSlugName(activeThread?.modelSelection.model ?? "");
-  const providerSubagentEffortLabel =
+  const activeThreadEffortLabel =
     activeThread === undefined
       ? null
       : formatModelSelectionEffort(
           activeThread.modelSelection,
-          providerSubagentModels,
+          activeThreadModels,
           reportedModelSelection,
         );
   const showComposerContextStrip =
@@ -4210,6 +4217,28 @@ export default function ChatView(props: ChatViewProps) {
             {!rightPanelControlsAtRoot && !rightPanelControlsInPanel ? panelLayoutControls : null}
             {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
             <ChatHeader
+              botControls={
+                activeThreadShell?.botAvatar && (
+                  <BotControls
+                    key={activeThreadKey}
+                    thread={activeThreadShell}
+                    profile={serverProjection?.thread.bot}
+                    skills={
+                      activeProviderStatus
+                        ? resolveProviderSkillsForCwd(activeProviderStatus, gitCwd)
+                        : EMPTY_PROVIDER_SKILLS
+                    }
+                    working={isWorking}
+                    onFreshStart={
+                      freshSessionCommandAvailable && !isWorking && !freshSessionPending
+                        ? armFreshSessionStable
+                        : undefined
+                    }
+                    logOpen={botLogOpen}
+                    onToggleLog={() => setBotLogKey(botLogOpen ? null : activeThreadKey)}
+                  />
+                )
+              }
               activeThreadEnvironmentId={activeThread.environmentId}
               activeThreadId={activeThread.id}
               isServerThread={isServerThread}
@@ -4235,6 +4264,10 @@ export default function ChatView(props: ChatViewProps) {
 
         <div className="relative flex min-h-0 min-w-0 flex-1">
           <ThreadFindCanvas
+            data-chat-width={resolveChatWidth(
+              settings,
+              activeThreadShell?.botAvatar ? activeThreadRef : null,
+            )}
             findOptions={{
               skills: timelineSkills,
               progressive: serverConfig?.threadFindProgressive === true,
@@ -4282,10 +4315,35 @@ export default function ChatView(props: ChatViewProps) {
                 if (!event.isPrimary || event.button !== 0) return;
                 lockSelectionDuringTimelineDrag(composerOverlayElement, view);
               }}
-              className="relative flex min-h-0 flex-1 flex-col bg-background"
+              data-ax-bot={activeThreadShell?.botAvatar ? "" : undefined}
+              style={
+                activeThreadShell?.botAvatar
+                  ? ({
+                      "--ax-bot-color": botArt(activeThreadShell.botAvatar).fill,
+                    } as CSSProperties)
+                  : undefined
+              }
+              className="group/ax-chat relative isolate flex min-h-0 flex-1 flex-col bg-background"
             >
+              <ChatBackground
+                composerInset={isDraftHeroState ? 0 : composerReservedHeight}
+                hasMessages={serverVisibleTurnItems.length > 0 || optimisticUserMessages.length > 0}
+              />
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
+                  botLogOpen={botLogOpen}
+                  botWelcome={
+                    activeThreadShell?.botAvatar
+                      ? {
+                          avatar: activeThreadShell.botAvatar,
+                          title: activeThreadShell.title,
+                          model: [activeThreadModelLabel, activeThreadEffortLabel]
+                            .filter(Boolean)
+                            .join(" · "),
+                          onPickModel: () => composerRef.current?.openModelPicker(),
+                        }
+                      : undefined
+                  }
                   turnNavigationRef={turnNavigationRef}
                   pendingApprovals={pendingApprovals}
                   heldApprovalRequestIds={heldApprovalRequestIds}
@@ -4483,8 +4541,8 @@ export default function ChatView(props: ChatViewProps) {
                                     providerInstanceEntries,
                                   )
                                 }
-                                modelLabel={providerSubagentModelLabel}
-                                effortLabel={providerSubagentEffortLabel}
+                                modelLabel={activeThreadModelLabel}
+                                effortLabel={activeThreadEffortLabel}
                                 status={providerSubagentStatus}
                                 onOpenParent={parentThreadLink?.open ?? null}
                                 actions={

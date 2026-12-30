@@ -138,9 +138,10 @@ export function useThreadActionMenu(input: {
     const now = new Date();
     const configLoaded = readEnvironmentServerConfigLoaded(threadRef.environmentId);
     const supports = {
-      settlement: configLoaded,
-      autoSettleOptOut: readEnvironmentSupportsAutoSettleOptOut(threadRef.environmentId),
-      snooze: configLoaded,
+      settlement: !thread.botAvatar && configLoaded,
+      autoSettleOptOut:
+        !thread.botAvatar && readEnvironmentSupportsAutoSettleOptOut(threadRef.environmentId),
+      snooze: !thread.botAvatar && configLoaded,
       pinning: configLoaded,
       titleRegeneration: configLoaded,
     };

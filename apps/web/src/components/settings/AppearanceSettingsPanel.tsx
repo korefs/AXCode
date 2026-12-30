@@ -1,10 +1,12 @@
+import { CHAT_WIDTH_LABELS } from "@t3tools/client-runtime/chat-width";
+import { ChatWidthPicker } from "../chat/ChatWidthPicker";
+import { BackgroundPicker } from "../chat/ChatBackground";
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import { msg, useGT, useMessages, type Msg } from "gt-react";
 import {
   DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE,
   DEFAULT_UNIFIED_SETTINGS,
-  type ChatWidth,
   type HtmlPreviewWidth,
   type EffortDisplay,
   type EnvironmentIdentificationMode,
@@ -75,12 +77,6 @@ function environmentIdentificationOptions(
     ["dev-artwork", msg("Dev artwork")],
   ];
 }
-
-const CHAT_WIDTH_LABELS: Record<ChatWidth, string | Msg> = {
-  comfortable: msg("Comfortable"),
-  wide: msg("Wide"),
-  full: msg({ context: "chat width" })`Full`,
-};
 
 const HTML_PREVIEW_WIDTH_LABELS: Record<HtmlPreviewWidth, string | Msg> = {
   chat: msg({ context: "HTML preview width" })`Match chat`,
@@ -293,6 +289,12 @@ export function AppearanceSettingsPanel() {
         />
 
         <SettingsRow
+          {...searchableSetting("chat-backdrop")}
+          description={gt`Choose a preset or upload an image or animated GIF. Saved on this device.`}
+          control={<BackgroundPicker settings={settings} update={updateSettings} />}
+        />
+
+        <SettingsRow
           {...searchableSetting("chat-width")}
           description={gt`Set how wide messages and the composer can grow on large screens.`}
           resetAction={
@@ -305,22 +307,36 @@ export function AppearanceSettingsPanel() {
           }
           control={
             <div className="w-full sm:w-40">
-              <Select
+              <ChatWidthPicker
+                label={gt`Chat width`}
                 value={settings.chatWidth}
-                onValueChange={(value) => {
-                  if (value === "comfortable" || value === "wide" || value === "full")
-                    updateSettings({ chatWidth: value });
-                }}
-              >
-                <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt`Chat width`}>
-                  <SelectValue>{m(CHAT_WIDTH_LABELS[settings.chatWidth])}</SelectValue>
-                </SelectTrigger>
-                <SelectPopup align="end" alignItemWithTrigger={false}>
-                  <SelectItem value="comfortable">{gt`Comfortable (default)`}</SelectItem>
-                  <SelectItem value="wide">{m(CHAT_WIDTH_LABELS.wide)}</SelectItem>
-                  <SelectItem value="full">{m(CHAT_WIDTH_LABELS.full)}</SelectItem>
-                </SelectPopup>
-              </Select>
+                defaultWidth={DEFAULT_UNIFIED_SETTINGS.chatWidth}
+                onChange={(chatWidth) => updateSettings({ chatWidth })}
+              />
+            </div>
+          }
+        />
+        <SettingsRow
+          {...searchableSetting("bot-chat-width")}
+          description={gt`Applies to all bots unless you choose a different width in a bot’s profile.`}
+          resetAction={
+            settings.botChatWidth !== DEFAULT_UNIFIED_SETTINGS.botChatWidth ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset bot chat width to default`}
+                onClick={() =>
+                  updateSettings({ botChatWidth: DEFAULT_UNIFIED_SETTINGS.botChatWidth })
+                }
+              />
+            ) : null
+          }
+          control={
+            <div className="w-full sm:w-40">
+              <ChatWidthPicker
+                label={gt`Bot chat width`}
+                value={settings.botChatWidth}
+                defaultWidth={DEFAULT_UNIFIED_SETTINGS.botChatWidth}
+                onChange={(botChatWidth) => updateSettings({ botChatWidth })}
+              />
             </div>
           }
         />

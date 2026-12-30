@@ -1,3 +1,7 @@
+import type { BotAvatar } from "@t3tools/contracts";
+import { BotFace } from "../../components/BotFace";
+import { BOT_THOUGHT_INTERVAL_MS, botThinkingPhrase } from "@t3tools/client-runtime/project-bots";
+import { useVisibleSecondClock } from "./use-visible-second-clock";
 import { ProviderIcon } from "../../components/ProviderIcon";
 import { resolveAgentStageNotice } from "@t3tools/client-runtime/agent-orchestration";
 import { ThreadAgentStageNotice } from "./thread-handoff-row";
@@ -1848,6 +1852,8 @@ export function ThreadWorkGroupToggle(props: {
 }
 
 export function ThreadThinkingRow(props: {
+  readonly botAvatar?: BotAvatar | undefined;
+  readonly botSeed: string;
   readonly detailRef?: ScopedThreadRef | null | undefined;
   readonly rowSizing: ReturnType<typeof deriveThreadWorkLogSizing>;
   readonly iconSubtleColor: ColorValue;
@@ -1871,6 +1877,23 @@ export function ThreadThinkingRow(props: {
       : NO_STREAMING_TEXT,
   );
   const liveLabel = liveText !== null ? formatLiveThoughtPreview(liveText) || undefined : undefined;
+  const m = useMessages();
+  const step = useVisibleSecondClock(!!props.botAvatar, (now) =>
+    Math.floor(now / BOT_THOUGHT_INTERVAL_MS),
+  );
+  if (props.botAvatar) {
+    return (
+      <View accessible className="min-h-8 flex-row items-center gap-2.5 px-1">
+        <BotFace avatar={props.botAvatar} size={22} working />
+        <ShimmeringWorkContent
+          icon="robot"
+          iconSubtleColor={props.iconSubtleColor}
+          label={m(botThinkingPhrase(props.botSeed, step))}
+          showIcon={false}
+        />
+      </View>
+    );
+  }
   const label = props.providerStartingLabel ?? liveLabel ?? props.label ?? gt`Thinking`;
   const driver = props.providerStartingDriver;
   return (

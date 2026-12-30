@@ -200,6 +200,10 @@ export function createOrchestrationEnvironmentAtoms<R, E>(
       staleTimeMs: 0,
       idleTtlMs: 0,
     }),
+    botMemory: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:orchestration:bot-memory",
+      tag: ORCHESTRATION_V2_WS_METHODS.botMemory,
+    }),
     stopWorkflow: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:orchestration:stop-workflow",
       tag: ORCHESTRATION_V2_WS_METHODS.stopWorkflow,

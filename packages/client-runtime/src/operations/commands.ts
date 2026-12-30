@@ -17,6 +17,7 @@ import {
   type OrchestrationV2CreationSource,
   type OrchestrationV2GetThreadProjectionInput,
   type PlanId,
+  type ProjectBot,
   type ProjectId,
   type ProjectIconOverride,
   type ProjectScript,
@@ -99,6 +100,7 @@ export interface DeleteProjectInput extends CommandMetadata {
 }
 
 export interface CreateThreadInput extends CommandMetadata {
+  readonly bot?: ProjectBot;
   readonly threadId: ThreadId;
   readonly projectId: ProjectId;
   readonly title: string;
@@ -157,6 +159,7 @@ export interface VisitThreadInput extends ThreadCommandInput {
 export type MarkThreadUnreadInput = ThreadCommandInput;
 
 export interface UpdateThreadMetadataInput extends ThreadCommandInput {
+  readonly botProfile?: import("@t3tools/contracts").BotProfile;
   readonly limitRecovery?: import("@t3tools/contracts").OrchestrationV2LimitRecoveryUpdate | null;
   readonly title?: string;
   readonly modelSelection?: ModelSelection;
@@ -589,6 +592,7 @@ export const createThread = Effect.fn("EnvironmentCommands.createThread")(functi
   input: CreateThreadInput,
 ) {
   return yield* dispatch({
+    ...(input.bot ? { bot: input.bot } : {}),
     type: "thread.create",
     commandId: yield* allocateCommandId(input),
     createdBy: "user",
@@ -811,11 +815,13 @@ export const updateThreadMetadata = Effect.fn("EnvironmentCommands.updateThreadM
       input.worktreePath !== undefined ||
       input.regenerateTitle !== undefined ||
       input.linkedPullRequest !== undefined ||
+      input.botProfile !== undefined ||
       input.limitRecovery !== undefined
     ) {
       result = yield* dispatch({
         type: "thread.metadata.update",
         ...(input.limitRecovery === undefined ? {} : { limitRecovery: input.limitRecovery }),
+        ...(input.botProfile === undefined ? {} : { botProfile: input.botProfile }),
         commandId,
         threadId: input.threadId,
         ...(input.title === undefined ? {} : { title: input.title }),

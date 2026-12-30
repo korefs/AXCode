@@ -24,6 +24,7 @@ import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter"
 export interface CapturedTurn {
   readonly threadId: ThreadId;
   readonly providerThreadId: ProviderThreadId;
+  readonly modelSelection: ModelSelection;
   readonly text: string;
 }
 
@@ -187,6 +188,7 @@ export const makeCapturingCodexAdapter = (
                   threadId: turnInput.threadId,
                   providerThreadId: turnInput.providerThread.id,
                   text: turnInput.message.text,
+                  modelSelection: turnInput.modelSelection,
                 },
               ]);
               if (options.holdTurn !== undefined) {

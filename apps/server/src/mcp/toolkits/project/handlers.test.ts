@@ -298,6 +298,10 @@ it.effect(
   "a client launches with the project's default model and mode, capped at its ceiling",
   () =>
     Effect.gen(function* () {
+      const bot = {
+        avatar: { shape: "cloud", color: "green" },
+        initialReviewTime: "22:00",
+      } as const;
       const launchWith = Effect.fn("test.launchWith")(function* (
         runtimeModeCeiling: RuntimeMode,
         defaultRuntimeMode: RuntimeMode,
@@ -307,6 +311,7 @@ it.effect(
           readonly message?: string;
           readonly outputSchema?: { readonly type: "object" };
           readonly runtimeMode?: RuntimeMode;
+          readonly bot?: typeof bot;
           readonly targeted?: false;
           readonly overrideModel?: ModelSelection;
           readonly hostedAppUrl?: string;
@@ -347,6 +352,17 @@ it.effect(
       expect(belowCeiling.launched[0]?.initialMessage?.senderThreadId).toBeUndefined();
       expect(belowCeiling.launched[0]?.generateTitle).toBeUndefined();
       expect(belowCeiling.launched[0]?.titleRenamed).toBe(true);
+
+      const assistant = yield* launchWith("full-access", "approval-required", {
+        title: "Nova",
+        bot,
+      });
+      expect(assistant.launched[0]).toMatchObject({ bot, runtimeMode: "full-access" });
+      const supervised = yield* launchWith("approval-required", "full-access", {
+        title: "Nova",
+        bot,
+      });
+      expect(supervised.launched[0]?.runtimeMode).toBe("approval-required");
 
       const titled = yield* launchWith("full-access", "full-access", {
         title: "Fix",

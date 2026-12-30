@@ -612,7 +612,7 @@ const launchesThread = McpToolAccess.startsThreads(
             "Pass modelSelection: the project has no default model. orchestrator_capabilities lists providers and models.",
         });
       let startedRuntimeMode =
-        projectDefaults !== undefined && input.runtimeMode === undefined
+        !input.bot && projectDefaults !== undefined && input.runtimeMode === undefined
           ? yield* resolveRuntimeMode(runtimeMode, projectDefaults.defaultRuntimeMode).pipe(
               Effect.orElseSucceed(() => runtimeMode),
             )
@@ -632,6 +632,7 @@ const launchesThread = McpToolAccess.startsThreads(
         projectId,
         ...(reviewPullRequest === undefined ? {} : { reviewPullRequest }),
         title: firstLineTitle(input.title) ?? input.title,
+        ...(input.bot ? { bot: input.bot } : {}),
         ...(input.generateTitle === undefined ? {} : { generateTitle: input.generateTitle }),
         ...(input.generateTitle === true ? {} : { titleRenamed: true }),
         modelSelection,

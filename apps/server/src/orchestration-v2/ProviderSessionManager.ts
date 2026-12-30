@@ -601,6 +601,7 @@ export const layerWithOptions = (
           if (Option.isNone(serverSettings))
             return {
               mcpProject: undefined,
+              botMemory: false,
               browser: true,
               device: false,
               tools: EMPTY_MCP_PROVIDER_SESSION_TOOLS,
@@ -610,6 +611,8 @@ export const layerWithOptions = (
             const settings = yield* serverSettings.value.getSettings;
             settingsRead = settings;
             const thread = yield* projectionStore.getThread(threadId);
+            const effective = resolveProjectSettings(settings, thread.projectId).settings;
+            const botMemory = !!thread.bot && !thread.guestShare && effective.agentMemory !== "off";
             const mcpProject = {
               id: thread.projectId,
               servers: new Set(
@@ -632,6 +635,7 @@ export const layerWithOptions = (
               if (Option.isNone(project))
                 return {
                   mcpProject,
+                  botMemory,
                   browser: browserOverridden ? false : settings.enableAgentBrowserAccess,
                   device:
                     settings.enableDeviceSupport &&
@@ -644,9 +648,9 @@ export const layerWithOptions = (
                   ),
                 };
             }
-            const effective = resolveProjectSettings(settings, thread.projectId).settings;
             return {
               mcpProject,
+              botMemory,
               browser: effective.enableAgentBrowserAccess,
               device: settings.enableDeviceSupport && effective.enableAgentDeviceAccess,
               tools: yield* withEnvironmentReferences(
@@ -682,6 +686,7 @@ export const layerWithOptions = (
                   browser: false,
                   device: false,
                   mcpProject: undefined,
+                  botMemory: false,
                   tools: agentTools([], [...lastKnown, ...threadOff], serversOff),
                 };
               }),
@@ -852,6 +857,7 @@ export const layerWithOptions = (
             // Live providers build MCP clients once; reuse credentials across workspace handoffs.
             const {
               mcpProject,
+              botMemory,
               browser: browserToolsAvailable,
               device: deviceToolsAvailable,
               tools,
@@ -895,6 +901,7 @@ export const layerWithOptions = (
                 resolved !== undefined &&
                 resolved.thread.threadId === threadId &&
                 resolved.thread.providerInstanceId === providerInstanceId &&
+                (resolved.thread.botMemory === true) === botMemory &&
                 resolved.capabilities.has("preview") === browserToolsAvailable &&
                 resolved.capabilities.has("device") === deviceToolsAvailable &&
                 // A failed capability read cannot tell that the live credential is wrong.
@@ -946,6 +953,7 @@ export const layerWithOptions = (
               browserToolsAvailable,
               capabilities,
               subagent,
+              botMemory,
             });
             yield* mcpSessions.set({
               ...credential.config,

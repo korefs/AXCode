@@ -157,6 +157,7 @@ it.effect(
         ["settled", { settledOverride: "settled" }],
         ["unsettled", { settledOverride: "active" }],
         ["pinned", { pinnedAt: old }],
+        ["bot", { bot: { avatar: "iris", initialReviewTime: "22:00" } }],
         ["auto-settle-disabled", { autoSettleDisabledAt: old }],
       ] satisfies ReadonlyArray<readonly [string, Partial<OrchestrationV2AppThread>]>) {
         yield* createRun(yield* createThread(name, overrides));

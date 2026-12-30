@@ -54,6 +54,9 @@ import * as DocumentText from "../../provider/DocumentText.ts";
 import * as ScheduledTaskService from "../../scheduledTasks/ScheduledTaskService.ts";
 import * as McpHttpServer from "../McpHttpServer.ts";
 import * as McpInvocationContext from "../McpInvocationContext.ts";
+import { makeMessage } from "../../../testkit/PersistenceFixtures.ts";
+import * as AgentMemory from "../../orchestration-v2/AgentMemory.ts";
+import * as ProjectionStore from "../../orchestration-v2/ProjectionStore.ts";
 import * as McpToolAccessTestkit from "../McpToolAccess.testkit.ts";
 import { dispatchFailure } from "../threadAccess.ts";
 import * as ToolFailures from "../ToolFailures.ts";
@@ -128,7 +131,7 @@ const seedThreadsLayer = (shells: ReadonlyArray<OrchestrationV2ThreadShell>) =>
     Effect.gen(function* () {
       if (shells.length === 0) return;
       const eventSink = yield* EventSink.EventSinkV2;
-      const events: ReadonlyArray<OrchestrationV2DomainEvent> = shells.flatMap((shell, index) => {
+      const events = shells.flatMap<OrchestrationV2DomainEvent>((shell, index) => {
         const threadEvent: OrchestrationV2DomainEvent = {
           id: EventId.make(`seed:core:thread:${index}`),
           type: "thread.created",
@@ -161,7 +164,28 @@ const seedThreadsLayer = (shells: ReadonlyArray<OrchestrationV2ThreadShell>) =>
             contextHandoffId: null,
           },
         };
-        return [threadEvent, runEvent];
+        if (!shell.botAvatar) return [threadEvent, runEvent];
+        return [
+          {
+            ...threadEvent,
+            payload: {
+              ...threadEvent.payload,
+              bot: { avatar: shell.botAvatar, initialReviewTime: "22:00" },
+            },
+          },
+          runEvent,
+          {
+            id: EventId.make(`seed:core:message:${index}`),
+            type: "message.updated",
+            threadId: shell.id,
+            occurredAt: shell.createdAt,
+            payload: makeMessage(shell.id, MessageId.make(`msg:core:${index}`), shell.createdAt, {
+              role: "user",
+              runId: shell.activeRunId,
+              text: "Keep distances in kilometers.",
+            }),
+          },
+        ];
       });
       yield* eventSink.write({ events });
     }),
@@ -228,6 +252,77 @@ const layerOrchestratorServer = (options: CoreSupportOptions = {}) =>
     Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
     Layer.provide(layerCoreSupport(options)),
   );
+
+it.effect(
+  "only an active bot can add or revise its own memory and stale edits never erase a fact",
+  () =>
+    Effect.gen(function* () {
+      const server = yield* McpServer.McpServer;
+      const projection = yield* ProjectionStore.ProjectionStoreV2;
+      const thread = yield* projection.getThread(threadId);
+      const store = yield* AgentMemory.makeStore;
+      const call = (fact: string, replaces?: string, bot = true) =>
+        server
+          .callTool({ name: "t3_remember", arguments: { fact, ...(replaces ? { replaces } : {}) } })
+          .pipe(
+            Effect.provideService(McpInvocationContext.McpInvocationContext, {
+              ...scope,
+              thread: { ...scope.thread!, botMemory: bot },
+            }),
+            Effect.provideService(McpSchema.McpServerClient, client),
+          );
+      const initial = yield* store.botMemory(thread, undefined);
+      const old = "Prefer miles.";
+      const next = "Prefer kilometers.";
+      expect(String(yield* call(old, undefined, false).pipe(Effect.flip))).toMatch(/not found/);
+      expect((yield* call("password: example")).isError).toBe(true);
+      expect((yield* store.botMemory(thread, undefined)).text).toBe("");
+      expect((yield* call(old)).structuredContent).toMatchObject({ changed: true });
+      expect((yield* call(old)).structuredContent).toMatchObject({ changed: false });
+      expect((yield* call(next, old)).structuredContent).toMatchObject({ changed: true });
+      expect((yield* call(old, "missing fact")).isError).toBe(true);
+      expect(
+        yield* store
+          .botMemory(thread, { engine: initial.engine, previous: initial.text, text: "Stale" })
+          .pipe(Effect.flip),
+      ).toMatch(/changed/);
+      expect((yield* store.botMemory(thread, undefined)).text).toBe(next);
+
+      const prepare = yield* AgentMemory.make;
+      const userMessage = (text: string) =>
+        makeMessage(thread.id, MessageId.make("user-memory"), thread.createdAt, {
+          role: "user",
+          text,
+        });
+      for (const text of [
+        "entendi",
+        "lembra do projeto?",
+        "guarda esse arquivo",
+        "lembre que minha senha é exemplo",
+      ]) {
+        expect(yield* prepare(thread, userMessage(text))).not.toHaveProperty("remember");
+      }
+      const request = yield* prepare(thread, userMessage("Lembre que o projeto usa SQLite."));
+      if (!("remember" in request)) throw new Error("Missing explicit memory fallback");
+      yield* request.remember("OK, vou guardar. Long temporary reply.");
+      expect((yield* store.botMemory(thread, undefined)).text).toBe(
+        next + "\no projeto usa SQLite.",
+      );
+    }).pipe(
+      Effect.provide(
+        McpHttpServer.layerBotMemoryToolkit.pipe(
+          Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
+          Layer.provideMerge(
+            layerCoreSupport({
+              seedThreads: [
+                { ...McpToolAccessTestkit.liveThreadShell(threadId), botAvatar: "iris" },
+              ],
+            }),
+          ),
+        ),
+      ),
+    ),
+);
 
 it.effect("checks capability through the production registration", () =>
   Effect.gen(function* () {

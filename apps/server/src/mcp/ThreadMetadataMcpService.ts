@@ -73,6 +73,13 @@ function metadataCommand(input: {
         threadId: input.threadId,
         title: firstLineTitle(input.update.title) ?? input.update.title!,
       };
+    case "update_bot":
+      return {
+        type: "thread.metadata.update",
+        commandId: input.commandId,
+        threadId: input.threadId,
+        botProfile: input.update.botProfile!,
+      };
     case "regenerate_title":
       return {
         type: "thread.metadata.update",

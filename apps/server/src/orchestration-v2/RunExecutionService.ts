@@ -759,6 +759,7 @@ export interface RunExecutionServiceV2StartRootRunInput {
     OrchestrationV2ProviderThread | undefined,
     ProviderAdapter.ProviderAdapterError
   >;
+  readonly remember?: (answer: string) => Effect.Effect<void>;
   readonly message: ProviderAdapter.ProviderAdapterTurnMessage;
   readonly modelSelection: ModelSelection;
   readonly runtimePolicy: ProviderAdapter.ProviderAdapterRuntimePolicy;
@@ -1572,6 +1573,7 @@ export const layer: Layer.Layer<
             ? Effect.succeed(false)
             : input.hasWorkspaceMoved(),
         );
+        let finalAnswer = "";
         const finalizeRootRun = Effect.fn("RunExecutionService.finalizeRootRun")(function* (
           terminal: ProviderTerminalEvent,
           abandonedProviderTurn?: OrchestrationV2ProviderTurn,
@@ -1637,7 +1639,10 @@ export const layer: Layer.Layer<
           // as a stored Stop request, so a racing Stop stays authoritative.
           const handedOff = terminal.status === "interrupted" && (yield* workspaceHandedOff);
           if (!handedOff || !(yield* writeTerminal({ ...terminal, status: "completed" }))) {
-            yield* writeTerminal(terminal);
+            const committed = yield* writeTerminal(terminal);
+            if (committed && terminal.status === "completed" && input.remember && finalAnswer) {
+              yield* input.remember(finalAnswer).pipe(Effect.forkIn(scope));
+            }
           }
           if (isRunOwnedSubagentTerminalStatus(terminal.status) && !childTurnsContinue(terminal)) {
             yield* Ref.set(openRunOwnedSubagents, emptyOpenRunOwnedSubagentProjection());
@@ -2336,6 +2341,25 @@ export const layer: Layer.Layer<
             if (hold) return yield* scheduleIdleFlush;
           }
           let storedEventCount = 0;
+          if (input.remember) {
+            if (
+              event.type === "message.updated" &&
+              event.message.role === "assistant" &&
+              event.message.threadId === input.appThread.id &&
+              !event.message.streaming
+            ) {
+              finalAnswer = event.message.text;
+            } else if (
+              event.type === "turn_item.updated" &&
+              event.turnItem.type === "assistant_message" &&
+              event.turnItem.threadId === input.appThread.id &&
+              !event.turnItem.streaming &&
+              event.turnItem.phase !== "commentary" &&
+              event.turnItem.phase !== "partial_answer"
+            ) {
+              finalAnswer = event.turnItem.text;
+            }
+          }
           const deliveredEvent = assistantStreaming.filter(event, now);
           const startedRootTurn =
             event.type === "provider_turn.updated" &&

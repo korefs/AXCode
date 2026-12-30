@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./chat-width": "./src/chatWidth.ts",
+    "./chat-backdrop": "./src/chatBackdrop.ts",
+    "./project-bots": "./src/projectBots.ts",
     "./mobile-terminal-input": "./src/mobileTerminalInput.ts",
     "./mobile-thread-title": "./src/mobileThreadTitle.ts",
     "./list-format": "./src/listFormat.ts",

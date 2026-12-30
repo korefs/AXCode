@@ -621,6 +621,10 @@ export const layer = Layer.effect(
       Effect.asVoid,
     );
 
+    yield* Stream.runForEach(threadManagement.streamReactorEvents("lifecycle"), (event) =>
+      event.type === "thread.created" && event.payload.bot ? notifyChanged : Effect.void,
+    ).pipe(Effect.forkScoped);
+
     const selectAllRows = () =>
       sql<ScheduledTaskRow>`
       SELECT

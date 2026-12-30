@@ -1,3 +1,6 @@
+import { BotFace } from "../../ui/BotFace.tsx";
+import { botIconXml } from "@t3tools/client-runtime/project-bots";
+import { svgImageLoaderFor } from "../../ui/RemoteImage.tsx";
 import { ThreadGroupTint } from "./ThreadGroupEditSheet.tsx";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
@@ -61,7 +64,7 @@ import { memo, type ReactNode } from "react";
 import { useNavigation } from "nitro-ui-navigation";
 import type { StackNavigationProp } from "nitro-ui-navigation";
 import { Platform } from "nitro-ui-core";
-import { Text, View } from "nitro-ui-renderer";
+import { Text, View, Image } from "nitro-ui-renderer";
 
 import { useSecondClock } from "../../lib/useSecondClock.ts";
 import { type MessageResolver, useMessages } from "../../i18n/messages.ts";
@@ -568,7 +571,7 @@ function preloadRowIcons(theme: Theme, tone: ThreadRowTone) {
 }
 
 type StatusThread = Parameters<typeof resolveThreadListRowStatus>[0] &
-  Pick<EnvironmentThreadShell, "goal" | "runtime" | "titleRegeneration">;
+  Pick<EnvironmentThreadShell, "goal" | "runtime" | "titleRegeneration" | "botAvatar">;
 
 /** What a card shows of its thread's state; the list row and the Thread rows preview share it. */
 function threadCardStatus(
@@ -579,7 +582,8 @@ function threadCardStatus(
   const status = resolveThreadListRowStatus(thread);
   const isUnread = status === "ready" && threadHasUnseenCompletion(thread);
   const showsWoke = status === "ready" && wokeAt !== null;
-  const busy = status === "preparing" || status === "working" || status === "waiting";
+  const busy =
+    !thread.botAvatar && (status === "preparing" || status === "working" || status === "waiting");
   const recede = shouldRecedeThreadListRow({
     status,
     isUnread,
@@ -1289,8 +1293,8 @@ function ThreadListRowView(props: ThreadRowData) {
       snoozeGateNow,
       actions: resolveThreadListSwipeActions({
         variant,
-        settlementSupported: context.settlementSupported,
-        snoozeSupported: context.snoozeSupported,
+        settlementSupported: !thread.botAvatar && context.settlementSupported,
+        snoozeSupported: !thread.botAvatar && context.snoozeSupported,
         snoozable: canSnooze(thread, { now: snoozeGateNow }),
         snoozed: snoozedRow,
       }),
@@ -1669,8 +1673,74 @@ function ThreadListRowView(props: ThreadRowData) {
         ? SIDEBAR_CARD_CONTAINER_LAYOUT
         : CARD_CONTAINER_LAYOUT
       : null;
+  const botProvider = thread.botAvatar ? threadCardProvider(thread, context) : null;
   const body =
-    cardLayout !== null ? (
+    thread.botAvatar && cardLayout ? (
+      <View layout={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        {replacesProjectIcon ? (
+          selectionCheckbox
+        ) : (
+          <BotFace
+            avatar={thread.botAvatar}
+            working={
+              resolveThreadListRowStatus(thread) === "working" ||
+              resolveThreadListRowStatus(thread) === "preparing"
+            }
+            size={40}
+          />
+        )}
+        <View layout={FLEX_ONE_LAYOUT}>
+          <Text fontSize={16} fontWeight="medium" color={tone.foreground} numberOfLines={1}>
+            {thread.title}
+          </Text>
+          {context.environmentLabel && (
+            <View layout={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+              {context.machine !== undefined && (
+                <Icon
+                  name={ENVIRONMENT_MACHINE_SYMBOLS[context.machine]}
+                  size={13}
+                  color={tone.tertiary}
+                />
+              )}
+              <Text
+                fontSize={13}
+                color={tone.tertiary}
+                numberOfLines={1}
+                layout={FLEX_SHRINK_ONE_LAYOUT}
+              >
+                {context.environmentLabel}
+              </Text>
+            </View>
+          )}
+        </View>
+        <View layout={{ alignItems: "flex-end", gap: 4 }}>
+          {project && (project.faviconPath || project.projectIcon) ? (
+            <ProjectFavicon
+              environmentId={thread.environmentId}
+              projectTitle={project.title}
+              workspaceRoot={project.workspaceRoot}
+              faviconPath={project.faviconPath}
+              projectIcon={project.projectIcon}
+              size={16}
+              opacity={1}
+            />
+          ) : (
+            <View layout={{ height: 16 }} />
+          )}
+          {botProvider && (
+            <ProviderInstanceIcon
+              driver={botProvider.instance.driverKind}
+              size={14}
+              iconUrl={botProvider.iconUrl}
+              displayName={botProvider.instance.displayName}
+              accentColor={botProvider.instance.accentColor}
+              showBadge={botProvider.instance.showBadge}
+              opacity={1}
+            />
+          )}
+        </View>
+      </View>
+    ) : cardLayout !== null ? (
       grouped ? (
         <View layout={GROUP_CONTENT_LAYOUT}>
           {threadCardLines(
@@ -1745,6 +1815,15 @@ function ThreadListRowView(props: ThreadRowData) {
             )}
           </>
         )}
+        {thread.botAvatar ? (
+          <Image
+            image={svgImageLoaderFor(
+              "data:image/svg+xml," + encodeURIComponent(botIconXml(thread.botAvatar)),
+              54,
+            )}
+            layout={{ width: 18, height: 18 }}
+          />
+        ) : null}
         <View layout={FLEX_ONE_LAYOUT}>
           {folderTitleParts === null ? (
             <Text
@@ -2034,27 +2113,28 @@ function threadRowMenu(input: {
           : { id: "pin", title: m(msg({ context: "verb, thread action" })`Pin`), image: "pin" },
       ]
     : [];
-  const autoSettle: RowMenuAction[] = context.autoSettleOptOutSupported
-    ? [
-        {
-          id: "auto-settle",
-          title: m(msg("Auto-settle behavior")),
-          image: "timer",
-          subactions: [
-            {
-              id: "auto-settle:enabled",
-              title: m(msg("Follow settings")),
-              on: thread.autoSettleDisabledAt == null,
-            },
-            {
-              id: "auto-settle:disabled",
-              title: m(msg({ context: "never auto-settle this thread" })`Never`),
-              on: thread.autoSettleDisabledAt != null,
-            },
-          ],
-        },
-      ]
-    : [];
+  const autoSettle: RowMenuAction[] =
+    !thread.botAvatar && context.autoSettleOptOutSupported
+      ? [
+          {
+            id: "auto-settle",
+            title: m(msg("Auto-settle behavior")),
+            image: "timer",
+            subactions: [
+              {
+                id: "auto-settle:enabled",
+                title: m(msg("Follow settings")),
+                on: thread.autoSettleDisabledAt == null,
+              },
+              {
+                id: "auto-settle:disabled",
+                title: m(msg({ context: "never auto-settle this thread" })`Never`),
+                on: thread.autoSettleDisabledAt != null,
+              },
+            ],
+          },
+        ]
+      : [];
   const secondaryMeta: RowMenuAction[] = [
     ...(canMarkThreadUnread(thread)
       ? [{ id: "mark-unread", title: m(msg("Mark unread")), image: "envelope.badge" }]
@@ -2176,7 +2256,7 @@ function threadRowMenu(input: {
       trailing: trailingWithArchive,
     });
   }
-  if (!context.settlementSupported) {
+  if (thread.botAvatar || !context.settlementSupported) {
     return layout({
       ...shared,
       direct: [ARCHIVE, ...pin, ...quickTail],

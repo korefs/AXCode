@@ -1,7 +1,7 @@
-import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import type { EnvironmentThreadShell } from "./models.ts";
+import { type EnvironmentThreadShell, resolveThreadProviderStack } from "./models.ts";
 import { partitionThreadList } from "./threadList.ts";
 
 function shell(id: string, snoozedUntil: string | null): EnvironmentThreadShell {
@@ -18,7 +18,64 @@ function shell(id: string, snoozedUntil: string | null): EnvironmentThreadShell 
   return thread as EnvironmentThreadShell;
 }
 
+it("shows only a bot's selected provider when idle and the serving provider during a run", () => {
+  const first = ProviderInstanceId.make("codex");
+  const second = ProviderInstanceId.make("claudeAgent");
+  const thread = {
+    ...shell("bot", null),
+    botAvatar: "iris" as const,
+    providerInstanceHistory: [first, second],
+    modelSelection: { instanceId: second, model: "model" },
+    runtime: {
+      status: "idle" as const,
+      activeRunId: null,
+      providerInstanceId: first,
+      providerName: null,
+      lastError: null,
+      updatedAt: "2026-04-10T12:00:00.000Z",
+    },
+  };
+  expect(resolveThreadProviderStack(thread)).toEqual([second]);
+  expect(
+    resolveThreadProviderStack({
+      ...thread,
+      runtime: { ...thread.runtime, status: "running" },
+    }),
+  ).toEqual([first]);
+  expect(resolveThreadProviderStack({ ...thread, botAvatar: undefined, runtime: null })).toEqual([
+    first,
+    second,
+  ]);
+});
+
 describe("partitionThreadList", () => {
+  it("keeps bots above chats in the same order through send, work and completion", () => {
+    const now = "2026-04-10T12:00:00.000Z";
+    const first = {
+      ...shell("first", "2026-05-01T12:00:00.000Z"),
+      settledOverride: "settled" as const,
+      botAvatar: "mint" as const,
+      createdAt: "2026-04-10T08:00:00.000Z",
+    };
+    const second = {
+      ...shell("second", null),
+      botAvatar: "rose" as const,
+      createdAt: now,
+      latestUserMessageAt: now,
+    };
+    for (const busy of [false, true, false]) {
+      const list = partitionThreadList({
+        threads: [shell("chat", null), second, shell("work", null), first],
+        now,
+        workingShelfEnabled: true,
+        isWorking: (t) => t.id === "work" || (t === second && busy),
+        inboxReturnAt: (t) => (t === second && !busy ? Date.parse(now) : undefined),
+      });
+      expect(list.activeThreads.map((t) => t.id)).toEqual(["first", "second", "chat"]);
+      expect(list.workingThreads.map((t) => t.id)).toEqual(["work"]);
+    }
+  });
+
   it("orders snoozed threads by wake time, missing or invalid wakes first, ties in input order", () => {
     const partition = partitionThreadList({
       threads: [

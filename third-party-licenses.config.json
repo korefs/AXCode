@@ -1,6 +1,18 @@
 {
   "customNotices": [
     {
+      "bundles": ["desktop", "mobile", "web"],
+      "license": "Apache-2.0",
+      "name": "Rakazo bot avatar paths and palette (adapted for AXCode)",
+      "sourceUrl": "https://github.com/elie222/rakazo/tree/8ca8e05289d948b0e76920936e808365b4d8ce4f",
+      "generatedNotices": [
+        {
+          "licenseId": "Apache-2.0",
+          "copyrights": ["Rakazo contributors"]
+        }
+      ]
+    },
+    {
       "bundles": ["desktop", "mobile"],
       "license": "MIT",
       "name": "Apple Speech engine (adapted from @react-native-ai/apple)",

@@ -416,8 +416,20 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "chat-backdrop",
+    title: msg("Chat background"),
+    to: "/settings/appearance",
+    searchTerms: [msg("Animate background"), msg("Extend behind sidebar"), msg("Wallpaper")],
+  },
+  {
     id: "chat-width",
     title: msg("Chat width"),
+    to: "/settings/appearance",
+    searchTerms: [msg("wide full width column layout messages composer monitor")],
+  },
+  {
+    id: "bot-chat-width",
+    title: msg("Bot chat width"),
     to: "/settings/appearance",
     searchTerms: [msg("wide full width column layout messages composer monitor")],
   },
@@ -925,6 +937,13 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Time format"),
     to: "/settings/general",
     searchTerms: [msg("timestamp clock locale system browser os 12 hour 24 hour")],
+  },
+  {
+    id: "agent-memory",
+    title: msg("Agent memory"),
+    to: "/settings/threads",
+    scope: "project-defaults",
+    searchTerms: ["Etch", "Engram", "Basic Memory"],
   },
   {
     id: "response-streaming",

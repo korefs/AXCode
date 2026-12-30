@@ -21,9 +21,8 @@ import * as Schema from "effect/Schema";
 import { isReasoningSelect, selectableProviderOptionChoices } from "./modelTraits.ts";
 import { resolveModelShortName } from "./providerClients.ts";
 
-export { MAX_AGENT_MODELS };
 export type AgentRole = keyof AgentOrchestration;
-export const EMPTY_AGENT_ORCHESTRATION: AgentOrchestration = { orchestrator: [], executor: [] };
+const EMPTY_AGENT_ORCHESTRATION: AgentOrchestration = { orchestrator: [], executor: [] };
 
 const isInstanceId = Schema.is(ProviderInstanceId);
 
@@ -124,7 +123,7 @@ export function withExecutorOptions(
   });
 }
 
-export function orchestrationSelection(
+function orchestrationSelection(
   config: AgentOrchestration | null | undefined,
   profileId?: string,
 ): ModelSelection | null {

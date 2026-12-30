@@ -455,7 +455,21 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
     </View>
   );
   const workspaceControls = (
-    <View layout={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 2 }}>
+    <View
+      layout={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "center",
+        columnGap: 2,
+        borderWidth: 1,
+      }}
+      style={{
+        background: theme.cardAlt,
+        cornerRadius: 16,
+        borderColor: theme.separator,
+      }}
+    >
       <InlineControl
         icon={<WorkspaceIcon worktree={worktree} />}
         label={worktree ? m(msg("New worktree")) : m(msg("Current checkout"))}
@@ -500,8 +514,7 @@ function NewChatContent(props: { readonly draft: NewChatDraft }) {
   );
   const accessory =
     project === null ? null : (
-      // The composer stacks this 6pt above the bar; apps/mobile leaves 4.
-      <View layout={{ paddingLeft: 7, paddingRight: 7, marginBottom: -2 }}>
+      <View layout={{ paddingLeft: 7, paddingRight: 7, gap: 6 }}>
         {editing ? contextControls : null}
         {isScratchDraft ? null : workspaceControls}
       </View>

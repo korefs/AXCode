@@ -45,7 +45,7 @@ import {
   getShellArrayReplacementIndex,
   type ShellStreamEvent,
 } from "./shellReducer.ts";
-import { createThreadEnvironmentAtoms } from "./threadCommands.ts";
+import { createThreadEnvironmentAtoms, shouldApplyThreadModelPick } from "./threadCommands.ts";
 import * as ThreadCommandQueue from "./threadCommandQueue.ts";
 import * as EnvironmentShells from "./environmentShells.ts";
 import * as EnvironmentThreads from "./environmentThreads.ts";
@@ -244,6 +244,30 @@ const makeHarness = Effect.fn("TestThreadCommands.makeHarness")(function* (optio
     connection,
     connectionFollowed,
   };
+});
+
+it("saves an idle bot's provider change before its next routine and preserves pending sessions", () => {
+  const bot = {
+    botAvatar: "iris",
+    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+    hasPendingApprovals: false,
+    hasPendingUserInput: false,
+    runtime: null,
+  } as const;
+  const pick = { instanceId: ProviderInstanceId.make("claudeAgent"), model: "claude-opus-4-6" };
+  expect(shouldApplyThreadModelPick(bot, pick)).toBe(true);
+  expect(shouldApplyThreadModelPick({ ...bot, botAvatar: undefined }, pick)).toBe(false);
+  expect(shouldApplyThreadModelPick({ ...bot, hasPendingUserInput: true }, pick)).toBe(false);
+  expect(shouldApplyThreadModelPick({ ...bot, hasPendingApprovals: true }, pick)).toBe(false);
+  expect(
+    shouldApplyThreadModelPick(
+      { ...bot, hasPendingUserInput: true },
+      {
+        ...bot.modelSelection,
+        options: [{ id: "reasoningEffort", value: "high" }],
+      },
+    ),
+  ).toBe(true);
 });
 
 describe("history loading", () => {

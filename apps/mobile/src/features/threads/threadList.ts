@@ -79,7 +79,10 @@ import {
 export const threadListInboxReturns = createInboxReturnTracker();
 
 export function resolveThreadListProviderStack(
-  thread: Pick<EnvironmentThreadShell, "providerInstanceHistory" | "modelSelection" | "runtime">,
+  thread: Pick<
+    EnvironmentThreadShell,
+    "providerInstanceHistory" | "modelSelection" | "runtime" | "botAvatar"
+  >,
   providers: ReadonlyArray<ThreadListProvider> | undefined,
 ): ReadonlyArray<ThreadListProvider> {
   if (providers === undefined) return [];

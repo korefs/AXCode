@@ -8,6 +8,7 @@ import {
   type OrchestrationV2ShellSnapshot,
 } from "@t3tools/contracts";
 
+import type { EnvironmentThreadShell } from "./models.ts";
 import { createOptimisticThreadLifecycle } from "./threadLifecycle.ts";
 import { type EnvironmentShellState, shellCommandHistoryInvalidated } from "./environmentShells.ts";
 
@@ -76,6 +77,30 @@ import * as EnvironmentThreads from "./environmentThreads.ts";
 import * as ThreadCommandQueue from "./threadCommandQueue.ts";
 import * as ThreadShellUpdates from "./threadShellUpdates.ts";
 import { bumpMcpGatewayRevision } from "./mcpGatewayRevision.ts";
+
+// An idle bot may run a routine before the next user message. For other threads a
+// provider change stays in the draft until send, since it replaces the live session.
+export function shouldApplyThreadModelPick(
+  thread: Pick<
+    EnvironmentThreadShell,
+    | "modelSelection"
+    | "botAvatar"
+    | "runtime"
+    | "hasPendingApprovals"
+    | "hasPendingUserInput"
+    | "pendingSubagentRequest"
+  >,
+  pick: ModelSelection,
+) {
+  return (
+    thread.modelSelection.instanceId === pick.instanceId ||
+    (!!thread.botAvatar &&
+      !thread.runtime?.activeRunId &&
+      !thread.hasPendingApprovals &&
+      !thread.hasPendingUserInput &&
+      !thread.pendingSubagentRequest)
+  );
+}
 
 export type LoadEarlierThreadHistoryInput = {
   readonly threadId: ThreadId;

@@ -1,3 +1,6 @@
+import { DEFAULT_CONVERSATION_WIDTHS, type ConversationWidths } from "@t3tools/contracts/settings";
+import { DEFAULT_CHAT_BACKDROP } from "@t3tools/contracts";
+import type { MobileBackdrop } from "@t3tools/client-runtime/chat-backdrop";
 import { createContext, startTransition, use, useMemo, type ReactNode } from "react";
 import { AppState, Appearance, Platform, useColorScheme } from "react-native";
 
@@ -75,6 +78,12 @@ interface AppearancePreferencesContextValue {
     value: MobileThemeId,
   ) => void;
   readonly setThemeIdForBothAppearances: (value: MobileThemeId) => void;
+  readonly conversationWidths: ConversationWidths;
+  readonly setConversationWidths: (value: ConversationWidths) => void;
+  readonly chatBackdrop: MobileBackdrop;
+  readonly chatBackdropMotion: boolean;
+  readonly setChatBackdropMotion: (value: boolean) => void;
+  readonly setChatBackdrop: (value: MobileBackdrop) => void;
   readonly setThemeMode: (value: MobileThemeMode) => void;
   readonly setBaseFontSize: (value: number) => void;
   readonly fontId: MobileFontId;
@@ -323,6 +332,14 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
     updatePreferences({ codeWordBreak: value });
   };
 
+  const conversationWidths = storedPreferences?.conversationWidths ?? DEFAULT_CONVERSATION_WIDTHS;
+  const setConversationWidths = (value: ConversationWidths) =>
+    updatePreferences({ conversationWidths: value });
+  const chatBackdrop = storedPreferences?.chatBackdrop ?? DEFAULT_CHAT_BACKDROP;
+  const chatBackdropMotion = storedPreferences?.chatBackdropMotion ?? true;
+  const setChatBackdropMotion = (value: boolean) =>
+    updatePreferences({ chatBackdropMotion: value });
+  const setChatBackdrop = (value: MobileBackdrop) => updatePreferences({ chatBackdrop: value });
   const mathRenderingEnabled = storedPreferences?.mathRenderingEnabled === true;
   const setMathRenderingEnabled = (value: boolean) =>
     updatePreferences({ mathRenderingEnabled: value });
@@ -344,6 +361,12 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
       isReady,
       setThemeIdForAppearance,
       setThemeIdForBothAppearances,
+      conversationWidths,
+      setConversationWidths,
+      chatBackdrop,
+      setChatBackdrop,
+      chatBackdropMotion,
+      setChatBackdropMotion,
       setThemeMode,
       setBaseFontSize,
       fontId,
@@ -373,6 +396,12 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
       isReady,
       setThemeIdForAppearance,
       setThemeIdForBothAppearances,
+      conversationWidths,
+      setConversationWidths,
+      chatBackdrop,
+      setChatBackdrop,
+      chatBackdropMotion,
+      setChatBackdropMotion,
       setThemeMode,
       setBaseFontSize,
       fontId,

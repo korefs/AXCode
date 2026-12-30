@@ -297,6 +297,7 @@ function SwitchRow(props: {
 }
 
 type ThreadSettingsSessionProps = {
+  readonly singleModelOnly?: boolean;
   readonly environmentId: EnvironmentId | null;
   readonly projectId: ProjectId | null;
   readonly cwd: string | null;
@@ -322,6 +323,7 @@ export type ExistingThreadSettingsRouteParams = {
 };
 
 type ThreadSettingsSessionValue = {
+  readonly singleModelOnly: boolean;
   readonly environmentId: EnvironmentId | null;
   readonly projectId: ProjectId | null;
   readonly providerInstanceId?: ProviderInstanceId;
@@ -429,10 +431,10 @@ function ThreadSettingsSessionProvider(
   const [railChoice, setRailChoice] = useState<string>();
   const rail =
     railChoice === FAVORITES_SECTION_KEY ||
-    railChoice === ORCHESTRATION_SECTION_KEY ||
+    (!props.singleModelOnly && railChoice === ORCHESTRATION_SECTION_KEY) ||
     (railChoice !== undefined && providerGroups.some((group) => group.providerKey === railChoice))
       ? railChoice
-      : props.selectedModel?.orchestration
+      : !props.singleModelOnly && props.selectedModel?.orchestration
         ? ORCHESTRATION_SECTION_KEY
         : favoriteCatalogModels(providerGroups, favoriteKeys).length > 0
           ? FAVORITES_SECTION_KEY
@@ -634,6 +636,7 @@ function ThreadSettingsSessionProvider(
     props.cwd && scannedInstanceId ? { instanceId: scannedInstanceId, cwd: props.cwd } : null;
 
   const value = {
+    singleModelOnly: props.singleModelOnly === true,
     environmentId,
     projectId: props.projectId,
     ...(providerInstanceId ? { providerInstanceId } : {}),
@@ -1002,11 +1005,15 @@ function ModelRail() {
       label: gt({ context: "section heading for favorite models" })`Favorites`,
       model: undefined,
     },
-    {
-      key: ORCHESTRATION_SECTION_KEY,
-      label: gt`Agent orchestration`,
-      model: undefined,
-    },
+    ...(session.singleModelOnly
+      ? []
+      : [
+          {
+            key: ORCHESTRATION_SECTION_KEY,
+            label: gt`Agent orchestration`,
+            model: undefined,
+          },
+        ]),
     ...session.providerGroups.map((group) => ({
       key: group.providerKey,
       label: group.providerLabel,
@@ -1408,6 +1415,7 @@ export function ExistingThreadSettingsRouteScreen({
   return (
     <ThreadSettingsPickerScreen
       key={draftKey}
+      singleModelOnly={!!selectedThread.botAvatar}
       environmentId={selectedThread.environmentId}
       projectId={selectedThread.projectId}
       cwd={selectedThreadCwd}

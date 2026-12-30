@@ -1,3 +1,4 @@
+import { MEMORY_OPTIONS } from "@t3tools/client-runtime/project-bots";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useAtomValue } from "@effect/atom-react";
@@ -503,6 +504,10 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt`Diff colors`]
       : []),
     ...(settings.chatWidth !== DEFAULT_UNIFIED_SETTINGS.chatWidth ? [gt`Chat width`] : []),
+    ...(settings.botChatWidth !== DEFAULT_UNIFIED_SETTINGS.botChatWidth ||
+    Object.keys(settings.botChatWidthOverrides).length
+      ? [gt`Bot chat width`]
+      : []),
     ...(settings.htmlPreviewWidth !== DEFAULT_UNIFIED_SETTINGS.htmlPreviewWidth
       ? [gt`HTML preview width`]
       : []),
@@ -726,6 +731,8 @@ export function useSettingsRestore(onRestored?: () => void) {
       appearanceContrast: DEFAULT_UNIFIED_SETTINGS.appearanceContrast,
       diffColorScheme: DEFAULT_UNIFIED_SETTINGS.diffColorScheme,
       chatWidth: DEFAULT_UNIFIED_SETTINGS.chatWidth,
+      botChatWidth: DEFAULT_UNIFIED_SETTINGS.botChatWidth,
+      botChatWidthOverrides: DEFAULT_UNIFIED_SETTINGS.botChatWidthOverrides,
       htmlPreviewWidth: DEFAULT_UNIFIED_SETTINGS.htmlPreviewWidth,
       effortDisplay: DEFAULT_UNIFIED_SETTINGS.effortDisplay,
       mathRenderingEnabled: DEFAULT_UNIFIED_SETTINGS.mathRenderingEnabled,
@@ -2090,6 +2097,7 @@ export function ThreadsSettingsPanel() {
   const isProjectScope = scope.kind === "project" || scope.kind === "checkout";
   const environmentId = environment?.environmentId ?? null;
   const hasServerTargets = connectedEnvironments.length > 0;
+  const mixedMemory = useScopedSettingsMixed(["agentMemory"]);
   const mixedResponseStreamingMode = useScopedSettingsMixed(["responseStreamingMode"]);
   const providersByEnvironment = useEnvironmentProvidersIgnoringCheckedAt();
   const serverProviders =
@@ -2456,6 +2464,40 @@ export function ThreadsSettingsPanel() {
                 ) : null}
               </div>
             )
+          }
+        />
+        <SettingsRow
+          serverScoped
+          settingKeys={["agentMemory"]}
+          {...setting("agent-memory")}
+          description={gt`Memory is stored on this server. Bots keep separate notes. If the selected tool is unavailable, AXCode uses the latest local summary.`}
+          control={
+            <Select
+              value={mixedMemory ? null : settings.agentMemory}
+              onValueChange={(agentMemory) => {
+                if (agentMemory) updateSettings({ agentMemory });
+              }}
+            >
+              <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt`Agent memory`}>
+                <SelectValue placeholder={gt`Mixed`}>
+                  {mixedMemory
+                    ? gt`Mixed`
+                    : messages(
+                        (
+                          MEMORY_OPTIONS.find((option) => option.value === settings.agentMemory) ??
+                          MEMORY_OPTIONS[0]
+                        ).title,
+                      )}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end">
+                {MEMORY_OPTIONS.map(({ value, title }) => (
+                  <SelectItem key={value} value={value}>
+                    {messages(title)}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
           }
         />
         <PromptSuggestionsRow />

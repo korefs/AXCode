@@ -16,6 +16,7 @@ import {
   ThreadId,
   ThreadTokenUsageSnapshot,
 } from "@t3tools/contracts";
+import { insertBotReview } from "../scheduledTasks/botReview.ts";
 import * as ProviderCommitBatch from "./ProviderCommitBatch.ts";
 import * as ThreadViewers from "./ThreadViewers.ts";
 import * as Context from "effect/Context";
@@ -1246,6 +1247,15 @@ const layerBase: Layer.Layer<
             );
           }
           const outcomes = yield* applyStoredEvents(storedEvents);
+          if (input.commandType === "thread.create") {
+            for (const event of input.events) {
+              if (event.type === "thread.created" && event.payload.bot) {
+                yield* insertBotReview(event.payload).pipe(
+                  Effect.provideService(SqlClient.SqlClient, sql),
+                );
+              }
+            }
+          }
           const cancelledEffectIds = yield* cancelUnsettledEffects(
             input.threadId,
             input.cancelUnsettledEffects,

@@ -409,7 +409,9 @@ export function UserMessageRow({ row }: { row: Extract<TimelineRow, { kind: "mes
     ) : null;
   return (
     <>
-      {item?.type === "user_message" && item.freshContext ? <FreshSessionRow /> : null}
+      {item?.type === "user_message" && item.freshContext ? (
+        <FreshSessionRow bot={!!row.botSpacing} />
+      ) : null}
       {specialRow ? (
         <>
           {specialRow}
@@ -1068,7 +1070,7 @@ function UserTimelineRow({
 
   // Touch shows actions all the time, and narrow lanes have no room beside the
   // bubble, so both keep the actions on their own line.
-  const floatActions = row.groupedWithNext === true && !coarsePointer;
+  const floatActions = (row.groupedWithNext === true || !!row.botSpacing) && !coarsePointer;
   const messageActions = (
     <div
       className={cn(
@@ -1186,14 +1188,19 @@ function UserTimelineRow({
       ) : null}
       <div
         className={cn(
-          "relative min-w-0 max-w-[80%] rounded-2xl text-message-foreground",
+          "relative min-w-0 rounded-2xl text-message-foreground",
+          row.botSpacing ? "bot-message-bubble" : "max-w-[80%]",
           (mediaAboveText || filesAboveText || row.groupedWithPrevious) && "rounded-tr-md",
           row.groupedWithNext && "rounded-br-md",
           BUBBLE_CHIP_CLASS_NAME,
           userMessage.attribution === "guest"
             ? guestBubbleClassName(false)
             : !mediaOnly && !fileCardsOnly && !audioOnly && "bg-message",
-          !folded && !mediaOnly && !fileCardsOnly && !audioOnly && "p-3",
+          !folded &&
+            !mediaOnly &&
+            !fileCardsOnly &&
+            !audioOnly &&
+            (row.botSpacing ? "px-3 py-2" : "p-3"),
           folded && expanded && "w-full",
         )}
         data-user-message-bubble=""

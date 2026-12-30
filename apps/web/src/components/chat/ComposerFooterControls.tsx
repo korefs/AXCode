@@ -283,6 +283,7 @@ export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryA
  * every ChatComposer render.
  */
 export function ComposerModelPicker({
+  singleModelOnly,
   orchestrationSettings,
   multipleModelsEnabled,
   multipleModelSelections,
@@ -294,6 +295,7 @@ export function ComposerModelPicker({
   ComponentProps<typeof ProviderModelPicker>,
   "selectedModels" | "onToggleModel" | "onInstanceModelChange"
 > & {
+  readonly singleModelOnly?: boolean;
   readonly multipleModelsEnabled: boolean;
   readonly multipleModelSelections: ReadonlyArray<ModelSelection> | null;
   readonly onMultipleModelSelectionsChange: (
@@ -363,10 +365,14 @@ export function ComposerModelPicker({
         {...pickerProps}
         open={pickerProps.open ?? open}
         onOpenChange={changeOpen}
-        onOrchestrationTabChange={profiles.setTab}
-        profileList={profiles.list}
-        effortColumn={profiles.panel ?? pickerProps.effortColumn}
-        orchestrationControls={profiles.controls}
+        {...(singleModelOnly
+          ? {}
+          : {
+              onOrchestrationTabChange: profiles.setTab,
+              profileList: profiles.list,
+              effortColumn: profiles.panel ?? pickerProps.effortColumn,
+              orchestrationControls: profiles.controls,
+            })}
         orchestrator={active?.orchestrator[0]}
         {...(multipleModelsEnabled && !active
           ? {

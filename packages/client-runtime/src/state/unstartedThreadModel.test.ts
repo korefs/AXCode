@@ -19,6 +19,16 @@ function codexProvider(fields: Partial<ServerProvider>): ServerProvider {
 }
 
 describe("resolveUnstartedThreadModelSelection", () => {
+  it("keeps an unstarted bot on its chosen model even when the provider is offline", () => {
+    expect(
+      resolveUnstartedThreadModelSelection(
+        { ...unstarted, botAvatar: "iris" },
+        [codexProvider({})],
+        () => claude,
+      ),
+    ).toBe(codex);
+  });
+
   it("replaces an unstarted thread's seed whose agent is not installed", () => {
     expect(resolveUnstartedThreadModelSelection(unstarted, [codexProvider({})], () => claude)).toBe(
       claude,

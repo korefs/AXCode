@@ -20,6 +20,7 @@ android {
     versionCode = providers.gradleProperty("nitroVersionCode").orNull?.toInt() ?: 1
     versionName = providers.gradleProperty("nitroVersionName").orNull ?: "1.0"
   }
+  sourceSets["main"].assets.srcDir("../../../../assets/landscapes")
   sourceSets["main"].jniLibs.srcDir("../../../mobile/modules/t3-terminal/android/src/main/jniLibs")
   signingConfigs {
     getByName("debug") {

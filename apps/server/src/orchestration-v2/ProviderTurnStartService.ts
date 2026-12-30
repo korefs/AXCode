@@ -45,6 +45,7 @@ import * as Semaphore from "effect/Semaphore";
 import * as Struct from "effect/Struct";
 import * as EffectAcpErrors from "effect-acp/errors";
 
+import * as AgentMemory from "./AgentMemory.ts";
 import * as ServerConfig from "../config.ts";
 import {
   CLAUDE_PROVIDER,
@@ -509,6 +510,7 @@ export const layer: Layer.Layer<
     const turnItemPositions = yield* TurnItemPositionStore.TurnItemPositionStoreV2;
     const backgroundCompactions = yield* BackgroundCompactionService.BackgroundCompactions;
     const serverSettings = yield* ServerSettings.ServerSettingsService;
+    const prepareMemory = yield* AgentMemory.make;
     const nextAgentAttempt = yield* makeAgentAttempts;
 
     // Build draining callbacks outside startup scope so they cannot retain full thread history.
@@ -2126,6 +2128,14 @@ export const layer: Layer.Layer<
             pullRequests: projection.thread.pullRequests,
             compactionMessageIds: compactionMessageIds(),
           });
+      const agentMemory =
+        slashCommand ||
+        goalCommand ||
+        manualResume ||
+        run.agentStage ||
+        compactionMessageIds().has(run.userMessageId)
+          ? undefined
+          : yield* prepareMemory(projection.thread, providerMessage);
       const turnContext = [
         !compactionMessageIds().has(run.userMessageId) &&
         previousTurnInterruptedOnFailure({ run, runs: projection.runs, providerTurns })
@@ -2139,6 +2149,7 @@ export const layer: Layer.Layer<
           ? ""
           : stoppedPullRequestWatchesNote(stoppedPullRequestWatches),
         scheduledContext,
+        agentMemory?.context ?? "",
       ]
         .filter((part) => part !== "")
         .join("\n\n");
@@ -3740,6 +3751,7 @@ export const layer: Layer.Layer<
               return inlineDeliveredHandoffs;
             }),
           ),
+        ...(agentMemory && "remember" in agentMemory ? { remember: agentMemory.remember } : {}),
         loadUnsettledWork: runControls.loadUnsettledWork,
         message: {
           messageId: message.id,

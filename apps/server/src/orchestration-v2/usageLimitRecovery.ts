@@ -20,6 +20,7 @@ export function limitRecoveryCommand(
     thread.pendingRuntimeRequest !== null
   )
     return null;
+  const allowSnooze = snooze && !thread.botAvatar;
   const resetMs = Date.parse(thread.usageLimitResetAt);
   // An already-expired window reported with a fresh failure cannot start a retry loop.
   if (
@@ -38,7 +39,7 @@ export function limitRecoveryCommand(
     const resumes =
       autoResume ||
       (recovery?.autoResume === true && recovery.runId === thread.refusedContinuationOfRunId);
-    if (!resumes && (!snooze || resetMs <= nowMs)) return null;
+    if (!resumes && (!allowSnooze || resetMs <= nowMs)) return null;
     return {
       type: "thread.metadata.update",
       commandId: CommandId.make(`limit-arm:${identity}`),
@@ -47,7 +48,7 @@ export function limitRecoveryCommand(
         runId: thread.latestRunId,
         resetAt: thread.usageLimitResetAt,
         autoResume: resumes,
-        snooze: snooze && resetMs > nowMs,
+        snooze: allowSnooze && resetMs > nowMs,
       },
     };
   }

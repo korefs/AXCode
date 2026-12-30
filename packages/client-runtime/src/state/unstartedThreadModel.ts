@@ -8,13 +8,17 @@ import type { EnvironmentThreadShell } from "./models.ts";
  * installed (not one still being checked) gives way to the client's default for a new thread.
  */
 export function resolveUnstartedThreadModelSelection(
-  thread: Pick<EnvironmentThreadShell, "modelSelection" | "latestRun" | "itemCount" | "runtime">,
+  thread: Pick<
+    EnvironmentThreadShell,
+    "modelSelection" | "latestRun" | "itemCount" | "runtime" | "botAvatar"
+  >,
   providers: ReadonlyArray<ServerProvider>,
   resolveDefault: () => ModelSelection | null,
 ): ModelSelection {
   const selection = thread.modelSelection;
   // An explicit team must never silently turn into an unrelated single-model pick.
   if (
+    thread.botAvatar ||
     selection.orchestration ||
     thread.latestRun !== null ||
     thread.itemCount > 0 ||

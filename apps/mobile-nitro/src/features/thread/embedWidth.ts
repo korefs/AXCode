@@ -1,4 +1,5 @@
-import { useMemo, useSyncExternalStore } from "react";
+import type { ChatWidth } from "@t3tools/contracts/settings";
+import { createContext, use, useMemo, useSyncExternalStore } from "react";
 import { Platform } from "nitro-ui-core";
 import { useRootContext } from "nitro-ui-renderer";
 
@@ -36,11 +37,13 @@ export function useScreenSize(): { readonly width: number; readonly height: numb
 const SIDE_EDGES = ["left", "right"] as const;
 const NO_EDGES = [] as const;
 
-export function useThreadContentInsets(): {
+export const ThreadWidthContext = createContext<ChatWidth>("comfortable");
+export function useThreadContentInsets(widthOverride?: ChatWidth): {
   readonly left: number;
   readonly right: number;
   readonly contentWidth: number;
 } {
+  const chatWidth = use(ThreadWidthContext);
   const { width, height } = useScreenSize();
   // Android portrait has no horizontal system bars or cutouts; skipping left/right safe area
   // avoids reacting to ScreenAxisTransition's translationX every frame during screen push.
@@ -49,6 +52,7 @@ export function useThreadContentInsets(): {
   const splitExpanded = useIsSplitExpanded();
   return computeThreadContentInsets({
     width,
+    chatWidth: widthOverride ?? chatWidth,
     safeLeft: insets.left,
     safeRight: insets.right,
     splitExpanded,

@@ -618,6 +618,7 @@ describe("ThreadFeed previews", () => {
       await act(async () =>
         root.render(
           createElement(ThreadFeed, {
+            showMessageFork: true,
             environmentId: EnvironmentId.make("environment-1"),
             threadId,
             detailRef: null,

@@ -47,6 +47,7 @@ import {
   type ToolGroupSummaryKind,
   type ViewedImage,
   liveThoughtLine,
+  botConversationItem,
   workEntryHiddenByToolCallVisibility,
   workEntryIsFoldableTrailingActivity,
 } from "@t3tools/client-runtime/work-log/presentation";
@@ -711,6 +712,7 @@ type MessagesTimelineRowContent =
       assistantCopyStreaming: boolean;
       revertTurnCount?: number | undefined;
       /** Another of your messages follows directly, so the two sit closer together. */
+      botSpacing?: "group" | "turn";
       groupedWithNext?: boolean;
       /** Another of your messages sits directly above, so the joined corners tighten. */
       groupedWithPrevious?: boolean;
@@ -1863,12 +1865,28 @@ function timelineRowEntries(
     | "latestRun"
     | "runningRunId"
     | "pendingApprovalRequestIds"
+    | "botConversation"
   >,
 ) {
   const visibility = input.toolCallVisibility ?? "showAll";
   const entries = withoutSupersededBlankReplies(input.timelineEntries);
   let shown = entries;
-  if (visibility === "zen") {
+  if (input.botConversation) {
+    shown = entries.filter((entry) => {
+      if (entry.kind === "event") return botConversationItem(entry.projectedItem.item);
+      if (entry.kind !== "work") return true;
+      const work = entry.entry;
+      const item = work.projectedItem?.item;
+      if (item?.type === "approval_request")
+        return input.pendingApprovalRequestIds?.has(item.requestId) === true;
+      return (
+        botConversationItem(item) ||
+        work.questionAnswer !== undefined ||
+        work.sourceActivityKind === "runtime.error" ||
+        work.itemType === "error"
+      );
+    });
+  } else if (visibility === "zen") {
     const answering = input.isWorking && input.latestRun?.turnEnded !== true;
     const answeringRunId = answering
       ? deriveUnsettledRunId(input.latestRun ?? null, input.runningRunId ?? null)
@@ -1948,6 +1966,7 @@ export function deriveMessagesTimelineRows(
   input: {
     locale?: string;
     timelineEntries: ReadonlyArray<TimelineEntry>;
+    botConversation?: boolean;
     pendingApprovalRequestIds?: ReadonlySet<RuntimeRequestId>;
     latestRun?: TimelineLatestRun | null;
     runningRunId?: RunId | null;
@@ -2017,7 +2036,7 @@ export function deriveMessagesTimelineRows(
   const liveSubagentEntryIds = liveSubagentCardEntryIds(timelineEntries);
   const retainedAssistantReplyIds = retainedAssistantReplyEntryIds(timelineEntries);
   const supersededFoldsByAnchorEntryId = deriveSupersededAttemptFolds(
-    timelineEntries,
+    input.botConversation ? [] : timelineEntries,
     failedRunIds,
     liveSubagentEntryIds,
     retainedAssistantReplyIds,
@@ -2036,7 +2055,7 @@ export function deriveMessagesTimelineRows(
     activeVisualResponseRunIds,
   );
   const turnGroups =
-    input.toolCallVisibility === "zen"
+    input.botConversation || input.toolCallVisibility === "zen"
       ? null
       : groupTimelineEntriesByTurn(timelineEntries, undefined, separateWakeRunIds);
   const foldsByAnchorEntryId =
@@ -2347,6 +2366,7 @@ export function deriveMessagesTimelineRows(
     timelineEntries.findLastIndex((entry) => timelineEntryRunId(entry) === endedRunId) >=
       activeTurnHeaderIndex;
   const workingRowSuppressed =
+    input.botConversation ||
     compactionOnlyRunFinished ||
     zenAnswerLanded ||
     (runningCompactionRunId !== null && activeCompactionRunId === null);
@@ -2913,7 +2933,15 @@ export function deriveMessagesTimelineRows(
   if (input.isWorking && !hasWorkingRow && activeTurnHeaderIndex === timelineEntries.length) {
     appendWorkingRow();
   }
-  if (
+  if (input.botConversation) {
+    if (input.isWorking && !input.pendingApprovalRequestIds?.size) {
+      nextRows.push({
+        kind: "thinking",
+        id: LIVE_ACTIVITY_ROW_ID,
+        createdAt: input.activeTurnStartedAt ?? null,
+      });
+    }
+  } else if (
     input.isWorking &&
     input.latestRun?.turnEnded !== true &&
     workingAgents?.expanded !== false &&
@@ -2965,12 +2993,22 @@ export function deriveMessagesTimelineRows(
       revertTurnCount: revertTurnCountByUserMessageId.get(steer.message.id),
     });
   }
-  const result = attachTrailingToolGroupsToAssistant(
-    attachCreatedThreadSummaries(nextRows, timelineEntries, collapsedFoldMemberIds),
-  );
+  const result = input.botConversation
+    ? nextRows
+    : attachTrailingToolGroupsToAssistant(
+        attachCreatedThreadSummaries(nextRows, timelineEntries, collapsedFoldMemberIds),
+      );
   return result.map((row, index) => {
     if (timelineRowIsWorkLog(row) && timelineRowIsWorkLog(result[index + 1])) {
       return { ...row, continuesWorkLog: true };
+    }
+    if (input.botConversation && row.kind === "message") {
+      const next = result[index + 1];
+      row = {
+        ...row,
+        botSpacing:
+          next?.kind === "message" && next.message.role === row.message.role ? "group" : "turn",
+      };
     }
     if (!timelineRowIsOwnUserMessage(row)) return row;
     const previous = result[index - 1];
@@ -3481,6 +3519,7 @@ function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean
         a.showAssistantCopyButton === bm.showAssistantCopyButton &&
         a.assistantCopyStreaming === bm.assistantCopyStreaming &&
         a.revertTurnCount === bm.revertTurnCount &&
+        a.botSpacing === bm.botSpacing &&
         a.groupedWithNext === bm.groupedWithNext &&
         a.groupedWithPrevious === bm.groupedWithPrevious &&
         a.continuesSteer === bm.continuesSteer

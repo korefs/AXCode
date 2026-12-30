@@ -57,6 +57,7 @@ export function ScheduledTaskModelPickerRouteScreen() {
 
   return (
     <ThreadSettingsPickerScreen
+      singleModelOnly={editor.draft.createBot === true}
       environmentId={editor.environmentId}
       projectId={projectId}
       cwd={null}

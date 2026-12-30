@@ -51,9 +51,18 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
 
   return (
     <>
-      <div className="relative min-w-0 px-1 py-0.5">
+      <div
+        className={cn(
+          "relative min-w-0 px-1",
+          row.botSpacing ? "flex flex-wrap items-center gap-x-2 gap-y-1" : "py-0.5",
+        )}
+      >
         <MessageAuthorHeading>{APP_BASE_NAME}</MessageAuthorHeading>
         <div
+          className={cn(
+            row.botSpacing &&
+              "bot-message-bubble w-fit min-w-0 rounded-2xl rounded-bl-md border border-border/40 bg-card/90 px-3 py-2",
+          )}
           data-thread-find-text="true"
           ref={readAloudHighlightRoot(readAloudId)}
           onMouseMove={(event) => hoverReadAloudWord(readAloudId, event.nativeEvent)}
@@ -120,7 +129,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
         ) : null}
         {row.showAssistantMeta ? (
           <AssistantMessageMeta
-            className="mt-1.5"
+            className={row.botSpacing ? "flex-wrap" : "mt-1.5"}
             projectedItem={row.projectedItem}
             message={row.message}
             showCopyButton={row.showAssistantCopyButton}
@@ -293,7 +302,7 @@ function AssistantMessageMeta({
         showCopyButton={showCopyButton}
         streaming={copyStreaming}
       />
-      {projectedItem?.item.type === "assistant_message" ? (
+      {ctx.onForkFromRun && projectedItem?.item.type === "assistant_message" ? (
         <AssistantForkButton projectedItem={projectedItem} />
       ) : null}
       {!message.streaming && projectedItem ? (

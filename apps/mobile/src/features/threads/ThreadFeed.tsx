@@ -1,3 +1,4 @@
+import { botBubbleWidth } from "@t3tools/client-runtime/project-bots";
 import { useAtomValue } from "@effect/atom-react";
 import {
   linkPastedSecretReferences,
@@ -92,6 +93,7 @@ import {
   isOrchestrationV2WorkActive,
   type OrchestrationMessageContext,
   type ReviewCommentContextRecord,
+  type BotAvatar,
   type ThreadId,
   type ChatAttachment,
   type ChatFileAttachment,
@@ -485,6 +487,8 @@ export interface ThreadFeedProps {
   /** The cached messages can be out of date while the thread checks in; they dim until it is current. */
   readonly syncing?: boolean;
   readonly toolCallVisibility?: ToolCallVisibility;
+  readonly botAvatar?: BotAvatar | undefined;
+  readonly showMessageFork: boolean;
   readonly windowsHost?: boolean;
   readonly worktreeSetup?: WorktreeSetupCardProps | null;
   readonly preparingWorktree?: boolean;
@@ -2179,7 +2183,9 @@ type AssistantMessageRowProps = {
   readonly workspaceRoot: string | null | undefined;
   readonly threadTitle: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
+  readonly botWidth: number | undefined;
   readonly showAssistantMeta: boolean;
+  readonly showMessageFork: boolean;
   readonly failedRun: boolean;
   readonly markdownContentWidth: number;
   readonly markdownStyles: MarkdownStyleSet;
@@ -2222,9 +2228,20 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
   const content = (
     <Animated.View
       className={cn(
-        showAssistantMeta && !failedRun ? "mb-5 px-1" : "mb-1 px-1",
-        hasWideBlock && "w-full",
+        props.botWidth !== undefined
+          ? "mb-1 self-start rounded-2xl rounded-bl-md bg-card-alt px-3 py-2"
+          : showAssistantMeta && !failedRun
+            ? "mb-5 px-1"
+            : "mb-1 px-1",
+        hasWideBlock && props.botWidth === undefined && "w-full",
       )}
+      style={
+        props.botWidth === undefined
+          ? undefined
+          : hasWideBlock
+            ? { width: props.botWidth }
+            : { maxWidth: props.botWidth }
+      }
       {...(enterAnimated ? { entering: FadeIn.duration(220) } : {})}
     >
       {renderedText.trim().length > 0 ? (
@@ -2267,7 +2284,7 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
             buttonSize={props.replyActionSize.button}
             iconSize={props.replyActionSize.icon}
           />
-          {message.projectedItem ? (
+          {props.showMessageFork && message.projectedItem ? (
             <AssistantForkButton
               environmentId={props.environmentId}
               iconColor={iconSubtleColor}
@@ -2313,6 +2330,7 @@ function renderFeedEntry(
     ThreadFeedProps,
     | "detailRef"
     | "environmentId"
+    | "showMessageFork"
     | "onOpenAgents"
     | "onUseArtifactTemplate"
     | "onCiteAssistantText"
@@ -2359,6 +2377,7 @@ function renderFeedEntry(
     readonly themeAppearance: "light" | "dark";
     readonly duoColumns: boolean;
     readonly userBubbleMaxWidth: number;
+    readonly botWidth: number | undefined;
     readonly markdownContentWidth: number;
     readonly contentWidth: number;
     readonly threadTitle: string;
@@ -2472,6 +2491,8 @@ function renderFeedEntry(
   if (entry.type === "thinking") {
     return (
       <ThreadThinkingRow
+        botAvatar={entry.botAvatar}
+        botSeed={entry.runId ?? entry.createdAt}
         detailRef={props.detailRef}
         rowSizing={props.workRowSizing}
         iconSubtleColor={iconSubtleColor}
@@ -3132,6 +3153,8 @@ function renderFeedEntry(
         threadTitle={props.threadTitle}
         attachments={attachments}
         showAssistantMeta={showAssistantMeta}
+        showMessageFork={props.showMessageFork}
+        botWidth={props.botWidth}
         failedRun={entry.failedRun}
         markdownContentWidth={props.markdownContentWidth}
         markdownStyles={styles}
@@ -3518,6 +3541,7 @@ function useThreadFeedPresentation(
       props.runlessWorkActive ?? false,
       feedCache,
       {
+        botAvatar: props.botAvatar,
         hasSubagents: props.onOpenAgents !== undefined,
         environmentId: props.environmentId,
         childThreadInputs: props.childThreadInputs,
@@ -3810,7 +3834,8 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     minimumPadding: horizontalPadding,
   });
   const contentWidth = Math.max(0, usableViewportWidth - contentHorizontalPadding * 2);
-  const userBubbleMaxWidth = contentWidth * 0.85;
+  const botWidth = props.botAvatar ? botBubbleWidth(contentWidth) : undefined;
+  const userBubbleMaxWidth = botWidth ?? contentWidth * 0.85;
   const markdownContentWidth = Math.max(0, contentWidth - ASSISTANT_ROW_HORIZONTAL_PADDING * 2);
   const reviewCommentBubbleWidth = Math.min(Math.max(280, contentWidth * 0.85), contentWidth);
   const barInset = useBarInset();
@@ -4616,11 +4641,22 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
   const presentedFeed = useMemo(
     () =>
       appendGuestPendingMessages(
-        appendPendingTurn(basePresentedFeed, { zen: props.toolCallVisibility === "zen" }, m),
+        appendPendingTurn(
+          basePresentedFeed,
+          { zen: props.toolCallVisibility === "zen", botAvatar: props.botAvatar },
+          m,
+        ),
         guestShare,
         m,
       ),
-    [appendPendingTurn, basePresentedFeed, props.toolCallVisibility, m, guestShare],
+    [
+      appendPendingTurn,
+      basePresentedFeed,
+      props.toolCallVisibility,
+      props.botAvatar,
+      m,
+      guestShare,
+    ],
   );
   const pendingFoldMessageId =
     presentedFeed.findLast((entry) => entry.type === "pending-fold")?.messageId ?? null;
@@ -5378,7 +5414,11 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
           info.item.message.projectedItem?.item.type === "user_message" &&
           info.item.message.projectedItem.item.freshContext ? (
             <ThreadContextDivider
-              label={gt`New session`}
+              label={
+                props.botAvatar
+                  ? gt`Fresh start · Messages above this line aren't sent to the bot`
+                  : gt`New session`
+              }
               icon="arrow.clockwise"
               iconColor={iconSubtleColor}
             />
@@ -5429,9 +5469,12 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             themeAppearance,
             duoColumns,
             userBubbleMaxWidth,
-            markdownContentWidth,
+            botWidth,
+            markdownContentWidth:
+              botWidth === undefined ? markdownContentWidth : Math.max(0, botWidth - 24),
             contentWidth,
             threadTitle: props.threadTitle,
+            showMessageFork: props.showMessageFork,
             skills: props.skills,
             workspaceRoot: props.workspaceRoot,
             workflowOpening,

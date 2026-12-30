@@ -1,3 +1,5 @@
+import type { BotAvatar as Avatar } from "@t3tools/contracts";
+import { BotAvatar } from "../bots/BotAvatar";
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
@@ -88,6 +90,7 @@ import {
   ChevronRightIcon,
 } from "lucide-react";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
+import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
 import { ExpandedImagePreview } from "./ExpandedImagePreview";
 import {
@@ -374,6 +377,10 @@ interface MessagesTimelineProps {
   /** The footer's content grew, such as a new queued turn or status line. */
   onFooterGrow?: () => void;
   findOpen?: boolean;
+  botLogOpen?: boolean;
+  botWelcome?:
+    | { avatar: Avatar; title: string; model: string; onPickModel: () => void }
+    | undefined;
   hideEmptyPlaceholder?: boolean;
   /** Composer space to center the empty state against; held steady through collapse. */
   emptyPlaceholderInset: number;
@@ -493,6 +500,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
   liveFollowEnabled,
   onViewportAttach,
   onFooterGrow,
+  botLogOpen = false,
+  botWelcome,
   hideEmptyPlaceholder = false,
   emptyPlaceholderInset,
   topFadeEnabled = false,
@@ -670,8 +679,12 @@ const ConversationTimeline = memo(function ConversationTimeline({
   const screenReaderAnnouncements = useClientSettings(
     (settings) => settings.screenReaderAnnouncements,
   );
-  const toolCallVisibility =
-    findActive && preferredToolCallVisibility === "zen" ? "hideAll" : preferredToolCallVisibility;
+  const botConversation = !!botWelcome && !botLogOpen;
+  const toolCallVisibility = botWelcome
+    ? "showAll"
+    : findActive && preferredToolCallVisibility === "zen"
+      ? "hideAll"
+      : preferredToolCallVisibility;
   const revealedMessageId = citationRequest?.citation.messageId ?? null;
   // Imported turns and post-steer work fold under synthetic keys, not the entries' run ids.
   const findFoldRunIds = findActive
@@ -778,6 +791,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   );
   const rawRows = useIncrementalTimelineRows(`${listIdentityKey}\0${workspaceRoot ?? ""}`, {
     timelineEntries,
+    botConversation,
     pendingApprovalRequestIds,
     latestRun,
     runningRunId,
@@ -1541,7 +1555,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     renderHtmlRender,
     turnItemSource,
     workflowOpening,
-    onForkFromRun,
+    onForkFromRun: botWelcome ? undefined : onForkFromRun,
     onToggleTurnFold,
     onToggleAttemptFold,
     onToggleWorkGroup,
@@ -1568,6 +1582,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
       ? worktreeSetup
       : null;
   const activityState: TimelineRowActivityState = {
+    botAvatar: botConversation ? botWelcome.avatar : undefined,
     isWorking,
     isCompacting: compactionAwaitingRow,
     isRevertingCheckpoint,
@@ -1884,7 +1899,30 @@ const ConversationTimeline = memo(function ConversationTimeline({
               {footerStatus}
             </div>
           )}
-          {hideEmptyPlaceholder ? null : (
+          {hideEmptyPlaceholder ? null : botWelcome ? (
+            <div className="flex min-w-0 flex-col items-center gap-2 px-6 text-center">
+              <div className="mb-2 grid size-20 place-items-center rounded-3xl border border-foreground/5 bg-background/60 shadow-xs">
+                <BotAvatar avatar={botWelcome.avatar} size={46} />
+              </div>
+              <h2 className="max-w-sm truncate text-xl font-semibold tracking-tight">
+                {botWelcome.title}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                <T>What should we work on?</T>
+              </p>
+              <Button
+                type="button"
+                variant="glass"
+                size="xs-pill"
+                className="mt-2 max-w-full"
+                disabled={!canOperateThread}
+                onClick={botWelcome.onPickModel}
+              >
+                <span className="truncate">{botWelcome.model}</span>
+                <ChevronDownIcon className="size-3" />
+              </Button>
+            </div>
+          ) : (
             <Empty size="compact">
               <EmptyMedia variant="icon">
                 <MessageSquareIcon />
@@ -2168,26 +2206,30 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
   return (
     <div
       className={cn(
-        isWorkLogRow || isWorkLogEvent
-          ? undefined
-          : row.kind === "turn-fold" || row.kind === "working"
-            ? "pb-1.5"
-            : row.kind === "message" && row.groupedWithNext
-              ? "pb-1"
-              : (row.kind === "message" &&
-                    row.message.role === "assistant" &&
-                    !row.showAssistantMeta) ||
-                  row.kind === "worktree-setup" ||
-                  row.kind === "context-compaction" ||
-                  row.kind === "event" ||
-                  row.kind === "attempt-fold" ||
-                  row.kind === "html-render" ||
-                  row.kind === "sent-message" ||
-                  row.kind === "home-widget" ||
-                  row.kind === "mcp-app" ||
-                  row.kind === "viewed-images"
-                ? "pb-2"
-                : "pb-4",
+        row.kind === "message" && row.botSpacing
+          ? row.botSpacing === "group"
+            ? "pb-1"
+            : "pb-3.5"
+          : isWorkLogRow || isWorkLogEvent
+            ? undefined
+            : row.kind === "turn-fold" || row.kind === "working"
+              ? "pb-1.5"
+              : row.kind === "message" && row.groupedWithNext
+                ? "pb-1"
+                : (row.kind === "message" &&
+                      row.message.role === "assistant" &&
+                      !row.showAssistantMeta) ||
+                    row.kind === "worktree-setup" ||
+                    row.kind === "context-compaction" ||
+                    row.kind === "event" ||
+                    row.kind === "attempt-fold" ||
+                    row.kind === "html-render" ||
+                    row.kind === "sent-message" ||
+                    row.kind === "home-widget" ||
+                    row.kind === "mcp-app" ||
+                    row.kind === "viewed-images"
+                  ? "pb-2"
+                  : "pb-4",
         (row.kind === "message" && row.message.role === "assistant") ||
           row.kind === "assistant-meta"
           ? "group/assistant"

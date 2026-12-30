@@ -1007,7 +1007,10 @@ export function useThreadActions() {
   };
 
   const settleThread = async (target: ScopedThreadRef) => {
-    if (!readEnvironmentServerConfigLoaded(target.environmentId)) {
+    if (
+      resolveThreadTarget(target)?.thread.botAvatar ||
+      !readEnvironmentServerConfigLoaded(target.environmentId)
+    ) {
       return AsyncResult.failure(
         Cause.fail(
           new ThreadSettlementUnsupportedError({

@@ -247,6 +247,7 @@ export type ProjectionRecoveryKind =
 
 export type ProjectionLimitRecoveryCandidate = Pick<
   OrchestrationV2ThreadShell,
+  | "botAvatar"
   | "id"
   | "providerInstanceId"
   | "status"
@@ -275,6 +276,7 @@ export type ProjectionThreadPullRequests = Pick<
 
 export type ProjectionSettlementCandidate = Pick<
   OrchestrationV2ThreadShell,
+  | "botAvatar"
   | "id"
   | "projectId"
   | "branch"
@@ -2590,6 +2592,7 @@ export function threadShellFromProjection(
     pinOrderKey: projection.thread.pinOrderKey ?? null,
     ...(projection.thread.group ? { group: projection.thread.group } : {}),
     ...(projection.thread.tags?.length ? { tags: projection.thread.tags } : {}),
+    ...(projection.thread.bot ? { botAvatar: projection.thread.bot.avatar } : {}),
     ...(projection.thread.toolOverrides === undefined
       ? {}
       : { toolOverrides: projection.thread.toolOverrides }),
@@ -2873,6 +2876,7 @@ function shellFromState(input: {
     pinOrderKey: input.state.thread.pinOrderKey ?? null,
     ...(input.state.thread.group ? { group: input.state.thread.group } : {}),
     ...(input.state.thread.tags?.length ? { tags: input.state.thread.tags } : {}),
+    ...(input.state.thread.bot ? { botAvatar: input.state.thread.bot.avatar } : {}),
     ...(input.state.thread.toolOverrides === undefined
       ? {}
       : { toolOverrides: input.state.thread.toolOverrides }),
@@ -5387,6 +5391,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         if (!threadRow) {
           return yield* new ProjectionStoreThreadNotFoundError({ threadId });
         }
+        const thread = yield* decodeThreadPayload(threadRow.payload_json);
         const recentRuns =
           window === undefined && filter?.recentCommandRuns !== undefined
             ? yield* recentCommandRunIds(threadId, filter.recentCommandRuns)
@@ -5436,7 +5441,12 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           (fields !== undefined && !fields.includes("turnItems")) ||
           promptRuns !== null
             ? undefined
-            : yield* retainedWindowRows(threadId, window);
+            : yield* retainedWindowRows(
+                threadId,
+                thread.bot && window.deferWork === "turn"
+                  ? { ...window, deferWork: "work" }
+                  : window,
+              );
         const boundedTurnItemRows: ReadonlyArray<WindowPayloadRow> =
           (fields !== undefined && !fields.includes("turnItems")) ||
           // A command read loads its items once its runs are known.
@@ -5681,7 +5691,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                 FROM latest_owner AS owner
               `;
 
-        const thread = yield* decodeThreadPayload(threadRow.payload_json);
         const pruneWindowMessages =
           window?.pruneOffWindowMessages === true &&
           (fields === undefined || fields.includes("messages"));
@@ -7170,6 +7179,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
             archivedAt: thread.archivedAt,
             settledOverride: thread.settledOverride,
             pendingRuntimeRequest: null,
+            ...(thread.bot ? { botAvatar: thread.bot.avatar } : {}),
             limitRecovery: thread.limitRecovery ?? null,
             snoozedUntil: thread.snoozedUntil ?? null,
           });
@@ -11041,10 +11051,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           Effect.gen(function* () {
             // A client that can hold a gap still takes deferred pages; only a far jump differs.
             const detach = mode === "detached" || mode === "detached-turns";
-            const deferWorkMode: DeferredWorkMode =
-              conversationOnly !== true && (mode === "deferred-turns" || mode === "detached-turns")
-                ? "turn"
-                : "work";
             const workMode: "deferred" | "work" | undefined =
               mode === "work" ? "work" : mode !== undefined ? "deferred" : undefined;
             const decodedCursor = Result.try(() => decodeThreadHistoryCursor(cursor));
@@ -11056,8 +11062,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
               ? decodedCursor.success.ds !== false
               : undefined;
             const withWork = workMode !== undefined;
-            const withTurnFoldMeta =
-              (workMode === "deferred" && deferWorkMode === "turn") || isDeferredTurnWork;
             // A jump to a target entry selects from the whole index.
             const local =
               (workMode === "work") === (throughEntryId !== undefined)
@@ -11067,6 +11071,15 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
               local === null ? yield* readSnapshotTimelineIndex(threadId, withWork) : null;
             if ((local ?? full)?.records.thread.deletedAt !== null)
               return yield* new ProjectionStoreThreadNotFoundError({ threadId });
+            // Bot commentary is part of the conversation, even on older pages.
+            const deferWorkMode: DeferredWorkMode =
+              !(local ?? full)?.records.thread.bot &&
+              conversationOnly !== true &&
+              (mode === "deferred-turns" || mode === "detached-turns")
+                ? "turn"
+                : "work";
+            const withTurnFoldMeta =
+              (workMode === "deferred" && deferWorkMode === "turn") || isDeferredTurnWork;
             const revisions = yield* sql<{
               sequence: number;
             }>`SELECT COALESCE(MAX(sequence), 0) AS sequence
@@ -12909,6 +12922,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
               )
               AND ${indexedField("$.pinnedAt")} IS NULL
               AND json_extract(t.payload_json, '$.autoSettleDisabledAt') IS NULL
+              AND json_extract(t.payload_json, '$.bot') IS NULL
               AND (
                 ${indexedField("$.lineage.relationshipToParent")} IS NOT 'subagent'
                 OR NOT EXISTS (

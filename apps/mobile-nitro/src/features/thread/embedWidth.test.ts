@@ -40,6 +40,26 @@ describe("computeThreadContentInsets", () => {
     expect(contentCenter).toBe(safeCenter);
   });
 
+  it("uses the selected width inside safe areas for large bot conversations", () => {
+    const split = {
+      width: 1376,
+      safeLeft: 20,
+      safeRight: 56,
+      splitExpanded: true,
+      isAndroid: true,
+    };
+    expect(computeThreadContentInsets({ ...split, chatWidth: "full" })).toEqual({
+      left: 20,
+      right: 56,
+      contentWidth: 1300,
+    });
+    expect(computeThreadContentInsets({ ...split, chatWidth: "wide" })).toEqual({
+      left: 94,
+      right: 130,
+      contentWidth: 1152,
+    });
+  });
+
   it("does not cap width on compact iPhone screens", () => {
     const result = computeThreadContentInsets({
       width: 430,

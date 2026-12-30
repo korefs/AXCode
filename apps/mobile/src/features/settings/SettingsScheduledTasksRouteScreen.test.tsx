@@ -23,6 +23,7 @@ const { Children, mocks } = vi.hoisted(() => ({
     } | null,
   },
 }));
+vi.mock("react-native-svg", () => ({ SvgXml: () => null }));
 vi.mock("react-native", () => ({
   Platform: { OS: "ios" },
   View: Children,
@@ -42,6 +43,14 @@ vi.mock("@expo/ui/community/datetime-picker", () => ({
     return null;
   },
 }));
+vi.mock("./appearance/AppearancePreferencesProvider", () => ({
+  useAppearancePreferences: () => ({
+    conversationWidths: { botChatWidth: "full", botChatWidthOverrides: {} },
+    setConversationWidths: vi.fn(),
+  }),
+}));
+vi.mock("../../components/ui/Sheet", () => ({ Sheet: Children }));
+vi.mock("../../state/orchestration", () => ({ orchestrationEnvironment: {} }));
 vi.mock("../../components/ui/Dialog", () => ({ alert: mocks.alert }));
 vi.mock("../../components/ui/AppText", () => ({ AppText: Children }));
 vi.mock("../../components/ui/AppSymbol", () => ({ SymbolView: () => null }));
@@ -73,7 +82,8 @@ vi.mock("./components/ScheduledTaskPromptField", () => ({ ScheduledTaskPromptFie
 vi.mock("../layout/workspace/useSelectWorkspaceDetail", () => ({
   useSelectWorkspaceDetail: () => vi.fn(),
 }));
-vi.mock("../../state/threads", () => ({ threadFamilies: {} }));
+vi.mock("../../lib/uuid", () => ({ uuidv4: () => "test-uuid" }));
+vi.mock("../../state/threads", () => ({ threadFamilies: {}, threadEnvironment: { create: {} } }));
 vi.mock("../../lib/copyTextWithHaptic", () => ({ tryCopyTextWithHaptic: vi.fn() }));
 vi.mock("../voice-input/useVoiceInputController", () => ({
   useVoiceInputController: () => ({ blocksSubmission: false }),

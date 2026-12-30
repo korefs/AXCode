@@ -1,3 +1,4 @@
+import { MEMORY_OPTIONS } from "@t3tools/client-runtime/project-bots";
 import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react-native";
 import { useNavigation } from "@react-navigation/native";
 import { SettingsRow } from "./components/SettingsRow";
@@ -71,6 +72,7 @@ const PAGE_PROJECT_KEYS: Record<SettingsPage, readonly ProjectScopedServerSettin
   threads: [
     "defaultThreadEnvMode",
     "defaultRuntimeMode",
+    "agentMemory",
     "responseStreamingMode",
     "enableAgentBrowserAccess",
     "sidebarAutoSettleOnMerge",
@@ -388,6 +390,27 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                         disabledFor("defaultRuntimeMode") || choice.disabledReason !== undefined
                       }
                       onPress={() => write({ defaultRuntimeMode: choice.mode })}
+                    />
+                  ))}
+                </SettingsSection>
+                <SettingsSection
+                  title={gt`Agent memory`}
+                  footer={managed("agentMemory")}
+                  trailing={
+                    pendingWrites === 0 && uniform("agentMemory") === null ? (
+                      <MixedValuesLabel projectSelected={projectSelected} />
+                    ) : null
+                  }
+                >
+                  {MEMORY_OPTIONS.map((choice, index) => (
+                    <SettingsChoiceRow
+                      key={choice.value}
+                      label={m(choice.title)}
+                      description={m(choice.description)}
+                      selected={uniform("agentMemory") === choice.value}
+                      separated={index > 0}
+                      disabled={disabledFor("agentMemory")}
+                      onPress={() => write({ agentMemory: choice.value })}
                     />
                   ))}
                 </SettingsSection>

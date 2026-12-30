@@ -1,5 +1,21 @@
+import { sceneAsset } from "../../../../components/landscapes";
+import { ThemedSwitch } from "../../../../components/ui/ThemedSwitch";
+import { Image } from "expo-image";
+import { useReducedMotion } from "react-native-reanimated";
+import { uuidv4 } from "../../../../lib/uuid";
+import * as Dialog from "../../../../components/ui/Dialog";
+import {
+  BACKDROP_LABELS,
+  BACKDROP_PRESETS,
+  WALLPAPER_MAX_BYTES,
+  WallpaperId,
+  isWallpaperId,
+  wallpaperFilename,
+  type MobileBackdrop,
+} from "@t3tools/client-runtime/chat-backdrop";
+import { CHAT_WIDTH_CHOICES } from "@t3tools/client-runtime/chat-width";
 import { msg, useGT, useMessages, type Msg } from "gt-react-native";
-import { memo, useId } from "react";
+import { memo, useId, useState } from "react";
 import { Pressable, View } from "react-native";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 import { ScopedTheme, ScopedVariables } from "uniwind";
@@ -311,6 +327,29 @@ function SectionLabel({ children }: { readonly children: string }) {
   return <Text className="px-2 text-sm font-t3-medium text-foreground-muted">{children}</Text>;
 }
 
+async function removeWallpaper(id: typeof WallpaperId.Type) {
+  const { File, Paths } = await import("expo-file-system");
+  const old = new File(Paths.document, wallpaperFilename(id));
+  if (old.exists) old.delete();
+}
+
+async function pickWallpaper() {
+  const { launchImageLibraryAsync } = await import("expo-image-picker");
+  const selected = await launchImageLibraryAsync({
+    mediaTypes: ["images"],
+    quality: 1,
+    allowsEditing: false,
+  });
+  const image = selected.assets?.[0];
+  if (!image) return null;
+  const { File, Paths } = await import("expo-file-system");
+  const source = new File(image.uri);
+  if (source.size > WALLPAPER_MAX_BYTES) throw new Error("Wallpaper too large");
+  const id = WallpaperId.make(uuidv4());
+  await source.copy(new File(Paths.document, wallpaperFilename(id)));
+  return id;
+}
+
 export function ThemeAppearanceSection() {
   const gt = useGT();
   const m = useMessages();
@@ -318,11 +357,37 @@ export function ThemeAppearanceSection() {
     isReady,
     setThemeIdForAppearance,
     setThemeIdForBothAppearances,
+    conversationWidths,
+    setConversationWidths,
+    chatBackdrop,
+    setChatBackdrop,
+    chatBackdropMotion,
+    setChatBackdropMotion,
     setThemeMode,
     themeIds,
     themeMode,
     systemColorsAvailable,
   } = useAppearancePreferences();
+
+  const [picking, setPicking] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const changeBackdrop = async (next: MobileBackdrop) => {
+    setChatBackdrop(next);
+    if (isWallpaperId(chatBackdrop) && next !== chatBackdrop) {
+      await removeWallpaper(chatBackdrop);
+    }
+  };
+  const chooseImage = async () => {
+    if (picking) return;
+    setPicking(true);
+    try {
+      const id = await pickWallpaper();
+      if (id) await changeBackdrop(id);
+    } catch {
+      Dialog.alert(gt`Choose image`, gt`Choose a PNG, JPEG, WebP or GIF up to 32 MB.`);
+    }
+    setPicking(false);
+  };
 
   return (
     <View className="gap-6">
@@ -343,6 +408,80 @@ export function ThemeAppearanceSection() {
         </View>
       </View>
 
+      {(["chatWidth", "botChatWidth"] as const).map((key) => (
+        <View key={key} className="gap-2">
+          <SectionLabel>{key === "chatWidth" ? gt`Chat width` : gt`Bot chat width`}</SectionLabel>
+          <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
+            {CHAT_WIDTH_CHOICES.map(({ id, label }) => (
+              <Pressable
+                key={id}
+                accessibilityRole="radio"
+                disabled={!isReady}
+                accessibilityState={{ checked: conversationWidths[key] === id }}
+                onPress={() => setConversationWidths({ ...conversationWidths, [key]: id })}
+                className={cn(
+                  "items-center justify-center rounded-xl border px-3 py-3",
+                  id === conversationWidths[key]
+                    ? "border-foreground bg-foreground/10"
+                    : "border-border-subtle",
+                )}
+              >
+                <Text className="text-sm text-foreground">{m(label)}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ))}
+      <View className="gap-2">
+        <SectionLabel>{gt`Chat background`}</SectionLabel>
+        {!isWallpaperId(chatBackdrop) && chatBackdrop !== "plain" ? (
+          <Image
+            accessible={false}
+            source={sceneAsset(chatBackdrop, chatBackdropMotion && !reducedMotion)}
+            contentFit="cover"
+            style={{ width: "100%", height: 112, borderRadius: 12 }}
+          />
+        ) : null}
+        <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
+          {BACKDROP_PRESETS.map((id) => (
+            <Pressable
+              key={id}
+              disabled={!isReady || picking}
+              onPress={() => void changeBackdrop(id)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: id === chatBackdrop }}
+              className={cn(
+                "items-center justify-center rounded-xl border px-3 py-3",
+                id === chatBackdrop ? "border-foreground bg-foreground/10" : "border-border-subtle",
+              )}
+            >
+              <Text className="text-sm text-foreground">{m(BACKDROP_LABELS[id])}</Text>
+            </Pressable>
+          ))}
+          <Pressable
+            disabled={!isReady || picking}
+            onPress={() => void chooseImage()}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: isWallpaperId(chatBackdrop) }}
+            className={cn(
+              "items-center justify-center rounded-xl border px-3 py-3",
+              isWallpaperId(chatBackdrop)
+                ? "border-foreground bg-foreground/10"
+                : "border-border-subtle",
+            )}
+          >
+            <Text className="text-sm text-foreground">{gt`Choose image`}</Text>
+          </Pressable>
+        </View>
+        <View className="flex-row items-center justify-between gap-2 py-1">
+          <Text className="text-sm text-foreground">{gt`Animate background`}</Text>
+          <ThemedSwitch
+            accessibilityLabel={gt`Animate background`}
+            value={chatBackdropMotion}
+            onValueChange={setChatBackdropMotion}
+          />
+        </View>
+      </View>
       <View className="gap-3">
         <SectionLabel>{gt`Themes`}</SectionLabel>
         <View className="flex-row flex-wrap gap-3">

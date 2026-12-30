@@ -21,7 +21,7 @@ function Shell({
         "before:pointer-events-none before:absolute before:inset-0 before:z-0 before:rounded-2xl before:bg-(--chat-composer-glass-surface)/(--glass-opacity) before:glass-backdrop",
         "not-supports-[((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:before:bg-(--chat-composer-glass-surface)",
         "has-data-[composer-banner-surface=attached]:before:hidden",
-        // With a context row below, the card paints its own glass (see Host) so the row stays bare.
+        // With a context row below, each surface paints its own glass.
         "data-context-row:before:hidden",
         className,
       )}
@@ -68,7 +68,8 @@ function ContextStrip({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="composer-context-strip"
       className={cn(
-        "group/composer-context surface-glass relative flex w-full items-center gap-2 overflow-x-clip px-2 pt-2 text-muted-foreground",
+        "group/composer-context surface-glass relative mt-1.5 flex w-full items-center justify-center-safe gap-2 overflow-x-clip rounded-2xl px-2 py-1 text-muted-foreground",
+        outlineClasses,
         className,
       )}
       {...props}

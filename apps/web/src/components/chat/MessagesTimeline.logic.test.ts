@@ -1466,6 +1466,31 @@ describe("v2 run and attempt history", () => {
     const summary =
       "Closed #25391, #24213, and #16016 as fixed, plus #16252 since it no longer occurs, each with a reason comment; #25623 was already closed, and #25632 is now updated with main merged in at 0a511f7.";
 
+    it("keeps every bot reply and one activity indicator until the turn finishes", () => {
+      const entries = [
+        message("user-1", "user", "Review the README", 0),
+        tool("read", 1),
+        message("step-1", "assistant", "I found two broken links.", 2),
+        tool("edit", 3),
+        message("step-2", "assistant", "I updated both links.", 4),
+        tool("test", 5),
+        message("done", "assistant", "All tests passed.", 6),
+      ];
+      const chat = (count: number, isWorking = true) =>
+        deriveMessagesTimelineRows({
+          timelineEntries: entries.slice(0, count),
+          botConversation: true,
+          runningRunId: isWorking ? runId : null,
+          isWorking,
+          turnDiffSummaries: [],
+          supportsConversationRollback: false,
+        });
+      expect(chat(2).map((row) => row.kind)).toEqual(["message", "thinking"]);
+      expect(chat(4).map((row) => row.kind)).toEqual(["message", "message", "thinking"]);
+      expect(chat(6).map((row) => row.kind)).toEqual(["message", "message", "message", "thinking"]);
+      expect(chat(7, false).map((row) => row.id)).toEqual(["user-1", "step-1", "step-2", "done"]);
+    });
+
     it("keeps the answer before a sign-off that only housekeeping tools separate", () => {
       const entries = [
         message("user-1", "user", "Ship the PR", 0),

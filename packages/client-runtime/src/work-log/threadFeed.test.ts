@@ -1995,6 +1995,41 @@ describe("buildThreadFeed", () => {
       ),
     ).toEqual(["message", "run-fold", "message"]);
   });
+  it("keeps bot messages separate from tool activity across live and finished turns", () => {
+    const startedAt = "2026-06-20T00:00:00.000Z";
+    const run = { runId, status: "running" as const, startedAt, completedAt: null };
+    const turn = [
+      userMessage(startedAt),
+      command("2026-06-20T00:00:01.000Z"),
+      { ...assistantMessage("2026-06-20T00:00:02.000Z"), phase: "commentary" as const },
+      { ...command("2026-06-20T00:00:03.000Z"), id: TurnItemId.make("test") },
+      {
+        ...assistantMessage("2026-06-20T00:00:04.000Z"),
+        id: TurnItemId.make("final"),
+        messageId: MessageId.make("final"),
+      },
+    ];
+    const visible = (count: number, working: boolean) =>
+      deriveThreadFeedPresentation(
+        buildThreadFeed(turn.slice(0, count).map((item, index) => projected(item, index))),
+        working ? run : null,
+        new Set(),
+        new Set(),
+        working ? startedAt : null,
+        false,
+        undefined,
+        {
+          botAvatar: "mint",
+          hasSubagents: true,
+          toolCallVisibility: "zen",
+          revealedMessageId: null,
+        },
+      ).map((row) => row.type);
+    expect(visible(2, true)).toEqual(["message", "thinking"]);
+    expect(visible(4, true)).toEqual(["message", "message", "thinking"]);
+    expect(visible(5, false)).toEqual(["message", "message", "message"]);
+  });
+
   it("hides tool calls or everything but the final answer", () => {
     const at = (second: number) => `2026-06-20T00:00:${String(second).padStart(2, "0")}.000Z`;
     const say = (name: string, second: number, user = false, steer = false) => ({

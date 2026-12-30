@@ -368,8 +368,23 @@ export const LoadBalancingWeights = Schema.Record(
 
 export const DiffColorScheme = Schema.Literals(["red-green", "blue-orange"]);
 
+export const Landscape = Schema.Literals(["valley", "islands", "ridge"]);
+export const DEFAULT_CHAT_BACKDROP = "ridge";
+export const ChatBackdrop = Schema.Literals(["plain", "aurora", ...Landscape.literals, "custom"]);
+export type ChatBackdrop = typeof ChatBackdrop.Type;
+
 export const ChatWidth = Schema.Literals(["comfortable", "wide", "full"]);
 export type ChatWidth = typeof ChatWidth.Type;
+
+export const ConversationWidths = Schema.Struct({
+  chatWidth: ChatWidth.pipe(Schema.withDecodingDefault(Effect.succeed("comfortable" as const))),
+  botChatWidth: ChatWidth.pipe(Schema.withDecodingDefault(Effect.succeed("full" as const))),
+  botChatWidthOverrides: Schema.Record(Schema.String, ChatWidth).pipe(
+    Schema.withDecodingDefault(Effect.succeed({})),
+  ),
+});
+export type ConversationWidths = typeof ConversationWidths.Type;
+export const DEFAULT_CONVERSATION_WIDTHS = Schema.decodeSync(ConversationWidths)({});
 
 /** How wide inline HTML previews grow: "chat" keeps them in the chat column. */
 export const HtmlPreviewWidth = Schema.Literals(["chat", "wide", "full"]);
@@ -446,7 +461,18 @@ export const ClientSettingsSchema = Schema.Struct({
   diffColorScheme: DiffColorScheme.pipe(
     Schema.withDecodingDefault(Effect.succeed("red-green" as const)),
   ),
-  chatWidth: ChatWidth.pipe(Schema.withDecodingDefault(Effect.succeed("comfortable" as const))),
+  chatBackdrop: Schema.Literals([...ChatBackdrop.literals, "dusk", "orbit"]).pipe(
+    Schema.decodeTo(ChatBackdrop, {
+      decode: SchemaGetter.transform((value) =>
+        value === "dusk" || value === "orbit" ? DEFAULT_CHAT_BACKDROP : value,
+      ),
+      encode: SchemaGetter.passthrough(),
+    }),
+    Schema.withDecodingDefault(Effect.succeed<typeof DEFAULT_CHAT_BACKDROP>(DEFAULT_CHAT_BACKDROP)),
+  ),
+  chatBackdropMotion: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  chatBackdropPanorama: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  ...ConversationWidths.fields,
   htmlPreviewWidth: HtmlPreviewWidth.pipe(
     Schema.withDecodingDefault(Effect.succeed("chat" as const)),
   ),
@@ -649,7 +675,7 @@ export const ClientSettingsSchema = Schema.Struct({
   ),
   speechCorrectionWord: SpeechCorrectionCue.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
   // A locale code or "system". Open string so new locales and downgrades need no migration.
-  language: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed("en"))),
+  language: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed("system"))),
   snapShotEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   snapShotIncludeAccessibility: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(true)),
@@ -1222,6 +1248,9 @@ export const BackgroundActivitySettings = Schema.Struct({
 }).pipe(Schema.withDecodingDefault(Effect.succeed({})));
 export type BackgroundActivitySettings = typeof BackgroundActivitySettings.Type;
 
+export const AgentMemory = Schema.Literals(["etch", "engram", "basic-memory", "off"]);
+export type AgentMemory = typeof AgentMemory.Type;
+
 export const ResponseStreamingMode = Schema.Literals(["turn", "paragraph"]);
 export type ResponseStreamingMode = typeof ResponseStreamingMode.Type;
 
@@ -1291,6 +1320,7 @@ export const PROJECT_SCOPED_SERVER_SETTING_KEYS = [
   "sidebarAutoSettleAfterDays",
   "sidebarAutoSettleKeepPullRequests",
   "continueThreadsAfterServerUpdate",
+  "agentMemory",
   "responseStreamingMode",
   "speechProjectCustomWords",
   "mcpServers",
@@ -1331,6 +1361,7 @@ export const ProjectSettingsOverrides = Schema.Struct({
   sidebarAutoSettleAfterDays: Schema.optionalKey(Schema.NullOr(SidebarAutoSettleAfterDays)),
   sidebarAutoSettleKeepPullRequests: Schema.optionalKey(Schema.Boolean),
   continueThreadsAfterServerUpdate: Schema.optionalKey(Schema.Boolean),
+  agentMemory: Schema.optionalKey(AgentMemory),
   responseStreamingMode: Schema.optionalKey(ResponseStreamingMode),
   speechProjectCustomWords: Schema.optionalKey(SpeechCustomWords),
   providerInstances: Schema.optionalKey(
@@ -1519,6 +1550,7 @@ export const ServerSettings = Schema.Struct({
   previousWorktreesDirectories: Schema.Array(TrimmedString).pipe(
     Schema.withDecodingDefault(Effect.succeed([])),
   ),
+  agentMemory: AgentMemory.pipe(Schema.withDecodingDefault(Effect.succeed("etch" as const))),
   responseStreamingMode: ResponseStreamingMode.pipe(
     Schema.withDecodingDefault(Effect.succeed("paragraph" as const)),
   ),
@@ -2350,6 +2382,7 @@ export const ServerSettingsPatch = Schema.Struct({
   ),
   worktreesDirectory: Schema.optionalKey(TrimmedString),
   fastWorktreeCheckout: Schema.optionalKey(Schema.Boolean),
+  agentMemory: Schema.optionalKey(AgentMemory),
   responseStreamingMode: Schema.optionalKey(ResponseStreamingMode),
   agentFeedback: Schema.optionalKey(Schema.Struct({ mode: AgentFeedbackMode })),
   enableProviderUpdateChecks: Schema.optionalKey(Schema.Boolean),

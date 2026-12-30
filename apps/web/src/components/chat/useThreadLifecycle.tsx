@@ -748,6 +748,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
       }
     },
     "thread.settle": ({ event }) => {
+      if (activeThreadShell?.botAvatar) return false;
       if (eventDocument(event).querySelector(TYPE_TO_FOCUS_FLOATING_LAYER_SELECTOR) !== null)
         return false;
       if (!threadTriagePermitted(environmentId)) return false;

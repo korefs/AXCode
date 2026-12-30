@@ -23,7 +23,7 @@ import { TurnItemPositionStoreV2 } from "./TurnItemPositionStore.ts";
 
 type Stage = NonNullable<OrchestrationV2Run["agentStage"]>;
 
-export function orchestrationPlan(
+function orchestrationPlan(
   items: ReadonlyArray<OrchestrationV2TurnItem>,
   providerThreadId: ProviderThreadId,
 ) {

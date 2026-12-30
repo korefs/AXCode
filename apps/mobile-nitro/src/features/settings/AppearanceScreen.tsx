@@ -1,3 +1,15 @@
+import { CHAT_WIDTH_CHOICES } from "@t3tools/client-runtime/chat-width";
+import { Wallpaper } from "../../ui/Wallpaper.tsx";
+import { pickChatWallpaper } from "../../state/composerAttachments.ts";
+import { showAlert } from "../../ui/uikit.ts";
+import { t3Platform } from "../../platform/native.ts";
+import {
+  BACKDROP_LABELS,
+  BACKDROP_PRESETS,
+  isWallpaperId,
+  wallpaperFilename,
+  type MobileBackdrop,
+} from "@t3tools/client-runtime/chat-backdrop";
 import { useAtomValue } from "@effect/atom-react";
 import type { ToolCallVisibility } from "@t3tools/contracts/settings";
 import {
@@ -446,7 +458,7 @@ function FontSizeSliderRow(props: {
   );
 }
 
-function FontMenuRow<Id extends string>(props: {
+function AppearanceMenuRow<Id extends string>(props: {
   readonly icon: string;
   readonly label: string;
   readonly choices: ReadonlyArray<FontChoice<Id>>;
@@ -568,6 +580,30 @@ function TerminalPreview(props: { readonly fontSize: number }) {
 
 export function AppearanceScreen() {
   const preferences = useAtomValue(preferencesAtom);
+  const [picking, setPicking] = useState(false);
+  const changeBackdrop = async (chatBackdrop: MobileBackdrop) => {
+    await savePreferences({ chatBackdrop });
+    const old = preferences.chatBackdrop;
+    if (isWallpaperId(old) && old !== chatBackdrop)
+      await t3Platform()
+        .removeCacheFiles(wallpaperFilename(old))
+        .catch(() => undefined);
+  };
+  const chooseImage = async () => {
+    if (picking) return;
+    setPicking(true);
+    try {
+      const id = await pickChatWallpaper();
+      if (id) await changeBackdrop(id);
+    } catch {
+      void showAlert(
+        m(msg("Choose image")),
+        m(msg("Choose a PNG, JPEG, WebP or GIF up to 32 MB.")),
+      );
+    } finally {
+      setPicking(false);
+    }
+  };
   const preferencesLoaded = useAtomValue(preferencesLoadedAtom);
   const typography = useAppearanceTypography();
   const theme = useTheme();
@@ -631,6 +667,51 @@ export function AppearanceScreen() {
         ))}
       </View>
 
+      <GroupedSection title={m(msg("Chat width"))}>
+        {(["chatWidth", "botChatWidth"] as const).map((key) => (
+          <AppearanceMenuRow
+            key={key}
+            icon={key === "chatWidth" ? "bubble.left" : "sparkles"}
+            label={key === "chatWidth" ? m(msg("Chat width")) : m(msg("Bot chat width"))}
+            choices={CHAT_WIDTH_CHOICES}
+            selected={preferences.conversationWidths[key]}
+            onSelect={(width) =>
+              void savePreferences({
+                conversationWidths: { ...preferences.conversationWidths, [key]: width },
+              })
+            }
+          />
+        ))}
+      </GroupedSection>
+      <GroupedSection title={m(msg("Chat background"))}>
+        {preferences.chatBackdrop !== "plain" ? (
+          <Wallpaper
+            backdrop={preferences.chatBackdrop}
+            animate={preferences.chatBackdropMotion}
+            preview
+          />
+        ) : null}
+        <ToggleRow
+          title={m(msg("Animate background"))}
+          value={preferences.chatBackdropMotion}
+          onChange={(chatBackdropMotion) => void savePreferences({ chatBackdropMotion })}
+        />
+        {BACKDROP_PRESETS.map((id) => (
+          <ChoiceRow
+            key={id}
+            title={m(BACKDROP_LABELS[id])}
+            selected={preferences.chatBackdrop === id}
+            disabled={picking}
+            onPress={() => void changeBackdrop(id)}
+          />
+        ))}
+        <ChoiceRow
+          title={m(msg("Choose image"))}
+          selected={isWallpaperId(preferences.chatBackdrop)}
+          disabled={picking}
+          onPress={() => void chooseImage()}
+        />
+      </GroupedSection>
       {belowFoldReady ? (
         <>
           <View key="tool-calls" layout={{ gap: 8 }}>
@@ -668,14 +749,14 @@ export function AppearanceScreen() {
               valueLabel={m(msg`${{ size: appearance.baseFontSize }} pt`)}
               onChange={(baseFontSize) => void savePreferences({ baseFontSize })}
             />
-            <FontMenuRow
+            <AppearanceMenuRow
               icon="textformat"
               label={m(msg({ context: "settings row for the app typeface" })`Font`)}
               choices={FONT_CHOICES}
               selected={typography.fontId}
               onSelect={(fontId) => void savePreferences({ fontId })}
             />
-            <FontMenuRow
+            <AppearanceMenuRow
               icon="chevron.left.forwardslash.chevron.right"
               label={m(
                 msg({

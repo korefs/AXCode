@@ -87,6 +87,7 @@ import { AgentOrchestrationEditor } from "./AgentOrchestrationEditor.tsx";
 type ThreadRef = { readonly environmentId: EnvironmentId; readonly threadId: ThreadId };
 export type DraftModelPickerTarget = {
   readonly kind: "draft";
+  readonly singleModelOnly?: boolean;
   readonly environmentId: EnvironmentId;
   readonly projectId: ProjectId | null;
   readonly selection: ModelSelection | null;
@@ -148,6 +149,7 @@ export function useThreadPicks(ref: ThreadRef | null) {
   return {
     config,
     projectId,
+    singleModelOnly: !!shell?.botAvatar,
     options,
     selection,
     current,
@@ -674,6 +676,7 @@ function ModelPickerContent() {
     : null;
   const config = draftTarget ? draftConfig : threadPicks.config;
   const options = draftTarget ? draftOptions : threadPicks.options;
+  const singleModelOnly = draftTarget ? draftTarget.singleModelOnly : threadPicks.singleModelOnly;
   const selection = draftTarget ? draftTarget.selection : threadPicks.selection;
   const current = draftTarget ? draftCurrent : threadPicks.current;
   const runtimeMode = draftTarget ? draftTarget.runtimeMode : threadPicks.runtimeMode;
@@ -690,13 +693,13 @@ function ModelPickerContent() {
   const validRailChoice =
     railChoice !== null &&
     (railChoice === "favorites" ||
-      railChoice === ORCHESTRATION_RAIL ||
+      (!singleModelOnly && railChoice === ORCHESTRATION_RAIL) ||
       groups.some((group) => group.providerKey === railChoice))
       ? railChoice
       : null;
   const rail: Rail =
     validRailChoice ??
-    (selection?.orchestration
+    (!singleModelOnly && selection?.orchestration
       ? ORCHESTRATION_RAIL
       : favoriteKeys.size > 0
         ? "favorites"
@@ -880,16 +883,20 @@ function ModelPickerContent() {
         selected: rail === "favorites",
       },
     },
-    {
-      type: "rail" as const,
-      key: ORCHESTRATION_RAIL,
-      data: {
-        id: ORCHESTRATION_RAIL,
-        driver: null,
-        iconUrl: null,
-        selected: rail === ORCHESTRATION_RAIL,
-      },
-    },
+    ...(singleModelOnly
+      ? []
+      : [
+          {
+            type: "rail" as const,
+            key: ORCHESTRATION_RAIL,
+            data: {
+              id: ORCHESTRATION_RAIL,
+              driver: null,
+              iconUrl: null,
+              selected: rail === ORCHESTRATION_RAIL,
+            },
+          },
+        ]),
     ...groups.map((group) => ({
       type: "rail" as const,
       key: `provider:${group.providerKey}`,

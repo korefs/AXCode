@@ -46,6 +46,13 @@ describe("decodePreferences", () => {
   it("round-trips what it writes", () => {
     const preferences = {
       language: "de",
+      conversationWidths: {
+        chatWidth: "comfortable",
+        botChatWidth: "full",
+        botChatWidthOverrides: { "work:ditto": "wide" },
+      },
+      chatBackdrop: "ridge",
+      chatBackdropMotion: false,
       theme: "light",
       lightThemeId: "grove",
       darkThemeId: "material-you",

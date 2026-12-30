@@ -9,6 +9,7 @@ import {
   WORKTREE_SETUP_STAGE_ORDER,
   type ChatAttachment,
   type MessageId,
+  type ProjectBot,
   type ModelSelection,
   type OrchestrationV2Actor,
   type OrchestrationV2CreationSource,
@@ -118,6 +119,7 @@ export interface ThreadLaunchInput {
   readonly title: string;
   readonly reviewPullRequest?: ResolvedTarget;
   readonly generateTitle?: boolean;
+  readonly bot?: ProjectBot;
   /** The caller chose `title`, so a first message keeps it. */
   readonly titleRenamed?: boolean;
   readonly modelSelection: ModelSelection;
@@ -1695,6 +1697,7 @@ const make = Effect.gen(function* () {
               threadId: candidateThreadId,
               projectId: input.projectId,
               title: input.title,
+              ...(input.bot ? { bot: input.bot } : {}),
               ...(input.titleRenamed === true ? { titleRenamed: true } : {}),
               modelSelection: input.modelSelection,
               runtimeMode: input.runtimeMode,

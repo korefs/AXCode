@@ -936,7 +936,7 @@ export function NewTaskDraftScreen(props: {
   const offersRepositoryChoice =
     startsNewWorktree && (flow.worktreeRepositoryChoices?.length ?? 0) > 0;
   const workspaceControls = (
-    <View className="flex-row flex-wrap items-center gap-x-1 px-2">
+    <View className="flex-row flex-wrap items-center justify-center gap-x-1 rounded-2xl border border-border-subtle bg-card-alt px-2">
       <ComposerInlineControl
         accessibilityHint={
           flow.workspaceMode === "local"
@@ -1003,7 +1003,7 @@ export function NewTaskDraftScreen(props: {
   );
 
   const draftControls = (viewportHeight: number) => (
-    <View className="pb-1">
+    <View className="gap-1.5 pb-1.5">
       {projectClone && projectClone.phase !== "done" && selectedProject ? (
         <View className="px-1 pb-2">
           <ProjectCloneBanner

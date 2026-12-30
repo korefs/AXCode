@@ -793,8 +793,19 @@ function EnvironmentHandoffRow({
 }
 
 /** Marks where `/clear` or an automation started a new provider session in this thread. */
-export function FreshSessionRow() {
+export function FreshSessionRow({ bot = false }: { bot?: boolean }) {
   const gt = useGT();
+  if (bot)
+    return (
+      <div
+        role="separator"
+        className="my-3 flex items-center gap-3 text-center text-xs text-muted-foreground"
+      >
+        <span aria-hidden className="h-px min-w-4 flex-1 bg-border" />
+        <span>{gt`Fresh start · Messages above this line aren't sent to the bot`}</span>
+        <span aria-hidden className="h-px min-w-4 flex-1 bg-border" />
+      </div>
+    );
   return <TimelineSystemDivider label={gt`New session`} icon={EraserIcon} />;
 }
 

@@ -1626,6 +1626,121 @@ it.effect("refuses saving an enabled task above the policy ceiling", () =>
   }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
 );
 
+it.effect(
+  "runs a bot and its daily review on the latest model and effort without resetting its schedule",
+  () =>
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      const projectId = ProjectId.make("project:test");
+      const threadId = ThreadId.make("thread:nova");
+      const modelSelection = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" };
+      const turns = yield* Ref.make<ReadonlyArray<CapturedTurn>>([]);
+      const layer = makeScheduledTaskServiceLayer({
+        sql,
+        adapters: [
+          makeCapturingCodexAdapter(turns, { response: "Use metric units", modelSelection }),
+        ],
+      });
+      yield* Effect.gen(function* () {
+        const threads = yield* ThreadManagementService.ThreadManagementService;
+        const service = yield* ScheduledTaskService.ScheduledTaskService;
+        const worker = yield* EffectWorker.OrchestrationEffectWorkerV2;
+        const create = threads.dispatch({
+          type: "thread.create",
+          commandId: CommandId.make("create:nova"),
+          threadId,
+          projectId,
+          modelSelection,
+          title: "Nova",
+          creationSource: "web",
+          createdBy: "user",
+          interactionMode: "default",
+          runtimeMode: "approval-required",
+          branch: null,
+          worktreePath: null,
+          bot: {
+            avatar: "rose",
+            instructions: "Assist with itineraries.",
+            initialReviewTime: "16:35",
+          },
+        });
+        yield* create;
+        const [review] = (yield* service.list()).tasks;
+        assert.isDefined(review);
+        assert.equal(review.threadId, threadId);
+        assert.deepEqual(review.schedule, { type: "fixed_time", timeOfDay: "16:35" });
+        assert.deepEqual(review.modelSelection, modelSelection);
+        assert.isTrue(review.enabled);
+        const nextModel = {
+          ...modelSelection,
+          model: "gpt-6",
+          options: [{ id: "reasoningEffort", value: "medium" }],
+        };
+        yield* threads.dispatch({
+          type: "thread.model-selection.set",
+          commandId: CommandId.make("switch:nova"),
+          threadId,
+          modelSelection: nextModel,
+        });
+        yield* threads.sendToThread({
+          commandId: CommandId.make("ask:nova"),
+          projectId,
+          threadId,
+          messageId: MessageId.make("ask:nova"),
+          text: "I prefer kilometers.",
+          attachments: [],
+          createdBy: "user",
+          creationSource: "web",
+          mode: "auto",
+        });
+        const completed = (count: number) =>
+          threads
+            .streamStoredEventsFrom({
+              threadId,
+              afterSequence: 0,
+              eventType: "provider-turn.updated",
+            })
+            .pipe(
+              Stream.filter(
+                ({ event }) =>
+                  event.type === "provider-turn.updated" && event.payload.status === "completed",
+              ),
+              Stream.take(count),
+              Stream.runDrain,
+            );
+        yield* worker.drain();
+        yield* completed(1);
+        const nextEffort = {
+          ...nextModel,
+          options: [{ id: "reasoningEffort", value: "high" }],
+        };
+        yield* threads.dispatch({
+          type: "thread.model-selection.set",
+          commandId: CommandId.make("effort:nova"),
+          threadId,
+          modelSelection: nextEffort,
+        });
+        yield* service.runNow({ id: review.id });
+        yield* worker.drain();
+        yield* TestClock.adjust("1 minute");
+        yield* worker.drain();
+        const captured = yield* Ref.get(turns);
+        assert.lengthOf(captured, 2);
+        assert.deepEqual(captured[0]?.modelSelection, nextModel);
+        assert.deepEqual(captured[1]?.modelSelection, nextEffort);
+        assert.include(captured[0]?.text, "Assist with itineraries.");
+        assert.include(captured[1]?.text, "User: I prefer kilometers.");
+        assert.include(captured[1]?.text, "Assistant: Use metric units");
+        yield* service.setEnabled({ id: review.id, enabled: false });
+        yield* create;
+        const { tasks } = yield* service.list();
+        assert.lengthOf(tasks, 1);
+        assert.isFalse(tasks[0]?.enabled);
+        assert.deepEqual((yield* threads.getThreadShell(threadId))?.modelSelection, nextEffort);
+      }).pipe(Effect.provide(layer));
+    }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
+);
+
 it.effect("checks a task's destination thread only when the destination changes", () =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;

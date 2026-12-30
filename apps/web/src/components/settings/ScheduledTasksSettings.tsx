@@ -1421,6 +1421,82 @@ function WebhookDeliveryMode({ environmentId }: { readonly environmentId: Enviro
   );
 }
 
+export function BotTasks({
+  thread,
+  onClose,
+}: {
+  thread: EnvironmentThreadShell;
+  onClose: () => void;
+}) {
+  const { environmentId } = thread;
+  const gt = useGT();
+  const tasks = useEnvironmentQuery(
+    serverEnvironment.scheduledTasksLive({ environmentId, input: {} }),
+  );
+  const canOperate = useAtomValue(
+    serverEnvironment.upsertScheduledTask.permissionAtom(environmentId),
+  );
+  const [editing, edit] = useState<ScheduledTask | null | undefined>();
+  if (editing !== undefined)
+    return (
+      <ScheduledTaskEditorDialog
+        initialEnvironmentId={environmentId}
+        task={editing}
+        template={{
+          projectId: thread.projectId,
+          threadId: thread.id,
+          threadMode: "continue",
+          modelSelection: thread.modelSelection,
+          runtimeMode: thread.runtimeMode,
+          workspaceMode: "root",
+        }}
+        onClose={() => edit(undefined)}
+      />
+    );
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogPopup className="max-w-xl">
+        <DialogHeader>
+          <DialogTitle>
+            {thread.title} · {gt`Scheduled tasks`}
+          </DialogTitle>
+          <DialogDescription>
+            {thread.modelSelection.model} · {tasks.data?.timeZone ?? gt`Server time`}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogPanel>
+          {tasks.data
+            ? tasks.data.tasks
+                .filter((t) => t.threadId === thread.id)
+                .map((task) => (
+                  <ScheduledTaskRow
+                    key={task.id}
+                    environmentId={environmentId}
+                    task={task}
+                    timeZone={tasks.data?.timeZone}
+                    onEdit={() => edit(task)}
+                  />
+                ))
+            : tasks.error
+              ? gt`Could not load scheduled tasks`
+              : gt`Loading…`}
+        </DialogPanel>
+        <DialogFooter>
+          <Button disabled={!canOperate || !tasks.data} onClick={() => edit(null)}>
+            <PlusIcon />
+            <T>New task</T>
+          </Button>
+        </DialogFooter>
+      </DialogPopup>
+    </Dialog>
+  );
+}
+
 function ScheduledTaskEditorDialog({
   initialEnvironmentId,
   task,
@@ -1700,7 +1776,7 @@ function ScheduledTaskEditorForm({
       : {
           ...EMPTY_DRAFT,
           ...template,
-          projectId: defaultScheduledTaskProjectId(scopedProjects, scope),
+          projectId: template?.projectId ?? defaultScheduledTaskProjectId(scopedProjects, scope),
         },
   );
   // Pinned first. The chosen project stays listed after it is archived.
