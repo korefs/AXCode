@@ -1,0 +1,11 @@
+# Changelog
+
+## [0.2.0](https://github.com/korefs/AXCode/compare/v0.1.17...v0.2.0) (2026-12-30)
+
+
+### Features
+
+* add project bots with selective memory and animated AXCode backgrounds ([a82e03c](https://github.com/korefs/AXCode/commit/a82e03c4ab69d68e5ec483d74851ed33217b09d2))
+* introduce AXCode with agent orchestration and profiles ([eccd3a1](https://github.com/korefs/AXCode/commit/eccd3a156fa883ca73d4a51b193940ea88ed45c4))
+* **orchestration:** run delegated work until completion or a blocker ([4cdcdfb](https://github.com/korefs/AXCode/commit/4cdcdfb22e4f18dbadc99cfa768adbfc135acb0c))
+* refresh AXCode branding, bot integrations and workspace navigation ([a2fbbde](https://github.com/korefs/AXCode/commit/a2fbbdece8e57fb8e60e72101ef1f42e9376febe))
