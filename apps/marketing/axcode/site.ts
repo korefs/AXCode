@@ -61,6 +61,17 @@ new IntersectionObserver(([entry]) => {
 }).observe(hero);
 showScene();
 
+const dialog = document.querySelector<HTMLDialogElement>("#downloads");
+if (dialog?.showModal) {
+  const link = document.querySelector<HTMLAnchorElement>(".start")!;
+  link.setAttribute("aria-haspopup", "dialog");
+  link.addEventListener("click", (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    dialog.showModal();
+  });
+}
+
 const exampleButtons = [...document.querySelectorAll<HTMLButtonElement>(".examples button")];
 const threads = [...document.querySelectorAll<HTMLElement>(".thread")];
 let example = 0;

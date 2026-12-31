@@ -13,6 +13,7 @@ on:
       - "assets/icon.svg"
       - ".github/workflows/axcode-pages.yml"
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -36,6 +37,14 @@ jobs:
       - uses: ./.github/actions/setup-ci-deps
         with:
           install-args: --filter=@t3tools/marketing
+      - name: Read the latest published installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          release=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" | jq -c '{
+            tag_name, html_url, assets: [.assets[] | select(.state == "uploaded") | {name, browser_download_url}]
+          }')
+          echo "AXCODE_RELEASE=$release" >> "$GITHUB_ENV"
       - name: Build the AXCode site
         working-directory: apps/marketing
         run: node_modules/.bin/astro build --config astro.pages.config.mjs

@@ -3,6 +3,7 @@ import "@fontsource-variable/inter";
 import "../site.css";
 import Icon from "../Icon.astro";
 import { copy, languages } from "../../src/i18n/axcode";
+import type { Release } from "../../src/lib/releases";
 import logo from "../../../../assets/axc.svg?url";
 import favicon from "../../../../assets/icon.svg?url";
 import night from "../../../../assets/landscapes/starlight.png?url";
@@ -25,6 +26,21 @@ export function getStaticPaths() {
 const { code } = Astro.props;
 const t = copy[code];
 const repo = "https://github.com/korefs/AXCode";
+const latestRelease = repo + "/releases/latest";
+const release: Release | undefined = process.env.AXCODE_RELEASE
+  ? JSON.parse(process.env.AXCODE_RELEASE)
+  : undefined;
+const installers = [
+  { os: "Windows", arch: "x64", files: [["EXE", "-x64.exe"]] },
+  { os: "macOS", arch: "Apple Silicon", files: [["DMG", "-arm64.dmg"], ["ZIP", "-arm64.zip"]] },
+  { os: "Linux", arch: "x64", files: [["AppImage", "-x86_64.AppImage"], ["DEB", "-amd64.deb"]] },
+].map(({ os, arch, files }) => ({
+  os, arch,
+  files: files.flatMap(([format, suffix]) => {
+    const asset = release?.assets.find(({ name }) => name.endsWith(suffix));
+    return asset ? [{ format, href: asset.browser_download_url }] : [];
+  }),
+})).filter(({ files }) => files.length > 0);
 const home = (path: string) => import.meta.env.BASE_URL + (path ? path + "/" : "");
 const sceneFiles = [[night,nightLoop],[coast,coastLoop],[forest,forestLoop],[desert,desertLoop]];
 const providers = [["Codex",codex,"codex"],["Claude Code",claude,"claude"],["OpenCode",opencode,"opencode"],["Grok",grok,"grok"],["Antigravity",antigravity,"antigravity"]];
@@ -101,7 +117,7 @@ const commands = (desktop: boolean) => [
           <h1 id="title">{t.headline[0]}<br /><span>{t.headline[1]}</span></h1>
           <p>{t.intro}</p>
           <div class="actions">
-            <a class="btn start" href="#setup">{t.start}<Icon name="arrow" /></a>
+            <a class="btn start" href={latestRelease}><Icon name="download" />{t.download}</a>
             <a class="btn watch" href="#demo"><Icon name="play" size={16} />{t.watch}</a>
           </div>
         </div>
@@ -113,6 +129,27 @@ const commands = (desktop: boolean) => [
           <button id="next" aria-label={t.next}><Icon name="right" size={16} /></button>
         </div>
       </section>
+      {release && installers.length > 0 && <dialog id="downloads" aria-labelledby="download-title" closedby="any">
+        <form method="dialog">
+          <button aria-label={t.close}><Icon name="close" /></button>
+        </form>
+        <h2 id="download-title">{t.download}</h2>
+        <div class="packages">
+          {installers.map(({os, arch, files}) => (
+            <div class="installer">
+              <div><strong>{os}</strong><small>{arch}</small></div>
+              {files.map(({format, href}) => (
+                <a href={href} aria-label={`${os} ${arch} · ${format}`}>
+                  <Icon name="download" size={15} />{format}
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+        <a class="release" href={release.html_url}>
+          <Icon name="github" size={16} /><span>{release.tag_name}</span> · {t.release}<Icon name="external" size={13} />
+        </a>
+      </dialog>}
       <div class="providers wrap">
         <p>{t.agents}</p>
         <div>{providers.map(([name,src,provider]) => <a href={repo + "/blob/master/docs/user/providers-" + provider + ".md"}><img src={src} alt="" width="27" height="27" loading="lazy"/>{name}</a>)}</div>

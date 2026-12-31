@@ -384,10 +384,94 @@ h1 span {
   background: #e1ebff;
 }
 .start:hover svg {
-  transform: translateX(3px);
+  transform: translateY(2px);
 }
 .start svg {
   transition: transform 0.18s;
+}
+html:has(#downloads[open]) {
+  overflow: hidden;
+}
+#downloads {
+  width: min(464px, 94vw);
+  max-width: none;
+  padding: clamp(18px, 4vw, 30px);
+  color: inherit;
+  border: 1px solid #c2d3ff40;
+  border-radius: 22px;
+  background:
+    linear-gradient(#0b10204d, #0b101d 118px),
+    url("../../../assets/landscapes/starlight.png") center top / max(100%, 408px) auto no-repeat,
+    #0b101d;
+  box-shadow: 0 24px 80px #0008;
+}
+#downloads[open] {
+  animation: arrive 0.24s ease-out;
+}
+#downloads::backdrop {
+  background: #020511aa;
+  backdrop-filter: blur(7px);
+}
+#downloads button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-left: auto;
+  background: #040a15a6;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+#download-title {
+  font-size: clamp(25px, 6vw, 32px);
+  margin-block: 12px 20px;
+}
+.installer,
+.installer a,
+.release {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.installer {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.installer > div {
+  margin-right: auto;
+}
+.installer strong {
+  font-weight: 580;
+}
+.installer small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.installer a {
+  min-height: 40px;
+  padding: 0 clamp(8px, 2vw, 14px);
+  border: 1px solid #a2c6ff42;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 550;
+  color: #deecff;
+  background: #abc9ff12;
+}
+.installer a:hover,
+#downloads button:hover {
+  background: #abc9ff30;
+}
+.release {
+  margin-top: 24px;
+  width: fit-content;
+  color: var(--muted);
+  font-size: 13px;
+}
+.release span,
+.release:hover {
+  color: var(--tint);
 }
 .hero-copy > * {
   animation: arrive 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
@@ -1138,6 +1222,14 @@ footer p a {
   }
   .thread .answer code {
     overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 359px) {
+  .actions {
+    flex-direction: column;
+  }
+  .btn {
+    min-width: 196px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
