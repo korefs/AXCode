@@ -107,13 +107,10 @@ const commands = (desktop: boolean) => [
         </div>
         <div class="scene-controls wrap">
           <button id="previous" aria-label={t.previous}><Icon name="left" size={16} /></button>
-          <div aria-live="polite" aria-atomic="true">
+          <div aria-live="off" aria-atomic="true">
             {t.scenes.map((name,i) => <span hidden={i!==0} data-still={sceneFiles[i][0]} data-loop={sceneFiles[i][1]}>{name}</span>)}
           </div>
           <button id="next" aria-label={t.next}><Icon name="right" size={16} /></button>
-          <button id="motion" data-play={t.play} data-pause={t.pause} aria-label={t.pause}>
-            <Icon name="pause" size={14} /><Icon name="play" size={14} />
-          </button>
         </div>
       </section>
       <div class="providers wrap">

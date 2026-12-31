@@ -411,7 +411,7 @@ h1 span {
   margin-top: auto;
   padding: clamp(185px, min(20vw, 29svh), 328px) 0 27px;
   gap: 5px;
-  justify-content: center;
+  justify-content: flex-start;
   position: relative;
   color: #d7e1f6;
 }
@@ -434,20 +434,6 @@ h1 span {
   display: grid;
   backdrop-filter: blur(10px);
   background: #0b111d59;
-}
-.scene-controls #motion {
-  margin-left: auto;
-}
-#motion svg:last-child,
-.paused #motion svg:first-child {
-  display: none;
-}
-.paused #motion svg:last-child {
-  display: block;
-}
-.paused .eyes,
-.paused .meteor {
-  animation: none;
 }
 .providers {
   text-align: center;

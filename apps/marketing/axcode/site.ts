@@ -25,38 +25,35 @@ document.addEventListener("keydown", (event) => {
 
 const hero = document.querySelector<HTMLElement>(".hero")!;
 const landscape = document.querySelector<HTMLImageElement>(".landscape")!;
-const scenes = [...document.querySelectorAll<HTMLElement>("[data-loop]")];
-const motion = document.querySelector<HTMLButtonElement>("#motion")!;
+const sceneLabel = document.querySelector<HTMLElement>(".scene-controls [aria-live]")!;
+const scenes = [...sceneLabel.querySelectorAll<HTMLElement>("[data-loop]")];
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-let paused = reduced.matches;
+const sceneDurationMs = 8_000;
+let sceneTimer: number | undefined;
 let current = 0;
 let visible = true;
 
 function showScene() {
+  window.clearTimeout(sceneTimer);
   const scene = scenes[current]!;
-  const animate = !paused && visible && !document.hidden;
+  const animate = !reduced.matches && visible && !document.hidden;
   const src = (animate ? scene.dataset.loop : scene.dataset.still)!;
   if (landscape.getAttribute("src") !== src) landscape.src = src;
   hero.dataset.scene = String(current);
-  hero.classList.toggle("paused", paused);
-  motion.setAttribute("aria-label", (paused ? motion.dataset.play : motion.dataset.pause)!);
   for (const label of scenes) label.hidden = label !== scene;
+  if (animate) sceneTimer = window.setTimeout(() => changeScene(1, false), sceneDurationMs);
 }
-function changeScene(step: number) {
+function changeScene(step: number, announce = true) {
+  sceneLabel.setAttribute("aria-live", announce ? "polite" : "off");
   current = (current + step + scenes.length) % scenes.length;
   showScene();
-  if (!paused) landscape.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 420 });
+  if (!reduced.matches) {
+    landscape.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 700, easing: "ease-out" });
+  }
 }
 document.querySelector("#previous")!.addEventListener("click", () => changeScene(-1));
 document.querySelector("#next")!.addEventListener("click", () => changeScene(1));
-motion.addEventListener("click", () => {
-  paused = !paused;
-  showScene();
-});
-reduced.addEventListener("change", () => {
-  paused = reduced.matches;
-  showScene();
-});
+reduced.addEventListener("change", showScene);
 document.addEventListener("visibilitychange", showScene);
 new IntersectionObserver(([entry]) => {
   visible = entry!.isIntersecting;
