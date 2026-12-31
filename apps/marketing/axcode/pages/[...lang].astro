@@ -1,0 +1,193 @@
+---
+import "@fontsource-variable/inter";
+import "../site.css";
+import Icon from "../Icon.astro";
+import { copy, languages } from "../../src/i18n/axcode";
+import logo from "../../../../assets/axc.svg?url";
+import favicon from "../../../../assets/icon.svg?url";
+import night from "../../../../assets/landscapes/starlight.png?url";
+import nightLoop from "../../../../assets/landscapes/starlight.gif?url";
+import coast from "../../../../assets/landscapes/beacon.png?url";
+import coastLoop from "../../../../assets/landscapes/beacon.gif?url";
+import forest from "../../../../assets/landscapes/fireflies.png?url";
+import forestLoop from "../../../../assets/landscapes/fireflies.gif?url";
+import desert from "../../../../assets/landscapes/dunes.png?url";
+import desertLoop from "../../../../assets/landscapes/dunes.gif?url";
+import codex from "../../public/harnesses/openai_dark.svg?url";
+import claude from "../../public/harnesses/claude-ai-icon.svg?url";
+import grok from "../../public/harnesses/grok-dark.svg?url";
+import opencode from "../../public/harnesses/opencode-dark.svg?url";
+import antigravity from "../../public/harnesses/antigravity.svg?url";
+
+export function getStaticPaths() {
+  return languages.map(({code,path}) => ({params: {lang:path || undefined}, props: {code}}));
+}
+const { code } = Astro.props;
+const t = copy[code];
+const repo = "https://github.com/korefs/AXCode";
+const home = (path: string) => import.meta.env.BASE_URL + (path ? path + "/" : "");
+const sceneFiles = [[night,nightLoop],[coast,coastLoop],[forest,forestLoop],[desert,desertLoop]];
+const providers = [["Codex",codex,"codex"],["Claude Code",claude,"claude"],["OpenCode",opencode,"opencode"],["Grok",grok,"grok"],["Antigravity",antigravity,"antigravity"]];
+const examples = ["memory","routine","nodes"] as const;
+const features = ["bot","branch","apps","phone"] as const;
+const ids = ["demo","features","setup","faq"];
+const commands = (desktop: boolean) => [
+  "git clone https://github.com/korefs/AXCode.git",
+  "cd AXCode",
+  "vp i",
+  `vp run ${desktop ? "dev:desktop" : "dev"} --home-dir "$HOME/.axcode-dev" --no-seed`
+].join("\n");
+---
+<!doctype html>
+<html lang={code}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.intro} />
+    <meta name="theme-color" content="#060912" />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {languages.map(lang => <link rel="alternate" hreflang={lang.code} href={new URL(home(lang.path),Astro.site)} />)}
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.intro} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL(night,Astro.site)} />
+  </head>
+  <body>
+    <main>
+      <section class="hero" id="top" data-scene="0" aria-labelledby="title">
+        <div class="sky" aria-hidden="true">
+          <img class="landscape" src={night} alt="" width="720" height="240" fetchpriority="high" />
+          <svg class="stars" width="100%" height="100%">
+            <defs>
+              <path id="spark" d="M0-5h1v4h4v2H1v4h-2V1h-4v-2h4v-4Z" />
+              <pattern id="stars" width="521" height="333" patternUnits="userSpaceOnUse">
+                {Array.from({length:72}, (_,i) => <circle cx={(117*i*i+37*i+41)%521} cy={(41*i*i+13*i+7)%331} r={i%6===0 ? 1.2 : 0.7} opacity={.2+(i*13%41)/75} />)}
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#stars)" />
+            {[[7,52],[14,31],[27,67],[33,19],[64,17],[76,60],[87,40],[94,18]].map(([x,y]) => <use href="#spark" x={x+"%"} y={y+"%"} />)}
+          </svg>
+          <span class="meteor"></span>
+        </div>
+        <header class="header wrap">
+          <a class="brand" href="#top"><img src={logo} width="40" height="24" alt="" /> AXCode</a>
+          <nav id="nav">{ids.map((id,i) => <a href={"#"+id}>{t.nav[i]}</a>)}</nav>
+          <div class="header-actions">
+            <details class="languages">
+              <summary aria-label={t.language + " · " + code}><Icon name="globe" size={17} />{code.toUpperCase()}<Icon name="down" size={13} /></summary>
+              <div class="dropdown">
+                {languages.map(lang => <a lang={lang.code} hreflang={lang.code} href={home(lang.path)} aria-current={lang.code===code ? "page": undefined}>{lang.label}{lang.code===code && <Icon name="check" size={15} />}</a>)}
+              </div>
+            </details>
+            <a class="github" href={repo} aria-label="GitHub"><Icon name="github" size={18}/><span>GitHub</span><Icon name="external" size={14}/></a>
+            <button class="burger" aria-label={t.menu} aria-controls="nav" aria-expanded="false"><Icon name="menu" size={22} /></button>
+          </div>
+        </header>
+        <div class="hero-copy">
+          <div class="bots" aria-hidden="true">
+            {[
+              "M3 1h10v2h2v2h1v8h-2v2H2v-2H0V5h1V3h2Z",
+              "M5 1h6v1h2v2h1v3h2v2h1v4h-2v1h-4v1H6v-1H2v-1H0V9h1V7h1V4h1V2h2Z",
+              "M7 1h2v1h2v3h2v3h2v3h1v3h-2v1H2v-1H0v-3h1V8h2V5h2V2h2Z"
+            ].map((path,i) => (
+              <svg viewBox="0 0 17 16" shape-rendering="crispEdges">
+                <path d={path} fill="currentColor"/>
+                <path class="eyes" fill="#0b0c1a" d={i===1 ? "M5 6h2v4H5zM10 6h2v4h-2z" : "M5 7h2v4H5zM9 7h2v4H9z"}/>
+              </svg>
+            ))}
+          </div>
+          <h1 id="title">{t.headline[0]}<br /><span>{t.headline[1]}</span></h1>
+          <p>{t.intro}</p>
+          <div class="actions">
+            <a class="btn start" href="#setup">{t.start}<Icon name="arrow" /></a>
+            <a class="btn watch" href="#demo"><Icon name="play" size={16} />{t.watch}</a>
+          </div>
+        </div>
+        <div class="scene-controls wrap">
+          <button id="previous" aria-label={t.previous}><Icon name="left" size={16} /></button>
+          <div aria-live="polite" aria-atomic="true">
+            {t.scenes.map((name,i) => <span hidden={i!==0} data-still={sceneFiles[i][0]} data-loop={sceneFiles[i][1]}>{name}</span>)}
+          </div>
+          <button id="next" aria-label={t.next}><Icon name="right" size={16} /></button>
+          <button id="motion" data-play={t.play} data-pause={t.pause} aria-label={t.pause}>
+            <Icon name="pause" size={14} /><Icon name="play" size={14} />
+          </button>
+        </div>
+      </section>
+      <div class="providers wrap">
+        <p>{t.agents}</p>
+        <div>{providers.map(([name,src,provider]) => <a href={repo + "/blob/master/docs/user/providers-" + provider + ".md"}><img src={src} alt="" width="27" height="27" loading="lazy"/>{name}</a>)}</div>
+      </div>
+      <section class="block wrap demo" id="demo" aria-labelledby="demo-title">
+        <h2 id="demo-title">{t.demo}</h2>
+        <p class="sub">{t.tryDemo}</p>
+        <div class="demo-grid">
+          <div class="examples">
+            {t.examples.map((ex,i) => <button aria-pressed={i===0} aria-controls="chat"><Icon name={examples[i]} size={21} /><span><b>{ex.name}</b><span>{ex.description}</span></span></button>)}
+          </div>
+          <div class="window">
+            <div class="bar">
+              <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <b><span class="avatar" aria-hidden="true"></span> Nova</b>
+              <button id="replay"><Icon name="routine" size={15} />{t.replay}</button>
+            </div>
+            <div id="chat" aria-live="polite" aria-atomic="true">
+              {t.examples.map((ex,i) => <div class="thread" hidden={i!==0}>
+                <div class="prompt">{ex.question}</div>
+                <div class="event"><Icon name={examples[i]} size={15}/>{ex.action}</div>
+                {i===0 && <div class="divider">{t.fresh}</div>}
+                <div class:list={[i===0 ? "prompt" : "divider"]}>{ex.followUp}</div>
+                <div class="answer">{ex.answer}
+                  {i===0 ? <code>{ex.result}</code> : <span><Icon name="check" size={15}/>{ex.result}</span>}
+                </div>
+              </div>)}
+            </div>
+            <div class="bar status"><span>{t.example}</span><span><Icon name="branch" size={14}/> main</span></div>
+          </div>
+        </div>
+      </section>
+      <section id="features" class="block wrap">
+        <h2>{t.features}</h2>
+        <div class="highlights">
+          {t.highlights.map(([name,description],i) => <article><Icon name={features[i]} size={26} /><h3>{name}</h3><p>{description}</p></article>)}
+        </div>
+      </section>
+      <section id="setup" class="block wrap setup">
+        <div>
+          <div class="label"><Icon name="terminal" size={16} />{t.source}</div>
+          <h2>{t.install}</h2>
+          <p>{t.prerequisites} · <a href="https://git-scm.com/install/">Git</a> + <a href="https://viteplus.dev/guide/">Vite+</a></p>
+          <a class="guide" href={repo+"/#run-from-source"}>{t.guide}<Icon name="external" size={16}/></a>
+        </div>
+        <div class="instructions">
+          <div class="console">
+            <div class="bar">
+              <button class="platform" aria-pressed="true"><Icon name="globe" size={16} />Web</button>
+              <button class="platform" aria-pressed="false"><Icon name="laptop" size={16} />{t.desktop}</button>
+              <button id="copy" aria-label={t.copy} data-success={t.copied} data-manual={t.manual}><Icon name="copy" size={16} /><span>{t.copy}</span></button>
+            </div>
+            {[false,true].map(isDesktop => <pre hidden={isDesktop}><code>{commands(isDesktop)}</code></pre>)}
+          </div>
+          <span class="copy-result" role="status"></span>
+          <p class="hint">{t.webHint}</p><p class="hint" hidden>{t.desktopHint}</p>
+          <p>{t.signIn}</p>
+        </div>
+      </section>
+      <section class="block wrap faq" id="faq">
+        <h2>{t.faq}</h2>
+        <div>{t.questions.map(([q,a]) => <details><summary>{q}<Icon name="plus" size={19} /></summary><p>{a}</p></details>)}</div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="#top"><img src={logo} width="37" height="22" alt="" />AXCode</a>
+      <a href={repo+"/blob/master/LICENSE"}>{t.license}</a>
+      <a href={repo}><Icon name="github" size={16}/>GitHub</a>
+      <p>{t.credit} <a href="https://github.com/pingdotgg/t3code">T3 Code</a>. {t.independent}</p>
+    </footer>
+    <script>
+      import "../site";
+    </script>
+  </body>
+</html>
