@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/korefs/AXCode/compare/v0.3.0...v0.4.0) (2026-12-31)
+
+
+### Features
+
+* **connect:** ship Axurion Connect with the axcode CLI and an isolated macOS app ([2b97407](https://github.com/korefs/AXCode/commit/2b97407f9ee3d39f6b03db1a4964e89944af67ff))
+* **marketing:** offer AXCode desktop downloads from the latest release ([a007988](https://github.com/korefs/AXCode/commit/a007988fe2153c27b27d5adde014a4cf5fbaf95f))
+
 ## [0.3.0](https://github.com/korefs/AXCode/compare/v0.2.0...v0.3.0) (2026-12-31)
 
 
