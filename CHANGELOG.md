@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/korefs/AXCode/compare/v0.2.0...v0.3.0) (2026-12-31)
+
+
+### Features
+
+* **marketing:** launch AXCode in Portuguese, English and Spanish ([2ebad8f](https://github.com/korefs/AXCode/commit/2ebad8f44410d6f5f8d813875ea637bb727a5722))
+* **marketing:** rotate AXCode landscapes every eight seconds ([55c06ee](https://github.com/korefs/AXCode/commit/55c06eee392fc007274215bfe987b57a7cb3544f))
+
 ## [0.2.0](https://github.com/korefs/AXCode/compare/v0.1.17...v0.2.0) (2026-12-30)
 
 
