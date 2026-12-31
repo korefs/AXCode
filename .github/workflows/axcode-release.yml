@@ -4,12 +4,17 @@ on:
   push:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      draft_tag:
+        description: "Resume an existing draft (e.g. v0.3.0). Leave blank to run Release Please."
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: axcode-release
+  group: axcode-release-${{ inputs.draft_tag || 'automatic' }}
   cancel-in-progress: false
 
 jobs:
@@ -24,19 +29,36 @@ jobs:
       pull-requests: write
       issues: write
     outputs:
-      created: ${{ steps.release.outputs.release_created }}
-      tag: ${{ steps.release.outputs.tag_name }}
-      version: ${{ steps.release.outputs.version }}
-      sha: ${{ steps.release.outputs.sha }}
+      ready: ${{ steps.release.outputs.release_created || steps.draft.outputs.ready }}
+      tag: ${{ steps.release.outputs.tag_name || steps.draft.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version || steps.draft.outputs.version }}
+      sha: ${{ steps.release.outputs.sha || steps.draft.outputs.sha }}
     steps:
       - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         id: release
+        if: inputs.draft_tag == ''
         with:
           target-branch: ${{ github.ref_name }}
+      - name: Resolve the original release commit
+        if: inputs.draft_tag != ''
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.draft_tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          sha=$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq '.object.sha')
+          draft=$(gh release view "$TAG" --json isDraft,targetCommitish)
+          jq -e --arg sha "$sha" '.isDraft and .targetCommitish == $sha' <<< "$draft"
+          echo "tag_name=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
   bundle:
     needs: release-please
-    if: needs.release-please.outputs.created == 'true'
+    if: needs.release-please.outputs.ready == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -100,7 +122,7 @@ jobs:
             platform: linux
             target: AppImage
             arch: x64
-          - runner: macos-15
+          - runner: macos-26
             platform: mac
             target: dmg
             arch: arm64
@@ -158,6 +180,7 @@ jobs:
           retention-days: 7
 
   publish:
+    concurrency: axcode-publish
     needs: [release-please, desktop]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -178,5 +201,13 @@ jobs:
           for ext in exe AppImage deb dmg zip; do
             test -s assets/*."$ext"
           done
+          gh release view "$TAG" --json isDraft | jq -e '.isDraft'
           gh release upload "$TAG" assets/* --clobber
-          gh release edit "$TAG" --draft=false --latest
+          # An older draft may finish after a newer release.
+          latest=$(gh release list --json tagName,isLatest --jq '.[] | select(.isLatest) | .tagName')
+          newest=$(printf '%s\n' "$latest" "$TAG" | sort -V | tail -1)
+          if [[ "$newest" == "$TAG" ]]; then
+            gh release edit "$TAG" --draft=false --latest
+          else
+            gh release edit "$TAG" --draft=false --latest=false
+          fi
