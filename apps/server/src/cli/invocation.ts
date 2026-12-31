@@ -8,6 +8,7 @@ import type { ServerInstallation } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveCommandPath } from "@t3tools/shared/shell";
 
+import { isAxcodeCli } from "../axcodeBuild.ts";
 import packageJson from "../../package.json" with { type: "json" };
 import {
   findPosixLauncher,
@@ -166,6 +167,7 @@ function formatCliCommand(input: {
   readonly entryPath: string;
   readonly version: string;
 }): string {
+  if (isAxcodeCli) return `axcode ${input.subcommand}`;
   const runner = detectCliRunner(input.entryPath);
   if (runner === null) {
     return `t3 ${input.subcommand}`;

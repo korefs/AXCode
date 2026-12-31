@@ -702,7 +702,9 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
           }),
           Effect.ignoreCause({ log: true }),
         );
-        if (serverConfig.startupPresentation === "headless") {
+        if (serverConfig.startupPresentation === "connect") {
+          yield* Console.log("AXCode host started. Check the tunnel with `axcode connect status`.");
+        } else if (serverConfig.startupPresentation === "headless") {
           yield* Effect.logDebug("startup phase: headless access info");
           const output = yield* headlessServeOutput({
             serviceManaged: launcher.managed,

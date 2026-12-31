@@ -13,6 +13,7 @@ import { Argument, Command } from "effect/cli";
 import * as CliError from "effect/cli/CliError";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 
+import { isAxcodeCli } from "./axcodeBuild.ts";
 import packageJson from "../package.json" with { type: "json" };
 import type { acpMcpBridgeCommand, acpMcpCallCommand } from "./cli/acpMcpBridge.ts";
 import type { appCommand } from "./cli/app.ts";
@@ -58,7 +59,7 @@ const layerCliRuntime = Layer.mergeAll(
 );
 
 const connectPublicConfigMissingMessage =
-  "T3 Connect commands are unavailable: this build is missing T3 Connect public configuration.";
+  "Axurion Connect commands are unavailable: this build is missing Axurion Connect public configuration.";
 
 class ConnectPublicConfigMissingError extends CliError.UserError {
   override get message() {
@@ -69,7 +70,7 @@ class ConnectPublicConfigMissingError extends CliError.UserError {
 const connectUnavailableCommand = Command.make("connect", {
   command: Argument.String("command").pipe(Argument.variadic),
 }).pipe(
-  Command.withDescription("T3 Connect is unavailable in builds without public configuration."),
+  Command.withDescription("Axurion Connect is unavailable in builds without public configuration."),
   Command.unlisted,
   Command.withHandler(() =>
     Effect.fail(
@@ -188,9 +189,9 @@ function makeSubcommandEntries(
     },
     {
       name: "serve",
-      shortDescription: "Run T3 Code in this terminal, with no browser.",
+      shortDescription: "Run the AXCode host in this terminal.",
       description:
-        "Run T3 Code in this terminal without opening a browser, and print pairing details. The background service runs this too, without printing them: pair with `t3 pair`. To set up access from your other devices, run `t3 up`.",
+        "Run the AXCode host in this terminal and print pairing details without opening a browser.",
       load: () => import("./cli/serverCommand.ts").then((m) => m.serveCommand),
     },
     {
@@ -200,7 +201,7 @@ function makeSubcommandEntries(
     },
     {
       name: "pair",
-      description: "Mint a pairing token for a running T3 Code server and print it as a QR code.",
+      description: "Mint a pairing token for a running AXCode server and print it as a QR code.",
       load: () => import("./cli/pair.ts").then((m) => m.pairCommand),
     },
     {
@@ -336,7 +337,7 @@ function makeSubcommandEntries(
       ? {
           name: "connect",
           description:
-            "Set up T3 Connect for this machine. Same as `t3 up --connect`. With --for, ask a signed-in device to add it instead of signing in here.",
+            "Set up Axurion Connect for this machine. Same as `t3 up --connect`. With --for, ask a signed-in device to add it instead of signing in here.",
           load: () => import("./cli/up.ts").then((m) => m.connectCommand),
         }
       : connectUnavailableCommand,
@@ -421,22 +422,23 @@ export function runCli() {
   // A child started over IPC (a service launcher) has no one to answer.
   const interactive =
     Boolean(process.stdin.isTTY && process.stdout.isTTY) && process.send === undefined;
-  const maybeOfferInstall = !interactive
-    ? Effect.succeed(true)
-    : Effect.flatMap(HostProcess.Environment, (env) =>
-        env.CI || env.SUDO_USER
-          ? Effect.succeed(true)
-          : Effect.promise(() => import("./cli/install.ts")).pipe(
-              Effect.flatMap(({ confirmCliInstall, inTerminalForeground, offerCliInstall }) =>
-                offerCliInstall({
-                  args,
-                  interactive,
-                  foreground: inTerminalForeground,
-                  confirm: confirmCliInstall,
-                }),
+  const maybeOfferInstall =
+    isAxcodeCli || !interactive
+      ? Effect.succeed(true)
+      : Effect.flatMap(HostProcess.Environment, (env) =>
+          env.CI || env.SUDO_USER
+            ? Effect.succeed(true)
+            : Effect.promise(() => import("./cli/install.ts")).pipe(
+                Effect.flatMap(({ confirmCliInstall, inTerminalForeground, offerCliInstall }) =>
+                  offerCliInstall({
+                    args,
+                    interactive,
+                    foreground: inTerminalForeground,
+                    confirm: confirmCliInstall,
+                  }),
+                ),
               ),
-            ),
-      );
+        );
 
   // runMain treats SIGTERM like Ctrl-C and exits 130; a supervisor stopping the server is a clean exit.
   let terminated = false;
@@ -448,14 +450,19 @@ export function runCli() {
   maybeOfferInstall.pipe(
     // The offer handles its own errors; even an unexpected defect must not stop the command.
     Effect.catchDefect(() => Effect.succeed(true)),
-    Effect.flatMap((proceed) =>
-      proceed
-        ? makeCli({ args }).pipe(
-            Effect.flatMap((command) => Command.run(command, { version: packageJson.version })),
-          )
-        : Effect.sync(() => {
-            process.exitCode = 130;
-          }),
+    Effect.flatMap(
+      Effect.fnUntraced(function* (proceed) {
+        if (!proceed) {
+          process.exitCode = 130;
+          return;
+        }
+        if (isAxcodeCli) {
+          const { axcodeCommand } = yield* Effect.promise(() => import("./cli/axcode.ts"));
+          return yield* Command.run(axcodeCommand, { version: packageJson.version });
+        }
+        const command = yield* makeCli({ args });
+        yield* Command.run(command, { version: packageJson.version });
+      }),
     ),
     Effect.scoped,
     Effect.provide(layerCliRuntime),

@@ -61,6 +61,23 @@ import {
   sshTargetKey,
 } from "./routes.ts";
 
+export const tailscaleGuide = {
+  title: msg("Connect with Tailscale"),
+  download: msg("Download Tailscale"),
+  url: "https://tailscale.com/download",
+  steps: [
+    msg(
+      "Install Tailscale on both devices and join the same private network. No Axurion Connect invite is needed.",
+    ),
+    msg(
+      "On the computer running AXCode, open Settings → Sharing & access and enable Tailscale HTTPS. If prompted, enable Network access to detect Tailscale.",
+    ),
+    msg(
+      "Under Authorized clients, create a link and select the Tailscale HTTPS address. Scan the QR code or paste the link on the other device.",
+    ),
+  ],
+} as const;
+
 export interface PairingConnectionInput {
   readonly pairingUrl?: string;
   readonly host?: string;
@@ -282,7 +299,7 @@ const pairDirectlyConnection = Effect.fn("clientRuntime.connection.onboarding.pa
       learned?._tag !== "BearerConnectionProfile"
     ) {
       return yield* directPairingError(
-        msg("Only an address T3 Connect found can be paired directly."),
+        msg("Only an address Axurion Connect found can be paired directly."),
       );
     }
     const mintCode = Effect.gen(function* () {
@@ -299,7 +316,7 @@ const pairDirectlyConnection = Effect.fn("clientRuntime.connection.onboarding.pa
       );
       if (!signsInThroughConnect(active)) {
         return yield* directPairingError(
-          msg("Connect to this environment through T3 Connect before pairing directly."),
+          msg("Connect to this environment through Axurion Connect before pairing directly."),
         );
       }
       if (!supportsDirectPairing(prepared.descriptor)) {
@@ -365,7 +382,7 @@ const pairDirectlyConnection = Effect.fn("clientRuntime.connection.onboarding.pa
     });
     const directPairing = { generation, routeId: input.routeId };
     if (!(yield* registry.register(registration, { directPairing }))) {
-      return yield* directPairingError(msg("You signed out of T3 Connect while pairing."));
+      return yield* directPairingError(msg("You signed out of Axurion Connect while pairing."));
     }
   },
 );

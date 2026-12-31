@@ -72,7 +72,12 @@ const make = Effect.gen(function* () {
   });
 
   const load = Effect.fn("desktop.legacyLocalStorage.load")(function* (userDataPath: string) {
-    if (environment.isDevelopment || environment.platform === "win32") return;
+    if (
+      environment.isDevelopment ||
+      environment.platform === "win32" ||
+      environment.platform === "darwin"
+    )
+      return;
     const marker = path.join(userDataPath, MARKER_FILE_NAME);
     if (yield* fs.exists(marker).pipe(Effect.orElseSucceed(() => true))) return;
     yield* Ref.set(markerPath, Option.some(marker));

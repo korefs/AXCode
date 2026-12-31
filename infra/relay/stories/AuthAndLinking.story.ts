@@ -16,6 +16,35 @@ describe("Spec: Auth, Linking, DPoP, and Headless Host Enrollment", () => {
   const story = Story.make({ name: "auth-and-linking" });
 
   it.effect(
+    "requires an invited, verified primary email for session, CLI and mobile access",
+    () => {
+      const invited = Story.User.ref("invited", { email: "Alice@example.test" });
+      const outsider = Story.User.ref("outsider", { verifiedEmails: ["alice@example.test"] });
+      const unverified = Story.User.ref("unverified", {
+        email: "alice@example.test",
+        verifiedEmails: [],
+      });
+      return Story.make({
+        name: "closed-beta",
+        betaEmails: "bob@example.test, ALICE@example.test ",
+      })(
+        Story.User.listEnvironments(outsider, { auth: "session" }),
+        Story.status(401),
+        Story.User.listEnvironments(outsider, { auth: "oauth" }),
+        Story.status(401),
+        Story.User.exchangeDpop(unverified),
+        Story.status(401),
+        Story.User.listEnvironments(invited, { auth: "session" }),
+        Story.ok(),
+        Story.User.listEnvironments(invited, { auth: "oauth" }),
+        Story.ok(),
+        Story.User.exchangeDpop(invited),
+        Story.ok(),
+      );
+    },
+  );
+
+  it.effect(
     "authenticates via session JWT or OAuth fallback and surfaces Cloudflare pauses with Retry-After",
     () => {
       const alice = Story.User.ref("user_auth");

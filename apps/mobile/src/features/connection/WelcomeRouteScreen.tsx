@@ -42,8 +42,8 @@ export function WelcomeRouteScreen() {
   const gt = useGT();
   const navigation = useNavigation<NativeStackNavigationProp<ReactNavigation.RootParamList>>();
   const insets = useSafeAreaInsets();
-  const signIn = gt`Sign in to ${{ product: "T3 Connect" }}`;
-  const pair = gt`Connect locally instead`;
+  const signIn = gt`Sign in to ${{ product: "Axurion Connect" }}`;
+  const pair = gt`Pair over Wi-Fi or Tailscale`;
   const focused = useIsFocused();
   const accountPresented = useAtomValue(accountSheetPresentedAtom);
   const colors = palettes[useControlTheme().colorScheme];

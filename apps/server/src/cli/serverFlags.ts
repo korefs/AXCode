@@ -23,9 +23,7 @@ const hostFlag = Flag.String("host").pipe(
   Flag.optional,
 );
 export const baseDirFlag = Flag.String("base-dir").pipe(
-  Flag.withDescription(
-    "Explicit T3 Code data directory; runtime state is stored under userdata (equivalent to T3CODE_HOME).",
-  ),
+  Flag.withDescription("Data directory for this host. Runtime state is stored under userdata."),
   Flag.optional,
 );
 export const devUrlFlag = Flag.String("dev-url").pipe(

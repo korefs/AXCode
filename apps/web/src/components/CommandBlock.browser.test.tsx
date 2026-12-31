@@ -3,19 +3,16 @@ import { userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { render } from "../../test/render";
-import { CommandBlock } from "./CommandBlock";
+import { InstallAxcode } from "./InstallAxcode";
 
 describe("CommandBlock", () => {
   it("names the button Copied while the checkmark shows", async () => {
     const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-    await using screen = await render(
-      <CommandBlock command="curl -fsSL https://t3.codes/install.sh | sh" />,
-      { router: false },
-    );
+    await using screen = await render(<InstallAxcode />, { router: false });
 
     await userEvent.click(screen.getByRole("button", { name: "Copy command" }));
     await expect.element(screen.getByRole("button", { name: "Copied" })).toBeInTheDocument();
-    expect(writeText).toHaveBeenCalledWith("curl -fsSL https://t3.codes/install.sh | sh");
+    expect(writeText).toHaveBeenCalledWith("npm install -g https://app.axurion.co/axcode.tgz");
     writeText.mockRestore();
   });
 });

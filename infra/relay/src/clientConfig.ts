@@ -11,8 +11,8 @@ export interface RelayClientConfig {
   readonly url: string | undefined;
   readonly mobileTracingUrl: string;
   readonly mobileTracingDataset: string;
-  // Ingest-only tokens baked into every client build, so stored in plaintext: release builds
-  // read this record from state without the KMS access sealed records need.
+  // Release builds read this public record without the deployment passphrase.
+  // Only include ingest-only tokens already shipped in the clients.
   readonly mobileTracingToken: string;
   readonly clientTracingUrl: string;
   readonly clientTracingDataset: string;

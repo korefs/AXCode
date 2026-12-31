@@ -1,5 +1,6 @@
+import { connectConfigured } from "../../cloud/config.ts";
 import { useAtomValue } from "@effect/atom-react";
-import { hasRelayRoute } from "@t3tools/client-runtime/connection";
+import { ConnectionOnboarding, hasRelayRoute } from "@t3tools/client-runtime/connection";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import * as Cause from "effect/Cause";
 import { msg } from "gt-i18n";
@@ -9,7 +10,7 @@ import type { StackNavigationProp } from "nitro-ui-navigation";
 import { Text, TextInput, View } from "nitro-ui-renderer";
 
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
-import { t3Platform } from "../../platform/native.ts";
+import { openUrl, t3Platform } from "../../platform/native.ts";
 import type { SettingsRoutes } from "../../routes.ts";
 import { cloudAccountAtom, cloudAccountLoadedAtom } from "../../state/cloud.ts";
 import { connectPairingUrl, environmentPresentations } from "../../state/environments.ts";
@@ -61,7 +62,7 @@ export function AddEnvironmentScreen() {
   const [cameraGranted, setCameraGranted] = useState(() => cameraPermission() === "granted");
   const signedIn = useAtomValue(cloudAccountAtom) !== null;
   const loaded = useAtomValue(cloudAccountLoadedAtom);
-  const showSignIn = !signedIn && params?.mode !== "direct";
+  const showSignIn = connectConfigured && !signedIn && params?.mode !== "direct";
   const signInFirst = showSignIn && !linkedPairingUrl;
   // Wait for a tap when sign-in comes first, and park the camera after a good scan.
   const [scannerPaused, setScannerPaused] = useState(signInFirst);
@@ -145,13 +146,14 @@ export function AddEnvironmentScreen() {
   const light = theme.appearance === "light";
   const overlay = light ? "rgba(0, 0, 0, 0.7)" : "rgba(255, 255, 255, 0.8)";
 
-  const scanHint = m(msg`On desktop, open Sharing & access or run ${{ command: "t3 pair" }}.`);
+  const guide = ConnectionOnboarding.tailscaleGuide;
+  const scanHint = m(msg`On desktop, open Sharing & access or run ${{ command: "axcode pair" }}.`);
   const signIn = showSignIn ? (
     <View key="sign-in" layout={{ gap: 8 }}>
       <Button
         fullWidth
         tone="primary"
-        label={m(msg`Sign in to ${{ product: "T3 Connect" }}`)}
+        label={m(msg`Sign in to ${{ product: "Axurion Connect" }}`)}
         disabled={!loaded}
         onPress={openAccount}
       />
@@ -163,7 +165,7 @@ export function AddEnvironmentScreen() {
         textAlign="center"
         layout={{ paddingLeft: 8, paddingRight: 8 }}
       >
-        {m(msg("Connect to all your computers automatically."))}
+        {m(msg("Private beta. Sign in with your invited email."))}
       </Text>
     </View>
   ) : null;
@@ -307,6 +309,21 @@ export function AddEnvironmentScreen() {
           </Text>
         </View>
 
+        <Button
+          key="tailscale"
+          tone="text"
+          fullWidth
+          label={m(guide.title)}
+          onPress={() =>
+            void showAlert(
+              m(guide.title),
+              guide.steps.map((step, index) => `${index + 1}. ${m(step)}`).join("\n\n"),
+              [{ title: m(msg("Close")), style: "cancel" }, { title: m(guide.download) }],
+            ).then((choice) => {
+              if (choice === 1) openUrl(guide.url);
+            })
+          }
+        />
         {signedIn ? <T3ConnectSection key="connect" /> : null}
         {!signInFirst ? signIn : null}
       </ScrollPage>

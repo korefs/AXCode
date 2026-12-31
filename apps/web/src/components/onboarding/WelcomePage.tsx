@@ -9,6 +9,7 @@ import type {
   ServerConfig,
   ServerProvider,
 } from "@t3tools/contracts";
+import { DEFAULT_HOSTED_APP_URL } from "@t3tools/shared/connectAuth";
 import { vendorCliInstallCommand } from "@t3tools/shared/vendorCliInstall";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { resolveProviderInstanceDisplayName as agentName } from "@t3tools/client-runtime/state/provider-instance-display";
@@ -46,7 +47,7 @@ import { msg, T, useGT, useLocale, useMessages, Var, plural, part } from "gt-rea
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react";
 
 import { TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "../../appearanceFonts";
-import { APP_BASE_NAME, MOBILE_APP_URL } from "../../branding";
+import { APP_BASE_NAME } from "../../branding";
 import { isElectron } from "../../env";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { usePersistEnvironmentProviderInstanceMutation } from "../../hooks/useSettings";
@@ -1256,21 +1257,20 @@ function PhoneSection({ environmentId }: { readonly environmentId: EnvironmentId
             <ol className="min-w-0 flex-1 space-y-5">
               <PhoneStep step={1}>
                 <p className="text-sm text-foreground">
-                  <T>Scan with your phone to get the app.</T>
+                  <T>Scan to open AXCode on your phone.</T>
                 </p>
               </PhoneStep>
               <PhoneStep step={2}>
                 <PhoneConnectLink environmentId={environmentId} />
               </PhoneStep>
             </ol>
-            {/* One code for both stores: the link opens the store that matches the phone. */}
             <div className="shrink-0 rounded-lg bg-white p-1.5">
               <QRCodeSvg
-                value={MOBILE_APP_URL}
+                value={DEFAULT_HOSTED_APP_URL}
                 size={124}
                 level="M"
                 marginSize={2}
-                title={gt`T3 Code app for iPhone and Android`}
+                title={gt`Open AXCode on your phone`}
               />
             </div>
           </div>
@@ -1320,7 +1320,7 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
   if (isSignedIn && link === null && linkState.isPending) {
     return (
       <p className="text-sm text-muted-foreground">
-        <T>Checking T3 Connect…</T>
+        <T>Checking Axurion Connect…</T>
       </p>
     );
   }
@@ -1328,9 +1328,9 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
     return (
       <>
         <p className="text-sm text-foreground">
-          <T>Could not check T3 Connect.</T>
+          <T>Could not check Axurion Connect.</T>
         </p>
-        {settingsLink(gt`Check T3 Connect`)}
+        {settingsLink(gt`Check Axurion Connect`)}
       </>
     );
   }
@@ -1345,7 +1345,7 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
   if (isSignedIn && shared && reachability === undefined) {
     return (
       <p className="text-sm text-foreground">
-        <T>T3 Connect is on for this computer. Sign in to the app with the same account.</T>
+        <T>Axurion Connect is on for this computer. Sign in to the app with the same account.</T>
       </p>
     );
   }
@@ -1355,17 +1355,17 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
       <>
         <p className="text-sm text-foreground">
           {shared
-            ? gt`T3 Connect is on, but the app cannot reach this computer.`
+            ? gt`Axurion Connect is on, but the app cannot reach this computer.`
             : gt`Signed in. Share this computer so the app can reach it.`}
         </p>
-        {settingsLink(shared ? gt`Check T3 Connect` : gt`Set up T3 Connect`)}
+        {settingsLink(shared ? gt`Check Axurion Connect` : gt`Set up Axurion Connect`)}
       </>
     );
   }
   return (
     <>
       <p className="text-sm text-foreground">
-        <T>Sign in to T3 Connect here, then in the app with the same account.</T>
+        <T>Sign in to Axurion Connect here, then in the app with the same account.</T>
       </p>
       {loadFailed ? (
         <Button variant="outline" size="xs" onClick={retryClerkLoad}>
@@ -1373,7 +1373,7 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
         </Button>
       ) : (
         <Button variant="outline" size="xs" disabled={!isLoaded} onClick={openAuthPrompt}>
-          <T>Sign in to T3 Connect</T>
+          <T>Sign in to Axurion Connect</T>
         </Button>
       )}
     </>

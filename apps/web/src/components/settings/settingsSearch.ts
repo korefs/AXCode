@@ -666,7 +666,9 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Guest links"),
     to: "/settings/labs",
     scope: "environment-defaults",
-    searchTerms: [msg("beta share guest invite link teammate watch t3 connect tunnel")],
+    searchTerms: [
+      msg("beta share guest invite link teammate watch axurion connect axcode connect tunnel"),
+    ],
   },
   {
     id: "workflows-beta",
@@ -905,7 +907,7 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "host-request-notifications",
-    title: msg("T3 Connect join requests"),
+    title: msg("Axurion Connect join requests"),
     to: "/settings/general",
     desktopOnly: true,
     searchTerms: [msg("Notifications"), msg("Add machine")],
@@ -1668,7 +1670,7 @@ const SETTINGS_SEARCH_ITEMS = [
   {
     id: "t3-connect",
     localEnvironmentOnly: true,
-    title: msg("T3 Connect"),
+    title: msg("Axurion Connect"),
     to: "/settings/access",
     targetId: "connections-environment",
     searchTerms: [msg("managed tunnel cloud other devices remote tunnels limit t3 chat")],
@@ -1689,7 +1691,9 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/access",
     targetId: "connections-environment",
     searchTerms: [
-      msg("t3 connect devices approve deny trust revoke pairing code security account"),
+      msg(
+        "axurion connect axcode connect devices approve deny trust revoke pairing code security account",
+      ),
     ],
     cloudOnly: true,
     managedTunnelOnly: true,
@@ -1700,7 +1704,7 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Hold webhooks while offline"),
     to: "/settings/access",
     targetId: "connections-environment",
-    searchTerms: [msg("webhook automations offline queue mailbox t3 connect")],
+    searchTerms: [msg("webhook automations offline queue mailbox axurion connect axcode connect")],
     cloudOnly: true,
     managedTunnelOnly: true,
   },
@@ -1744,7 +1748,11 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "remote-environments",
     title: msg("Environments"),
     to: "/settings/connections",
-    searchTerms: [msg("add pair backend host code ssh config agent tunnel saved t3 connect")],
+    searchTerms: [
+      msg(
+        "add pair backend host code ssh config agent tunnel saved axurion connect axcode connect",
+      ),
+    ],
   },
   {
     id: "load-balancing",

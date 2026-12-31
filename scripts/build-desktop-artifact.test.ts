@@ -361,14 +361,11 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       assert.equal(windows.appId, "co.axurion.axcode");
       assert.isNull(windows.publish);
       assert.deepEqual(windows.protocols, [{ name: "AXCode", schemes: ["axcode"] }]);
-      assert.deepStrictEqual(release.publish, [
-        {
-          provider: "github",
-          owner: "pingdotgg",
-          repo: "t3code",
-          releaseType: "release",
-        },
-      ]);
+      assert.equal(release.appId, "co.axurion.axcode");
+      assert.isNull(release.publish);
+      assert.deepNestedInclude(release, {
+        "mac.protocols[0]": { name: "AXCode", schemes: ["axcode"] },
+      });
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(
@@ -947,7 +944,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     });
 
     assert.deepStrictEqual(configuration, {
-      appId: "com.t3tools.t3code",
+      appId: "co.axurion.axcode",
       teamId: "ABC1234567",
       rpDomains: ["example.clerk.accounts.dev"],
       provisioningProfilePath: "/tmp/t3code.provisionprofile",
@@ -970,7 +967,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       "clerk.example.com",
       "example.clerk.accounts.dev",
     ]);
-    assert.include(entitlements, "<string>ABC1234567.com.t3tools.t3code</string>");
+    assert.include(entitlements, "<string>ABC1234567.co.axurion.axcode</string>");
     assert.include(entitlements, "<string>webcredentials:clerk.example.com</string>");
     assert.include(entitlements, "<string>webcredentials:example.clerk.accounts.dev</string>");
     assert.include(entitlements, "<key>com.apple.security.cs.allow-jit</key>");

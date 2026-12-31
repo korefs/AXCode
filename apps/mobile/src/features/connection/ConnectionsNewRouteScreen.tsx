@@ -1,3 +1,4 @@
+import { ConnectionOnboarding } from "@t3tools/client-runtime/connection";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useMessages, T, useGT } from "gt-react-native";
 import { Button } from "../../components/ui/Button";
@@ -93,6 +94,7 @@ function PairingForm({
   account,
 }: PairingFormProps & { readonly account?: "loading" | "signed-in" | "signed-out" }) {
   const m = useMessages();
+  const guide = ConnectionOnboarding.tailscaleGuide;
   const gt = useGT();
   const { connectionPairingUrl, onChangeConnectionPairingUrl, onConnectPress } =
     useRemoteConnections();
@@ -232,12 +234,12 @@ function PairingForm({
       <Button
         fullWidth
         tone="primary"
-        label={gt`Sign in to ${{ product: "T3 Connect" }}`}
+        label={gt`Sign in to ${{ product: "Axurion Connect" }}`}
         disabled={account === "loading"}
         onPress={openAccount}
       />
       <Text className="px-2 text-center text-sm leading-normal text-foreground-muted">
-        {gt`Connect to all your computers automatically.`}
+        {gt`Private beta. Sign in with your invited email.`}
       </Text>
     </View>
   ) : null;
@@ -326,6 +328,21 @@ function PairingForm({
             </Text>
           </View>
 
+          <Button
+            tone="text"
+            fullWidth
+            label={m(guide.title)}
+            onPress={() =>
+              Dialog.alert(
+                m(guide.title),
+                guide.steps.map((step, index) => `${index + 1}. ${m(step)}`).join("\n\n"),
+                [
+                  { text: gt`Close`, style: "cancel" },
+                  { text: m(guide.download), onPress: () => void Linking.openURL(guide.url) },
+                ],
+              )
+            }
+          />
           {account === "signed-in" ? <T3ConnectSection /> : null}
           {!signInFirst ? signIn : null}
         </View>
@@ -347,7 +364,7 @@ function PairingScanCard(props: {
 }) {
   const gt = useGT();
   const light = useAppearancePreferences().themeAppearance === "light";
-  const hint = gt`On desktop, open Sharing & access or run ${{ command: "t3 pair" }}.`;
+  const hint = gt`On desktop, open Sharing & access or run ${{ command: "axcode pair" }}.`;
   if (props.compact && !props.cameraActive) {
     return (
       <View className="overflow-hidden rounded-[26px] border-continuous">

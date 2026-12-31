@@ -1,35 +1,38 @@
-# Alchemy state key
+# Alchemy state passphrases
 
-The relay and task-cache stacks keep their Alchemy state in Cloudflare. Their secrets (the cloud mint
-private key, minted API tokens, random signing secrets) are sealed client-side before they reach the
-store: each stage gets data keys from the AWS KMS key this stack owns, bound to its stack and stage
-through the KMS encryption context. Reading a secret from state then takes `kms:Decrypt` on this key,
-and every decrypt is logged in CloudTrail. Values that aren't secrets stay readable, so plans and
-`alchemy state` keep working.
+The relay and task cache keep their deployment state in Cloudflare. Alchemy's
+[passphrase encryption](https://alchemy.run/state-store/) seals secret values on the
+deploying machine. The Worker and client builds do not need the passphrase.
+There is no separate key stack to deploy.
 
-`T3StateKey` provisions:
+## First deployment
 
-- the KMS key (`alias/t3code-alchemy-state`, yearly rotation, `RemovalPolicy.protect()`),
-- the GitHub Actions OIDC provider (adopted if the account already has one),
-- one IAM role per GitHub environment that deploys relay stages. Each role may only open its own
-  stages: `production` → `prod`, `relay-staging` → `staging`, `relay-preview` and
-  `relay-preview-cleanup` → `pr-*`.
+Generate a random 32-byte value in a password manager and keep it as 64 hex characters.
+Save a recovery copy outside the checkout. Losing the passphrase loses access to the
+sealed secrets. Anyone with the passphrase and a copy of the state can read them.
 
-It lives apart from the stacks it protects because their state can't load until the key exists, and
-so that a CI deploy role can never widen its own access.
+Set `ALCHEMY_STATE_PASSPHRASE` in the deploying stack's private `.env` file or its
+process environment. Restrict the file to its owner. Use separate values for
+`infra/relay` and `infra/task-cache`. For multiple relay stages, prepare a separate
+file per environment and select it with `--env-file`. Keep these
+values out of the repository-root env, client config and Worker bindings.
 
-## Deploy
+Reuse the same value for plans, deploys, reading private outputs and teardown of
+that stage. Changing the environment variable alone cannot rotate a key. A previous
+deployment sealed with another provider needs its original key and a state migration
+before switching. Preserve that key and a backup of the state until recovery has been
+verified.
 
-This stack is deployed by an account administrator, never from CI:
+## Relay CI
 
-```sh
-aws sso login
-cd infra/state-key
-vp exec alchemy deploy --stage prod
-```
+Set `ALCHEMY_STATE_PASSPHRASE` as a GitHub Actions **environment secret**. Use the
+same value as the corresponding local deployment. Keep it out of repository secrets.
 
-Then set each GitHub environment's `ALCHEMY_STATE_ROLE_ARN` variable to its role from the `roles`
-output (`vp exec alchemy state read T3StateKey/prod/output`).
+| GitHub environment                       | Passphrase                                                   |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| `production`                             | Production relay only                                        |
+| `relay-staging`                          | Staging relay only                                           |
+| `relay-preview`, `relay-preview-cleanup` | The same preview value so cleanup can destroy preview stages |
 
-Never delete the key: every sealed secret becomes unreadable. To stop encrypting, deploy each stage
-with `AWS.stateEncryption({ disable: true })` first, then remove the layer.
+The release workflow reads only the public `PublishClientConfig` record through
+`--backend cloudflare`. It must never receive the production passphrase.

@@ -1,5 +1,7 @@
 # Product analytics
 
+Product analytics stays off without both an explicit ingestion host and key. The standalone
+AXCode CLI ignores inherited telemetry credentials so a launcher cannot opt it in.
 The server owns analytics delivery, opt-out, and identity for every connected client. Clients never
 load an analytics browser SDK, and visiting hosted web without an authenticated connection does not
 count as product use.

@@ -176,6 +176,10 @@ export const layerDocsRedirectRoute = HttpRouter.add(
 
 // Finish before the mobile client's 10 s timeout so request cancellation cannot discard unexported spans.
 const RELAY_REQUEST_DEADLINE_MS = 9_000;
+// DNS, tunnel creation and the database writes can outlast a normal mobile request.
+const RELAY_PROVISION_DEADLINE_MS = 45_000;
+const provisionRoute =
+  /^\/v1\/(?:client\/environment-links|host-requests\/[^/]+\/link|environments\/[^/]+\/tunnel)\/?$/i;
 /** Allow body reading, upstream wait, and inbox hold; an API-sized deadline would drop held webhooks. */
 const RELAY_HOOK_REQUEST_DEADLINE_MS = 25_000;
 
@@ -241,6 +245,9 @@ const traceRelayHttpRequest = Effect.fnUntraced(function* <E, R>(
 ) {
   const request = yield* HttpServerRequest.HttpServerRequest;
   const isHook = isRelayHookPath(request.url);
+  const isProvision =
+    request.method === "POST" &&
+    provisionRoute.test(URL.parse(request.url, "https://relay.invalid")?.pathname ?? "");
   // The span sees a copy of the request without the caller's address or user agent: the edge
   // location above is enough to tell where users are. Hook URLs carry a secret token, so their
   // copy is redacted too, and a webhook sender's trace context is dropped so it cannot pick the
@@ -261,7 +268,11 @@ const traceRelayHttpRequest = Effect.fnUntraced(function* <E, R>(
       Effect.andThen(
         relayRequestDeadline(
           httpEffect.pipe(Effect.provideService(HttpServerRequest.HttpServerRequest, request)),
-          isHook ? RELAY_HOOK_REQUEST_DEADLINE_MS : RELAY_REQUEST_DEADLINE_MS,
+          isHook
+            ? RELAY_HOOK_REQUEST_DEADLINE_MS
+            : isProvision
+              ? RELAY_PROVISION_DEADLINE_MS
+              : RELAY_REQUEST_DEADLINE_MS,
         ),
       ),
     ),

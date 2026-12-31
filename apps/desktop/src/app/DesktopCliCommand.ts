@@ -721,7 +721,13 @@ export const make = Effect.gen(function* () {
 
   const installOnFirstLaunch: DesktopCliCommand["Service"]["installOnFirstLaunch"] = Effect.gen(
     function* () {
-      if (!environment.isPackaged || (yield* exists(firstLaunchMarker))) return;
+      // The standalone axcode CLI owns the macOS command. Keep the bundled shim private.
+      if (
+        !environment.isPackaged ||
+        environment.platform === "darwin" ||
+        (yield* exists(firstLaunchMarker))
+      )
+        return;
       // Mark first so a failed or removed install is never retried behind the user's back.
       yield* fs.writeFileString(firstLaunchMarker, "");
       if (!freshInstall) {

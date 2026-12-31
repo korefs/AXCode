@@ -1,3 +1,4 @@
+import { connectConfigured } from "../../cloud/config.ts";
 import { useAtomValue } from "@effect/atom-react";
 import { msg, type Msg } from "gt-i18n";
 import { useMemo, useState } from "react";
@@ -186,9 +187,9 @@ function settingsSections(input: {
         {
           id: "account",
           icon: "person.crop.circle",
-          title: m(msg("T3 Account")),
+          title: m(msg("Axurion Account")),
           detail: input.accountLabel,
-          disabled: !input.accountLoaded,
+          disabled: !connectConfigured || !input.accountLoaded,
           terms: [
             msg({ context: "settings search keyword" })`sign in`,
             msg({ context: "settings search keyword" })`sign out`,
@@ -588,11 +589,13 @@ export function SettingsScreen() {
     preferences.navigationTabOrder,
     preferences.hiddenNavigationTabs,
   );
-  const accountLabel = !accountLoaded
-    ? m(msg("Checking"))
-    : account === null
-      ? m(msg("Sign in"))
-      : (account.email ?? m(msg("Signed in")));
+  const accountLabel = !connectConfigured
+    ? m(msg("Not configured"))
+    : !accountLoaded
+      ? m(msg("Checking"))
+      : account === null
+        ? m(msg("Sign in"))
+        : (account.email ?? m(msg("Signed in")));
   const environmentCount = catalog.entries.size;
   const { noServerTargets, hasAgentFeedback, hasToolsSettings } = environmentMenu;
   const allSections = useMemo(

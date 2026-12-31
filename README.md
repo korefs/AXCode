@@ -131,7 +131,14 @@ Open the full pairing URL printed in the terminal. Keep it private. These flags 
 
 Keep the host running. Revoke individual devices under **Authorized clients**.
 
-**Axurion Connect** is in [private beta](docs/operations/02_connect-setup.md) and disabled in a fresh clone. On a configured build, sign in with your invited email under **Sharing & access**, link the host, and use the same account on your other devices. Enable device approval on the host to review each new connection.
+**Axurion Connect** is in private beta. With Node.js 26 and npm on the computer where your agents run, install the [AXCode host](docs/user/install.md) and sign in with your invited email.
+
+```sh
+npm install -g https://app.axurion.co/axcode.tgz
+axcode connect
+```
+
+Keep the terminal open. Visit [app.axurion.co](https://app.axurion.co) on your other devices with the same account. Enable device approval under **Settings → Sharing & access** to review each new connection. A fresh source checkout needs [separate configuration](docs/operations/02_connect-setup.md).
 
 ## Where your data goes
 

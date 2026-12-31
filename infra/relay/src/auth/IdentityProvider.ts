@@ -10,7 +10,12 @@ import * as RelayConfiguration from "../Config.ts";
 export class IdentityProviderError extends Schema.TaggedError<IdentityProviderError>()(
   "IdentityProviderError",
   {
-    operation: Schema.Literals(["verify_session_token", "verify_oauth_token", "get_user"]),
+    operation: Schema.Literals([
+      "verify_session_token",
+      "verify_oauth_token",
+      "get_user",
+      "beta_access",
+    ]),
     cause: Schema.Defect(),
   },
 ) {
@@ -38,6 +43,44 @@ export class IdentityProvider extends Context.Service<
     ) => Effect.Effect<IdentityUserEmails, IdentityProviderError>;
   }
 >()("t3code-relay/auth/IdentityProvider") {}
+
+export function restrictToBeta(
+  provider: IdentityProvider["Service"],
+  emails: Redacted.Redacted<string>,
+) {
+  const allowed = new Set(
+    Redacted.value(emails)
+      .split(",")
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  const checkAccess = Effect.fn("IdentityProvider.checkBetaAccess")(function* (claims: {
+    readonly sub?: string;
+  }) {
+    if (claims.sub && allowed.size > 0) {
+      const { primaryEmail, verifiedEmails } = yield* provider.getUserEmails(claims.sub);
+      const primary = primaryEmail?.trim().toLowerCase();
+      if (
+        primary &&
+        allowed.has(primary) &&
+        verifiedEmails.some((email) => email.trim().toLowerCase() === primary)
+      ) {
+        return;
+      }
+    }
+    return yield* new IdentityProviderError({ operation: "beta_access", cause: "access_denied" });
+  });
+
+  return IdentityProvider.of({
+    verifySessionToken: Effect.fn("IdentityProvider.beta.verifySessionToken")((token: string) =>
+      provider.verifySessionToken(token).pipe(Effect.tap(checkAccess)),
+    ),
+    verifyOAuthToken: Effect.fn("IdentityProvider.beta.verifyOAuthToken")((token: string) =>
+      provider.verifyOAuthToken(token).pipe(Effect.tap(checkAccess)),
+    ),
+    getUserEmails: provider.getUserEmails,
+  });
+}
 
 const makeClerk = Effect.gen(function* () {
   const config = yield* RelayConfiguration.RelayConfiguration;
@@ -93,4 +136,8 @@ const makeClerk = Effect.gen(function* () {
   });
 });
 
-export const layerClerk = Layer.effect(IdentityProvider, makeClerk);
+export const layerClerk = (emails: Redacted.Redacted<string>) =>
+  Layer.effect(
+    IdentityProvider,
+    Effect.map(makeClerk, (provider) => restrictToBeta(provider, emails)),
+  );

@@ -1,7 +1,10 @@
-# T3 Connect Relay
+# Axurion Connect Relay
 
 > [!NOTE]
-> Sign in to T3 Connect from the app under Settings > Sharing & access.
+> Start with the [private beta setup](../../docs/operations/02_connect-setup.md).
+> The fork requires the private relay secret `AXURION_BETA_EMAILS` and a dedicated invite-only
+> Clerk application. The upstream CI instructions below assume optional integrations.
+> Set `RELAY_AXIOM_ENABLED=true` only when configuring Axiom, source maps and analytics.
 
 The relay is the hosted control plane for T3 Connect. It helps clients discover and connect to
 remote environments, manages the cloud-side records needed for those connections, and delivers
@@ -100,20 +103,25 @@ in this directory):
 vp run --filter t3code-relay deploy
 ```
 
-The stack provisions the Cloudflare Worker and queues, managed endpoint resources, database
-connectivity, and relay tracing resources. Copy [`infra/relay/.env.example`](./.env.example) to
+The stack provisions the Cloudflare Worker and queues, managed endpoints, database
+connectivity and optional tracing resources. Copy [`infra/relay/.env.example`](./.env.example) to
 `infra/relay/.env` and fill in the deployment-specific values before deploying. Alchemy loads that
 file from the relay directory. Runtime secrets include Clerk, APNs, and optional FCM credentials. Set
 `APNS_ENABLED=false` for an Android-only development deployment without Apple credentials. Production adopts
 the configured API and tunnel DNS zones as retained Cloudflare resources. Personal stages reference
 the production-owned zones.
 
-Secrets in the stack's Alchemy state are sealed with the KMS key from
-[`infra/state-key`](../state-key/README.md), so deploying or reading them needs AWS credentials
-allowed to use it: your AWS SSO session locally, and in CI the role named by each GitHub
-environment's `ALCHEMY_STATE_ROLE_ARN` variable.
+Set [`ALCHEMY_STATE_PASSPHRASE`](../state-key/README.md) in the private relay env before
+the first plan. Alchemy encrypts secrets before saving state to Cloudflare. Back up the
+passphrase and reuse it for the same stage, including teardown.
 
-The `prod` Alchemy stage owns the retained PlanetScale database and is the shared hosted relay for
+The [Coolify configuration](../../docs/operations/02_connect-setup.md#private-postgresql)
+uses an existing PostgreSQL database over Workers VPC. Set `RELAY_POSTGRES_HYPERDRIVE_ID`
+to reuse a provisioned Hyperdrive without giving the deploy process a database password.
+This setup requires a matching stage and separately applied migrations. No PlanetScale
+account is needed for that configuration.
+
+With `RELAY_DATABASE_PROVIDER=planetscale` (the legacy default), the `prod` Alchemy stage owns the retained PlanetScale database and is the shared hosted relay for
 stable and nightly clients. Every other stage references that database and provisions an isolated
 PlanetScale branch and runtime role for local development, so deploy `prod` before creating
 developer stages:
@@ -162,10 +170,11 @@ The repository must define these Actions secrets shared by relay deployments:
 - `PLANETSCALE_API_TOKEN`
 - `AXIOM_TOKEN`
 
+Configure [state passphrases](../state-key/README.md#relay-ci) as environment secrets
+before running the deploy or preview workflows.
+
 The `production` GitHub environment must define these Actions variables:
 
-- `ALCHEMY_STATE_ROLE_ARN`, the `production` role from `infra/state-key` (also set on
-  `relay-staging`, `relay-preview` and `relay-preview-cleanup` with their own roles)
 - `RELAY_API_ZONE_NAME`
 - `RELAY_TUNNEL_ZONE_NAME`
 - `RELAY_DOMAIN` if overriding the derived production relay domain

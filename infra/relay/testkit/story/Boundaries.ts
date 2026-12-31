@@ -445,7 +445,7 @@ export interface FakeIdentityUser {
   readonly verifiedEmails: ReadonlyArray<string>;
 }
 
-const makeFakeIdentityProvider = () => {
+const makeFakeIdentityProvider = (betaEmails?: string) => {
   const emailLookups: string[] = [];
   const users = new Map<string, IdentityProvider.IdentityUserEmails>();
   const sessionTokens = new Map<string, { readonly sub?: string; readonly aud?: unknown }>();
@@ -517,7 +517,12 @@ const makeFakeIdentityProvider = () => {
     sessionTokens,
     oauthTokens,
     addUser,
-    layer: Layer.succeed(IdentityProvider.IdentityProvider, service),
+    layer: Layer.succeed(
+      IdentityProvider.IdentityProvider,
+      betaEmails === undefined
+        ? service
+        : IdentityProvider.restrictToBeta(service, Redacted.make(betaEmails)),
+    ),
   };
 };
 
@@ -860,6 +865,7 @@ const makeRealSqliteHookInbox = (httpClient: HttpClient.HttpClient) => {
 };
 
 export interface RelayContextOptions {
+  readonly betaEmails?: string;
   readonly config?: Partial<RelayConfiguration.RelayConfiguration["Service"]>;
   readonly recordSpans?: boolean;
 }
@@ -906,7 +912,7 @@ export const makeRelayTestContext = Effect.fn("RelayStory.makeContext")(function
   };
 
   const pglite = yield* PGliteRelayDb.makePgliteRelayDb;
-  const identity = makeFakeIdentityProvider();
+  const identity = makeFakeIdentityProvider(options.betaEmails);
   const cloudflare = makeFakeCloudflare(logBoundaryCall);
   const http = makeFakeExternalHttp(config.cloudMintPublicKey, logBoundaryCall);
   const hookInbox = makeRealSqliteHookInbox(http.client);

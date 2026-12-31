@@ -129,7 +129,7 @@ function ConfiguredSettingsRouteScreen() {
         {
           id: "account",
           icon: "person.crop.circle",
-          label: gt`T3 Account`,
+          label: gt`Axurion Account`,
           value: accountLabel,
           disabled: !isLoaded,
           onPress: openAccount,

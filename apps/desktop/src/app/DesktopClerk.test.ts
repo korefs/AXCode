@@ -140,7 +140,7 @@ describe("DesktopClerk", () => {
       name: "packaged macOS",
       isDevelopment: false,
       platform: "darwin" as const,
-      userData: NodePath.join(clerkStateDir, "t3code-v2"),
+      userData: NodePath.join(clerkStateDir, "axcode"),
     },
     {
       name: "packaged Windows",
@@ -365,7 +365,7 @@ describe("DesktopClerk", () => {
 
         assert.isTrue(Exit.hasInterrupts(exit));
         assert.deepEqual(events, [
-          `setPath:userData:${NodePath.posix.join(clerkStateDir, "t3code-v2")}`,
+          `setPath:userData:${NodePath.posix.join(clerkStateDir, "axcode")}`,
           "requestSingleInstanceLock",
           "quit",
         ]);
@@ -544,7 +544,7 @@ it.effect.each(["startup", "open-url", "early-second-instance"] as const)(
       }).toString();
       const request = {
         authorizationUrl: authorize.toString(),
-        returnUrl: "https://app.t3.codes/welcome#agents:remote-one",
+        returnUrl: "https://app.axurion.co/welcome#agents:remote-one",
         environmentId: EnvironmentId.make("remote-one"),
         instanceId: ProviderInstanceId.make("work"),
         flowId: "flow-one",

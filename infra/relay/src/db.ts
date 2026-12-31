@@ -9,7 +9,7 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { relayDatabaseMode } from "./dbConfig.ts";
+import { coolifyPostgresConnection, relayDatabaseMode, relayDatabaseProvider } from "./dbConfig.ts";
 
 export class RelayDb extends Context.Service<
   RelayDb,
@@ -35,8 +35,13 @@ export class RelayTransactions extends Context.Service<
   );
 }
 
-export const PlanetscaleDatabase = Effect.gen(function* () {
+export const RelayDatabase = Effect.gen(function* () {
   const { stage } = yield* Alchemy.Stack;
+  if ((yield* relayDatabaseProvider) === "coolify") {
+    const connection = yield* coolifyPostgresConnection(stage);
+    return { ...connection, planetscale: undefined };
+  }
+
   const schema = yield* Drizzle.Schema("RelaySchema", {
     schema: "./src/persistence/schema.ts",
     out: "./migrations/postgres",
@@ -47,11 +52,12 @@ export const PlanetscaleDatabase = Effect.gen(function* () {
   const database =
     mode === "shared-database"
       ? yield* Planetscale.PostgresDatabase("RelayPostgresDatabase", {
-          name: "t3coderelay",
+          name: "axurion-connect",
           region: { slug: "us-west" },
-          clusterSize: "PS_640",
+          clusterSize: "PS_5",
+          arch: "arm",
           migrations: { dir: schema.out, table: "relay_migrations" },
-          replicas: 2,
+          replicas: 0,
         }).pipe(RemovalPolicy.protect())
       : yield* Planetscale.PostgresDatabase.ref("RelayPostgresDatabase", {
           stage: "prod",
@@ -70,21 +76,20 @@ export const PlanetscaleDatabase = Effect.gen(function* () {
     inheritedRoles: ["pg_read_all_data", "pg_write_all_data"],
   });
 
-  return { branch, database, runtimeRole };
+  return { origin: runtimeRole.origin, name: database.name, planetscale: { database, branch } };
 });
 
 export const RelayHyperdrive = Effect.gen(function* () {
-  const { stage } = yield* Alchemy.Stack;
-  const { runtimeRole } = yield* PlanetscaleDatabase;
+  const db = yield* RelayDatabase;
+  if ("hyperdriveId" in db && db.hyperdriveId !== undefined) {
+    return Cloudflare.Hyperdrive.Connection.lookup({ hyperdriveId: db.hyperdriveId });
+  }
   return yield* Cloudflare.Hyperdrive.Connection("RelayHyperdrive", {
-    // Hyperdrive pools connections itself, so a PgBouncer in front of Postgres only adds work.
-    // Hyperdrive opens every connection the limit allows, and Postgres burns more CPU per query
-    // as backends grow: 150 cost ~10 points of CPU on PS-320. Hyperdrive splits the limit across
-    // its regional pools, and at 80 the busiest pool (16) queued clients at peak on PS-640.
-    origin: runtimeRole.origin,
+    // Leave room on the single-node beta database for migrations and maintenance.
+    origin: db.origin,
     caching: {
       disabled: true,
     },
-    originConnectionLimit: relayDatabaseMode(stage) === "shared-database" ? 120 : 40,
+    originConnectionLimit: 10,
   });
 });

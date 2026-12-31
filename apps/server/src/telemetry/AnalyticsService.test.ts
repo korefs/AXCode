@@ -99,10 +99,16 @@ const recordTwentyEvents = Effect.gen(function* () {
   }
 });
 
+const testIngest = {
+  T3CODE_TELEMETRY_KEY: "phc_test_key",
+  T3CODE_TELEMETRY_HOST: "http://localhost",
+};
+
 const analyticsLayerWith = (
   client: HttpClient.HttpClient,
   policy?: ManagedPolicyDocument,
-  telemetryEnv: { readonly T3CODE_TELEMETRY_ENABLED?: boolean } = {
+  telemetryEnv: Partial<typeof testIngest> & { readonly T3CODE_TELEMETRY_ENABLED?: boolean } = {
+    ...testIngest,
     T3CODE_TELEMETRY_ENABLED: true,
   },
 ) =>
@@ -110,15 +116,7 @@ const analyticsLayerWith = (
     Layer.provideMerge(
       ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "t3-telemetry-retry-" }),
     ),
-    Layer.provide(
-      ConfigProvider.layer(
-        ConfigProvider.fromUnknown({
-          ...telemetryEnv,
-          T3CODE_TELEMETRY_KEY: "phc_test_key",
-          T3CODE_TELEMETRY_HOST: "http://localhost",
-        }),
-      ),
-    ),
+    Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown(telemetryEnv))),
     Layer.provide(
       Layer.mergeAll(
         Layer.succeed(HostProcess.Platform, "win32"),
@@ -170,6 +168,20 @@ const sendFor = (
   });
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService test", (it) => {
+  it.effect.each([
+    {},
+    { T3CODE_TELEMETRY_HOST: testIngest.T3CODE_TELEMETRY_HOST },
+    { T3CODE_TELEMETRY_KEY: testIngest.T3CODE_TELEMETRY_KEY },
+  ])("sends nothing without a complete ingestion configuration (%j)", (config) =>
+    Effect.gen(function* () {
+      const batches = yield* sendFor(0, respondWithStatus(204), recordTwentyEvents, undefined, {
+        T3CODE_TELEMETRY_ENABLED: true,
+        ...config,
+      });
+      assert.deepEqual(batches, []);
+    }),
+  );
+
   it.effect.each([true, false])("refreshes the cached desktop telemetry setting %s", (cached) =>
     Effect.gen(function* () {
       const env: NodeJS.ProcessEnv = {
@@ -192,7 +204,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
           yield* analytics.flush;
         }),
         undefined,
-        { T3CODE_TELEMETRY_ENABLED: cached },
+        { ...testIngest, T3CODE_TELEMETRY_ENABLED: cached },
       ).pipe(Effect.provideService(HostProcess.Environment, env));
       assert.deepEqual(
         batches.flat().map((event) => event.event),

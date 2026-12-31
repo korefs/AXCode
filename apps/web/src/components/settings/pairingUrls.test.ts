@@ -14,6 +14,13 @@ describe("settings pairing URL helpers", () => {
     );
   });
 
+  it("keeps the pairing credential on the host when no hosted app is configured", () => {
+    vi.stubEnv("VITE_HOSTED_APP_URL", "");
+    const host = "https://host.tailnet.example.ts.net";
+    expect(resolveHostedPairingUrl(host, "PAIRCODE")).toBeNull();
+    expect(resolveDesktopPairingUrl(host, "PAIRCODE")).toBe(host + "/pair#token=PAIRCODE");
+  });
+
   it("uses hosted pairing URLs for HTTPS endpoints", () => {
     vi.stubEnv("VITE_HOSTED_APP_URL", "https://preview.t3.codes");
 

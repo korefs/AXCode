@@ -1,4 +1,3 @@
-import * as AWS from "@alchemy.run/aws";
 import { adopt } from "alchemy/AdoptPolicy";
 import * as Alchemy from "alchemy";
 import * as Axiom from "@alchemy.run/axiom";
@@ -7,16 +6,14 @@ import { Observability } from "./src/observability.ts";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Effect from "effect/Effect";
 import * as Secrets from "alchemy/Secrets";
+import { passphraseEncryption } from "alchemy/State/PassphraseEncryption";
 import * as Worker from "./src/worker.ts";
 
 export default Alchemy.Stack(
   "T3TaskCache",
   {
     providers: Axiom.providers().pipe(Layer.provideMerge(Cloudflare.providers())),
-    // Secrets are sealed client-side under infra/state-key's KMS key before they reach the store.
-    state: Cloudflare.state().pipe(
-      Layer.provide(AWS.stateEncryption({ kmsKeyId: "alias/t3code-alchemy-state" })),
-    ),
+    state: Cloudflare.state().pipe(Layer.provide(passphraseEncryption()), Layer.orDie),
     secrets: [Secrets.DotEnv(), Secrets.ProcessEnv()],
   },
   Effect.gen(function* () {

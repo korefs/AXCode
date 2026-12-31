@@ -17,6 +17,7 @@ import { cliAssets } from "../../scripts/lib/cli-assets.ts";
 import {
   isExternalCliDependency,
   shouldBundleCliDependency,
+  selectCliRuntimeExternalDependencies,
 } from "../../scripts/lib/cli-external-packages.ts";
 
 export { shouldBundleCliDependency };
@@ -49,6 +50,19 @@ if (!TELEMETRY_CHANNELS.includes(telemetryChannel)) {
 
 // tsdown SEA needs one chunk (sourcemaps count) and Node >=25.7, so package separately.
 // "bundle" emits the embedded CLI. "1" builds dist-exe/t3 from the bootstrap.
+const axcodeOutput = process.env.AXCODE_CLI_OUT_DIR?.trim()
+  ? NodePath.join(process.env.AXCODE_CLI_OUT_DIR, "axcode-cli")
+  : undefined;
+if (
+  axcodeOutput &&
+  (!repoEnv.T3CODE_CLERK_PUBLISHABLE_KEY?.startsWith("pk_live_") ||
+    !repoEnv.T3CODE_CLERK_CLI_OAUTH_CLIENT_ID ||
+    repoEnv.T3CODE_RELAY_URL !== "https://relay.axurion.co" ||
+    repoEnv.T3CODE_HOSTED_APP_URL !== "https://app.axurion.co" ||
+    process.env.T3CODE_PACK_EXE)
+) {
+  throw new Error("Load the AXCode release environment before building the standalone host.");
+}
 const packMode = process.env.T3CODE_PACK_EXE;
 const packBootstrap = packMode === "1";
 const packExecutable = packBootstrap || packMode === "bundle";
@@ -103,6 +117,56 @@ export default mergeConfig(
     pack: {
       plugins: [
         {
+          name: "axcode:host-package",
+          generateBundle() {
+            if (!axcodeOutput) return;
+            const dependencies: Record<string, string> = {};
+            for (const name of Object.keys(
+              selectCliRuntimeExternalDependencies(packageJson.dependencies),
+            )) {
+              const manifest = NodePath.join(
+                import.meta.dirname,
+                "node_modules",
+                name,
+                "package.json",
+              );
+              const installed: unknown = JSON.parse(NodeFS.readFileSync(manifest, "utf8"));
+              if (
+                !installed ||
+                typeof installed !== "object" ||
+                !("version" in installed) ||
+                typeof installed.version !== "string"
+              ) {
+                throw new Error(`Invalid installed version of ${name}`);
+              }
+              dependencies[name] = installed.version;
+            }
+            this.emitFile({
+              type: "asset",
+              fileName: "package.json",
+              source: JSON.stringify(
+                {
+                  name: "@axurion/axcode",
+                  version: buildVersion,
+                  private: true,
+                  license: packageJson.license,
+                  type: "module",
+                  bin: { axcode: "bin.mjs" },
+                  engines: { node: ">=24.10.0" },
+                  dependencies,
+                },
+                null,
+                2,
+              ),
+            });
+            this.emitFile({
+              type: "asset",
+              fileName: "LICENSE",
+              source: NodeFS.readFileSync(new URL("../../LICENSE", import.meta.url), "utf8"),
+            });
+          },
+        },
+        {
           // Every server module reads its version from this manifest import.
           name: "t3code:build-version",
           load(id) {
@@ -120,8 +184,8 @@ export default mergeConfig(
         : packExecutable
           ? ["src/binMain.ts"]
           : ["src/bin.ts", "src/claude-history-worker.ts"],
-      outDir: packBootstrap ? "dist-exe" : packExecutable ? cliAssetDir : "dist",
-      sourcemap: !packExecutable,
+      outDir: packBootstrap ? "dist-exe" : packExecutable ? cliAssetDir : (axcodeOutput ?? "dist"),
+      sourcemap: !packExecutable && !axcodeOutput,
       // V8 keeps every loaded module's source resident.
       minify: true,
       clean: true,
@@ -161,6 +225,7 @@ export default mergeConfig(
         js: "#!/usr/bin/env node\n",
       },
       define: {
+        __AXCODE_CONNECT_CLI__: JSON.stringify(Boolean(axcodeOutput)),
         __T3CODE_SERVER_ASSETS__: JSON.stringify(serverAssets),
         __T3CODE_PI_MCP_EXTENSION__: JSON.stringify(
           NodeFS.readFileSync(
@@ -170,6 +235,9 @@ export default mergeConfig(
         ),
         __T3CODE_BUILD_CHANNEL__: JSON.stringify(cliBuildChannel),
         __T3CODE_TELEMETRY_CHANNEL__: JSON.stringify(telemetryChannel),
+        __T3CODE_BUILD_HOSTED_APP_URL__: JSON.stringify(
+          repoEnv.T3CODE_HOSTED_APP_URL?.trim() ?? "",
+        ),
         __T3CODE_BUILD_RELAY_URL__: JSON.stringify(repoEnv.T3CODE_RELAY_URL?.trim() ?? ""),
         __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__: JSON.stringify(
           repoEnv.T3CODE_CLERK_PUBLISHABLE_KEY?.trim() ?? "",

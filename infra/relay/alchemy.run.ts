@@ -1,7 +1,7 @@
-import * as AWS from "@alchemy.run/aws";
 // oxlint-disable effecttsgo/layer-merge-all-with-dependencies -- Alchemy provider helpers expose framework-owned any requirements.
 import * as Alchemy from "alchemy";
 import * as Output from "alchemy/Output";
+import { passphraseEncryption } from "alchemy/State/PassphraseEncryption";
 import * as Axiom from "@alchemy.run/axiom";
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import * as Drizzle from "@alchemy.run/drizzle";
@@ -29,19 +29,16 @@ export default Alchemy.Stack(
       Planetscale.providers(),
       PreviewTunnelSweepProvider(),
     ),
-    // Secrets are sealed client-side under infra/state-key's KMS key before they reach the store.
-    state: Cloudflare.state().pipe(
-      Layer.provide(AWS.stateEncryption({ kmsKeyId: "alias/t3code-alchemy-state" })),
-    ),
+    state: Cloudflare.state().pipe(Layer.provide(passphraseEncryption()), Layer.orDie),
   },
   Effect.gen(function* () {
     const { stage } = yield* Alchemy.Stack;
-    const db = yield* RelayDb.PlanetscaleDatabase;
+    const db = yield* RelayDb.RelayDatabase;
     const hyperdrive = yield* RelayDb.RelayHyperdrive;
     const managedEndpointZone = yield* ManagedEndpointZone.pipe(Effect.orDie);
     const relayApiZone = yield* RelayApiZone.pipe(Effect.orDie);
     const observability = yield* RelayObservability;
-    const mobileSourceMapsUploadCredentials = yield* MobileSourceMapsUploadCredentials;
+
     const api = yield* RelayWorker.Api;
     if (isPreviewStage(stage)) {
       const { managedEndpointZoneName } = yield* RelayDeploymentConfig;
@@ -51,6 +48,28 @@ export default Alchemy.Stack(
         workerName: api.workerName,
       });
     }
+    const deployment = {
+      databaseName: db.name,
+      databaseBranchName: db.planetscale ? (db.planetscale.branch?.name ?? "main") : null,
+      hyperdriveName: hyperdrive.name,
+      workerName: api.workerName,
+      url: api.url,
+      relayApiZoneId: relayApiZone.zoneId,
+      managedEndpointZoneId: managedEndpointZone.zoneId,
+    };
+    if (!observability) {
+      yield* PublishClientConfig({
+        url: api.url,
+        mobileTracingUrl: "",
+        mobileTracingDataset: "",
+        mobileTracingToken: "",
+        clientTracingUrl: "",
+        clientTracingDataset: "",
+        clientTracingToken: "",
+      });
+      return deployment;
+    }
+    const mobileSourceMapsUploadCredentials = yield* MobileSourceMapsUploadCredentials;
     yield* AnnotateDeploy({
       stage,
       versionId: api.versionId,
@@ -67,13 +86,7 @@ export default Alchemy.Stack(
     });
 
     return {
-      databaseName: db.database.name,
-      databaseBranchName: db.branch?.name ?? "main",
-      hyperdriveName: hyperdrive.name,
-      workerName: api.workerName,
-      url: api.url,
-      relayApiZoneId: relayApiZone.zoneId,
-      managedEndpointZoneId: managedEndpointZone.zoneId,
+      ...deployment,
       mobileTracingUrl: observability.traces.otelTracesEndpoint,
       mobileTracingDataset: observability.traces.name,
       mobileTracingToken: observability.mobileIngestToken.token,

@@ -6,18 +6,30 @@ import assetLinks from "../web/public/.well-known/assetlinks.json";
 
 // Keep config parsing independent of local env files and build credentials.
 vi.mock("../../scripts/lib/public-config.ts", () => ({
-  loadRepoEnv: () => ({ APP_VARIANT: process.env.APP_VARIANT }),
+  loadRepoEnv: () => ({
+    APP_VARIANT: process.env.APP_VARIANT,
+    T3CODE_HOSTED_APP_URL: process.env.T3CODE_HOSTED_APP_URL,
+    T3CODE_CLERK_PASSKEY_RP_DOMAINS: process.env.T3CODE_CLERK_PASSKEY_RP_DOMAINS,
+  }),
 }));
 
 afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-async function loadConfig(variant: string | undefined) {
+async function loadConfig(variant: string | undefined, hostedUrl?: string) {
   vi.resetModules();
   vi.stubEnv("APP_VARIANT", variant);
+  vi.stubEnv("T3CODE_HOSTED_APP_URL", hostedUrl);
+  vi.stubEnv("T3CODE_CLERK_PASSKEY_RP_DOMAINS", hostedUrl ? "clerk.example.com" : undefined);
   return (await import("./app.config.ts")).default;
 }
+
+it("leaves app links and passkeys unclaimed without a configured host", async () => {
+  const config = await loadConfig(undefined);
+  expect(config.ios?.associatedDomains).toEqual([]);
+  expect(config.android?.intentFilters).toEqual([]);
+});
 
 it.each(["prod"])("rejects APP_VARIANT=%j before selecting production IDs", async (value) => {
   await expect(loadConfig(value)).rejects.toThrow(
@@ -29,12 +41,15 @@ it.each([
   [undefined, "com.t3tools.t3code"],
   ["production", "com.t3tools.t3code"],
 ])("keeps the iOS and Android identifiers for APP_VARIANT=%j", async (value, identifier) => {
-  const config = await loadConfig(value);
+  const config = await loadConfig(value, DEFAULT_HOSTED_APP_URL);
   expect(config.ios?.bundleIdentifier).toBe(identifier);
   expect(config.android?.package).toBe(identifier);
-  // Copied thread links open this app only while app.t3.codes lists it.
   const host = new URL(DEFAULT_HOSTED_APP_URL).host;
-  expect(config.ios?.associatedDomains).toContain(`applinks:${host}`);
+  expect(config.ios?.associatedDomains).toEqual([
+    "applinks:clerk.example.com",
+    "webcredentials:clerk.example.com",
+    `applinks:${host}`,
+  ]);
   expect(appleAppSiteAssociation.applinks.details[0]?.appIDs).toContain(
     `${config.ios?.appleTeamId}.${identifier}`,
   );

@@ -1,3 +1,4 @@
+import { connectConfigured } from "../../cloud/config.ts";
 import { useAtomValue } from "@effect/atom-react";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { msg } from "gt-i18n";
@@ -89,9 +90,9 @@ export function NotificationsScreen() {
 
   const promptSignInForLiveActivities = async () => {
     const choice = await showAlert(
-      mNow(msg`Sign in to ${{ product: "T3 Connect" }}`),
+      mNow(msg`Sign in to ${{ product: "Axurion Connect" }}`),
       mNow(
-        msg`Live Activity updates require ${{ product: "T3 Connect" }} so relay can deliver updates to this device.`,
+        msg`Live Activity updates require ${{ product: "Axurion Connect" }} so relay can deliver updates to this device.`,
       ),
       [{ title: mNow(msg("Cancel")), style: "cancel" }, { title: mNow(msg("Continue")) }],
     );
@@ -101,9 +102,9 @@ export function NotificationsScreen() {
   const enableNotifications = async () => {
     if (!isSignedIn) {
       const choice = await showAlert(
-        mNow(msg`Sign in to ${{ product: "T3 Connect" }}`),
+        mNow(msg`Sign in to ${{ product: "Axurion Connect" }}`),
         mNow(
-          msg`Notifications require ${{ product: "T3 Connect" }} so the relay can deliver them to this device.`,
+          msg`Notifications require ${{ product: "Axurion Connect" }} so the relay can deliver them to this device.`,
         ),
         [{ title: mNow(msg("Cancel")), style: "cancel" }, { title: mNow(msg("Continue")) }],
       );
@@ -140,7 +141,7 @@ export function NotificationsScreen() {
       void showAlert(
         mNow(msg("Couldn't finish enabling notifications")),
         mNow(
-          msg`Notification access was granted, but this device could not be registered with ${{ product: "T3 Connect" }}. Notifications will start once registration succeeds.`,
+          msg`Notification access was granted, but this device could not be registered with ${{ product: "Axurion Connect" }}. Notifications will start once registration succeeds.`,
         ),
       );
     }
@@ -166,7 +167,7 @@ export function NotificationsScreen() {
         void showAlert(
           mNow(msg("Couldn't update notifications")),
           mNow(
-            msg`Your choice is saved, but this device could not reach ${{ product: "T3 Connect" }}. It will apply the next time you open the app.`,
+            msg`Your choice is saved, but this device could not reach ${{ product: "Axurion Connect" }}. It will apply the next time you open the app.`,
           ),
         );
       }
@@ -243,7 +244,7 @@ export function NotificationsScreen() {
           void showAlert(
             mNow(msg("Couldn't finish enabling activity updates")),
             mNow(
-              msg`This device could not be registered with ${{ product: "T3 Connect" }}, so activity updates won't appear yet. They'll start once registration succeeds.`,
+              msg`This device could not be registered with ${{ product: "Axurion Connect" }}, so activity updates won't appear yet. They'll start once registration succeeds.`,
             ),
           );
         }
@@ -298,21 +299,23 @@ export function NotificationsScreen() {
             msg("Approvals, questions and finished work, from every environment on your account"),
           )}
           value={permission === "checking" ? null : permission === "granted" && notificationsReady}
-          disabled={!accountLoaded || requesting}
+          disabled={!connectConfigured || !accountLoaded || requesting}
           onChange={onNotificationsChange}
         />
         <ToggleRow
           title={m(msg("Only when a thread needs you"))}
           description={m(msg("Approvals, questions and failures. Finished turns stay quiet."))}
           value={preferencesLoaded ? preferences.notificationsOnlyWhenNeeded : null}
-          disabled={savingOnlyWhenNeeded}
+          disabled={!connectConfigured || savingOnlyWhenNeeded}
           onChange={(value) => void onOnlyWhenNeededChange(value)}
         />
         <ToggleRow
           title={liveActivityTitle}
           description={liveActivityDescription}
           value={liveActivityChecked}
-          disabled={!accountLoaded || !preferencesLoaded || liveActivityUpdating}
+          disabled={
+            !connectConfigured || !accountLoaded || !preferencesLoaded || liveActivityUpdating
+          }
           onChange={(value) => void onLiveActivitiesChange(value)}
         />
         {/* The switch reads off until this device registers, so it cannot turn a saved preference off. */}
@@ -344,9 +347,11 @@ export function NotificationsScreen() {
           />
         ) : null}
       </GroupedSection>
-      {!isSignedIn && accountLoaded ? (
+      {connectConfigured && !isSignedIn && accountLoaded ? (
         <Note>
-          {m(msg`Sign in to ${{ product: "T3 Connect" }} to receive notifications on this device.`)}
+          {m(
+            msg`Sign in to ${{ product: "Axurion Connect" }} to receive notifications on this device.`,
+          )}
         </Note>
       ) : null}
     </SettingsPage>

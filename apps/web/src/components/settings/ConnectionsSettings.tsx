@@ -1,3 +1,4 @@
+import { TailscalePairingGuide } from "./TailscalePairingGuide";
 import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
@@ -1166,7 +1167,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
           : tailscaleEnabled
             ? gt`Not connected`
             : tailscaleHttpsEndpoint
-              ? gt`Use Tailscale Serve to expose this backend through a MagicDNS HTTPS URL.`
+              ? gt`Connect with HTTPS inside your Tailscale network.`
               : missingTailscaleEndpointDescription(desktopServerExposureState, m)
       }
       control={
@@ -1432,6 +1433,9 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 {renderNetworkAccessRow()}
                 {renderEndpointRows()}
                 {renderTailscaleRow()}
+                <div className="px-3 sm:px-4">
+                  <TailscalePairingGuide />
+                </div>
                 {renderWslRow()}
               </>
             ) : canManageLocalBackend ? (
@@ -1575,7 +1579,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 <AlertDialogDescription>
                   {pendingDesktopServerExposureMode === "network-accessible"
                     ? gt`Let your other devices connect to AXCode over the network. Pair devices to give them access. AXCode will restart.`
-                    : gt`Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. AXCode will restart.`}
+                    : gt`Devices connected over your local network will disconnect. Existing tunnels, such as Axurion Connect or Tailscale HTTPS, keep working. AXCode will restart.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

@@ -43,7 +43,7 @@ export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPa
       return path.resolve(input.userDataDirectoryOverride);
     }
     // Chromium's profile lock and Windows safeStorage keys must stay separate from T3 Code.
-    if (input.platform === "win32") {
+    if (input.platform === "win32" || input.platform === "darwin") {
       return path.join(input.appDataDirectory, input.isDevelopment ? "axcode-dev" : "axcode");
     }
     if (!input.isDevelopment) return path.join(input.appDataDirectory, "t3code-v2");

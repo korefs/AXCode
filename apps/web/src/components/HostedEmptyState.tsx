@@ -5,11 +5,12 @@ import { T } from "gt-react";
 import { CheckIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
-import { APP_DISPLAY_NAME, DESKTOP_DOWNLOAD_URL } from "~/branding";
+import { APP_DISPLAY_NAME } from "~/branding";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import { isElectron } from "../env";
 import { isLocalEnvironmentDisabled } from "../localEnvironment";
-import { InstallT3Commands } from "./InstallT3Commands";
+import { InstallAxcode } from "./InstallAxcode";
+import { CommandBlock } from "./CommandBlock";
 import { retryClerkLoad, useClerkLoadFailed } from "./clerk/clerkLoadFailure";
 import { useT3ConnectAuthPrompt } from "./clerk/useT3ConnectAuthPrompt";
 import { CloudEnvironmentConnectRows } from "./cloud/CloudEnvironmentConnectList";
@@ -49,14 +50,14 @@ export function HostedEmptyState() {
               )}
             </EmptyDescription>
           </EmptyHeader>
-          <EmptyContent>
+          <EmptyContent className="max-w-lg">
             {localEnvironmentOff ? (
               <Button render={<Link to="/settings/connections" />} size="sm">
                 <T>Open Environments</T>
               </Button>
             ) : (
               <ol className="w-full space-y-4 text-left">
-                {cloudEnabled ? <T3ConnectSteps /> : <PairingSteps />}
+                {cloudEnabled ? <AxurionConnectSteps /> : <PairingSteps />}
               </ol>
             )}
           </EmptyContent>
@@ -66,7 +67,7 @@ export function HostedEmptyState() {
   );
 }
 
-function T3ConnectSteps() {
+function AxurionConnectSteps() {
   const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
   const loadFailed = useClerkLoadFailed();
   const { openAuthPrompt } = useT3ConnectAuthPrompt();
@@ -92,7 +93,16 @@ function T3ConnectSteps() {
         )}
       </SetupStep>
       <SetupStep number={2}>
-        <RunOnComputer command="t3 connect" />
+        <InstallAxcode />
+      </SetupStep>
+      <SetupStep number={3}>
+        <p>
+          <T>Connect this computer to Axurion Connect</T>
+        </p>
+        <CommandBlock command="axcode connect" className="mt-2" prominent />
+        <p className="mt-2 text-xs text-muted-foreground">
+          <T>Sign in with the same account and keep the terminal open. Press Ctrl+C to stop.</T>
+        </p>
         {isSignedIn ? (
           <div className="mt-4 space-y-1.5">
             <CloudEnvironmentConnectRows
@@ -126,7 +136,8 @@ function PairingSteps() {
   return (
     <>
       <SetupStep number={1}>
-        <RunOnComputer command="t3 pair" />
+        <InstallAxcode />
+        <CommandBlock command="axcode serve" className="mt-2" />
       </SetupStep>
       <SetupStep number={2}>
         <Button render={<Link to="/settings/connections" />} size="sm">
@@ -149,24 +160,5 @@ function SetupStep({
       <span className="w-2 shrink-0 pt-1 text-muted-foreground">{number}</span>
       <div className="min-w-0 flex-1">{children}</div>
     </li>
-  );
-}
-
-function RunOnComputer({ command }: { readonly command: string }) {
-  return (
-    <>
-      <p>
-        <T>Run on your computer:</T>
-      </p>
-      <InstallT3Commands command={command} className="mt-2" />
-      <a
-        className="mt-2 inline-block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-        href={DESKTOP_DOWNLOAD_URL}
-        target="_blank"
-        rel="noreferrer noopener"
-      >
-        <T>Or download the desktop app</T>
-      </a>
-    </>
   );
 }
