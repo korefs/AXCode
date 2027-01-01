@@ -11364,21 +11364,21 @@
   "bdfd50409fc94532": "Stäng svävande förhandsvisning",
   "50a3f1ad686cf15d": "Följ och styr webbläsarflikar som är öppna i den här tråden",
   "d600a23042aca16a": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "En flik öppen",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " flikar öppna"
-        ]
+        ],
+        "singular": "En flik öppen"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
   "66433b619bd4c4d6": "Hjälper AXCode-teamet att åtgärda anslutningsproblem. Spårningar innehåller tider, feltyper, ett ID för den här appsessionen och appversionen, aldrig dina trådar, prompter eller din kod. Du kan ändra det under Inställningar > Om AXCode > Diagnostik.",
   "303f9e0e53a6ce33": ["Åtgärder för ", ["environment"]],
@@ -11492,9 +11492,9 @@
   "28494052dfb4647a": [
     "Tryck på ",
     {
-      "t": "Text",
+      "c": "+",
       "i": 1,
-      "c": "+"
+      "t": "Text"
     },
     " för att lägga till en."
   ],
@@ -11520,21 +11520,21 @@
   "a373590cbd15c434": "Ansluter till enheten...",
   "67f0f24add51966c": "Följ och styr enheter som är öppna i den här tråden",
   "de3efe0728808a78": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "En enhet öppen",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " enheter öppna"
-        ]
+        ],
+        "singular": "En enhet öppen"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
   "464403aea87c6189": "Kraschloggen är inte tillgänglig",
   "7464b878a45eda77": "Poster om krascher vid start sparas bara i App Store- och TestFlight-versioner.",
@@ -11621,8 +11621,6 @@
       "v": "v"
     },
     {
-      "t": "Text",
-      "i": 2,
       "c": [
         " ",
         "av ",
@@ -11630,7 +11628,9 @@
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 2,
+      "t": "Text"
     }
   ],
   "ca51eee9940b17a5": "AXCode, trådar",
@@ -11999,62 +11999,62 @@
   "61f42539358d6835": ["Visa commit ", ["sha"], ", ", ["headline"]],
   "928d3424675dfce4": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " godkände",
       "i": 3,
-      "c": " godkände"
+      "t": "Text"
     }
   ],
   "e22ef57cbb035e7f": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " begärde ändringar",
       "i": 3,
-      "c": " begärde ändringar"
+      "t": "Text"
     }
   ],
   "d8c589a7b99420a2": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " kommenterade",
       "i": 3,
-      "c": " kommenterade"
+      "t": "Text"
     }
   ],
   "e8209ed8444d2a47": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " startade en diskussion",
       "i": 3,
-      "c": " startade en diskussion"
+      "t": "Text"
     }
   ],
   "29f0824614831f53": "Översikt",
@@ -12500,12 +12500,12 @@
     },
     " ",
     {
-      "t": "Text",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "Text"
     },
     " ",
     "(",

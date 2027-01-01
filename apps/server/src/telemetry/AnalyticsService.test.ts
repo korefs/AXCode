@@ -100,16 +100,16 @@ const recordTwentyEvents = Effect.gen(function* () {
 });
 
 const testIngest = {
-  T3CODE_TELEMETRY_KEY: "phc_test_key",
-  T3CODE_TELEMETRY_HOST: "http://localhost",
+  AXCODE_TELEMETRY_KEY: "phc_test_key",
+  AXCODE_TELEMETRY_HOST: "http://localhost",
 };
 
 const analyticsLayerWith = (
   client: HttpClient.HttpClient,
   policy?: ManagedPolicyDocument,
-  telemetryEnv: Partial<typeof testIngest> & { readonly T3CODE_TELEMETRY_ENABLED?: boolean } = {
+  telemetryEnv: Partial<typeof testIngest> & { readonly AXCODE_TELEMETRY_ENABLED?: boolean } = {
     ...testIngest,
-    T3CODE_TELEMETRY_ENABLED: true,
+    AXCODE_TELEMETRY_ENABLED: true,
   },
 ) =>
   AnalyticsService.layer.pipe(
@@ -170,12 +170,12 @@ const sendFor = (
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService test", (it) => {
   it.effect.each([
     {},
-    { T3CODE_TELEMETRY_HOST: testIngest.T3CODE_TELEMETRY_HOST },
-    { T3CODE_TELEMETRY_KEY: testIngest.T3CODE_TELEMETRY_KEY },
+    { AXCODE_TELEMETRY_HOST: testIngest.AXCODE_TELEMETRY_HOST },
+    { AXCODE_TELEMETRY_KEY: testIngest.AXCODE_TELEMETRY_KEY },
   ])("sends nothing without a complete ingestion configuration (%j)", (config) =>
     Effect.gen(function* () {
       const batches = yield* sendFor(0, respondWithStatus(204), recordTwentyEvents, undefined, {
-        T3CODE_TELEMETRY_ENABLED: true,
+        AXCODE_TELEMETRY_ENABLED: true,
         ...config,
       });
       assert.deepEqual(batches, []);
@@ -185,8 +185,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
   it.effect.each([true, false])("refreshes the cached desktop telemetry setting %s", (cached) =>
     Effect.gen(function* () {
       const env: NodeJS.ProcessEnv = {
-        T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1",
-        T3CODE_TELEMETRY_ENABLED: String(cached),
+        AXCODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1",
+        AXCODE_TELEMETRY_ENABLED: String(cached),
       };
       const batches = yield* sendFor(
         0,
@@ -195,16 +195,16 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
           const analytics = yield* AnalyticsService.AnalyticsService;
           yield* analytics.record("test.before-discovery");
           yield* analytics.flush;
-          env.T3CODE_TELEMETRY_ENABLED = "false";
-          delete env.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING;
+          env.AXCODE_TELEMETRY_ENABLED = "false";
+          delete env.AXCODE_DESKTOP_SHELL_DISCOVERY_PENDING;
           yield* analytics.record("test.opted-out");
           yield* analytics.flush;
-          delete env.T3CODE_TELEMETRY_ENABLED;
+          delete env.AXCODE_TELEMETRY_ENABLED;
           yield* analytics.record("test.allowed");
           yield* analytics.flush;
         }),
         undefined,
-        { ...testIngest, T3CODE_TELEMETRY_ENABLED: cached },
+        { ...testIngest, AXCODE_TELEMETRY_ENABLED: cached },
       ).pipe(Effect.provideService(HostProcess.Environment, env));
       assert.deepEqual(
         batches.flat().map((event) => event.event),
@@ -302,10 +302,10 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
       const layerTelemetry = AnalyticsService.layer.pipe(Layer.provideMerge(layerServerConfig));
       const layerConfig = ConfigProvider.layer(
         ConfigProvider.fromUnknown({
-          T3CODE_TELEMETRY_ENABLED: true,
-          T3CODE_TELEMETRY_KEY: "phc_test_key",
-          T3CODE_TELEMETRY_HOST: "http://localhost",
-          T3CODE_TELEMETRY_FLUSH_BATCH_SIZE: 20,
+          AXCODE_TELEMETRY_ENABLED: true,
+          AXCODE_TELEMETRY_KEY: "phc_test_key",
+          AXCODE_TELEMETRY_HOST: "http://localhost",
+          AXCODE_TELEMETRY_FLUSH_BATCH_SIZE: 20,
           // A name its user chose; only the family may leave the machine.
           WSL_DISTRO_NAME: "Acme-Client-Secret-Ubuntu",
         }),
@@ -409,9 +409,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
       const layerTelemetry = AnalyticsService.layer.pipe(Layer.provideMerge(layerServerConfig));
       const layerConfig = ConfigProvider.layer(
         ConfigProvider.fromUnknown({
-          T3CODE_TELEMETRY_ENABLED: false,
-          T3CODE_TELEMETRY_KEY: "phc_test_key",
-          T3CODE_TELEMETRY_HOST: "http://localhost",
+          AXCODE_TELEMETRY_ENABLED: false,
+          AXCODE_TELEMETRY_KEY: "phc_test_key",
+          AXCODE_TELEMETRY_HOST: "http://localhost",
         }),
       );
       const layerBatchServer = HttpServer.serve(

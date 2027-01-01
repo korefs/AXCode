@@ -1446,7 +1446,7 @@ describe("extractMcpToolCallIdentity", () => {
       status: "in_progress",
     });
 
-    const call = '"$T3_ACP_MCP_NODE" acp-mcp-call';
+    const call = '"$AXCODE_ACP_MCP_NODE" acp-mcp-call';
     const page = { path: "/tmp/p.html" };
     const render = { server: "t3-code", tool: "html_render" };
     const rows: ReadonlyArray<readonly [string, unknown]> = [
@@ -1504,7 +1504,7 @@ describe("extractMcpToolCallIdentity", () => {
       toolCallId: "call_JdxnvzjHHrbvyASTLVekLYWV|fc_08f5a805a7159aa6016a7ec4afad548191",
       kind: "execute",
       title:
-        '"$T3_ACP_MCP_NODE" "$T3_ACP_MCP_ENTRYPOINT" acp-mcp-call orchestrator_capabilities \'{}\'',
+        '"$AXCODE_ACP_MCP_NODE" "$AXCODE_ACP_MCP_ENTRYPOINT" acp-mcp-call orchestrator_capabilities \'{}\'',
       status: "in_progress",
       rawInput: null,
       content: [

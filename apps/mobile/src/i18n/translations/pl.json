@@ -493,9 +493,9 @@
       "count",
       "plural",
       {
-        "one": [["count"], " wiersz"],
         "few": [["count"], " wiersze"],
         "many": [["count"], " wierszy"],
+        "one": [["count"], " wiersz"],
         "other": [["count"], " wierszy"]
       }
     ]
@@ -3475,9 +3475,9 @@
       "count",
       "plural",
       {
-        "one": [["count"], " język"],
         "few": [["count"], " języki"],
         "many": [["count"], " języków"],
+        "one": [["count"], " język"],
         "other": [["count"], " języków"]
       }
     ]
@@ -6304,9 +6304,9 @@
       "count",
       "plural",
       {
-        "one": ["Napisano ", ["count"], " raport opinii AXCode"],
         "few": ["Napisano ", ["count"], " raporty opinii AXCode"],
         "many": ["Napisano ", ["count"], " raportów opinii AXCode"],
+        "one": ["Napisano ", ["count"], " raport opinii AXCode"],
         "other": ["Napisano ", ["count"], " raportu opinii AXCode"]
       }
     ]
@@ -6316,9 +6316,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano napisać ", ["count"], " raport opinii AXCode"],
         "few": ["Próbowano napisać ", ["count"], " raporty opinii AXCode"],
         "many": ["Próbowano napisać ", ["count"], " raportów opinii AXCode"],
+        "one": ["Próbowano napisać ", ["count"], " raport opinii AXCode"],
         "other": ["Próbowano napisać ", ["count"], " raportu opinii AXCode"]
       }
     ]
@@ -6760,9 +6760,9 @@
       "count",
       "plural",
       {
-        "one": ["Sprawdzono serwery MCP ", ["count"], " raz"],
         "few": ["Sprawdzono serwery MCP ", ["count"], " razy"],
         "many": ["Sprawdzono serwery MCP ", ["count"], " razy"],
+        "one": ["Sprawdzono serwery MCP ", ["count"], " raz"],
         "other": ["Sprawdzono serwery MCP ", ["count"], " razy"]
       }
     ]
@@ -6772,9 +6772,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano sprawdzić serwery MCP ", ["count"], " raz"],
         "few": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"],
         "many": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"],
+        "one": ["Próbowano sprawdzić serwery MCP ", ["count"], " raz"],
         "other": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"]
       }
     ]
@@ -6784,9 +6784,9 @@
       "count",
       "plural",
       {
-        "one": ["Skonfigurowano ", ["count"], " serwer MCP"],
         "few": ["Skonfigurowano ", ["count"], " serwery MCP"],
         "many": ["Skonfigurowano ", ["count"], " serwerów MCP"],
+        "one": ["Skonfigurowano ", ["count"], " serwer MCP"],
         "other": ["Skonfigurowano ", ["count"], " serwera MCP"]
       }
     ]
@@ -6796,9 +6796,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano skonfigurować ", ["count"], " serwer MCP"],
         "few": ["Próbowano skonfigurować ", ["count"], " serwery MCP"],
         "many": ["Próbowano skonfigurować ", ["count"], " serwerów MCP"],
+        "one": ["Próbowano skonfigurować ", ["count"], " serwer MCP"],
         "other": ["Próbowano skonfigurować ", ["count"], " serwera MCP"]
       }
     ]
@@ -6808,9 +6808,9 @@
       "count",
       "plural",
       {
-        "one": ["Usunięto ", ["count"], " serwer MCP"],
         "few": ["Usunięto ", ["count"], " serwery MCP"],
         "many": ["Usunięto ", ["count"], " serwerów MCP"],
+        "one": ["Usunięto ", ["count"], " serwer MCP"],
         "other": ["Usunięto ", ["count"], " serwera MCP"]
       }
     ]
@@ -6820,9 +6820,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano usunąć ", ["count"], " serwer MCP"],
         "few": ["Próbowano usunąć ", ["count"], " serwery MCP"],
         "many": ["Próbowano usunąć ", ["count"], " serwerów MCP"],
+        "one": ["Próbowano usunąć ", ["count"], " serwer MCP"],
         "other": ["Próbowano usunąć ", ["count"], " serwera MCP"]
       }
     ]
@@ -12449,21 +12449,21 @@
   "bdfd50409fc94532": "Zamknij pływający podgląd",
   "50a3f1ad686cf15d": "Oglądaj i kontroluj karty przeglądarki otwarte w tym wątku",
   "d600a23042aca16a": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "Jedna karta otwarta",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " otwartych kart"
-        ]
+        ],
+        "singular": "Jedna karta otwarta"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
   "66433b619bd4c4d6": "Pomaga zespołowi AXCode naprawiać problemy z połączeniami. Ślady zawierają czasy, typy błędów, identyfikator tej sesji aplikacji i wersję aplikacji, nigdy Twoje wątki, prompty ani kod. Możesz to zmienić w Ustawienia > O AXCode > Diagnostyka.",
   "303f9e0e53a6ce33": ["Akcje dla ", ["environment"]],
@@ -12580,9 +12580,9 @@
   "28494052dfb4647a": [
     "Dotknij ",
     {
-      "t": "Text",
+      "c": "+",
       "i": 1,
-      "c": "+"
+      "t": "Text"
     },
     " aby dodać jedno."
   ],
@@ -12608,21 +12608,21 @@
   "a373590cbd15c434": "Łączenie z urządzeniem...",
   "67f0f24add51966c": "Oglądaj i kontroluj urządzenia otwarte w tym wątku",
   "de3efe0728808a78": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "Jedno urządzenie otwarte",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " otwartych urządzeń"
-        ]
+        ],
+        "singular": "Jedno urządzenie otwarte"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
   "464403aea87c6189": "Dziennik awarii niedostępny",
   "7464b878a45eda77": "Zapisy awarii przy uruchamianiu są przechowywane tylko w wersjach ze sklepu i TestFlight.",
@@ -12711,8 +12711,6 @@
       "v": "v"
     },
     {
-      "t": "Text",
-      "i": 2,
       "c": [
         " ",
         "z ",
@@ -12720,7 +12718,9 @@
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 2,
+      "t": "Text"
     }
   ],
   "ca51eee9940b17a5": "AXCode, Wątki",
@@ -13121,62 +13121,62 @@
   "61f42539358d6835": ["Zobacz commit ", ["sha"], ", ", ["headline"]],
   "928d3424675dfce4": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " zatwierdził",
       "i": 3,
-      "c": " zatwierdził"
+      "t": "Text"
     }
   ],
   "e22ef57cbb035e7f": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " zażądał zmian",
       "i": 3,
-      "c": " zażądał zmian"
+      "t": "Text"
     }
   ],
   "d8c589a7b99420a2": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " skomentował",
       "i": 3,
-      "c": " skomentował"
+      "t": "Text"
     }
   ],
   "e8209ed8444d2a47": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " rozpoczął dyskusję",
       "i": 3,
-      "c": " rozpoczął dyskusję"
+      "t": "Text"
     }
   ],
   "29f0824614831f53": "Przegląd",
@@ -13641,12 +13641,12 @@
     },
     " ",
     {
-      "t": "Text",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "Text"
     },
     " ",
     "(",
@@ -14987,9 +14987,9 @@
       "count",
       "plural",
       {
-        "one": [["count"], " wątku nie udało się zaktualizować"],
         "few": [["count"], " wątków nie udało się zaktualizować"],
         "many": [["count"], " wątków nie udało się zaktualizować"],
+        "one": [["count"], " wątku nie udało się zaktualizować"],
         "other": [["count"], " wątku nie udało się zaktualizować"]
       }
     ]
@@ -15005,9 +15005,9 @@
       "count",
       "plural",
       {
-        "one": [["shown"], " wątek"],
         "few": [["shown"], " wątki"],
         "many": [["shown"], " wątków"],
+        "one": [["shown"], " wątek"],
         "other": [["shown"], " wątku"]
       }
     ]
@@ -15373,9 +15373,9 @@
       "count",
       "plural",
       {
-        "one": ["Zaznaczono ", ["count"]],
         "few": ["Zaznaczono ", ["count"]],
         "many": ["Zaznaczono ", ["count"]],
+        "one": ["Zaznaczono ", ["count"]],
         "other": ["Zaznaczono ", ["count"]]
       }
     ]
@@ -15386,9 +15386,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się dokończyć ", ["count"], " wątku"],
         "few": ["Nie udało się dokończyć ", ["count"], " wątków"],
         "many": ["Nie udało się dokończyć ", ["count"], " wątków"],
+        "one": ["Nie udało się dokończyć ", ["count"], " wątku"],
         "other": ["Nie udało się dokończyć ", ["count"], " wątków"]
       }
     ]
@@ -15398,9 +15398,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się cofnąć dokończenia ", ["count"], " wątku"],
         "few": ["Nie udało się cofnąć dokończenia ", ["count"], " wątków"],
         "many": ["Nie udało się cofnąć dokończenia ", ["count"], " wątków"],
+        "one": ["Nie udało się cofnąć dokończenia ", ["count"], " wątku"],
         "other": ["Nie udało się cofnąć dokończenia ", ["count"], " wątków"]
       }
     ]
@@ -15410,9 +15410,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się uśpić ", ["count"], " wątku"],
         "few": ["Nie udało się uśpić ", ["count"], " wątków"],
         "many": ["Nie udało się uśpić ", ["count"], " wątków"],
+        "one": ["Nie udało się uśpić ", ["count"], " wątku"],
         "other": ["Nie udało się uśpić ", ["count"], " wątków"]
       }
     ]
@@ -15422,9 +15422,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się obudzić ", ["count"], " wątku"],
         "few": ["Nie udało się obudzić ", ["count"], " wątków"],
         "many": ["Nie udało się obudzić ", ["count"], " wątków"],
+        "one": ["Nie udało się obudzić ", ["count"], " wątku"],
         "other": ["Nie udało się obudzić ", ["count"], " wątków"]
       }
     ]
@@ -15434,9 +15434,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się przypiąć ", ["count"], " wątku"],
         "few": ["Nie udało się przypiąć ", ["count"], " wątków"],
         "many": ["Nie udało się przypiąć ", ["count"], " wątków"],
+        "one": ["Nie udało się przypiąć ", ["count"], " wątku"],
         "other": ["Nie udało się przypiąć ", ["count"], " wątków"]
       }
     ]
@@ -15446,9 +15446,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się odpiąć ", ["count"], " wątku"],
         "few": ["Nie udało się odpiąć ", ["count"], " wątków"],
         "many": ["Nie udało się odpiąć ", ["count"], " wątków"],
+        "one": ["Nie udało się odpiąć ", ["count"], " wątku"],
         "other": ["Nie udało się odpiąć ", ["count"], " wątków"]
       }
     ]
@@ -15458,9 +15458,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się wygenerować ponownie ", ["count"], " tytułu"],
         "few": ["Nie udało się wygenerować ponownie ", ["count"], " tytułów"],
         "many": ["Nie udało się wygenerować ponownie ", ["count"], " tytułów"],
+        "one": ["Nie udało się wygenerować ponownie ", ["count"], " tytułu"],
         "other": ["Nie udało się wygenerować ponownie ", ["count"], " tytułów"]
       }
     ]
@@ -15472,9 +15472,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się oznaczyć ", ["count"], " wątku jako nieprzeczytanego"],
         "few": ["Nie udało się oznaczyć ", ["count"], " wątków jako nieprzeczytanych"],
         "many": ["Nie udało się oznaczyć ", ["count"], " wątków jako nieprzeczytanych"],
+        "one": ["Nie udało się oznaczyć ", ["count"], " wątku jako nieprzeczytanego"],
         "other": ["Nie udało się oznaczyć ", ["count"], " wątków jako nieprzeczytanych"]
       }
     ]
@@ -15484,9 +15484,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się zarchiwizować ", ["count"], " wątku"],
         "few": ["Nie udało się zarchiwizować ", ["count"], " wątków"],
         "many": ["Nie udało się zarchiwizować ", ["count"], " wątków"],
+        "one": ["Nie udało się zarchiwizować ", ["count"], " wątku"],
         "other": ["Nie udało się zarchiwizować ", ["count"], " wątków"]
       }
     ]
@@ -15496,9 +15496,9 @@
       "count",
       "plural",
       {
-        "one": ["Usunąć ", ["count"], " wątek?"],
         "few": ["Usunąć ", ["count"], " wątki?"],
         "many": ["Usunąć ", ["count"], " wątków?"],
+        "one": ["Usunąć ", ["count"], " wątek?"],
         "other": ["Usunąć ", ["count"], " wątków?"]
       }
     ]
@@ -15508,13 +15508,13 @@
       "count",
       "plural",
       {
-        "one": ["Ten ", ["count"], " wątek zostanie trwale usunięty wraz z historią terminala."],
         "few": ["Te ", ["count"], " wątki zostaną trwale usunięte wraz z historią terminala."],
         "many": [
           "Tych ",
           ["count"],
           " wątków zostanie trwale usuniętych wraz z historią terminala."
         ],
+        "one": ["Ten ", ["count"], " wątek zostanie trwale usunięty wraz z historią terminala."],
         "other": [
           "Tych ",
           ["count"],
@@ -15528,9 +15528,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się usunąć ", ["count"], " wątku"],
         "few": ["Nie udało się usunąć ", ["count"], " wątków"],
         "many": ["Nie udało się usunąć ", ["count"], " wątków"],
+        "one": ["Nie udało się usunąć ", ["count"], " wątku"],
         "other": ["Nie udało się usunąć ", ["count"], " wątków"]
       }
     ]
@@ -15540,9 +15540,9 @@
       "count",
       "plural",
       {
-        "one": ["Dokończono ", ["count"], " wątek"],
         "few": ["Dokończono ", ["count"], " wątki"],
         "many": ["Dokończono ", ["count"], " wątków"],
+        "one": ["Dokończono ", ["count"], " wątek"],
         "other": ["Dokończono ", ["count"], " wątków"]
       }
     ]
@@ -15552,9 +15552,9 @@
       "count",
       "plural",
       {
-        "one": ["Uśpiono ", ["count"], " wątek"],
         "few": ["Uśpiono ", ["count"], " wątki"],
         "many": ["Uśpiono ", ["count"], " wątków"],
+        "one": ["Uśpiono ", ["count"], " wątek"],
         "other": ["Uśpiono ", ["count"], " wątków"]
       }
     ]
@@ -15564,9 +15564,9 @@
       "count",
       "plural",
       {
-        "one": ["Odpięto ", ["count"], " wątek"],
         "few": ["Odpięto ", ["count"], " wątki"],
         "many": ["Odpięto ", ["count"], " wątków"],
+        "one": ["Odpięto ", ["count"], " wątek"],
         "other": ["Odpięto ", ["count"], " wątków"]
       }
     ]
@@ -15791,9 +15791,9 @@
       "count",
       "plural",
       {
-        "one": ["Przeszukano narzędzia AXCode ", ["count"], " raz"],
         "few": ["Przeszukano narzędzia AXCode ", ["count"], " razy"],
         "many": ["Przeszukano narzędzia AXCode ", ["count"], " razy"],
+        "one": ["Przeszukano narzędzia AXCode ", ["count"], " raz"],
         "other": ["Przeszukano narzędzia AXCode ", ["count"], " razy"]
       }
     ]
@@ -15803,9 +15803,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " raz"],
         "few": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " razy"],
         "many": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " razy"],
+        "one": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " raz"],
         "other": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " razy"]
       }
     ]

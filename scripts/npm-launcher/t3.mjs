@@ -15,7 +15,7 @@ const SUPPORTED = ["darwin-arm64", "linux-arm64", "linux-x64", "win32-x64"];
 const TERMINATE_GRACE_MS = 5_000;
 
 function t3Home() {
-  const raw = (process.env.T3CODE_HOME || "").trim();
+  const raw = (process.env.AXCODE_HOME || "").trim();
   if (raw === "") return path.join(os.homedir(), ".t3");
   if (raw === "~") return os.homedir();
   if (raw.startsWith("~/") || raw.startsWith("~\\")) return path.join(os.homedir(), raw.slice(2));
@@ -80,7 +80,7 @@ const executable = (dir) => path.join(dir, process.platform === "win32" ? "t3.ex
 async function install(dir, key) {
   const archive = `axcode-${version}-${key}.${process.platform === "win32" ? "zip" : "tar.gz"}`;
   const base = (
-    process.env.T3CODE_RELEASE_BASE_URL || "https://github.com/korefs/AXCode/releases/download"
+    process.env.AXCODE_RELEASE_BASE_URL || "https://github.com/korefs/AXCode/releases/download"
   ).replace(/\/+$/, "");
   const sums = await (await get(`${base}/v${version}/SHA256SUMS`)).text();
   const expected = /^([0-9a-f]{64})\s+\*?(.+)$/im;
@@ -191,7 +191,7 @@ async function main() {
   const child = spawn(executable(dir), process.argv.slice(2), {
     stdio: ipc ? ["inherit", "inherit", "inherit", "ipc"] : "inherit",
     // The executable lives in the AXCode home, so this is how it knows npm launched it.
-    env: { ...process.env, T3CODE_NPM_LAUNCHER_PATH: import.meta.filename },
+    env: { ...process.env, AXCODE_NPM_LAUNCHER_PATH: import.meta.filename },
   });
   if (ipc) {
     process.on("message", (message) => child.connected && child.send(message));

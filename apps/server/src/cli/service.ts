@@ -1,6 +1,7 @@
 import * as NodeUtil from "node:util";
 
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { currentEnvName, renameLegacyEnv } from "@t3tools/shared/legacyEnv";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -80,7 +81,8 @@ export const upsertServiceEnv = (
     const span = source.slice(index, end);
     offset += span.reduce((length, part) => length + part.length + 1, 0);
     index = end;
-    const key = match?.[1]?.trimEnd();
+    const name = match?.[1]?.trimEnd();
+    const key = name === undefined ? undefined : currentEnvName(name);
     if (key === undefined || !Object.hasOwn(entries, key)) {
       lines.push(span.join("\n"));
       continue;
@@ -102,7 +104,9 @@ export const readServiceEnv = Effect.fn("cli.service.read_env")(function* (baseD
   const fs = yield* FileSystem.FileSystem;
   const path = (yield* Path.Path).join(baseDir, SERVICE_ENV_FILE);
   const contents = (yield* fs.exists(path)) ? yield* fs.readFileString(path) : "";
-  const entries = Object.entries(NodeUtil.parseEnv(contents)).flatMap(([key, value]) =>
+  const parsed = NodeUtil.parseEnv(contents);
+  renameLegacyEnv(parsed);
+  const entries = Object.entries(parsed).flatMap(([key, value]) =>
     value === undefined ? [] : [[key, value] as const],
   );
   return { path, contents, entries: Object.fromEntries(entries) };
@@ -141,8 +145,8 @@ export const reconcileService = Effect.fn("cli.service.reconcile")(function* (op
   if (status.supported && !status.installed) {
     // A new service listens on this machine only, until `axcode up` opens the local network.
     const { entries } = yield* readServiceEnv(baseDir);
-    if (entries.T3CODE_LAN === undefined && entries.T3CODE_HOST === undefined) {
-      yield* writeServiceEnv(baseDir, { T3CODE_LAN: "false" });
+    if (entries.AXCODE_LAN === undefined && entries.AXCODE_HOST === undefined) {
+      yield* writeServiceEnv(baseDir, { AXCODE_LAN: "false" });
     }
   }
   if (

@@ -10,6 +10,7 @@ import * as NodePath from "node:path";
 import * as NodeUtil from "node:util";
 import { acquireServiceSelectionLock } from "./cloud/serviceSelectionLock.ts";
 import { RESTORE_OOMD_WATCH_SCRIPT } from "./cloud/userManagerOom.ts";
+import { renameLegacyEnv, withLegacyEnv } from "@t3tools/shared/legacyEnv";
 import { windowsSystem32Path } from "@t3tools/shared/windowsSystem";
 import { isNoCopyOnWrite, markNoCopyOnWrite, onBtrfs, setNoCopyOnWrite } from "./noCopyOnWrite.ts";
 
@@ -363,8 +364,8 @@ async function pathExists(target: string): Promise<boolean> {
 
 const MANAGED_SERVICE_ENV_NAMES = new Set([
   "PATH",
-  "T3CODE_HOME",
-  "T3_BOOT_SERVICE_UNIT",
+  "AXCODE_HOME",
+  "AXCODE_BOOT_SERVICE_UNIT",
   SERVICE_LAUNCHER_CONTEXT_ENV,
 ]);
 
@@ -382,7 +383,9 @@ export async function readServiceEnvironment(
   }
   // Windows PowerShell 5.1 saves UTF-8 with a byte order mark; the CLI's TextDecoder drops it too.
   if (contents.startsWith("\uFEFF")) contents = contents.slice(1);
-  for (const [name, value] of Object.entries(NodeUtil.parseEnv(contents))) {
+  const entries = NodeUtil.parseEnv(contents);
+  renameLegacyEnv(entries);
+  for (const [name, value] of Object.entries(entries)) {
     if (
       /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) &&
       !MANAGED_SERVICE_ENV_NAMES.has(name.toUpperCase())
@@ -1839,7 +1842,11 @@ export class Launcher {
     const appendStdout = this.#output === undefined && isRegularFile(1);
     const appendStderr = this.#output === undefined && isRegularFile(2);
     const child = NodeChildProcess.spawn(spawnArguments.command, spawnArguments.args, {
-      env: { ...this.#environment, [SERVICE_LAUNCHER_CONTEXT_ENV]: JSON.stringify(context) },
+      // A rollback or downgrade can start a version that reads only the old names.
+      env: withLegacyEnv({
+        ...this.#environment,
+        [SERVICE_LAUNCHER_CONTEXT_ENV]: JSON.stringify(context),
+      }),
       stdio:
         this.#output === undefined
           ? ["inherit", appendStdout ? "pipe" : "inherit", appendStderr ? "pipe" : "inherit", "ipc"]
@@ -2250,9 +2257,9 @@ export interface LauncherOptions {
 }
 
 export async function main(options: LauncherOptions = {}): Promise<void> {
-  const baseDir = options.baseDir ?? process.env.T3CODE_HOME;
+  const baseDir = options.baseDir ?? process.env.AXCODE_HOME;
   if (baseDir === undefined || baseDir.trim() === "") {
-    throw new Error("T3CODE_HOME is required by the AXCode service launcher.");
+    throw new Error("AXCODE_HOME is required by the AXCode service launcher.");
   }
   const output =
     options.logFile === undefined ? undefined : NodeFS.openSync(options.logFile, "a", 0o600);
@@ -2266,7 +2273,7 @@ export async function main(options: LauncherOptions = {}): Promise<void> {
     // changes only what the server gets.
     const managerEnvironment = {
       ...process.env,
-      T3CODE_HOME: baseDir,
+      AXCODE_HOME: baseDir,
       ...(options.serviceUnit === undefined ? {} : { [SERVICE_UNIT_ENV]: options.serviceUnit }),
     };
     const environment = await readServiceEnvironment(baseDir, managerEnvironment);

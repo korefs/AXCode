@@ -183,7 +183,7 @@ const nowhere = (url: string) => `No browser could open the page. Use this URL: 
 it.effect.each([
   {
     label: "opens a web page in the terminal's thread",
-    env: { T3CODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser" },
+    env: { AXCODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser" },
     url: OAUTH_URL,
     thread: "app" as const,
     hostFails: false,
@@ -191,7 +191,7 @@ it.effect.each([
   },
   {
     label: "opens on this host when the server says links open there",
-    env: { T3CODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser" },
+    env: { AXCODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser" },
     url: OAUTH_URL,
     thread: "system" as const,
     hostFails: false,
@@ -199,7 +199,7 @@ it.effect.each([
   },
   {
     label: "opens on this host when AXCode cannot",
-    env: { T3CODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser", Browser: "x" },
+    env: { AXCODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser", Browser: "x" },
     url: OAUTH_URL,
     thread: "fails" as const,
     hostFails: false,
@@ -215,7 +215,7 @@ it.effect.each([
   },
   ...["file:///tmp/report.html", "javascript:alert(1)", "example.com"].map((url) => ({
     label: `leaves ${url} to this host`,
-    env: { T3CODE_THREAD_ID: "thread-1" },
+    env: { AXCODE_THREAD_ID: "thread-1" },
     url,
     thread: "app" as const,
     hostFails: false,
@@ -223,7 +223,7 @@ it.effect.each([
   })),
   {
     label: "prints the URL when no browser can open it",
-    env: { T3CODE_THREAD_ID: "thread-1" },
+    env: { AXCODE_THREAD_ID: "thread-1" },
     url: OAUTH_URL,
     thread: "fails" as const,
     hostFails: true,

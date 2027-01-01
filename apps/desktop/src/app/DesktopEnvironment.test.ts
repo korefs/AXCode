@@ -69,14 +69,14 @@ describe("DesktopEnvironment", () => {
       Effect.gen(function* () {
         const development = yield* makeEnvironment(
           { platform: "win32" },
-          { VITE_DEV_SERVER_URL: "http://localhost:5173", T3CODE_HOME: "  " },
+          { VITE_DEV_SERVER_URL: "http://localhost:5173", AXCODE_HOME: "  " },
         );
         assert.equal(development.stateDir, "/Users/alice/.axcode/dev");
         assert.equal(development.appUserModelId, "co.axurion.axcode.dev");
 
         const custom = yield* makeEnvironment(
           { platform: "win32", isPackaged: true },
-          { T3CODE_HOME: " /custom/home ", T3CODE_DESKTOP_APP_USER_MODEL_ID: "custom.id" },
+          { AXCODE_HOME: " /custom/home ", AXCODE_DESKTOP_APP_USER_MODEL_ID: "custom.id" },
         );
         assert.equal(custom.baseDir, "/custom/home");
         assert.equal(custom.stateDir, "/custom/home/userdata");

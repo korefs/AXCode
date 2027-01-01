@@ -37,7 +37,7 @@ it.each([1])("blocks legacy launcher protocol %i with exact recovery steps", (la
   expect(reason).toMatch(new RegExp(`\\b${launcherProtocol}\\b`));
   expect(reason).toMatch(new RegExp(`\\b${SERVICE_LAUNCHER_PROTOCOL}\\b`));
   expect(reason).toContain(
-    "curl -fsSL https://korefs.github.io/AXCode/install.sh | T3CODE_VERSION=9.8.7 sh",
+    "curl -fsSL https://korefs.github.io/AXCode/install.sh | AXCODE_VERSION=9.8.7 sh",
   );
   expect(reason).toContain("~/.local/bin/axcode service install");
   expect(reason).toContain("axcode --version");
@@ -139,7 +139,7 @@ const askPreflight = (
   }).pipe(
     Effect.provideService(HostProcess.Environment, {
       ...env,
-      ...(context === undefined ? {} : { T3_SERVICE_LAUNCHER_CONTEXT: context }),
+      ...(context === undefined ? {} : { AXCODE_SERVICE_LAUNCHER_CONTEXT: context }),
     }),
     Effect.provide(Layer.fresh(TestConsole.layer)),
   );
@@ -165,7 +165,7 @@ it.layer(NodeServices.layer)("service preflight database", (it) => {
       "`axcode update` in an AXCode terminal, after an older launcher timed out",
       "ready",
       { ...launcher, update: timedOut },
-      { T3CODE_THREAD_ID: "thread-1" },
+      { AXCODE_THREAD_ID: "thread-1" },
     ],
     ["`axcode update` in a plain shell", "ready", undefined, {}],
   ] as const)("an update of a small database asked for by %s is %s", ([, status, context, env]) =>
@@ -186,7 +186,7 @@ it.layer(NodeServices.layer)("service preflight database", (it) => {
       const trial = yield* trialUnderLauncher("/missing/statev2.sqlite", SERVICE_LAUNCHER_PROTOCOL);
       expect(trial !== undefined).toBe(expected);
     }).pipe(
-      Effect.provideService(HostProcess.Environment, { T3_SERVICE_LAUNCHER_CONTEXT: context }),
+      Effect.provideService(HostProcess.Environment, { AXCODE_SERVICE_LAUNCHER_CONTEXT: context }),
     ),
   );
 
@@ -212,7 +212,7 @@ it.layer(NodeServices.layer)("service preflight database", (it) => {
   );
 
   it.effect.each([
-    ["a local update", undefined, { T3_SERVICE_LAUNCHER_CONTEXT: "" }],
+    ["a local update", undefined, { AXCODE_SERVICE_LAUNCHER_CONTEXT: "" }],
     ["the server's request", SERVICE_LAUNCHER_PROTOCOL, undefined],
   ] as const)("the staged preflight of %s gets the right context", ([, protocol, expected]) =>
     Effect.gen(function* () {

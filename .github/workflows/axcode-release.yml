@@ -63,7 +63,7 @@ jobs:
     timeout-minutes: 45
     env:
       VERSION: ${{ needs.release-please.outputs.version }}
-      T3CODE_TELEMETRY_CHANNEL: dev
+      AXCODE_TELEMETRY_CHANNEL: dev
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -168,7 +168,7 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ needs.release-please.outputs.version }}
-          T3CODE_TELEMETRY_CHANNEL: dev
+          AXCODE_TELEMETRY_CHANNEL: dev
         run: |
           tar -xf desktop.tar
           monitor=t3-resource-monitor
@@ -243,7 +243,7 @@ jobs:
           args=(--platform "${{ matrix.platform }}" --arch "${{ matrix.arch }}" --target "${{ matrix.target }}")
           if [[ "$RUNNER_OS" == Windows ]]; then
             cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml --target x86_64-pc-windows-msvc
-            export T3CODE_DESKTOP_REUSE_RESOURCE_MONITOR=true
+            export AXCODE_DESKTOP_REUSE_RESOURCE_MONITOR=true
             args+=(--wsl-runtime "wsl-runtime/axcode-$VERSION-linux-x64.tar.gz")
           fi
           vp run dist:desktop:artifact "${args[@]}" --build-version "$VERSION" --skip-build --verbose

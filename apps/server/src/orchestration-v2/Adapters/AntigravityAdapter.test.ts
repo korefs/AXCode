@@ -1541,7 +1541,9 @@ describe("AntigravityAdapter html_render pages", () => {
           ? attached.httpMcpServers[0].headers
           : [];
       assert.isTrue(
-        stdioEnv.some((e) => e.name === "T3_ACP_MCP_TOOL_EXPOSURE" && e.value === "deferred-proxy"),
+        stdioEnv.some(
+          (e) => e.name === "AXCODE_ACP_MCP_TOOL_EXPOSURE" && e.value === "deferred-proxy",
+        ),
       );
       assert.isTrue(
         httpHeaders.some(

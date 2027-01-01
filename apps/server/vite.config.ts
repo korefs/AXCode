@@ -41,10 +41,10 @@ const buildVersion =
 const cliBuildChannel = /^[^-+]+-(?:nightly|preview)\./.test(buildVersion) ? "nightly" : "latest";
 // Official release workflows set the telemetry channel; local builds and forks use "dev".
 const TELEMETRY_CHANNELS = ["stable", "nightly", "preview", "dev"];
-const telemetryChannel = process.env.T3CODE_TELEMETRY_CHANNEL?.trim() || "dev";
+const telemetryChannel = process.env.AXCODE_TELEMETRY_CHANNEL?.trim() || "dev";
 if (!TELEMETRY_CHANNELS.includes(telemetryChannel)) {
   throw new Error(
-    `T3CODE_TELEMETRY_CHANNEL must be one of ${TELEMETRY_CHANNELS.join(", ")}, got "${telemetryChannel}".`,
+    `AXCODE_TELEMETRY_CHANNEL must be one of ${TELEMETRY_CHANNELS.join(", ")}, got "${telemetryChannel}".`,
   );
 }
 
@@ -55,18 +55,18 @@ const axcodeOutput = process.env.AXCODE_CLI_OUT_DIR?.trim()
   : undefined;
 if (
   axcodeOutput &&
-  (!repoEnv.T3CODE_CLERK_PUBLISHABLE_KEY?.startsWith("pk_live_") ||
-    !repoEnv.T3CODE_CLERK_CLI_OAUTH_CLIENT_ID ||
-    repoEnv.T3CODE_RELAY_URL !== "https://relay.axurion.co" ||
-    repoEnv.T3CODE_HOSTED_APP_URL !== "https://app.axurion.co" ||
-    process.env.T3CODE_PACK_EXE)
+  (!repoEnv.AXCODE_CLERK_PUBLISHABLE_KEY?.startsWith("pk_live_") ||
+    !repoEnv.AXCODE_CLERK_CLI_OAUTH_CLIENT_ID ||
+    repoEnv.AXCODE_RELAY_URL !== "https://relay.axurion.co" ||
+    repoEnv.AXCODE_HOSTED_APP_URL !== "https://app.axurion.co" ||
+    process.env.AXCODE_PACK_EXE)
 ) {
   throw new Error("Load the AXCode release environment before building the standalone host.");
 }
-const packMode = process.env.T3CODE_PACK_EXE;
+const packMode = process.env.AXCODE_PACK_EXE;
 const packBootstrap = packMode === "1";
 const packExecutable = packBootstrap || packMode === "bundle";
-const cliAssetDir = process.env.T3CODE_CLI_ASSET_DIR ?? "";
+const cliAssetDir = process.env.AXCODE_CLI_ASSET_DIR ?? "";
 if (packExecutable && !cliAssetDir) throw new Error("Build the executable with build:exe.");
 const SEA_TARGETS = {
   "darwin-arm64": { platform: "darwin", arch: "arm64" },
@@ -75,7 +75,7 @@ const SEA_TARGETS = {
   "win-arm64": { platform: "win", arch: "arm64" },
   "win-x64": { platform: "win", arch: "x64" },
 } as const;
-const packExecutableTarget = process.env.T3CODE_PACK_EXE_TARGET?.trim();
+const packExecutableTarget = process.env.AXCODE_PACK_EXE_TARGET?.trim();
 const cliNodeVersion = rootPackageJson.engines.node;
 if (packExecutable && !packExecutableTarget && process.versions.node !== cliNodeVersion) {
   throw new Error(
@@ -84,7 +84,7 @@ if (packExecutable && !packExecutableTarget && process.versions.node !== cliNode
 }
 if (packExecutableTarget && !Object.hasOwn(SEA_TARGETS, packExecutableTarget)) {
   throw new Error(
-    `T3CODE_PACK_EXE_TARGET must be one of ${Object.keys(SEA_TARGETS).join(", ")}, got "${packExecutableTarget}".`,
+    `AXCODE_PACK_EXE_TARGET must be one of ${Object.keys(SEA_TARGETS).join(", ")}, got "${packExecutableTarget}".`,
   );
 }
 const packExecutableTargets = packExecutableTarget
@@ -226,33 +226,33 @@ export default mergeConfig(
       },
       define: {
         __AXCODE_CONNECT_CLI__: JSON.stringify(Boolean(axcodeOutput)),
-        __T3CODE_SERVER_ASSETS__: JSON.stringify(serverAssets),
-        __T3CODE_PI_MCP_EXTENSION__: JSON.stringify(
+        __AXCODE_SERVER_ASSETS__: JSON.stringify(serverAssets),
+        __AXCODE_PI_MCP_EXTENSION__: JSON.stringify(
           NodeFS.readFileSync(
             new URL("../../packages/provider-pi/src/server/mcpExtension.ts", import.meta.url),
             "utf8",
           ),
         ),
-        __T3CODE_BUILD_CHANNEL__: JSON.stringify(cliBuildChannel),
-        __T3CODE_TELEMETRY_CHANNEL__: JSON.stringify(telemetryChannel),
-        __T3CODE_BUILD_HOSTED_APP_URL__: JSON.stringify(
-          repoEnv.T3CODE_HOSTED_APP_URL?.trim() ?? "",
+        __AXCODE_BUILD_CHANNEL__: JSON.stringify(cliBuildChannel),
+        __AXCODE_TELEMETRY_CHANNEL__: JSON.stringify(telemetryChannel),
+        __AXCODE_BUILD_HOSTED_APP_URL__: JSON.stringify(
+          repoEnv.AXCODE_HOSTED_APP_URL?.trim() ?? "",
         ),
-        __T3CODE_BUILD_RELAY_URL__: JSON.stringify(repoEnv.T3CODE_RELAY_URL?.trim() ?? ""),
-        __T3CODE_BUILD_CLERK_PUBLISHABLE_KEY__: JSON.stringify(
-          repoEnv.T3CODE_CLERK_PUBLISHABLE_KEY?.trim() ?? "",
+        __AXCODE_BUILD_RELAY_URL__: JSON.stringify(repoEnv.AXCODE_RELAY_URL?.trim() ?? ""),
+        __AXCODE_BUILD_CLERK_PUBLISHABLE_KEY__: JSON.stringify(
+          repoEnv.AXCODE_CLERK_PUBLISHABLE_KEY?.trim() ?? "",
         ),
-        __T3CODE_BUILD_CLERK_CLI_OAUTH_CLIENT_ID__: JSON.stringify(
-          repoEnv.T3CODE_CLERK_CLI_OAUTH_CLIENT_ID?.trim() ?? "",
+        __AXCODE_BUILD_CLERK_CLI_OAUTH_CLIENT_ID__: JSON.stringify(
+          repoEnv.AXCODE_CLERK_CLI_OAUTH_CLIENT_ID?.trim() ?? "",
         ),
-        __T3CODE_BUILD_RELAY_CLIENT_OTLP_TRACES_URL__: JSON.stringify(
-          repoEnv.T3CODE_RELAY_CLIENT_OTLP_TRACES_URL?.trim() ?? "",
+        __AXCODE_BUILD_RELAY_CLIENT_OTLP_TRACES_URL__: JSON.stringify(
+          repoEnv.AXCODE_RELAY_CLIENT_OTLP_TRACES_URL?.trim() ?? "",
         ),
-        __T3CODE_BUILD_RELAY_CLIENT_OTLP_TRACES_DATASET__: JSON.stringify(
-          repoEnv.T3CODE_RELAY_CLIENT_OTLP_TRACES_DATASET?.trim() ?? "",
+        __AXCODE_BUILD_RELAY_CLIENT_OTLP_TRACES_DATASET__: JSON.stringify(
+          repoEnv.AXCODE_RELAY_CLIENT_OTLP_TRACES_DATASET?.trim() ?? "",
         ),
-        __T3CODE_BUILD_RELAY_CLIENT_OTLP_TRACES_TOKEN__: JSON.stringify(
-          repoEnv.T3CODE_RELAY_CLIENT_OTLP_TRACES_TOKEN?.trim() ?? "",
+        __AXCODE_BUILD_RELAY_CLIENT_OTLP_TRACES_TOKEN__: JSON.stringify(
+          repoEnv.AXCODE_RELAY_CLIENT_OTLP_TRACES_TOKEN?.trim() ?? "",
         ),
       },
     },

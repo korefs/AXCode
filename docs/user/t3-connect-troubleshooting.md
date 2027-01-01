@@ -26,7 +26,7 @@ Axurion Connect could not reach the host's tunnel (host is asleep/offline, AXCod
 
 ## The tunnel works, but AXCode does not answer
 
-The tunnel is up, but AXCode didn't respond on `127.0.0.1` (crashed, starting up, port changed, or `T3CODE_HOST` bound only a non-loopback IP).
+The tunnel is up, but AXCode didn't respond on `127.0.0.1` (crashed, starting up, port changed, or `AXCODE_HOST` bound only a non-loopback IP).
 
 Restart the foreground host with Ctrl+C and `axcode connect`. Check `axcode connect status` from another terminal.
 

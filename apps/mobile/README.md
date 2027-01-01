@@ -98,11 +98,11 @@ previous directory.
 If your Xcode account only has a Personal Team, use a bundle identifier you control and opt into the
 reduced-capability local build. Personal Team builds omit the widget and share extensions,
 push notifications, associated domains, and native Sign in with Apple. Choose your team in
-Xcode or set `T3CODE_APPLE_TEAM_ID` before generating the project.
+Xcode or set `AXCODE_APPLE_TEAM_ID` before generating the project.
 
 ```bash
-T3CODE_IOS_PERSONAL_TEAM=1 \
-T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID=com.example.axcode.dev \
+AXCODE_IOS_PERSONAL_TEAM=1 \
+AXCODE_IOS_PERSONAL_TEAM_BUNDLE_ID=com.example.axcode.dev \
 vp run ios:dev
 ```
 
@@ -115,8 +115,8 @@ vp run ios:release
 The Personal Team equivalent also needs a unique bundle identifier:
 
 ```bash
-T3CODE_IOS_PERSONAL_TEAM=1 \
-T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID=com.example.axcode \
+AXCODE_IOS_PERSONAL_TEAM=1 \
+AXCODE_IOS_PERSONAL_TEAM_BUNDLE_ID=com.example.axcode \
 vp run ios:release --device
 ```
 
@@ -144,15 +144,15 @@ The native lint task runs SwiftLint for Swift plus ktlint and detekt for Kotlin.
 ## EAS Builds
 
 AXCode embeds its own bundle. Over-the-air updates stay disabled until you configure
-`T3CODE_EAS_PROJECT_ID` with your own Expo project. Set `T3CODE_MOBILE_UPDATES_ENABLED=0`
+`AXCODE_EAS_PROJECT_ID` with your own Expo project. Set `AXCODE_MOBILE_UPDATES_ENABLED=0`
 to keep a local build independent of that project's update channels.
 
 Preview and production variants use Expo fingerprinting so OTA updates only reach binaries with matching native dependencies, config plugins, and patches. CI uses the `preview:dev` profile to reuse a compatible native build when possible.
 
 The development variant uses `appVersion` to avoid recalculating the native fingerprint for each Metro launch manifest. `MOBILE_VERSION_POLICY` can override either default. If you distribute a custom Release build with the development identity and publish OTA updates to it, set `MOBILE_VERSION_POLICY=fingerprint` for both its build and updates. Changing the runtime policy requires a native rebuild for OTA matching; an existing dev client can still load local Metro bundles.
 
-For preview or production EAS environments, set `T3CODE_CLERK_PUBLISHABLE_KEY`,
-`T3CODE_CLERK_JWT_TEMPLATE`, and `T3CODE_RELAY_URL`
+For preview or production EAS environments, set `AXCODE_CLERK_PUBLISHABLE_KEY`,
+`AXCODE_CLERK_JWT_TEMPLATE`, and `AXCODE_RELAY_URL`
 as EAS environment variables. Expo config maps the canonical values into the mobile build.
 
 Create a PR preview dev-client build manually:

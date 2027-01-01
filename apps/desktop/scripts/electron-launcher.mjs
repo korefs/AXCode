@@ -109,15 +109,15 @@ function shellSingleQuote(value) {
 export function makeDevelopmentEnvironmentScript(environment) {
   const envEntries = [
     ["VITE_DEV_SERVER_URL", environment.VITE_DEV_SERVER_URL],
-    ["T3CODE_PORT", environment.T3CODE_PORT],
-    ["T3CODE_HOME", environment.T3CODE_HOME],
-    ["T3CODE_DESKTOP_USER_DATA_DIR", environment.T3CODE_DESKTOP_USER_DATA_DIR],
-    ["T3CODE_COMMIT_HASH", environment.T3CODE_COMMIT_HASH],
-    ["T3CODE_OTLP_TRACES_URL", environment.T3CODE_OTLP_TRACES_URL],
-    ["T3CODE_OTLP_EXPORT_INTERVAL_MS", environment.T3CODE_OTLP_EXPORT_INTERVAL_MS],
-    ["T3CODE_OTLP_HEADERS", environment.T3CODE_OTLP_HEADERS],
-    ["T3CODE_OTLP_PROTOCOL", environment.T3CODE_OTLP_PROTOCOL],
-    ["T3CODE_DESKTOP_APP_USER_MODEL_ID", APP_BUNDLE_ID],
+    ["AXCODE_PORT", environment.AXCODE_PORT],
+    ["AXCODE_HOME", environment.AXCODE_HOME],
+    ["AXCODE_DESKTOP_USER_DATA_DIR", environment.AXCODE_DESKTOP_USER_DATA_DIR],
+    ["AXCODE_COMMIT_HASH", environment.AXCODE_COMMIT_HASH],
+    ["AXCODE_OTLP_TRACES_URL", environment.AXCODE_OTLP_TRACES_URL],
+    ["AXCODE_OTLP_EXPORT_INTERVAL_MS", environment.AXCODE_OTLP_EXPORT_INTERVAL_MS],
+    ["AXCODE_OTLP_HEADERS", environment.AXCODE_OTLP_HEADERS],
+    ["AXCODE_OTLP_PROTOCOL", environment.AXCODE_OTLP_PROTOCOL],
+    ["AXCODE_DESKTOP_APP_USER_MODEL_ID", APP_BUNDLE_ID],
   ].filter((entry) => typeof entry[1] === "string" && entry[1].trim().length > 0);
   return [
     ...envEntries.map(

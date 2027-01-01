@@ -11459,21 +11459,21 @@
   "bdfd50409fc94532": "Cerrar la vista previa flotante",
   "50a3f1ad686cf15d": "Mira y controla las pestañas del navegador abiertas en este hilo",
   "d600a23042aca16a": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "Una pestaña abierta",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " pestañas abiertas"
-        ]
+        ],
+        "singular": "Una pestaña abierta"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
   "66433b619bd4c4d6": "Ayuda al equipo de AXCode a solucionar problemas de conexión. Las trazas incluyen tiempos, tipos de error, un ID de esta sesión de la app y la versión de la app, nunca tus hilos, prompts ni código. Puedes cambiarlo en Ajustes > Acerca de AXCode > Diagnóstico.",
   "303f9e0e53a6ce33": ["Acciones de ", ["environment"]],
@@ -11591,9 +11591,9 @@
   "28494052dfb4647a": [
     "Toca ",
     {
-      "t": "Text",
+      "c": "+",
       "i": 1,
-      "c": "+"
+      "t": "Text"
     },
     " para añadir uno."
   ],
@@ -11619,21 +11619,21 @@
   "a373590cbd15c434": "Conectando con el dispositivo...",
   "67f0f24add51966c": "Mira y controla los dispositivos abiertos en este hilo",
   "de3efe0728808a78": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "Un dispositivo abierto",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " dispositivos abiertos"
-        ]
+        ],
+        "singular": "Un dispositivo abierto"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
   "464403aea87c6189": "Registro de fallos no disponible",
   "7464b878a45eda77": "Los registros de fallos al iniciar solo se guardan en las compilaciones de la tienda y de TestFlight.",
@@ -11720,8 +11720,6 @@
       "v": "v"
     },
     {
-      "t": "Text",
-      "i": 2,
       "c": [
         " ",
         "de ",
@@ -11729,7 +11727,9 @@
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 2,
+      "t": "Text"
     }
   ],
   "ca51eee9940b17a5": "AXCode, Hilos",
@@ -12112,62 +12112,62 @@
   "61f42539358d6835": ["Ver el commit ", ["sha"], ", ", ["headline"]],
   "928d3424675dfce4": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " aprobó",
       "i": 3,
-      "c": " aprobó"
+      "t": "Text"
     }
   ],
   "e22ef57cbb035e7f": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " solicitó cambios",
       "i": 3,
-      "c": " solicitó cambios"
+      "t": "Text"
     }
   ],
   "d8c589a7b99420a2": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " comentó",
       "i": 3,
-      "c": " comentó"
+      "t": "Text"
     }
   ],
   "e8209ed8444d2a47": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " inició una conversación",
       "i": 3,
-      "c": " inició una conversación"
+      "t": "Text"
     }
   ],
   "29f0824614831f53": "Resumen",
@@ -12620,12 +12620,12 @@
     },
     " ",
     {
-      "t": "Text",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "Text"
     },
     " ",
     "(",

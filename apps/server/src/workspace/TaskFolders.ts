@@ -623,6 +623,13 @@ const make = Effect.gen(function* () {
               ...hostEnvironment,
               // A `GIT_DIR` the server inherited would point the command's Git at another repository.
               ...VcsProcess.unsetInheritedRepositoryEnv(hostEnvironment, hostPlatform),
+              AXCODE_PROJECT_ROOT: taskFolder.projectRoot,
+              AXCODE_WORKTREE_ROOT: taskFolder.root,
+              AXCODE_WORKTREE_PROJECT_PATH: taskFolder.projectPath,
+              AXCODE_WORKTREE_BRANCH: branch,
+              AXCODE_WORKTREE_BASE: baseBranch ?? "",
+              AXCODE_WORKTREE_REPOSITORIES: repositories.join("\n"),
+              // Commands from before the rename read the old names.
               T3_PROJECT_ROOT: taskFolder.projectRoot,
               T3_WORKTREE_ROOT: taskFolder.root,
               T3_WORKTREE_PROJECT_PATH: taskFolder.projectPath,

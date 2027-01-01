@@ -481,7 +481,7 @@ it.live(
           path.join(repo, "t3.json"),
           JSON.stringify({
             worktreeLayout: {
-              create: `echo create >> "${ran}" && git worktree add -q -b "$T3_WORKTREE_BRANCH" "$T3_WORKTREE_PROJECT_PATH"`,
+              create: `echo create >> "${ran}" && git worktree add -q -b "$AXCODE_WORKTREE_BRANCH" "$AXCODE_WORKTREE_PROJECT_PATH"`,
             },
           }),
         );

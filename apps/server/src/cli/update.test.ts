@@ -770,7 +770,7 @@ it.layer(NodeServices.layer)("axcode update checks the database before switching
       Effect.provideService(HostProcess.Environment, {
         PATH: "",
         GH_TOKEN: "gh-secret",
-        T3CODE_RELEASE_BASE_URL: "https://mirror.example.com/t3code",
+        AXCODE_RELEASE_BASE_URL: "https://mirror.example.com/t3code",
       }),
     ),
   );

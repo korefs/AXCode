@@ -45,15 +45,15 @@
   "07a44754ba82441b": "Przy tym uruchomieniu AXCode użyje backendu Windows i spróbuje ponownie z WSL przy następnym starcie aplikacji.",
   "1d2cdba7f33a334f": "Nie udało się uruchomić backendu WSL",
   "e0af0e1fa8d950a2": "Przechodzimy na backend Windows, aby AXCode mógł się otworzyć. Po naprawieniu dystrybucji WSL włącz ponownie backend WSL w Ustawienia > Udostępnianie i dostęp.",
-  "8690ac6d8555a17e": "Inny serwer AXCode, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `axcode update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `axcode service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `axcode service install` z aktualnego interfejsu CLI. Użyj `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh`, jeśli polecenie `axcode` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym AXCode usługi. Następnie otwórz AXCode ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem.",
-  "5b37f8f8c30b108b": [
+  "53d49447abc202c9": "Inny serwer AXCode, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `axcode update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `axcode service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `axcode service install` z aktualnego interfejsu CLI. Użyj `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh`, jeśli polecenie `axcode` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym AXCode usługi. Następnie otwórz AXCode ponownie. Możesz też ustawić oddzielne AXCODE_HOME i sparować się z uruchomionym serwerem.",
+  "f0fe8cab2b0669c0": [
     "Inny serwer AXCode, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `axcode update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `axcode service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `axcode service install` z aktualnego interfejsu CLI. Użyj `",
     ["installCommand"],
     "`, jeśli polecenie `axcode` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `",
     ["flag"],
-    "`. Następnie otwórz AXCode ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "`. Następnie otwórz AXCode ponownie. Możesz też ustawić oddzielne AXCODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "db2a796af77d3494": [
+  "840873015bed6a22": [
     "Usługa w tle AXCode korzysta z tego katalogu domowego AXCode (PID ",
     ["pid"],
     ", port ",
@@ -62,32 +62,32 @@
     ["version"],
     "). Zatrzymaj ją poleceniem `",
     ["command"],
-    "`, a następnie otwórz AXCode ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "`, a następnie otwórz AXCode ponownie. Możesz też ustawić oddzielne AXCODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "15d6bdc829e37d4b": [
+  "ad9028b8eb525bbd": [
     "Usługa w tle AXCode korzysta z tego katalogu domowego AXCode (PID ",
     ["pid"],
     ", port ",
     ["port"],
     "). Zatrzymaj ją poleceniem `",
     ["command"],
-    "`, a następnie otwórz AXCode ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "`, a następnie otwórz AXCode ponownie. Możesz też ustawić oddzielne AXCODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "3c9ea3754759eaf3": [
+  "9c302babc1a7d1bc": [
     "Inny serwer AXCode (na przykład `axcode serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego AXCode (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", wersja ",
     ["version"],
-    "). Jeśli aplikacja AXCode na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz AXCode ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "). Jeśli aplikacja AXCode na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz AXCode ponownie. Możesz też ustawić oddzielne AXCODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "d0631410a3cbe41e": [
+  "738c4a9bbae671a7": [
     "Inny serwer AXCode (na przykład `axcode serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego AXCode (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Jeśli aplikacja AXCode na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz AXCode ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "). Jeśli aplikacja AXCode na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz AXCode ponownie. Możesz też ustawić oddzielne AXCODE_HOME i sparować się z uruchomionym serwerem."
   ],
   "8d0e24a49eef1cd1": "Sprawdź serwer deweloperski i spróbuj ponownie.",
   "84da4a267b180590": "Zbuduj aplikację webową do tego folderu. Okno przeładuje się, gdy pojawi się index.html.",

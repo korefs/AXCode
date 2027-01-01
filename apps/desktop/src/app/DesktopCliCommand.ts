@@ -231,13 +231,13 @@ export const WindowsUserPathStore = Context.Reference<WindowsUserPathStoreServic
 // Failed reads must exit nonzero to prevent replacing PATH wholesale.
 const WINDOWS_USER_PATH_SCRIPT = `
 $ErrorActionPreference = 'Stop'
-if ($env:T3_SET -eq '1') {
+if ($env:AXCODE_SET -eq '1') {
   $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Environment')
   $kind = [Microsoft.Win32.RegistryValueKind]::ExpandString
   if ($key.GetValueNames() -contains 'Path' -and $key.GetValueKind('Path') -eq 'String') {
     $kind = [Microsoft.Win32.RegistryValueKind]::String
   }
-  $key.SetValue('Path', $env:T3_PATH, $kind)
+  $key.SetValue('Path', $env:AXCODE_PATH, $kind)
   Add-Type -Namespace T3 -Name Env -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern System.IntPtr SendMessageTimeout(System.IntPtr hWnd, uint Msg, System.UIntPtr wParam, string lParam, uint fuFlags, uint uTimeout, out System.UIntPtr lpdwResult);'
   $result = [System.UIntPtr]::Zero
   [void][T3.Env]::SendMessageTimeout([System.IntPtr]0xffff, 0x1A, [System.UIntPtr]::Zero, 'Environment', 2, 5000, [ref]$result)
@@ -345,10 +345,10 @@ export const make = Effect.gen(function* () {
           : call(userPathStore),
       catch: () => "NativeFailed" as const,
     });
-  // Explicit, so an inherited T3_SET=1 can never turn a read into a PATH write.
+  // Explicit, so an inherited AXCODE_SET=1 can never turn a read into a PATH write.
   const readUserPath = native((store) => store.read()).pipe(
     Effect.catch(() =>
-      powershell({ T3_SET: "0" }).pipe(
+      powershell({ AXCODE_SET: "0" }).pipe(
         Effect.map((encoded) => Buffer.from(encoded.trim(), "base64").toString("utf8")),
       ),
     ),
@@ -356,7 +356,7 @@ export const make = Effect.gen(function* () {
   );
   const writeUserPath = (value: string) =>
     native((store) => store.write(value)).pipe(
-      Effect.catch(() => powershell({ T3_SET: "1", T3_PATH: value })),
+      Effect.catch(() => powershell({ AXCODE_SET: "1", AXCODE_PATH: value })),
       Effect.asVoid,
       Effect.mapError(() => fail("Could not update your PATH.")),
     );

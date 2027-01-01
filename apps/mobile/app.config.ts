@@ -11,20 +11,20 @@ Object.assign(process.env, repoEnv);
 process.env.EXPO_NO_TYPESCRIPT_SETUP = "1";
 
 const APP_VARIANT = resolveAppVariant(repoEnv.APP_VARIANT);
-const isIosPersonalTeamBuild = repoEnv.T3CODE_IOS_PERSONAL_TEAM === "1";
-const appleTeamId = repoEnv.T3CODE_APPLE_TEAM_ID?.trim();
-const easProjectId = repoEnv.T3CODE_EAS_PROJECT_ID?.trim();
+const isIosPersonalTeamBuild = repoEnv.AXCODE_IOS_PERSONAL_TEAM === "1";
+const appleTeamId = repoEnv.AXCODE_APPLE_TEAM_ID?.trim();
+const easProjectId = repoEnv.AXCODE_EAS_PROJECT_ID?.trim();
 const runtimeVersionPolicy =
   process.env.MOBILE_VERSION_POLICY ??
   (APP_VARIANT === "development" ? "appVersion" : "fingerprint");
 
-const personalTeamBundleIdentifier = repoEnv.T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID?.trim();
+const personalTeamBundleIdentifier = repoEnv.AXCODE_IOS_PERSONAL_TEAM_BUNDLE_ID?.trim();
 const IOS_BUNDLE_IDENTIFIER_PATTERN = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 
 // Compiled into the native project. Without a relay, Observe's native side could dispatch to
 // Expo's own ingest before observe.ts turns it off; `.invalid` never resolves (RFC 6761).
-const observeEndpointUrl = repoEnv.T3CODE_RELAY_URL?.trim()
-  ? new URL("/v1/mobile/observe", repoEnv.T3CODE_RELAY_URL.trim()).toString()
+const observeEndpointUrl = repoEnv.AXCODE_RELAY_URL?.trim()
+  ? new URL("/v1/mobile/observe", repoEnv.AXCODE_RELAY_URL.trim()).toString()
   : "https://observe.invalid";
 
 const fromRepoRoot = (relativePath: string) => `../../${relativePath}`;
@@ -39,7 +39,7 @@ if (
     !IOS_BUNDLE_IDENTIFIER_PATTERN.test(personalTeamBundleIdentifier))
 ) {
   throw new Error(
-    "T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID must be a reverse-DNS identifier such as com.example.axcode when T3CODE_IOS_PERSONAL_TEAM=1.",
+    "AXCODE_IOS_PERSONAL_TEAM_BUNDLE_ID must be a reverse-DNS identifier such as com.example.axcode when AXCODE_IOS_PERSONAL_TEAM=1.",
   );
 }
 
@@ -96,10 +96,10 @@ function resolveAppVariant(value: string | undefined): AppVariant {
 }
 
 const variant = VARIANT_CONFIG[APP_VARIANT];
-const HOSTED_APP_HOST = repoEnv.T3CODE_HOSTED_APP_URL?.trim()
-  ? new URL(repoEnv.T3CODE_HOSTED_APP_URL.trim()).hostname
+const HOSTED_APP_HOST = repoEnv.AXCODE_HOSTED_APP_URL?.trim()
+  ? new URL(repoEnv.AXCODE_HOSTED_APP_URL.trim()).hostname
   : null;
-const clerkHost = repoEnv.T3CODE_CLERK_PASSKEY_RP_DOMAINS?.split(",")[0]?.trim();
+const clerkHost = repoEnv.AXCODE_CLERK_PASSKEY_RP_DOMAINS?.split(",")[0]?.trim();
 const iosBundleIdentifier = isIosPersonalTeamBuild
   ? personalTeamBundleIdentifier!
   : variant.iosBundleIdentifier;
@@ -227,7 +227,7 @@ const config: ExpoConfig = {
   slug: "axcode",
   platforms: ["ios", "android"],
   scheme: variant.scheme,
-  version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.6.2",
+  version: repoEnv.AXCODE_MOBILE_VERSION ?? "2.6.2",
   runtimeVersion: {
     // Skip costly fingerprinting on dev launches; preview and production OTAs require matching native projects.
     policy: runtimeVersionPolicy,
@@ -236,7 +236,7 @@ const config: ExpoConfig = {
   icon: variant.assets.appIcon,
   userInterfaceStyle: "automatic",
   updates:
-    easProjectId && repoEnv.T3CODE_MOBILE_UPDATES_ENABLED !== "0"
+    easProjectId && repoEnv.AXCODE_MOBILE_UPDATES_ENABLED !== "0"
       ? {
           enabled: true,
           url: `https://u.expo.dev/${easProjectId}`,
@@ -293,8 +293,8 @@ const config: ExpoConfig = {
   android: {
     icon: variant.assets.appIcon,
     package: variant.androidPackage,
-    ...(repoEnv.T3CODE_ANDROID_GOOGLE_SERVICES_FILE
-      ? { googleServicesFile: repoEnv.T3CODE_ANDROID_GOOGLE_SERVICES_FILE }
+    ...(repoEnv.AXCODE_ANDROID_GOOGLE_SERVICES_FILE
+      ? { googleServicesFile: repoEnv.AXCODE_ANDROID_GOOGLE_SERVICES_FILE }
       : {}),
     adaptiveIcon: {
       ...androidAdaptiveIcon,
@@ -476,7 +476,7 @@ const config: ExpoConfig = {
     appVariant: APP_VARIANT,
     iosPersonalTeamBuild: isIosPersonalTeamBuild,
     relay: {
-      url: repoEnv.T3CODE_RELAY_URL ?? null,
+      url: repoEnv.AXCODE_RELAY_URL ?? null,
     },
     clerk: {
       publishableKey: repoEnv.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? null,

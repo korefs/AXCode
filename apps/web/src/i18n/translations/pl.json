@@ -1595,9 +1595,9 @@
       "count",
       "plural",
       {
-        "one": ["Napisano ", ["count"], " raport opinii AXCode"],
         "few": ["Napisano ", ["count"], " raporty opinii AXCode"],
         "many": ["Napisano ", ["count"], " raportów opinii AXCode"],
+        "one": ["Napisano ", ["count"], " raport opinii AXCode"],
         "other": ["Napisano ", ["count"], " raportu opinii AXCode"]
       }
     ]
@@ -1607,9 +1607,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano napisać ", ["count"], " raport opinii AXCode"],
         "few": ["Próbowano napisać ", ["count"], " raporty opinii AXCode"],
         "many": ["Próbowano napisać ", ["count"], " raportów opinii AXCode"],
+        "one": ["Próbowano napisać ", ["count"], " raport opinii AXCode"],
         "other": ["Próbowano napisać ", ["count"], " raportu opinii AXCode"]
       }
     ]
@@ -2051,9 +2051,9 @@
       "count",
       "plural",
       {
-        "one": ["Sprawdzono serwery MCP ", ["count"], " raz"],
         "few": ["Sprawdzono serwery MCP ", ["count"], " razy"],
         "many": ["Sprawdzono serwery MCP ", ["count"], " razy"],
+        "one": ["Sprawdzono serwery MCP ", ["count"], " raz"],
         "other": ["Sprawdzono serwery MCP ", ["count"], " razy"]
       }
     ]
@@ -2063,9 +2063,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano sprawdzić serwery MCP ", ["count"], " raz"],
         "few": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"],
         "many": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"],
+        "one": ["Próbowano sprawdzić serwery MCP ", ["count"], " raz"],
         "other": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"]
       }
     ]
@@ -2075,9 +2075,9 @@
       "count",
       "plural",
       {
-        "one": ["Skonfigurowano ", ["count"], " serwer MCP"],
         "few": ["Skonfigurowano ", ["count"], " serwery MCP"],
         "many": ["Skonfigurowano ", ["count"], " serwerów MCP"],
+        "one": ["Skonfigurowano ", ["count"], " serwer MCP"],
         "other": ["Skonfigurowano ", ["count"], " serwera MCP"]
       }
     ]
@@ -2087,9 +2087,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano skonfigurować ", ["count"], " serwer MCP"],
         "few": ["Próbowano skonfigurować ", ["count"], " serwery MCP"],
         "many": ["Próbowano skonfigurować ", ["count"], " serwerów MCP"],
+        "one": ["Próbowano skonfigurować ", ["count"], " serwer MCP"],
         "other": ["Próbowano skonfigurować ", ["count"], " serwera MCP"]
       }
     ]
@@ -2099,9 +2099,9 @@
       "count",
       "plural",
       {
-        "one": ["Usunięto ", ["count"], " serwer MCP"],
         "few": ["Usunięto ", ["count"], " serwery MCP"],
         "many": ["Usunięto ", ["count"], " serwerów MCP"],
+        "one": ["Usunięto ", ["count"], " serwer MCP"],
         "other": ["Usunięto ", ["count"], " serwera MCP"]
       }
     ]
@@ -2111,9 +2111,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano usunąć ", ["count"], " serwer MCP"],
         "few": ["Próbowano usunąć ", ["count"], " serwery MCP"],
         "many": ["Próbowano usunąć ", ["count"], " serwerów MCP"],
+        "one": ["Próbowano usunąć ", ["count"], " serwer MCP"],
         "other": ["Próbowano usunąć ", ["count"], " serwera MCP"]
       }
     ]
@@ -7599,12 +7599,12 @@
     "Nowy wątek w",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "dbc0288da29ce1d4": "Przeszukiwanie wiadomości…",
@@ -8824,12 +8824,12 @@
     " nie jest zainstalowany na",
     " ",
     {
-      "t": "span",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "span"
     },
     ", więc żądania tutaj używają Twojego własnego loginu GitHub i jego niższego limitu żądań."
   ],
@@ -9461,9 +9461,9 @@
     },
     " konfiguruje wątki worktree własnymi poleceniami z ",
     {
-      "t": "code",
+      "c": "t3.json",
       "i": 2,
-      "c": "t3.json"
+      "t": "code"
     },
     ". Działają one na maszynie tego środowiska z Twoimi uprawnieniami, poza piaskownicą agenta. O każdej zmianie ich tekstu zostaniesz zapytany ponownie."
   ],
@@ -9623,9 +9623,9 @@
   "86f71ac04d41f95e": [
     "Naciśnij skrót. Użyj ",
     {
-      "t": "code",
+      "c": "Backspace",
       "i": 1,
-      "c": "Backspace"
+      "t": "code"
     },
     " aby wyczyścić. Skróty obejmują całe środowisko. Projekty używające tego samego działania współdzielą jego skrót."
   ],
@@ -10326,12 +10326,12 @@
     "Ten agent chce używać wątków w każdym projekcie na",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     " ",
     "(",
@@ -10345,12 +10345,12 @@
     "Ten agent chce używać wątków w każdym projekcie na",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     "."
   ],
@@ -10362,9 +10362,9 @@
     },
     " ",
     {
-      "t": "span",
+      "c": "· nazwa ustawiona przez aplikację",
       "i": 2,
-      "c": "· nazwa ustawiona przez aplikację"
+      "t": "span"
     }
   ],
   "47d3ba1a39016131": "Dostęp trafia do",
@@ -10374,9 +10374,9 @@
       "v": "v"
     },
     {
-      "t": "span",
+      "c": [" ", "na komputerze, który otworzył tę stronę"],
       "i": 2,
-      "c": [" ", "na komputerze, który otworzył tę stronę"]
+      "t": "span"
     }
   ],
   "d45fa27e38818ed1": [
@@ -10385,9 +10385,9 @@
       "v": "v"
     },
     {
-      "t": "span",
+      "c": [" ", "· dostęp otrzymuje każdy, kto go uruchamia"],
       "i": 2,
-      "c": [" ", "· dostęp otrzymuje każdy, kto go uruchamia"]
+      "t": "span"
     }
   ],
   "c54cc9c75db9dc58": "Zatwierdzaj tylko logowanie, które właśnie rozpocząłeś.",
@@ -10396,9 +10396,9 @@
     "Uzyskaj go w opcji Użyj AXCode w innej aplikacji (MCP), w Ustawienia → Udostępnianie i dostęp albo po wykonaniu",
     " ",
     {
-      "t": "code",
+      "c": "axcode auth pairing create",
       "i": 1,
-      "c": "axcode auth pairing create"
+      "t": "code"
     },
     " na tym komputerze."
   ],
@@ -10436,12 +10436,12 @@
     "Host:",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "ff5f1c260e87ecde": "Sprawdź, czy backend jest osiągalny z tej przeglądarki, obsługuje CORS dla klientów hostowanych i jest serwowany po HTTPS, gdy ta strona jest otwierana z HTTPS.",
@@ -10627,12 +10627,12 @@
     "Przełącz na",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     "?"
   ],
@@ -11252,8 +11252,8 @@
       "v": "v"
     },
     {
-      "t": "ArrowRightIcon",
-      "i": 2
+      "i": 2,
+      "t": "ArrowRightIcon"
     },
     {
       "i": 3,
@@ -11381,21 +11381,21 @@
     "Podaj ścieżkę względną do",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     "."
   ],
   "dcd203d82cc65b22": [
     "Podaj ścieżkę względną do ",
     {
-      "t": "code",
+      "c": "obszaru roboczego",
       "i": 1,
-      "c": "obszaru roboczego"
+      "t": "code"
     },
     "."
   ],
@@ -11599,9 +11599,9 @@
   ],
   "baec24b57be07732": [
     {
-      "t": "span",
+      "c": "Gałą zmieniona z",
       "i": 1,
-      "c": "Gałą zmieniona z"
+      "t": "span"
     },
     {
       "i": 2,
@@ -11621,8 +11621,8 @@
   "4a98174d589dc462": [
     "następny ",
     {
-      "t": "ScheduledRelativeLabel",
-      "i": 1
+      "i": 1,
+      "t": "ScheduledRelativeLabel"
     }
   ],
   "768f1e16f55ea307": "wstrzymane",
@@ -12124,82 +12124,82 @@
   "8fb2556815ae2a75": "Otwórz wątek subagenta",
   "d75cf9ecf4f0be12": [
     {
-      "t": "span",
+      "c": "Odczytano wątek “",
       "i": 1,
-      "c": "Odczytano wątek “"
+      "t": "span"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "t": "span",
+      "c": "”",
       "i": 3,
-      "c": "”"
+      "t": "span"
     }
   ],
   "39195783757e5b70": [
     {
-      "t": "span",
+      "c": "Nie udało się odczytać wątku “",
       "i": 1,
-      "c": "Nie udało się odczytać wątku “"
+      "t": "span"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "t": "span",
+      "c": "”",
       "i": 3,
-      "c": "”"
+      "t": "span"
     }
   ],
   "07270db046c8f717": [
     {
-      "t": "span",
+      "c": "Odmówiono odczytu wątku “",
       "i": 1,
-      "c": "Odmówiono odczytu wątku “"
+      "t": "span"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "t": "span",
+      "c": "”",
       "i": 3,
-      "c": "”"
+      "t": "span"
     }
   ],
   "79ff2f619fc1b4c2": [
     {
-      "t": "span",
+      "c": "Zatrzymano odczytywanie wątku “",
       "i": 1,
-      "c": "Zatrzymano odczytywanie wątku “"
+      "t": "span"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "t": "span",
+      "c": "”",
       "i": 3,
-      "c": "”"
+      "t": "span"
     }
   ],
   "89934e70e0b21355": [
     {
-      "t": "span",
+      "c": "Odczytywanie wątku “",
       "i": 1,
-      "c": "Odczytywanie wątku “"
+      "t": "span"
     },
     {
       "i": 2,
       "v": "v"
     },
     {
-      "t": "span",
+      "c": "”",
       "i": 3,
-      "c": "”"
+      "t": "span"
     }
   ],
   "91aadfc843c600de": "Zweryfikuj konto Google",
@@ -12229,8 +12229,8 @@
   "eb06160a98c4dd18": [
     "Działa od ",
     {
-      "t": "WorkingTimer",
-      "i": 1
+      "i": 1,
+      "t": "WorkingTimer"
     }
   ],
   "90e4f528f3f30fc2": "Działa...",
@@ -12238,8 +12238,8 @@
   "e81927b01b8b505c": [
     "Kompaktuje od ",
     {
-      "t": "WorkingTimer",
-      "i": 1
+      "i": 1,
+      "t": "WorkingTimer"
     }
   ],
   "e9b38212eb281365": "Kompaktowanie…",
@@ -12263,12 +12263,12 @@
   "b5d49146d29126c6": [
     "albo uruchom",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     }
   ],
   "08e4f118ba567126": "Oczekiwanie na ponowną próbę",
@@ -12963,9 +12963,9 @@
     "Potwierdź na",
     " ",
     {
-      "t": "a",
+      "c": "t3.chat",
       "i": 1,
-      "c": "t3.chat"
+      "t": "a"
     },
     ", a potem wybierz Odśwież."
   ],
@@ -13121,12 +13121,12 @@
     "Wpisz hasło lub kod weryfikacyjny wymagany przez",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     ". AXCode przekazuje Twoją odpowiedź do lokalnego procesu SSH i trzyma ją w pamięci, aby ponownie użyć dla tego hosta. AXCode nie zapisuje jej na dysk."
   ],
@@ -13598,24 +13598,24 @@
   "4e6e18388a5ac6da": [
     "Próbowana ścieżka",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     }
   ],
   "d7816034ced14c51": [
     "Folder obszaru roboczego:",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     ". Sprawdź ścieżkę linku lub znajdź plik w Plikach."
   ],
@@ -14161,12 +14161,12 @@
     "Kod do zatwierdzenia",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "bf753d700be48474": "Kod wygasł.",
@@ -14344,9 +14344,9 @@
       "count",
       "plural",
       {
-        "one": [["count"], " agent gotowy."],
         "few": [["count"], " agenci gotowi."],
         "many": [["count"], " agentów gotowych."],
+        "one": [["count"], " agent gotowy."],
         "other": [["count"], " agenta gotowego."]
       }
     ]
@@ -14484,9 +14484,9 @@
     "AXCode zbiera pseudonimowe dane o użytkowaniu produktu, aby ulepszać aplikację. Jak z tego zrezygnować, opisuje",
     " ",
     {
-      "t": "a",
+      "c": "polityka prywatności",
       "i": 1,
-      "c": "polityka prywatności"
+      "t": "a"
     },
     "."
   ],
@@ -14495,9 +14495,9 @@
     "Zobacz",
     " ",
     {
-      "t": "a",
+      "c": "politykę prywatności",
       "i": 1,
-      "c": "politykę prywatności"
+      "t": "a"
     },
     "."
   ],
@@ -14555,12 +14555,12 @@
     "Uruchom",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ",
     "w tym terminalu."
@@ -14575,18 +14575,18 @@
     ". Otwórz nowy terminal, aby użyć",
     " ",
     {
-      "t": "code",
+      "c": "axcode",
       "i": 2,
-      "c": "axcode"
+      "t": "code"
     },
     "."
   ],
   "c669f39560032da4": [
     "Używaj ",
     {
-      "t": "code",
+      "c": "axcode",
       "i": 1,
-      "c": "axcode"
+      "t": "code"
     },
     " z dowolnego terminala. Dodaje jedną linię do",
     " ",
@@ -14655,12 +14655,12 @@
   "8321ff20c739dafb": "Tego pliku nie można tutaj wyświetlić",
   "b354ab9a5479dd58": [
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     " ",
     "z ",
@@ -14675,12 +14675,12 @@
   "b1343b62b1b140cc": "Nie można połączyć się z tą witryną",
   "931f5dd977eb31b5": [
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     ": ",
     {
@@ -14964,16 +14964,16 @@
     "Skopiuj",
     " ",
     {
-      "t": "Select",
-      "i": 1,
       "d": {
         "b": {
-          "mr": "MR",
           "cr": "change request",
+          "mr": "MR",
           "other": "PR"
         },
         "t": "s"
-      }
+      },
+      "i": 1,
+      "t": "Select"
     },
     " ",
     "numer"
@@ -14982,32 +14982,32 @@
     "Otwórz ponownie",
     " ",
     {
-      "t": "Select",
-      "i": 1,
       "d": {
         "b": {
-          "mr": "merge request",
           "cr": "change request",
+          "mr": "merge request",
           "other": "pull request"
         },
         "t": "s"
-      }
+      },
+      "i": 1,
+      "t": "Select"
     }
   ],
   "6d68e5b480f74ad2": [
     "Nie udało się wczytać",
     " ",
     {
-      "t": "Select",
-      "i": 1,
       "d": {
         "b": {
-          "mr": "merge request",
           "cr": "change request",
+          "mr": "merge request",
           "other": "pull request"
         },
         "t": "s"
-      }
+      },
+      "i": 1,
+      "t": "Select"
     },
     " ",
     "aktywności"
@@ -15331,16 +15331,16 @@
     "Wykonaj checkout tego",
     " ",
     {
-      "t": "Select",
-      "i": 1,
       "d": {
         "b": {
-          "mr": "merge request",
           "cr": "change request",
+          "mr": "merge request",
           "other": "pull request"
         },
         "t": "s"
-      }
+      },
+      "i": 1,
+      "t": "Select"
     }
   ],
   "443742ebc45e90e4": "W osobnym worktree",
@@ -15799,9 +15799,9 @@
     },
     " ",
     {
-      "t": "span",
+      "c": "skomentował",
       "i": 2,
-      "c": "skomentował"
+      "t": "span"
     }
   ],
   "40aef797726fc7a7": ["Przeszukiwanie wszystkich hostów pod kątem “", ["query"], "”"],
@@ -16528,16 +16528,16 @@
     "Powiąż",
     " ",
     {
-      "t": "Select",
-      "i": 1,
       "d": {
         "b": {
-          "mr": "merge request",
           "cr": "change request",
+          "mr": "merge request",
           "other": "pull request"
         },
         "t": "s"
-      }
+      },
+      "i": 1,
+      "t": "Select"
     },
     " ",
     "z wątkiem"
@@ -16615,9 +16615,9 @@
     },
     " ",
     {
-      "t": "span",
+      "c": "przejrzał",
       "i": 2,
-      "c": "przejrzał"
+      "t": "span"
     }
   ],
   "04ea50285b00dcdd": "Przegląd",
@@ -17031,9 +17031,9 @@
       "fileCount",
       "plural",
       {
-        "one": "pliku",
         "few": "plikach",
         "many": "plikach",
+        "one": "pliku",
         "other": "pliku"
       }
     ]
@@ -17045,9 +17045,9 @@
       "resultCount",
       "plural",
       {
-        "one": "wynik",
         "few": "wyniki",
         "many": "wyników",
+        "one": "wynik",
         "other": "wyniku"
       }
     ],
@@ -17058,9 +17058,9 @@
       "fileCount",
       "plural",
       {
-        "one": "pliku",
         "few": "plikach",
         "many": "plikach",
+        "one": "pliku",
         "other": "pliku"
       }
     ]
@@ -17953,8 +17953,8 @@
     "Zalogowano jako",
     " ",
     {
-      "t": "RedactedSensitiveText",
-      "i": 1
+      "i": 1,
+      "t": "RedactedSensitiveText"
     },
     "."
   ],
@@ -17974,12 +17974,12 @@
     "Oczekiwanie na zatwierdzenie ·",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "03bb02ededb84783": [
@@ -18433,12 +18433,12 @@
     "Sprawdzono",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     " ",
     "temu"
@@ -18915,16 +18915,16 @@
     "Otwórz symulatory i emulatory w panelu urządzeń. Hub:",
     " ",
     {
-      "t": "DeviceToolVersions",
-      "i": 1
+      "i": 1,
+      "t": "DeviceToolVersions"
     }
   ],
   "151f86b6dcd56244": [
     "Nowe sesje agentów mogą otwierać te urządzenia i sterować nimi. agent-device:",
     " ",
     {
-      "t": "DeviceToolVersions",
-      "i": 1
+      "i": 1,
+      "t": "DeviceToolVersions"
     }
   ],
   "093c68324c1b1280": "Dodaj profil",
@@ -19154,17 +19154,17 @@
     "Pozwól panelowi urządzeń dzierżawić symulatory i emulatory z Twojej własnej",
     " ",
     {
-      "t": "a",
+      "c": "Simlock",
       "i": 1,
-      "c": "Simlock"
+      "t": "a"
     },
     " ",
     "puli, dodanej w",
     " ",
     {
-      "t": "Link",
+      "c": "Urządzenia",
       "i": 2,
-      "c": "Urządzenia"
+      "t": "Link"
     },
     ". Wersja alfa, która może się zmienić lub zepsuć. AXCode nigdy nie instaluje Simlock."
   ],
@@ -19353,9 +19353,9 @@
   "51084dc8b78ed141": [
     "Wpisz ",
     {
-      "t": "code",
+      "c": "${NAME}",
       "i": 1,
-      "c": "${NAME}"
+      "t": "code"
     },
     ", aby odczytać wartość ze zmiennych środowiska zamiast zapisywać ją tutaj."
   ],
@@ -19636,9 +19636,9 @@
   "f206891e124c77b0": [
     "Projekt konfiguruje wątki worktree w pliku ",
     {
-      "t": "code",
+      "c": "t3.json",
       "i": 1,
-      "c": "t3.json"
+      "t": "code"
     },
     " własnymi poleceniami. Działają one na maszynie tego środowiska z Twoimi uprawnieniami i wyłącznie po zatwierdzeniu tutaj: polecenie, którego tekst się zmieni, wymaga ponownego zatwierdzenia."
   ],
@@ -19702,8 +19702,8 @@
     "Zalogowano jako",
     " ",
     {
-      "t": "RedactedSensitiveText",
-      "i": 1
+      "i": 1,
+      "t": "RedactedSensitiveText"
     }
   ],
   "f507d41f66760d83": "Domyślne dostawcy",
@@ -19715,12 +19715,12 @@
     "Wpisz kod",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ",
     "w przeglądarce."
@@ -19788,12 +19788,12 @@
     "Ta instancja używa",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     ", który nie jest dostępny w tym wydaniu. Jego konfiguracja zostaje zachowana."
   ],
@@ -20141,12 +20141,12 @@
     "Zaktualizowano",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     " ",
     "temu"
@@ -20155,12 +20155,12 @@
     "Zaktualizowano",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "33822b085993c953": "Średnia CPU",
@@ -20196,9 +20196,9 @@
   "ebd63e7a302c5790": [
     "Tożsamość: ",
     {
-      "t": "span",
+      "c": "PID + start time",
       "i": 1,
-      "c": "PID + start time"
+      "t": "span"
     }
   ],
   "e3f32bcf2e8f7f4e": "Bajty logiczne według operacji",
@@ -20468,8 +20468,8 @@
   "8273d53bd6a6f665": [
     "Następne uruchomienie ",
     {
-      "t": "ScheduledRelativeLabel",
-      "i": 1
+      "i": 1,
+      "t": "ScheduledRelativeLabel"
     }
   ],
   "f2a687289f3b3c81": "Dostawy",
@@ -20941,160 +20941,160 @@
   "3a062e698b951ddc": "Niedostępny projekt",
   "4621c679ba854397": [
     {
-      "t": "span",
-      "i": 1,
       "c": [
         {
-          "t": "span",
+          "c": "Stosowanie ustawień dla",
           "i": 2,
-          "c": "Stosowanie ustawień dla"
+          "t": "span"
         },
         {
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 1,
+      "t": "span"
     },
     {
-      "t": "span",
-      "i": 4,
       "c": [
         {
-          "t": "span",
+          "c": "na",
           "i": 5,
-          "c": "na"
+          "t": "span"
         },
         {
           "i": 6,
           "v": "v"
         }
-      ]
+      ],
+      "i": 4,
+      "t": "span"
     },
     {
-      "t": "span",
-      "i": 7,
       "c": [
         {
-          "t": "span",
+          "c": "w",
           "i": 8,
-          "c": "w"
+          "t": "span"
         },
         {
           "i": 9,
           "v": "v"
         }
-      ]
+      ],
+      "i": 7,
+      "t": "span"
     }
   ],
   "351f6930c132a3fc": [
     {
-      "t": "span",
-      "i": 1,
       "c": [
         {
-          "t": "span",
+          "c": "Stosowanie ustawień dla",
           "i": 2,
-          "c": "Stosowanie ustawień dla"
+          "t": "span"
         },
         {
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 1,
+      "t": "span"
     },
     {
-      "t": "span",
-      "i": 4,
       "c": [
         {
-          "t": "span",
+          "c": "na",
           "i": 5,
-          "c": "na"
+          "t": "span"
         },
         {
           "i": 6,
           "v": "v"
         }
-      ]
+      ],
+      "i": 4,
+      "t": "span"
     }
   ],
   "c67257a88f8de917": [
     {
-      "t": "span",
-      "i": 1,
       "c": [
         {
-          "t": "span",
+          "c": "Stosowanie ustawień dla",
           "i": 2,
-          "c": "Stosowanie ustawień dla"
+          "t": "span"
         },
         {
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 1,
+      "t": "span"
     },
     {
-      "t": "span",
-      "i": 4,
       "c": [
         {
-          "t": "span",
+          "c": "na",
           "i": 5,
-          "c": "na"
+          "t": "span"
         },
         {
           "i": 6,
           "v": "v"
         }
-      ]
+      ],
+      "i": 4,
+      "t": "span"
     },
     {
-      "t": "span",
-      "i": 7,
       "c": [
         {
-          "t": "span",
+          "c": "w",
           "i": 8,
-          "c": "w"
+          "t": "span"
         },
         {
           "i": 9,
           "v": "v"
         }
-      ]
+      ],
+      "i": 7,
+      "t": "span"
     }
   ],
   "f657b90c8abb7649": [
     {
-      "t": "span",
-      "i": 1,
       "c": [
         {
-          "t": "span",
+          "c": "Stosowanie ustawień dla",
           "i": 2,
-          "c": "Stosowanie ustawień dla"
+          "t": "span"
         },
         {
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 1,
+      "t": "span"
     },
     {
-      "t": "span",
-      "i": 4,
       "c": [
         {
-          "t": "span",
+          "c": "na",
           "i": 5,
-          "c": "na"
+          "t": "span"
         },
         {
           "i": 6,
           "v": "v"
         }
-      ]
+      ],
+      "i": 4,
+      "t": "span"
     }
   ],
   "a8c2b705bbb43a80": "Nie znaleziono dopasowań.",
@@ -21181,23 +21181,23 @@
     "Dzierżawi, steruje i streamuje urządzenia. Utwórz po jednym na środowisko za pomocą",
     " ",
     {
-      "t": "code",
+      "c": "simlock --gateway token create --role agent",
       "i": 1,
-      "c": "simlock --gateway token create --role agent"
+      "t": "code"
     },
     ", albo zostaw puste, aby dodać później. Pusty token używa",
     " ",
     {
-      "t": "code",
+      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN",
       "i": 2,
-      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN"
+      "t": "code"
     },
     " gdy jego",
     " ",
     {
-      "t": "code",
+      "c": "AGENT_DEVICE_DAEMON_BASE_URL",
       "i": 3,
-      "c": "AGENT_DEVICE_DAEMON_BASE_URL"
+      "t": "code"
     },
     " jest tą bramą."
   ],
@@ -21205,23 +21205,23 @@
     "Dzierżawi, steruje i streamuje urządzenia. Utwórz jeden za pomocą",
     " ",
     {
-      "t": "code",
+      "c": "simlock --gateway token create --role agent",
       "i": 1,
-      "c": "simlock --gateway token create --role agent"
+      "t": "code"
     },
     ", albo zostaw puste, aby dodać później. Pusty token używa",
     " ",
     {
-      "t": "code",
+      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN",
       "i": 2,
-      "c": "AGENT_DEVICE_DAEMON_AUTH_TOKEN"
+      "t": "code"
     },
     " gdy jego",
     " ",
     {
-      "t": "code",
+      "c": "AGENT_DEVICE_DAEMON_BASE_URL",
       "i": 3,
-      "c": "AGENT_DEVICE_DAEMON_BASE_URL"
+      "t": "code"
     },
     " jest tą bramą."
   ],
@@ -21288,9 +21288,9 @@
   "b8366d1d16d38d54": [
     "Whoosh ",
     {
-      "t": "span",
+      "c": "(domyślny)",
       "i": 1,
-      "c": "(domyślny)"
+      "t": "span"
     }
   ],
   "86c2717cb88828fa": "Nadal nie można sprawdzić dostępu. Pomoc znajdziesz w sekcji Zaawansowane.",
@@ -21433,12 +21433,12 @@
     "Zaloguj się za pomocą",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ",
     "na hoście serwera, a następnie przeskanuj ponownie, aby wybrać tu konta."
@@ -21447,12 +21447,12 @@
     "Wybierz, którego",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ",
     "loginu używa każdy host ",
@@ -21471,8 +21471,8 @@
     },
     " (",
     {
-      "t": "RedactedLogin",
-      "i": 2
+      "i": 2,
+      "t": "RedactedLogin"
     },
     ")"
   ],
@@ -21496,31 +21496,29 @@
   "6e72b298ef439944": "Użyj aktywnego loginu",
   "5698a24295f0b108": [
     {
-      "t": "RedactedLogin",
-      "i": 1
+      "i": 1,
+      "t": "RedactedLogin"
     },
     " ",
     {
-      "t": "span",
-      "i": 2,
       "c": [
         "nie może być użyty: ",
         {
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 2,
+      "t": "span"
     }
   ],
   "2eebd695249c75c9": [
     {
-      "t": "RedactedLogin",
-      "i": 1
+      "i": 1,
+      "t": "RedactedLogin"
     },
     " ",
     {
-      "t": "span",
-      "i": 2,
       "c": [
         "nie może być użyty: ",
         {
@@ -21528,7 +21526,9 @@
           "v": "v"
         },
         " zgłasza ten login jako nieprawidłowy."
-      ]
+      ],
+      "i": 2,
+      "t": "span"
     }
   ],
   "745025392ac984d3": [
@@ -21557,8 +21557,8 @@
   "c97e21dd6897fa79": [
     "Zalogowano jako",
     {
-      "t": "RedactedSensitiveText",
-      "i": 1
+      "i": 1,
+      "t": "RedactedSensitiveText"
     }
   ],
   "a9d6996c73500a5c": "Skopiuj kod i otwórz GitHub",
@@ -21622,12 +21622,12 @@
     " nie ma uwierzytelnienia na tym serwerze. Zaloguj się lub skonfiguruj poświadczenia za pomocą narzędzia",
     " ",
     {
-      "t": "code",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "code"
     },
     " ",
     "na hoście serwera, aby włączyć funkcje żądań zmian."
@@ -21665,23 +21665,23 @@
     "Token zapisany tutaj jest używany przed",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ",
     "i",
     " ",
     {
-      "t": "code",
-      "i": 3,
       "c": {
         "i": 4,
         "v": "v"
-      }
+      },
+      "i": 3,
+      "t": "code"
     },
     " ",
     "login, więc ",
@@ -21749,12 +21749,12 @@
     ":",
     " ",
     {
-      "t": "strong",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "strong"
     },
     " ",
     "(",
@@ -21777,15 +21777,15 @@
     "Szybkość:",
     " ",
     {
-      "t": "strong",
-      "i": 1,
       "c": [
         {
           "i": 2,
           "v": "v"
         },
         " s"
-      ]
+      ],
+      "i": 1,
+      "t": "strong"
     },
     " ",
     "/ 30 s"
@@ -21959,24 +21959,24 @@
     " z",
     " ",
     {
-      "t": "code",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "code"
     }
   ],
   "8fb3727695864f33": [
     "Działa: wyłączone z",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     }
   ],
   "97585565390197f6": "Odrzuć",
@@ -22393,10 +22393,10 @@
       "count",
       "plural",
       {
-        "one": [["count"], " serwer MCP wymaga uwagi"],
-        "other": ["Serwery MCP wymagające uwagi (", ["count"], ")"],
         "few": [["count"], " serwery MCP wymagają uwagi"],
-        "many": [["count"], " serwerów MCP wymaga uwagi"]
+        "many": [["count"], " serwerów MCP wymaga uwagi"],
+        "one": [["count"], " serwer MCP wymaga uwagi"],
+        "other": ["Serwery MCP wymagające uwagi (", ["count"], ")"]
       }
     ]
   ],
@@ -22681,9 +22681,9 @@
     " w aplikacji AXCode.",
     " ",
     {
-      "t": "a",
+      "c": "Więcej informacji",
       "i": 2,
-      "c": "Więcej informacji"
+      "t": "a"
     }
   ],
   "0f39f623d09aaa2a": "Alerty systemowe, gdy wątek się zakończy, zakończy się niepowodzeniem albo wymaga danych lub zatwierdzenia. Dotyczy tego urządzenia, gdy AXCode jest otwarty.",
@@ -23584,12 +23584,12 @@
     "Serwery do",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "3d9a2f6b9c114039": "Dostawcy",
@@ -23994,8 +23994,6 @@
   "a00e74aaa421c524": "zostało",
   "79dc57b3b1a40f91": [
     {
-      "t": "span",
-      "i": 1,
       "c": [
         "↻ +",
         {
@@ -24003,7 +24001,9 @@
           "v": "v"
         },
         "%"
-      ]
+      ],
+      "i": 1,
+      "t": "span"
     },
     " ",
     "w ",
@@ -24029,12 +24029,12 @@
     "Premium",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     }
   ],
   "982fab1ffc4881b4": [["label"], " (", ["shortcut"], ")"],
@@ -24285,12 +24285,12 @@
     "Każdy plik w",
     " ",
     {
-      "t": "code",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "code"
     },
     " ",
     "definiuje workflowy. Zmiana w jednym jest widoczna bez restartu."
@@ -24328,9 +24328,9 @@
       "count",
       "plural",
       {
-        "one": [["count"], " uruchomienie"],
         "few": [["count"], " uruchomienia"],
         "many": [["count"], " uruchomień"],
+        "one": [["count"], " uruchomienie"],
         "other": [["count"], " uruchomienia"]
       }
     ]
@@ -24357,9 +24357,9 @@
       "count",
       "plural",
       {
-        "one": [["count"], " kolejne czeka poza tym filtrem."],
         "few": [["count"], " kolejne czekają poza tym filtrem."],
         "many": [["count"], " kolejnych czeka poza tym filtrem."],
+        "one": [["count"], " kolejne czeka poza tym filtrem."],
         "other": [["count"], " kolejnych czeka poza tym filtrem."]
       }
     ]
@@ -24367,9 +24367,9 @@
   "ca238566fb4e2e4a": "Skróty klawiszowe",
   "cae5c3205c01d062": [
     {
-      "t": "span",
+      "c": "Plik workflowu ma problem.",
       "i": 1,
-      "c": "Plik workflowu ma problem."
+      "t": "span"
     },
     " ",
     "Ostatnia wersja, która działała, nadal działa."
@@ -24379,9 +24379,9 @@
     "To środowisko nie ma uruchomienia z tym linkiem.",
     " ",
     {
-      "t": "button",
+      "c": "Powrót do uruchomień",
       "i": 1,
-      "c": "Powrót do uruchomień"
+      "t": "button"
     }
   ],
   "7934a79b6cf5cf3e": "Wróć do listy",
@@ -24389,16 +24389,16 @@
     "Workflow wiąże agentów, kod, harmonogramy i pytania do Ciebie w jedno uruchomienie, które przeżywa restarty. Napisz go w",
     " ",
     {
-      "t": "button",
+      "c": "Definicjach",
       "i": 1,
-      "c": "Definicjach"
+      "t": "button"
     },
     ", albo poproś agenta.",
     " ",
     {
-      "t": "a",
+      "c": "Przeczytaj przewodnik",
       "i": 2,
-      "c": "Przeczytaj przewodnik"
+      "t": "a"
     }
   ],
   "4af0894e3bf41cce": "Wczytywanie uruchomienia…",
@@ -24582,12 +24582,12 @@
     " powiedział",
     " ",
     {
-      "t": "span",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "span"
     },
     "."
   ],
@@ -24599,12 +24599,12 @@
     " powiedział",
     " ",
     {
-      "t": "span",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "span"
     },
     ": ",
     {
@@ -24616,12 +24616,12 @@
     "Odpowiedziałeś",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     "."
   ],
@@ -24629,12 +24629,12 @@
     "Odpowiedziałeś",
     " ",
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     ": ",
     {
@@ -24700,9 +24700,9 @@
     "Włącz je dla tego serwera w",
     " ",
     {
-      "t": "Link",
+      "c": "Ustawienia → Laboratorium",
       "i": 1,
-      "c": "Ustawienia → Laboratorium"
+      "t": "Link"
     },
     "."
   ],
@@ -24785,12 +24785,12 @@
   ],
   "c975133c24d68bb3": [
     {
-      "t": "span",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "span"
     },
     " ",
     "linie ",
@@ -25027,9 +25027,9 @@
       "count",
       "plural",
       {
-        "one": [["count"], " dysku"],
         "few": [["count"], " dyskach"],
         "many": [["count"], " dyskach"],
+        "one": [["count"], " dysku"],
         "other": [["count"], " dysku"]
       }
     ]
@@ -25379,9 +25379,9 @@
     "Udostępnij wątek gościowi, który ogląda go na żywo w przeglądarce i wysyła wiadomości przez Ciebie zatwierdzane. Wymaga Axurion Connect: zaloguj się i powiąż ten komputer w",
     " ",
     {
-      "t": "Link",
+      "c": "Udostępnianie i dostęp",
       "i": 1,
-      "c": "Udostępnianie i dostęp"
+      "t": "Link"
     },
     ". Wyłączenie kończy wszystkie linki gości."
   ],
@@ -25421,9 +25421,9 @@
       "count",
       "plural",
       {
-        "one": ["Przeszukano narzędzia AXCode ", ["count"], " raz"],
         "few": ["Przeszukano narzędzia AXCode ", ["count"], " razy"],
         "many": ["Przeszukano narzędzia AXCode ", ["count"], " razy"],
+        "one": ["Przeszukano narzędzia AXCode ", ["count"], " raz"],
         "other": ["Przeszukano narzędzia AXCode ", ["count"], " razy"]
       }
     ]
@@ -25433,9 +25433,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " raz"],
         "few": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " razy"],
         "many": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " razy"],
+        "one": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " raz"],
         "other": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " razy"]
       }
     ]
@@ -25536,15 +25536,15 @@
       "v": "v"
     },
     {
-      "t": "span",
-      "i": 2,
       "c": [
         " przez ",
         {
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 2,
+      "t": "span"
     }
   ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
@@ -25573,8 +25573,8 @@
   "ee6b90e6f14ca6b5": [
     "Domyślne (",
     {
-      "t": "RedactedLogin",
-      "i": 1
+      "i": 1,
+      "t": "RedactedLogin"
     },
     ")"
   ],

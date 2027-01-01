@@ -11506,21 +11506,21 @@
   "bdfd50409fc94532": "Fermer l’aperçu flottant",
   "50a3f1ad686cf15d": "Suivez et contrôlez les onglets du navigateur ouverts dans ce fil",
   "d600a23042aca16a": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "Un onglet ouvert",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " onglets ouverts"
-        ]
+        ],
+        "singular": "Un onglet ouvert"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
   "66433b619bd4c4d6": "Aide l’équipe AXCode à résoudre les problèmes de connexion. Les traces contiennent des durées, des types d’erreur, un identifiant de cette session de l’app et la version de l’app, jamais vos fils, prompts ni votre code. Modifiable dans Réglages > À propos de AXCode > Diagnostic.",
   "303f9e0e53a6ce33": ["Actions pour ", ["environment"]],
@@ -11637,9 +11637,9 @@
   "28494052dfb4647a": [
     "Touchez ",
     {
-      "t": "Text",
+      "c": "+",
       "i": 1,
-      "c": "+"
+      "t": "Text"
     },
     " pour en ajouter un."
   ],
@@ -11665,21 +11665,21 @@
   "a373590cbd15c434": "Connexion à l’appareil...",
   "67f0f24add51966c": "Suivez et contrôlez les appareils ouverts dans ce fil",
   "de3efe0728808a78": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "Un appareil ouvert",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " appareils ouverts"
-        ]
+        ],
+        "singular": "Un appareil ouvert"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
   "464403aea87c6189": "Journal des plantages indisponible",
   "7464b878a45eda77": "Les plantages au démarrage ne sont enregistrés que dans les builds de l’App Store et de TestFlight.",
@@ -11766,8 +11766,6 @@
       "v": "v"
     },
     {
-      "t": "Text",
-      "i": 2,
       "c": [
         " ",
         "sur ",
@@ -11775,7 +11773,9 @@
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 2,
+      "t": "Text"
     }
   ],
   "ca51eee9940b17a5": "AXCode, Conversations",
@@ -12158,62 +12158,62 @@
   "61f42539358d6835": ["Voir le commit ", ["sha"], ", ", ["headline"]],
   "928d3424675dfce4": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " a approuvé",
       "i": 3,
-      "c": " a approuvé"
+      "t": "Text"
     }
   ],
   "e22ef57cbb035e7f": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " a demandé des modifications",
       "i": 3,
-      "c": " a demandé des modifications"
+      "t": "Text"
     }
   ],
   "d8c589a7b99420a2": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " a commenté",
       "i": 3,
-      "c": " a commenté"
+      "t": "Text"
     }
   ],
   "e8209ed8444d2a47": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " a lancé une discussion",
       "i": 3,
-      "c": " a lancé une discussion"
+      "t": "Text"
     }
   ],
   "29f0824614831f53": "Vue d’ensemble",
@@ -12666,12 +12666,12 @@
     },
     " ",
     {
-      "t": "Text",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "Text"
     },
     " ",
     "(",

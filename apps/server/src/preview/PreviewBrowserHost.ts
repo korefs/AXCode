@@ -12,7 +12,7 @@ export const NO_SANDBOX_SIGNATURE = "No usable sandbox";
 const ROOT_SANDBOX_SIGNATURE = "Running as root without --no-sandbox";
 
 export const sandboxDisabled = (env: Readonly<Record<string, string | undefined>>) =>
-  env.T3CODE_SERVER_BROWSER_SANDBOX === "0";
+  env.AXCODE_SERVER_BROWSER_SANDBOX === "0";
 
 /** Set on Ubuntu 23.10+: unprivileged user namespaces need an AppArmor profile. */
 const USERNS_RESTRICTION = "/proc/sys/kernel/apparmor_restrict_unprivileged_userns";
@@ -75,7 +75,7 @@ export class PreviewBrowserRootError extends Schema.TaggedError<PreviewBrowserRo
   {},
 ) {
   override get message(): string {
-    return "AXCode server is running as root; Chrome's sandbox cannot start. Run AXCode as a nonroot user. Otherwise set `T3CODE_SERVER_BROWSER_SANDBOX=0` in the AXCode server's environment and restart the server; this disables Chrome's sandbox. Manual: `T3CODE_SERVER_BROWSER_SANDBOX=0 axcode serve`. Systemd: add `Environment=T3CODE_SERVER_BROWSER_SANDBOX=0` under `[Service]`, reload systemd, then restart the service. `axcode browser setup` cannot fix root sandboxing.";
+    return "AXCode server is running as root; Chrome's sandbox cannot start. Run AXCode as a nonroot user. Otherwise set `AXCODE_SERVER_BROWSER_SANDBOX=0` in the AXCode server's environment and restart the server; this disables Chrome's sandbox. Manual: `AXCODE_SERVER_BROWSER_SANDBOX=0 axcode serve`. Systemd: add `Environment=AXCODE_SERVER_BROWSER_SANDBOX=0` under `[Service]`, reload systemd, then restart the service. `axcode browser setup` cannot fix root sandboxing.";
   }
 }
 

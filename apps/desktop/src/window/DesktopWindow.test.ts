@@ -221,7 +221,7 @@ const layerDesktopEnvironmentFor = (platform: NodeJS.Platform) =>
         NodeServices.layer,
         NodePath.layerPosix,
         DesktopConfig.layerTest({
-          T3CODE_PORT: "3773",
+          AXCODE_PORT: "3773",
           VITE_DEV_SERVER_URL: "http://127.0.0.1:5733",
         }),
       ),

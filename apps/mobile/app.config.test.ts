@@ -7,10 +7,10 @@ import assetLinks from "../web/public/.well-known/assetlinks.json";
 vi.mock("../../scripts/lib/public-config.ts", () => ({
   loadRepoEnv: () => ({
     APP_VARIANT: process.env.APP_VARIANT,
-    T3CODE_IOS_PERSONAL_TEAM: process.env.T3CODE_IOS_PERSONAL_TEAM,
-    T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID: process.env.T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID,
-    T3CODE_HOSTED_APP_URL: process.env.T3CODE_HOSTED_APP_URL,
-    T3CODE_CLERK_PASSKEY_RP_DOMAINS: process.env.T3CODE_CLERK_PASSKEY_RP_DOMAINS,
+    AXCODE_IOS_PERSONAL_TEAM: process.env.AXCODE_IOS_PERSONAL_TEAM,
+    AXCODE_IOS_PERSONAL_TEAM_BUNDLE_ID: process.env.AXCODE_IOS_PERSONAL_TEAM_BUNDLE_ID,
+    AXCODE_HOSTED_APP_URL: process.env.AXCODE_HOSTED_APP_URL,
+    AXCODE_CLERK_PASSKEY_RP_DOMAINS: process.env.AXCODE_CLERK_PASSKEY_RP_DOMAINS,
   }),
 }));
 
@@ -21,8 +21,8 @@ afterEach(() => {
 async function loadConfig(variant: string | undefined, hostedUrl?: string) {
   vi.resetModules();
   vi.stubEnv("APP_VARIANT", variant);
-  vi.stubEnv("T3CODE_HOSTED_APP_URL", hostedUrl);
-  vi.stubEnv("T3CODE_CLERK_PASSKEY_RP_DOMAINS", hostedUrl ? "clerk.example.com" : undefined);
+  vi.stubEnv("AXCODE_HOSTED_APP_URL", hostedUrl);
+  vi.stubEnv("AXCODE_CLERK_PASSKEY_RP_DOMAINS", hostedUrl ? "clerk.example.com" : undefined);
   return (await import("./app.config.ts")).default;
 }
 
@@ -39,8 +39,8 @@ it.each(["prod"])("rejects APP_VARIANT=%j before selecting production IDs", asyn
 });
 
 it("keeps the personal iPhone build independent of the store signing team and updates", async () => {
-  vi.stubEnv("T3CODE_IOS_PERSONAL_TEAM", "1");
-  vi.stubEnv("T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID", "com.example.axcode");
+  vi.stubEnv("AXCODE_IOS_PERSONAL_TEAM", "1");
+  vi.stubEnv("AXCODE_IOS_PERSONAL_TEAM_BUNDLE_ID", "com.example.axcode");
   const config = await loadConfig("production", DEFAULT_HOSTED_APP_URL);
   expect(config.ios?.bundleIdentifier).toBe("com.example.axcode");
   expect(config.ios?.associatedDomains).toBeUndefined();

@@ -67,10 +67,10 @@ it
 it("dev environment script carries the desktop user data override into link cold starts", () => {
   const script = makeDevelopmentEnvironmentScript({
     VITE_DEV_SERVER_URL: "http://127.0.0.1:5733",
-    T3CODE_DESKTOP_USER_DATA_DIR: "/tmp/side-by-side-profile",
+    AXCODE_DESKTOP_USER_DATA_DIR: "/tmp/side-by-side-profile",
   });
   assert.include(
     script,
-    `if [ -z "\${T3CODE_DESKTOP_USER_DATA_DIR:-}" ]; then export T3CODE_DESKTOP_USER_DATA_DIR='/tmp/side-by-side-profile'; fi`,
+    `if [ -z "\${AXCODE_DESKTOP_USER_DATA_DIR:-}" ]; then export AXCODE_DESKTOP_USER_DATA_DIR='/tmp/side-by-side-profile'; fi`,
   );
 });

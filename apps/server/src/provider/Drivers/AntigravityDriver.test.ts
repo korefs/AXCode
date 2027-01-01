@@ -640,11 +640,11 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
       Effect.gen(function* () {
         const h = yield* makeHarness({
           environment: [
-            { name: "T3CODE_THREAD_ID", value: "thread-antigravity-ambient" },
-            { name: "T3_ACP_MCP_ENDPOINT", value: "http://127.0.0.1:9/ambient" },
-            { name: "T3_ACP_MCP_AUTHORIZATION", value: "Bearer ambient-token" },
-            { name: "T3_ACP_MCP_NODE", value: "/ambient/node" },
-            { name: "T3_ACP_MCP_ENTRYPOINT", value: "/ambient/entrypoint.mjs" },
+            { name: "AXCODE_THREAD_ID", value: "thread-antigravity-ambient" },
+            { name: "AXCODE_ACP_MCP_ENDPOINT", value: "http://127.0.0.1:9/ambient" },
+            { name: "AXCODE_ACP_MCP_AUTHORIZATION", value: "Bearer ambient-token" },
+            { name: "AXCODE_ACP_MCP_NODE", value: "/ambient/node" },
+            { name: "AXCODE_ACP_MCP_ENTRYPOINT", value: "/ambient/entrypoint.mjs" },
           ],
         });
         yield* h.refresh();
@@ -689,19 +689,19 @@ it.layer(layerTest)("AntigravityDriver", (it) => {
         );
         expect(agentLaunches).toHaveLength(2);
         expect(agentLaunches[1]?.environment).toMatchObject({
-          T3CODE_THREAD_ID: threadId,
-          T3_ACP_MCP_ENDPOINT: endpoint,
-          T3_ACP_MCP_AUTHORIZATION: "Bearer antigravity-thread-token",
-          T3_ACP_MCP_NODE: process.execPath,
-          T3_ACP_MCP_ENTRYPOINT: entrypoint,
+          AXCODE_THREAD_ID: threadId,
+          AXCODE_ACP_MCP_ENDPOINT: endpoint,
+          AXCODE_ACP_MCP_AUTHORIZATION: "Bearer antigravity-thread-token",
+          AXCODE_ACP_MCP_NODE: process.execPath,
+          AXCODE_ACP_MCP_ENTRYPOINT: entrypoint,
         });
         // Model refresh and sign-in launches are not part of a thread.
         expect(agentLaunches[0]?.environment).toMatchObject({
-          T3CODE_THREAD_ID: "thread-antigravity-ambient",
-          T3_ACP_MCP_ENDPOINT: "http://127.0.0.1:9/ambient",
-          T3_ACP_MCP_AUTHORIZATION: "Bearer ambient-token",
-          T3_ACP_MCP_NODE: "/ambient/node",
-          T3_ACP_MCP_ENTRYPOINT: "/ambient/entrypoint.mjs",
+          AXCODE_THREAD_ID: "thread-antigravity-ambient",
+          AXCODE_ACP_MCP_ENDPOINT: "http://127.0.0.1:9/ambient",
+          AXCODE_ACP_MCP_AUTHORIZATION: "Bearer ambient-token",
+          AXCODE_ACP_MCP_NODE: "/ambient/node",
+          AXCODE_ACP_MCP_ENTRYPOINT: "/ambient/entrypoint.mjs",
         });
         yield* h.assertClosed;
       }),
