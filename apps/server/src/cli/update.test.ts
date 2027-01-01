@@ -102,7 +102,7 @@ it.effect("authenticates each release page until the requested channel is found"
     const httpClient = HttpClient.make((request) => {
       const url = new URL(request.url);
       assert.equal(url.origin, "https://api.github.com");
-      assert.equal(url.pathname, "/repos/pingdotgg/t3code/releases");
+      assert.equal(url.pathname, "/repos/korefs/AXCode/releases");
       assert.equal(request.headers.accept, "application/vnd.github+json");
       assert.equal(request.headers.authorization, "Bearer gh-token");
       const page = url.searchParams.get("page") ?? "";
@@ -207,7 +207,7 @@ it.layer(NodeServices.layer)("t3 update under a managed policy", (it) => {
   it.effect("refuses to update when updates are off", () =>
     Effect.gen(function* () {
       const error = yield* runWithPolicy({ mode: "off" });
-      assert.equal(error.message, "Example Corp manages T3 Code updates.");
+      assert.equal(error.message, "Example Corp manages AXCode updates.");
     }),
   );
 
@@ -224,7 +224,7 @@ it.layer(NodeServices.layer)("t3 update under a managed policy", (it) => {
       for (const error of [byChannel, byVersion]) {
         assert.equal(
           error.message,
-          "Example Corp manages T3 Code updates. Only stable releases can be installed.",
+          "Example Corp manages AXCode updates. Only stable releases can be installed.",
         );
       }
     }),
@@ -251,8 +251,8 @@ it.layer(NodeServices.layer)("t3 update under a managed policy", (it) => {
 
 it.layer(NodeServices.layer)("t3 update launcher", (it) => {
   it.effect.each([
-    { home: "the physical T3 home", symlinked: false },
-    { home: "a symlink to the T3 home", symlinked: true },
+    { home: "the physical AXCode home", symlinked: false },
+    { home: "a symlink to the AXCode home", symlinked: true },
   ])("updates the version a legacy symlink runs using $home", ({ symlinked }) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
@@ -493,7 +493,7 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
       if (recorded !== undefined) {
         yield* fs.writeFileString(path.join(root, "runtime/launchers"), recorded);
       }
-      // A launcher in the T3 home itself, which neither PATH nor the default bin dir reaches.
+      // A launcher in the AXCode home itself, which neither PATH nor the default bin dir reaches.
       const launcher = path.join(root, "t3");
       yield* fs.symlink(path.join(root, "runtime/versions/1.0.0/t3"), launcher);
 
@@ -612,7 +612,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
     stdoutInvalidUtf8: false,
     stderrInvalidUtf8: false,
   });
-  const blockedReason = "This database has migrations that t3@0.1.8 does not know: 79_example.";
+  const blockedReason = "This database has migrations that AXCode 0.1.8 does not know: 79_example.";
 
   it.effect.each([
     {
@@ -639,7 +639,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
       launcherProtocol: 3,
       preflight: preflightOutput("", 1),
       failure:
-        "t3@0.1.8 could not confirm it supports this database (its check exited with code 1), so t3 did not switch to it.",
+        "AXCode 0.1.8 could not confirm it supports this database (its check exited with code 1), so t3 did not switch to it.",
     },
     {
       // Newer builds keep accepting the current launcher protocol, which may drop 3.

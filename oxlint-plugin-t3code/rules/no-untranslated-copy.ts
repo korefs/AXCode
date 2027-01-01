@@ -111,8 +111,8 @@ const WHOLE_TEXT_NAMES = new Set([
 const PROPER_NOUNS = [
   "AXCode",
   "Axurion Connect",
-  "T3 Code",
-  "T3 Connect",
+  "AXCode",
+  "Axurion Connect",
   "T3 Chat",
   "GitHub",
   "GitLab",

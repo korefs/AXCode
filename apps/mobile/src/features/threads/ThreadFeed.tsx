@@ -2024,7 +2024,7 @@ function ThreadAutomationMessageRow(props: {
   );
 }
 
-/** Leads with why T3 Code compacted, when it did so without being asked. */
+/** Leads with why AXCode compacted, when it did so without being asked. */
 function compactionLabel(
   label: string,
   title: string | undefined,
@@ -3868,7 +3868,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       path: fileRoutePathSegments(path),
     });
   };
-  // The message's own server serves T3 Code, so its thread routes open here too.
+  // The message's own server serves AXCode, so its thread routes open here too.
   const parseMessageThreadLink = (href: string) => {
     const connection = appAtomRegistry.get(
       environmentSession.preparedConnectionValueAtom(props.environmentId),

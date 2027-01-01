@@ -1,0 +1,21 @@
+---
+import Icon from "./Icon.astro";
+import { copy, languages } from "../src/i18n/axcode";
+import { legalDocuments, legalPage, sitePath } from "./legal";
+import logo from "../../../assets/axc.svg?url";
+
+interface Props {
+  code: (typeof languages)[number]["code"];
+}
+const { code } = Astro.props;
+const t = copy[code];
+const path = languages.find((language) => language.code === code)!.path;
+const repo = "https://github.com/korefs/AXCode";
+---
+<footer class="wrap">
+  <a class="brand" href={sitePath(path)}><img src={logo} width="37" height="22" alt="" />AXCode</a>
+  {legalDocuments.map((document) => <a href={sitePath(path, document)}>{legalPage(document, code).frontmatter.title}</a>)}
+  <a href={repo+"/blob/master/LICENSE"}>{t.license}</a>
+  <a href={repo}><Icon name="github" size={16}/>GitHub</a>
+  <p>{t.credit} <a href="https://github.com/pingdotgg/t3code">T3 Code</a>. {t.independent}</p>
+</footer>

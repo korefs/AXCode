@@ -11,6 +11,10 @@ on:
       - "assets/landscapes/**"
       - "assets/axc.svg"
       - "assets/icon.svg"
+      - "scripts/install.sh"
+      - "scripts/install.ps1"
+      - "packages/contracts/src/t3ProjectFile.ts"
+      - "packages/shared/src/t3ProjectFile.ts"
       - ".github/workflows/axcode-pages.yml"
   workflow_dispatch:
   workflow_call:
@@ -36,7 +40,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/setup-ci-deps
         with:
-          install-args: --filter=@t3tools/marketing
+          install-args: --filter=@t3tools/marketing...
       - name: Read the latest published installers
         env:
           GH_TOKEN: ${{ github.token }}

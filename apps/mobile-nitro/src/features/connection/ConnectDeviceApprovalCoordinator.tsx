@@ -29,7 +29,7 @@ import {
 } from "./connectDeviceApproval.ts";
 
 /**
- * apps/mobile's ConnectDeviceApprovalCoordinator: asks to approve T3 Connect devices waiting on
+ * apps/mobile's ConnectDeviceApprovalCoordinator: asks to approve Axurion Connect devices waiting on
  * hosts that require it and this phone manages, and alerts on devices that got in on hosts that
  * do not.
  */

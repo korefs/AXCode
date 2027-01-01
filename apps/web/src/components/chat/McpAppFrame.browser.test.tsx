@@ -189,7 +189,7 @@ describe("McpAppFrame", () => {
     );
   });
 
-  it("opens a same-environment thread link in T3 instead of a browser tab", async () => {
+  it("opens a same-environment thread link in AXCode instead of a browser tab", async () => {
     const target = "https://app.axurion.co/threads/environment/other-thread";
     setup(
       injectMcpAppDocumentBootstrap(

@@ -219,7 +219,7 @@ describe("CodexAdapter runtime policy", () => {
       }),
   );
 
-  it.effect("derives concrete Codex turn policies from every T3 runtime mode", () =>
+  it.effect("derives concrete Codex turn policies from every AXCode runtime mode", () =>
     Effect.gen(function* () {
       const build = (
         runtimeMode: "approval-required" | "auto-accept-edits" | "auto" | "full-access",
@@ -288,7 +288,7 @@ describe("CodexAdapter runtime policy", () => {
       });
       assert.deepEqual((yield* build("approval-required")).sandboxPolicy, { type: "readOnly" });
       assert.deepEqual((yield* build("full-access")).sandboxPolicy, { type: "dangerFullAccess" });
-      // The folder list reaches the model without T3 Code's MCP tools.
+      // The folder list reaches the model without AXCode's MCP tools.
       assert.deepEqual(Object.keys(autoAcceptEdits.additionalContext ?? {}), ["t3_code_workspace"]);
       assert.include(
         autoAcceptEdits.additionalContext?.["t3_code_workspace"]?.value,
@@ -842,7 +842,7 @@ describe("CodexAdapter session lifecycle & initialize", () => {
       assert.instanceOf(failure.cause, ProviderSetupError);
       assert.equal(
         failure.cause.message,
-        "Codex 0.144.3 does not work with this T3 Code release. Update Codex to >=0.159.0, then retry.",
+        "Codex 0.144.3 does not work with this AXCode release. Update Codex to >=0.159.0, then retry.",
       );
     }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
@@ -995,7 +995,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
       expectedOwn: false,
     },
   ])(
-    "shows approval from $serverName (asked=$asked, mode=$runtimeMode) as T3 Code's own: $expectedOwn",
+    "shows approval from $serverName (asked=$asked, mode=$runtimeMode) as AXCode's own: $expectedOwn",
     ({ serverName, asked, runtimeMode, decision, expectedOwn }) =>
       Effect.gen(function* () {
         const message = "Push tools and run this repository's hook file .husky/pre-push?";
@@ -1022,7 +1022,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         const ownAsked = asked
           ? yield* sessions.recordApprovalRequest(harness.defaultThreadId, { message, pushHooks })
           : undefined;
-        // Another call's request answered while this one waits leaves this one T3 Code's own.
+        // Another call's request answered while this one waits leaves this one AXCode's own.
         const unrelated = yield* sessions.recordApprovalRequest(harness.defaultThreadId, {
           message: "Push docs and run this repository's hook file .husky/pre-push?",
         });
@@ -1358,7 +1358,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
   );
 
   // Pull request watch updates and delegated task results wake the parent this way.
-  it.effect("marks a T3 notification wake as not typed by the user", () =>
+  it.effect("marks an AXCode notification wake as not typed by the user", () =>
     Effect.gen(function* () {
       const { thread, controller } = yield* openCodexHarness();
       const turn = yield* thread.startTurn("Update on pull request #1", {
@@ -2454,7 +2454,7 @@ describe("CodexAdapter compaction, hooks, audio, effort & thread resume", () => 
     { userAgent: "T3 Code/0.156.1", restores: true },
     { userAgent: "T3 Code/0.171.0", restores: false },
   ])(
-    "handles T3 context restoration after compaction on $userAgent (restores=$restores)",
+    "handles AXCode context restoration after compaction on $userAgent (restores=$restores)",
     ({ userAgent, restores }) =>
       Effect.gen(function* () {
         const wireOrder: Array<string> = [];
@@ -2624,7 +2624,7 @@ describe("CodexAdapter compaction, hooks, audio, effort & thread resume", () => 
                 const mk = (id: string) => ({
                   type: itemType,
                   id,
-                  ...(itemType === "webSearch" ? { query: "T3 Code", action: null } : {}),
+                  ...(itemType === "webSearch" ? { query: "AXCode", action: null } : {}),
                 });
                 yield* controller.emitItem({
                   phase: "started",
@@ -6890,7 +6890,7 @@ describe("CodexAdapter native goals", () => {
             ),
         );
 
-        // If Codex blocks the goal while the first turn starts, T3 must not overwrite it back to active.
+        // If Codex blocks the goal while the first turn starts, AXCode must not overwrite it back to active.
         const blocked = yield* openCodexHarness({
           scenario: "goal-blocked-during-start",
           client: {

@@ -62,5 +62,6 @@ it.each([undefined, "production"])("uses release app links for APP_VARIANT=%j", 
   expect(config.android?.intentFilters?.[0]?.data).toEqual([
     { scheme: "https", host, pathPrefix: "/threads/" },
   ]);
-  expect(assetLinks.map((link) => link.target.package_name)).toContain(config.android?.package);
+  expect(config.android?.package).toBe("co.axurion.axcode");
+  expect(assetLinks.map((link) => link.target.package_name)).toEqual([config.android?.package]);
 });

@@ -366,7 +366,7 @@ export function ThreadMcpApp(props: {
         return result.value;
       },
       openLink: async (url) => {
-        // WebViews cannot prove user activation; confirm links to prevent timer-driven navigation out of T3.
+        // WebViews cannot prove user activation; confirm links to prevent timer-driven navigation out of AXCode.
         if (
           !(await confirm(
             m(msg`Open a link from ${{ server: app.server }}?`),

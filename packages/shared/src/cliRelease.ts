@@ -3,19 +3,20 @@ import * as Schema from "effect/Schema";
 
 import { compareSemverVersions } from "./semver.ts";
 
-const CLI_RELEASE_REPOSITORY = "pingdotgg/t3code";
+const CLI_RELEASE_REPOSITORY = "korefs/AXCode";
 export const CLI_RELEASES_PAGE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases`;
 export const CLI_RELEASE_CHECKSUMS_FILE = "SHA256SUMS";
+/** Names a release and the database it needs; `releases/latest/download` serves the newest stable one. */
+export const CLI_RELEASE_MANIFEST_FILE = "axcode-release.json";
 export const CLI_RELEASE_BASE_URL_ENV = "T3CODE_RELEASE_BASE_URL";
 
-// Keep archive keys aligned with the Linux matrix, Windows ARM64 build, and cli_archive rows in release.yml,
+// Keep archive keys aligned with the cli matrix in axcode-release.yml,
 // and with the SSH runner's host check in packages/ssh/src/tunnel.ts.
 // Node single-executables do not support darwin-x64 and segfault at startup.
 const CLI_ARCHIVE_PLATFORM_KEYS = [
   "darwin-arm64",
   "linux-arm64",
   "linux-x64",
-  "win32-arm64",
   "win32-x64",
 ] as const;
 export type CliArchivePlatformKey = (typeof CLI_ARCHIVE_PLATFORM_KEYS)[number];
@@ -39,7 +40,14 @@ export function cliArchiveTarCommand(
 }
 
 export function cliArchiveFileName(version: string, platformKey: CliArchivePlatformKey): string {
-  return `t3-${version}-${platformKey}.${platformKey.startsWith("win32") ? "zip" : "tar.gz"}`;
+  return `axcode-${version}-${platformKey}.${platformKey.startsWith("win32") ? "zip" : "tar.gz"}`;
+}
+
+/** The release manifest for an exact version, or for the newest stable release. */
+export function cliReleaseManifestUrl(spec: string): string {
+  return spec === "latest"
+    ? `${CLI_RELEASES_PAGE_URL}/latest/download/${CLI_RELEASE_MANIFEST_FILE}`
+    : cliReleaseAssetUrl(spec, CLI_RELEASE_MANIFEST_FILE);
 }
 
 const CLI_RELEASE_DEFAULT_BASE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases/download`;
@@ -105,8 +113,8 @@ export function desktopUpdateChannelOf(version: string): "latest" | "nightly" {
 
 export function desktopDownloadPage(channel: "latest" | "nightly"): string {
   return channel === "nightly"
-    ? "https://t3.codes/download?channel=nightly"
-    : "https://t3.codes/download";
+    ? "https://github.com/korefs/AXCode/releases"
+    : "https://korefs.github.io/AXCode/";
 }
 
 /**
@@ -160,13 +168,13 @@ export function newestCliReleaseVersion(
   return undefined;
 }
 
-const NpmReleaseMigrationManifest = Schema.Struct({
+const CliReleaseMigrationManifest = Schema.Struct({
   t3code: Schema.Struct({ databaseMigration: Schema.Int }),
 });
-const decodeNpmReleaseMigrationManifest = Schema.decodeUnknownOption(NpmReleaseMigrationManifest);
+const decodeCliReleaseMigrationManifest = Schema.decodeUnknownOption(CliReleaseMigrationManifest);
 
-/** Highest database migration a release's server knows, from its npm `t3` manifest. */
-export function npmReleaseDatabaseMigration(manifest: unknown): number | undefined {
-  return Option.getOrUndefined(decodeNpmReleaseMigrationManifest(manifest))?.t3code
+/** Highest database migration a release's server knows, from its release manifest. */
+export function cliReleaseDatabaseMigration(manifest: unknown): number | undefined {
+  return Option.getOrUndefined(decodeCliReleaseMigrationManifest(manifest))?.t3code
     .databaseMigration;
 }

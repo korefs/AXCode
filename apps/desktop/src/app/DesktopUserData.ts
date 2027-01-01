@@ -42,7 +42,7 @@ export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPa
     if (input.isDevelopment && input.userDataDirectoryOverride !== undefined) {
       return path.resolve(input.userDataDirectoryOverride);
     }
-    // Chromium's profile lock and Windows safeStorage keys must stay separate from T3 Code.
+    // Chromium's profile lock and Windows safeStorage keys must stay separate from AXCode.
     if (input.platform === "win32" || input.platform === "darwin") {
       return path.join(input.appDataDirectory, input.isDevelopment ? "axcode-dev" : "axcode");
     }

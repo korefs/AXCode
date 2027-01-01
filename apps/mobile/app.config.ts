@@ -77,7 +77,7 @@ const VARIANT_CONFIG = {
     appName: "AXCode",
     scheme: "axcode",
     iosBundleIdentifier: "co.axurion.axcode.ios",
-    androidPackage: "com.t3tools.t3code",
+    androidPackage: "co.axurion.axcode",
     assets: RELEASE_ASSETS,
   },
 } as const;

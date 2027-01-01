@@ -10,7 +10,7 @@ it.effect.each([
   { isDevelopment: false, destination: "axcode" },
   { isDevelopment: true, destination: "axcode-dev" },
 ])(
-  "uses a separate Windows profile for $destination without importing T3 credentials",
+  "uses a separate Windows profile for $destination without importing AXCode credentials",
   ({ isDevelopment, destination }) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;

@@ -1,6 +1,6 @@
 {
   "ca6bd87fa560b49b": "AXCode failed to start",
-  "eb7a98801da6a8d7": "This T3 home is unavailable",
+  "9b0f1b415bb8b708": "This AXCode home is unavailable",
   "a296e790f9a214aa": ["Switch to ", ["requestedApp"], "?"],
   "0ce4afa127b42905": [
     "Switching will close ",
@@ -44,14 +44,16 @@
   "07a44754ba82441b": "AXCode will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1d2cdba7f33a334f": "WSL backend couldn't start",
   "e0af0e1fa8d950a2": "Falling back to the Windows backend so AXCode can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
-  "6190573418db3ad6": "Another AXCode server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server.",
-  "34231325f8afa0cc": [
-    "Another AXCode server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `",
+  "99f271876be55812": "Another AXCode server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh` if `t3` is missing or outdated, and pass `--base-dir` with the service's AXCode home to each command. Then reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "8d811ec184793337": [
+    "Another AXCode server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `",
+    ["installCommand"],
+    "` if `t3` is missing or outdated, and pass `",
     ["flag"],
     "` to each command. Then reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "6f5602c0e03170a9": [
-    "The AXCode background service is using this T3 home (PID ",
+  "db2a796af77d3494": [
+    "The AXCode background service is using this AXCode home (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -61,8 +63,8 @@
     ["command"],
     "` and reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "f05915bad4ffede3": [
-    "The AXCode background service is using this T3 home (PID ",
+  "15d6bdc829e37d4b": [
+    "The AXCode background service is using this AXCode home (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -70,8 +72,8 @@
     ["command"],
     "` and reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "6b2c994529445dbf": [
-    "Another AXCode server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
+  "faedfef86fd9c464": [
+    "Another AXCode server (for example `t3 serve`, or one started over SSH) is using this AXCode home (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -79,8 +81,8 @@
     ["version"],
     "). If an AXCode app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "47dce1113ab47599": [
-    "Another AXCode server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
+  "b9a0e02bc408b84c": [
+    "Another AXCode server (for example `t3 serve`, or one started over SSH) is using this AXCode home (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -214,7 +216,7 @@
   "d0e24bc088b596e9": "Browse…",
   "823f1de841139edb": "Only use code you trust.",
   "bcc8af7701664bbc": "This frontend and future edits can access your connected environments and run commands with your permissions.",
-  "913be9aaf7c9ef7c": "Use at your own risk. T3 Tools’ liability is limited.",
+  "a535df4f6c97791a": "Use at your own risk. Axurion’s liability is limited.",
   "5b9857a9cd0e7a6f": "Terms of Service",
   "da5fddb339325f89": "Custom frontend guide",
   "cb27bf7770f47446": "Trust and Use",

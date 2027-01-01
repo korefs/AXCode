@@ -261,7 +261,7 @@ class HybridT3Clerk : HybridT3ClerkSpec() {
 }
 
 /**
- * Sign-in until a session exists, then the profile with a T3 Connect row. Signing out from the
+ * Sign-in until a session exists, then the profile with an Axurion Connect row. Signing out from the
  * profile closes the sheet instead of flashing the sign-in form, like iOS's AccountSheet.
  */
 @Composable
