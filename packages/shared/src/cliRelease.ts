@@ -7,7 +7,7 @@ const CLI_RELEASE_REPOSITORY = "korefs/AXCode";
 export const CLI_RELEASES_PAGE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases`;
 export const CLI_RELEASE_CHECKSUMS_FILE = "SHA256SUMS";
 /** Names a release and the database it needs; `releases/latest/download` serves the newest stable one. */
-export const CLI_RELEASE_MANIFEST_FILE = "axcode-release.json";
+const CLI_RELEASE_MANIFEST_FILE = "axcode-release.json";
 export const CLI_RELEASE_BASE_URL_ENV = "AXCODE_RELEASE_BASE_URL";
 
 // Keep archive keys aligned with the cli matrix in axcode-release.yml,
