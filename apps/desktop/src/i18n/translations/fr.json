@@ -49,11 +49,11 @@
   "07a44754ba82441b": "AXCode utilisera le backend Windows pour ce lancement et réessaiera WSL au prochain démarrage de l’app.",
   "1d2cdba7f33a334f": "Le backend WSL n’a pas pu démarrer",
   "e0af0e1fa8d950a2": "Retour au backend Windows pour que AXCode puisse s’ouvrir. Réactivez le backend WSL depuis Paramètres > Partage et accès une fois la distribution WSL réparée.",
-  "99f271876be55812": "Un autre serveur AXCode, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `t3 update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `t3 service uninstall` puis, si besoin, réinstallez avec `t3 service install` depuis une CLI à jour. Utilisez `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh` si `t3` est absent ou obsolète, et passez `--base-dir` avec le home AXCode du service à chaque commande. Rouvrez ensuite AXCode. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
-  "8d811ec184793337": [
-    "Un autre serveur AXCode, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `t3 update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `t3 service uninstall` puis, si besoin, réinstallez avec `t3 service install` depuis une CLI à jour. Utilisez `",
+  "8690ac6d8555a17e": "Un autre serveur AXCode, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `axcode update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `axcode service uninstall` puis, si besoin, réinstallez avec `axcode service install` depuis une CLI à jour. Utilisez `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh` si `axcode` est absent ou obsolète, et passez `--base-dir` avec le home AXCode du service à chaque commande. Rouvrez ensuite AXCode. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
+  "5b37f8f8c30b108b": [
+    "Un autre serveur AXCode, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `axcode update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `axcode service uninstall` puis, si besoin, réinstallez avec `axcode service install` depuis une CLI à jour. Utilisez `",
     ["installCommand"],
-    "` si `t3` est absent ou obsolète, et passez `",
+    "` si `axcode` est absent ou obsolète, et passez `",
     ["flag"],
     "` à chaque commande. Rouvrez ensuite AXCode. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
@@ -77,8 +77,8 @@
     ["command"],
     "`, puis rouvrez AXCode. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "faedfef86fd9c464": [
-    "Un autre serveur AXCode (par exemple `t3 serve`, ou un serveur démarré via SSH) utilise ce home AXCode (PID ",
+  "3c9ea3754759eaf3": [
+    "Un autre serveur AXCode (par exemple `axcode serve`, ou un serveur démarré via SSH) utilise ce home AXCode (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -86,8 +86,8 @@
     ["version"],
     "). Si une app AXCode sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez AXCode. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "b9a0e02bc408b84c": [
-    "Un autre serveur AXCode (par exemple `t3 serve`, ou un serveur démarré via SSH) utilise ce home AXCode (PID ",
+  "d0631410a3cbe41e": [
+    "Un autre serveur AXCode (par exemple `axcode serve`, ou un serveur démarré via SSH) utilise ce home AXCode (PID ",
     ["pid"],
     ", port ",
     ["port"],

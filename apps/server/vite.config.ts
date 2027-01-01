@@ -49,7 +49,7 @@ if (!TELEMETRY_CHANNELS.includes(telemetryChannel)) {
 }
 
 // tsdown SEA needs one chunk (sourcemaps count) and Node >=25.7, so package separately.
-// "bundle" emits the embedded CLI. "1" builds dist-exe/t3 from the bootstrap.
+// "bundle" emits the embedded CLI. "1" builds dist-exe/axcode from the bootstrap.
 const axcodeOutput = process.env.AXCODE_CLI_OUT_DIR?.trim()
   ? NodePath.join(process.env.AXCODE_CLI_OUT_DIR, "axcode-cli")
   : undefined;
@@ -199,7 +199,7 @@ export default mergeConfig(
       ...(packBootstrap
         ? {
             exe: {
-              fileName: "t3",
+              fileName: "axcode",
               outDir: "dist-exe",
               ...(packExecutableTargets ? { targets: packExecutableTargets } : {}),
               // Node SEA useCodeCache breaks import(), which the server needs.

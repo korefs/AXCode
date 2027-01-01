@@ -355,7 +355,7 @@ export function McpConsent({
             <p className="text-xs text-muted-foreground">
               <T>
                 Get one from Use AXCode in another app (MCP), Settings → Sharing & access, or{" "}
-                <code>t3 auth pairing create</code> on this machine.
+                <code>axcode auth pairing create</code> on this machine.
               </T>
             </p>
           </div>

@@ -83,7 +83,7 @@ interface ManagedChild {
 const runtimePaths = (baseDir: string, version: string) => {
   const versionDir = NodePath.join(baseDir, "runtime", "versions", version);
   // oxlint-disable-next-line t3code/no-global-process-runtime -- Standalone launcher has no Effect runtime.
-  const executableName = process.platform === "win32" ? "t3.exe" : "t3";
+  const executableName = process.platform === "win32" ? "axcode.exe" : "axcode";
   return {
     versionDir,
     entryPath: NodePath.join(versionDir, executableName),
@@ -133,7 +133,7 @@ function appendOutput(source: NodeJS.ReadableStream, fd: number): void {
 }
 
 /**
- * The unit or launch agent that `t3 service install` wrote. Its program names
+ * The unit or launch agent that `axcode service install` wrote. Its program names
  * the runtime that ran the install, and a remote update never replaces it, so
  * after a commit the launcher points it at the committed runtime. Otherwise the
  * next start lands on a runtime that nothing in the service state records.
@@ -263,16 +263,18 @@ async function serviceUnitFromEnvironment(
 // Only the version segment changes, so quoted or escaped paths stay as rendered.
 // The launch agent's PATH names a versions directory without the executable; leave it.
 const SERVICE_UNIT_PROGRAMS = [
-  /^(ExecStart=.*?[\\/]runtime[\\/]versions[\\/])([^\\/\s"]+)([\\/]t3)(?=["\s])/m,
-  /(<string>[^<]*?[\\/]runtime[\\/]versions[\\/])([^\\/<]+)([\\/]t3<\/string>\s*<string>__service-launcher<\/string>)/,
-  /(<Arguments>--headless "[^"<]*?[\\/]runtime[\\/]versions[\\/])([^\\/"<]+)([\\/]t3\.exe" "__service-launcher")/,
+  /^(ExecStart=.*?[\\/]runtime[\\/]versions[\\/])([^\\/\s"]+)([\\/](?:axcode|t3))(?=["\s])/m,
+  /(<string>[^<]*?[\\/]runtime[\\/]versions[\\/])([^\\/<]+)([\\/](?:axcode|t3)<\/string>\s*<string>__service-launcher<\/string>)/,
+  /(<Arguments>--headless "[^"<]*?[\\/]runtime[\\/]versions[\\/])([^\\/"<]+)([\\/](?:axcode|t3)\.exe" "__service-launcher")/,
 ] as const;
+/** A unit written before the rename names `t3`; the runtime it moves to is `axcode`. */
+const currentProgramName = (suffix: string) => suffix.replace(/^([\\/])t3\b/, "$1axcode");
 const SERVICE_UNIT_LAUNCHER_COPY =
-  /[\\/]runtime[\\/]launcher[\\/]t3<\/string>\s*<string>__service-launcher<\/string>/;
+  /[\\/]runtime[\\/]launcher[\\/](?:axcode|t3)<\/string>\s*<string>__service-launcher<\/string>/;
 
 /**
  * The unit contents with their program pointed at `version`'s runtime. A unit
- * already at that version or a newer one is returned unchanged: `t3 update`
+ * already at that version or a newer one is returned unchanged: `axcode update`
  * may have repointed it to a later version while this commit was in flight.
  */
 function repointServiceUnit(contents: string, version: string): string {
@@ -283,7 +285,7 @@ function repointServiceUnit(contents: string, version: string): string {
     if (isExactServiceVersion(current) && compareExactServiceVersions(current, version) >= 0) {
       return contents;
     }
-    return contents.replace(program, () => `${prefix}${version}${suffix}`);
+    return contents.replace(program, () => `${prefix}${version}${currentProgramName(suffix)}`);
   }
   return contents;
 }
@@ -303,7 +305,7 @@ function launcherCopyServiceUnit(contents: string, version: string): string | un
   }
   return contents.replace(
     program,
-    () => `${prefix.replace(/versions[\\/]$/, "launcher")}${suffix}`,
+    () => `${prefix.replace(/versions[\\/]$/, "launcher")}${currentProgramName(suffix)}`,
   );
 }
 
@@ -854,7 +856,7 @@ async function checkpointUpToSnapshot(
   }
 }
 
-// A read transaction stops another process (a `t3` CLI command) closing the database from
+// A read transaction stops another process (an `axcode` CLI command) closing the database from
 // checkpointing past the snapshot and deleting the WAL mid-copy. Leave out `-shm`, as the online
 // backup does: its backfill count could make SQLite trust pages the copy caught mid-checkpoint.
 async function openDatabaseSnapshot(

@@ -2802,7 +2802,13 @@
     ["host"],
     ", open Settings > Sharing & access and approve this device."
   ],
-  "f3e316ff9ac84c8f": ["Or run `t3 auth connect-device approve ", ["code"], "` on ", ["host"], "."],
+  "01c7ceb1bca6660d": [
+    "Or run `axcode auth connect-device approve ",
+    ["code"],
+    "` on ",
+    ["host"],
+    "."
+  ],
   "e02ee6803e2f5fc2": ["Update AXCode on ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Turn on automatic date and time on this device and on ",
@@ -7767,19 +7773,19 @@
   "4b615738deb70c94": "Update all",
   "fcd997c4fbc229c5": "Update command copied",
   "8b21f11b7c0996f8": "Relaunch command copied",
-  "9aebed060b7e8b35": [
+  "a479b3cedbe83646": [
     "Run `",
     ["command"],
     "` on ",
     ["serverLabel"],
-    ", then restart t3 with your usual options."
+    ", then restart AXCode with your usual options."
   ],
-  "966bdcf0e0beaf09": [
-    "Stop t3 on ",
+  "5fdefc7b546793b9": [
+    "Stop AXCode on ",
     ["serverLabel"],
     ", then relaunch with `",
     ["command"],
-    "` using the same subcommand and options. This does not update an installed t3 command."
+    "` using the same subcommand and options. This does not update an installed axcode command."
   ],
   "bb3c0629dd10fa7b": "Could not copy update command",
   "c37c46a5a0ea8976": [
@@ -9119,8 +9125,8 @@
   "1b97c33e42a717f1": "The draft's environment is unavailable for transcript cleanup.",
   "1db011556ef33d67": "The original transcript was added.",
   "6efe47ed9a984825": "Transcript cleanup failed",
-  "148bdf408bc16284": "The t3 command is unavailable.",
-  "1fd1fd941607f813": "Failed to load the t3 command state.",
+  "edc2e0c5e2b93596": "The axcode command is unavailable.",
+  "d881549ca5c979c2": "Failed to load the axcode command state.",
   "9b0bc9933df21dd0": "Desktop network access is unavailable.",
   "cd762e21e23327b2": "Failed to load desktop server exposure state.",
   "fdc822182cb2f080": "Failed to load advertised desktop endpoints.",
@@ -9257,13 +9263,13 @@
   ],
   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
   "e9f4b93c4ec30453": "Sign-in code",
-  "67df632e1ed04944": [
+  "570c0c3c0cc5fc31": [
     "Get one from Use AXCode in another app (MCP), Settings → Sharing & access, or",
     " ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "axcode auth pairing create"
     },
     " on this machine."
   ],
@@ -13198,7 +13204,7 @@
     "in this terminal."
   ],
   "9d9b9624c7bd95df": "Other folders",
-  "cf0f6af764c149e2": [
+  "6b50849605877e1e": [
     "Added to ",
     {
       "i": 1,
@@ -13209,16 +13215,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "axcode"
     },
     "."
   ],
-  "aa11fcec9c893353": [
+  "c669f39560032da4": [
     "Use ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "axcode"
     },
     " from any terminal. Adds one line to",
     " ",
@@ -15609,10 +15615,10 @@
   "5cfe84c84ebab779": ["Connect to ", ["environment"]],
   "92d06a062c5b5236": "Add Environment",
   "57523972fdd8efe5": "Pair this machine again over another address, such as its Tailscale name. It joins the existing routes instead of adding a second machine.",
-  "063bcb497a48e505": [
+  "9a3eca90a36302cb": [
     "Create a pairing code on ",
     ["environment"],
-    ", in its Settings → Sharing & access or with `t3 auth pairing create`, and enter it here."
+    ", in its Settings → Sharing & access or with `axcode auth pairing create`, and enter it here."
   ],
   "b8202934a70c3f04": "Pair another environment to this client.",
   "6376c778fad07067": "Enter a backend host and pairing code.",
@@ -16154,15 +16160,15 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "Could not install t3",
-  "53d25c6a8148e181": "Could not remove t3",
-  "c5e4d388ae5d901d": "Could not add t3 to PATH",
-  "6dce86fc0f54f376": [
-    "Another t3 at ",
+  "a3d588fa5d70d606": "Could not install axcode",
+  "dde1674243da71f7": "Could not remove axcode",
+  "d60ee49e24660417": "Could not add axcode to PATH",
+  "ad1258caa53020db": [
+    "Another axcode at ",
     ["path"],
     " runs first in a new terminal. Remove it to use AXCode's."
   ],
-  "3c2f50ecf15cbbc0": ["Run AXCode's CLI as `t3` from any terminal in WSL (", ["distro"], ")."],
+  "41ef70117607fd2a": ["Run AXCode's CLI as `axcode` from any terminal in WSL (", ["distro"], ")."],
   "985671631c3dd1db": [
     "Installed in WSL (",
     ["distro"],
@@ -16170,14 +16176,14 @@
     ["path"],
     ". Open a new WSL terminal to use it."
   ],
-  "b5de56eab5cea1d8": [
+  "97ef83af39655719": [
     "Installed in WSL (",
     ["distro"],
     ") at ",
     ["path"],
-    ", which is not on your PATH yet. Add its folder to your PATH to run `t3`."
+    ", which is not on your PATH yet. Add its folder to your PATH to run `axcode`."
   ],
-  "4826076cb987a609": "Run AXCode's CLI as `t3` from any terminal.",
+  "5920a34c314b15d5": "Run AXCode's CLI as `axcode` from any terminal.",
   "497204e7b2dfae2d": ["Installed at ", ["path"], ". Open a new terminal to use it."],
   "08a21c563e58a6e1": [
     "Installed at ",
@@ -16187,13 +16193,13 @@
     ". Open a new terminal to use it."
   ],
   "0f4950bf5da43e32": ["Installed at ", ["path"], ", which is not on your PATH yet."],
-  "06d1d1d6663b2bf2": [
+  "5050a85ec56cf834": [
     "Installed at ",
     ["path"],
-    ", which is not on your PATH yet. Add its folder to your PATH to run `t3`."
+    ", which is not on your PATH yet. Add its folder to your PATH to run `axcode`."
   ],
-  "9fcba6ab75be131d": "Remove",
-  "5a7141d30e272792": "Install",
+  "90702df9f4640f45": "Remove",
+  "105d11ff561e0130": "Install",
   "73076e4b1abe7154": "OpenRouter model",
   "3dd684fce2f7fd48": "Search transcription models",
   "d6a83a50104ff552": "Couldn’t save this change. Check your connection and try again.",
@@ -18515,7 +18521,7 @@
   "217b8df0fc8e3f8c": "Clipboard API is unavailable while copying MCP URL.",
   "1cd9f4b9279781b9": "Failed to copy MCP URL to the clipboard.",
   "874677ba5dd6e121": "MCP URL copied",
-  "1c2db511899e1153": ["Add it to an agent, e.g. claude mcp add --transport http t3 ", ["url"]],
+  "aafe11c2a2eecc5d": ["Add it to an agent, e.g. claude mcp add --transport http axcode ", ["url"]],
   "2fb402f2177b704f": "Could not copy MCP URL",
   "98bf1d8f67015315": "Could not copy trace ID",
   "5e7f506d8ccf54bb": "Restarting",
@@ -21182,7 +21188,7 @@
   "d503b7b5c884e329": "generated thread titles prompt custom style naming rename regenerate",
   "4a586e2689f2d497": "about check for updates download install upgrade release",
   "44d8a71d6a8af6ff": "release channel stable latest nightly prerelease",
-  "57e546f4a6e5972e": "t3 command",
+  "12ea3de4040823ed": "axcode command",
   "53950e7deed2d40e": "cli terminal shell path install command line",
   "85f5f7c3376675f8": "Welcome page",
   "52cc0414cbdbfbcf": "onboarding setup first run getting started agents import projects",
@@ -21190,7 +21196,7 @@
   "0c46d104588a93ed": "telemetry analytics usage data tracking legal opt out",
   "4a235d1b7925d25e": "OTel OTLP telemetry export endpoints logs traces metrics Grafana",
   "ed563ada609c0b4a": "logs traces processes resource history failures spans cpu memory",
-  "6d39b0ef101b8992": "report bug problem t3 team send feedback agents tools automatic when i ask",
+  "a4fdb876240973c4": "report bug problem axcode team send feedback agents tools automatic when i ask",
   "5201b8c26ff58c79": "keyboard shortcuts hotkeys commands bindings json",
   "fd99201d73f2bd1d": "window capture screenshot",
   "e3a45cb8f4591ace": "Include app text",

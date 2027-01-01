@@ -40,9 +40,9 @@
   "07a44754ba82441b": "本次启动 AXCode 将使用 Windows 后端，并在下次启动应用时重试 WSL。",
   "1d2cdba7f33a334f": "WSL 后端无法启动",
   "e0af0e1fa8d950a2": "正在回退到 Windows 后端，以便打开 AXCode。修复 WSL 发行版后，请在“设置 > 共享与访问”中重新启用 WSL 后端。",
-  "99f271876be55812": "另一个 AXCode 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `t3 update`。如果旧版启动器无法更新，请运行 `t3 service uninstall`，并可使用当前 CLI 运行 `t3 service install` 重新安装。如果 `t3` 缺失或过旧，请使用 `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh`，并在每条命令中通过 `--base-dir` 指定该服务的 AXCode 主目录。然后重新打开 AXCode。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。",
-  "8d811ec184793337": [
-    "另一个 AXCode 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `t3 update`。如果旧版启动器无法更新，请运行 `t3 service uninstall`，并可使用当前 CLI 运行 `t3 service install` 重新安装。如果 `t3` 缺失或过旧，请使用 `",
+  "8690ac6d8555a17e": "另一个 AXCode 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `axcode update`。如果旧版启动器无法更新，请运行 `axcode service uninstall`，并可使用当前 CLI 运行 `axcode service install` 重新安装。如果 `axcode` 缺失或过旧，请使用 `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh`，并在每条命令中通过 `--base-dir` 指定该服务的 AXCode 主目录。然后重新打开 AXCode。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。",
+  "5b37f8f8c30b108b": [
+    "另一个 AXCode 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `axcode update`。如果旧版启动器无法更新，请运行 `axcode service uninstall`，并可使用当前 CLI 运行 `axcode service install` 重新安装。如果 `axcode` 缺失或过旧，请使用 `",
     ["installCommand"],
     "`，并在每条命令中传入 `",
     ["flag"],
@@ -68,8 +68,8 @@
     ["command"],
     "` 停止它，然后重新打开 AXCode。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
-  "faedfef86fd9c464": [
-    "另一个 AXCode 服务器（例如 `t3 serve`，或通过 SSH 启动的服务器）正在使用此 AXCode 主目录（PID ",
+  "3c9ea3754759eaf3": [
+    "另一个 AXCode 服务器（例如 `axcode serve`，或通过 SSH 启动的服务器）正在使用此 AXCode 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
@@ -77,8 +77,8 @@
     ["version"],
     "）。如果是另一台机器上的 AXCode 应用通过 SSH 启动了它，该应用会重新启动它：请在那里移除或断开该 SSH 环境，或退出该应用。然后停止该服务器，并重新打开 AXCode。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
-  "b9a0e02bc408b84c": [
-    "另一个 AXCode 服务器（例如 `t3 serve`，或通过 SSH 启动的服务器）正在使用此 AXCode 主目录（PID ",
+  "d0631410a3cbe41e": [
+    "另一个 AXCode 服务器（例如 `axcode serve`，或通过 SSH 启动的服务器）正在使用此 AXCode 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],

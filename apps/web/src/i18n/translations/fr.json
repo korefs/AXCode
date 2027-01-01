@@ -2847,8 +2847,8 @@
     ["host"],
     ", ouvrez Paramètres > Partage et accès et approuvez cet appareil."
   ],
-  "f3e316ff9ac84c8f": [
-    "Ou exécutez `t3 auth connect-device approve ",
+  "01c7ceb1bca6660d": [
+    "Ou exécutez `axcode auth connect-device approve ",
     ["code"],
     "` sur ",
     ["host"],
@@ -7953,19 +7953,19 @@
   "4b615738deb70c94": "Tout mettre à jour",
   "fcd997c4fbc229c5": "Commande de mise à jour copiée",
   "8b21f11b7c0996f8": "Commande de relance copiée",
-  "9aebed060b7e8b35": [
+  "a479b3cedbe83646": [
     "Exécutez `",
     ["command"],
     "` sur ",
     ["serverLabel"],
-    ", puis redémarrez t3 avec vos options habituelles."
+    ", puis redémarrez AXCode avec vos options habituelles."
   ],
-  "966bdcf0e0beaf09": [
-    "Arrêtez t3 sur ",
+  "5fdefc7b546793b9": [
+    "Arrêtez AXCode sur ",
     ["serverLabel"],
     ", puis relancez-le avec `",
     ["command"],
-    "` en utilisant la même sous-commande et les mêmes options. Cela ne met pas à jour une commande t3 installée."
+    "` en utilisant la même sous-commande et les mêmes options. Cela ne met pas à jour une commande axcode installée."
   ],
   "bb3c0629dd10fa7b": "Impossible de copier la commande de mise à jour",
   "c37c46a5a0ea8976": [
@@ -9324,8 +9324,8 @@
   "1b97c33e42a717f1": "L’environnement du brouillon n’est pas disponible pour nettoyer la transcription.",
   "1db011556ef33d67": "La transcription d’origine a été ajoutée.",
   "6efe47ed9a984825": "Échec du nettoyage de la transcription",
-  "148bdf408bc16284": "La commande t3 n’est pas disponible.",
-  "1fd1fd941607f813": "Échec du chargement de l’état de la commande t3.",
+  "edc2e0c5e2b93596": "La commande axcode n’est pas disponible.",
+  "d881549ca5c979c2": "Échec du chargement de l’état de la commande axcode.",
   "9b0bc9933df21dd0": "L’accès réseau de l’app desktop n’est pas disponible.",
   "cd762e21e23327b2": "Échec du chargement de l’état d’exposition du serveur desktop.",
   "fdc822182cb2f080": "Échec du chargement des points de terminaison desktop annoncés.",
@@ -9462,13 +9462,13 @@
   ],
   "c54cc9c75db9dc58": "N’approuvez qu’une connexion que vous venez de lancer.",
   "e9f4b93c4ec30453": "Code de connexion",
-  "67df632e1ed04944": [
+  "570c0c3c0cc5fc31": [
     "Obtenez-en un via Utiliser AXCode dans une autre app (MCP), Paramètres → Partage et accès, ou",
     " ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "axcode auth pairing create"
     },
     " sur cette machine."
   ],
@@ -13486,7 +13486,7 @@
     "dans ce terminal."
   ],
   "9d9b9624c7bd95df": "Autres dossiers",
-  "cf0f6af764c149e2": [
+  "6b50849605877e1e": [
     "Ajouté à ",
     {
       "i": 1,
@@ -13497,16 +13497,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "axcode"
     },
     "."
   ],
-  "aa11fcec9c893353": [
+  "c669f39560032da4": [
     "Utilisez ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "axcode"
     },
     " depuis n’importe quel terminal. Ajoute une ligne à",
     " ",
@@ -15878,10 +15878,10 @@
   "5cfe84c84ebab779": ["Se connecter à ", ["environment"]],
   "92d06a062c5b5236": "Ajouter un environnement",
   "57523972fdd8efe5": "Appairez à nouveau cette machine via une autre adresse, comme son nom Tailscale. Elle rejoint les routes existantes au lieu d’ajouter une deuxième machine.",
-  "063bcb497a48e505": [
+  "9a3eca90a36302cb": [
     "Créez un code d’appairage sur ",
     ["environment"],
-    ", dans ses Paramètres → Partage et accès ou avec `t3 auth pairing create`, puis saisissez-le ici."
+    ", dans ses Paramètres → Partage et accès ou avec `axcode auth pairing create`, puis saisissez-le ici."
   ],
   "b8202934a70c3f04": "Appairez un autre environnement à ce client.",
   "6376c778fad07067": "Saisissez un hôte de backend et un code d’appairage.",
@@ -16434,16 +16434,16 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "Impossible d’installer t3",
-  "53d25c6a8148e181": "Impossible de supprimer t3",
-  "c5e4d388ae5d901d": "Impossible d’ajouter t3 au PATH",
-  "6dce86fc0f54f376": [
-    "Un autre t3 situé à ",
+  "a3d588fa5d70d606": "Impossible d’installer axcode",
+  "dde1674243da71f7": "Impossible de supprimer axcode",
+  "d60ee49e24660417": "Impossible d’ajouter axcode au PATH",
+  "ad1258caa53020db": [
+    "Un autre axcode situé à ",
     ["path"],
     " passe en premier dans un nouveau terminal. Supprimez-le pour utiliser celui de AXCode."
   ],
-  "3c2f50ecf15cbbc0": [
-    "Exécutez la CLI de AXCode sous le nom `t3` depuis n’importe quel terminal dans WSL (",
+  "41ef70117607fd2a": [
+    "Exécutez la CLI de AXCode sous le nom `axcode` depuis n’importe quel terminal dans WSL (",
     ["distro"],
     ")."
   ],
@@ -16454,14 +16454,14 @@
     ["path"],
     ". Ouvrez un nouveau terminal WSL pour l’utiliser."
   ],
-  "b5de56eab5cea1d8": [
+  "97ef83af39655719": [
     "Installé dans WSL (",
     ["distro"],
     ") dans ",
     ["path"],
-    ", qui n’est pas encore dans votre PATH. Ajoutez son dossier à votre PATH pour exécuter `t3`."
+    ", qui n’est pas encore dans votre PATH. Ajoutez son dossier à votre PATH pour exécuter `axcode`."
   ],
-  "4826076cb987a609": "Exécutez la CLI de AXCode sous le nom `t3` depuis n’importe quel terminal.",
+  "5920a34c314b15d5": "Exécutez la CLI de AXCode sous le nom `axcode` depuis n’importe quel terminal.",
   "497204e7b2dfae2d": ["Installé dans ", ["path"], ". Ouvrez un nouveau terminal pour l’utiliser."],
   "08a21c563e58a6e1": [
     "Installé dans ",
@@ -16471,13 +16471,13 @@
     ". Ouvrez un nouveau terminal pour l’utiliser."
   ],
   "0f4950bf5da43e32": ["Installé dans ", ["path"], ", qui n’est pas encore dans votre PATH."],
-  "06d1d1d6663b2bf2": [
+  "5050a85ec56cf834": [
     "Installé dans ",
     ["path"],
-    ", qui n’est pas encore dans votre PATH. Ajoutez son dossier à votre PATH pour exécuter `t3`."
+    ", qui n’est pas encore dans votre PATH. Ajoutez son dossier à votre PATH pour exécuter `axcode`."
   ],
-  "9fcba6ab75be131d": "Supprimer",
-  "5a7141d30e272792": "Installer",
+  "90702df9f4640f45": "Supprimer",
+  "105d11ff561e0130": "Installer",
   "73076e4b1abe7154": "Modèle OpenRouter",
   "3dd684fce2f7fd48": "Rechercher des modèles de transcription",
   "d6a83a50104ff552": "Impossible d’enregistrer cette modification. Vérifiez votre connexion et réessayez.",
@@ -18838,8 +18838,8 @@
   "217b8df0fc8e3f8c": "L’API Presse-papiers n’est pas disponible pour copier l’URL MCP.",
   "1cd9f4b9279781b9": "Impossible de copier l’URL MCP dans le presse-papiers.",
   "874677ba5dd6e121": "URL MCP copiée",
-  "1c2db511899e1153": [
-    "Ajoutez-la à un agent, par ex. claude mcp add --transport http t3 ",
+  "aafe11c2a2eecc5d": [
+    "Ajoutez-la à un agent, par ex. claude mcp add --transport http axcode ",
     ["url"]
   ],
   "2fb402f2177b704f": "Impossible de copier l’URL MCP",
@@ -21567,7 +21567,7 @@
   "d503b7b5c884e329": "titres de fils générés prompt style personnalisé nommage renommer régénérer",
   "4a586e2689f2d497": "à propos rechercher des mises à jour télécharger installer mettre à niveau version",
   "44d8a71d6a8af6ff": "canal de publication stable latest nightly préversion",
-  "57e546f4a6e5972e": "Commande t3",
+  "12ea3de4040823ed": "Commande axcode",
   "53950e7deed2d40e": "cli terminal shell chemin installer ligne de commande",
   "85f5f7c3376675f8": "Page d’accueil",
   "52cc0414cbdbfbcf": "prise en main configuration premier lancement démarrer agents importer projets",
@@ -21575,7 +21575,7 @@
   "0c46d104588a93ed": "télémétrie analytique données d’utilisation suivi mentions légales refuser",
   "4a235d1b7925d25e": "OTel OTLP télémétrie export points de terminaison journaux traces métriques Grafana",
   "ed563ada609c0b4a": "journaux traces processus historique des ressources échecs spans cpu mémoire",
-  "6d39b0ef101b8992": "rapport bug problème t3 équipe envoyer retour agents outils automatique à ma demande",
+  "a4fdb876240973c4": "rapport bug problème axcode équipe envoyer retour agents outils automatique à ma demande",
   "5201b8c26ff58c79": "raccourcis clavier touches commandes associations json",
   "fd99201d73f2bd1d": "fenêtre capture capture d’écran",
   "e3a45cb8f4591ace": "Inclure le texte de l’app",

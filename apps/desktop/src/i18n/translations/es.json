@@ -49,11 +49,11 @@
   "07a44754ba82441b": "AXCode usará el backend de Windows en este inicio y volverá a intentar WSL la próxima vez que se abra la app.",
   "1d2cdba7f33a334f": "No se pudo iniciar el backend de WSL",
   "e0af0e1fa8d950a2": "Se usa el backend de Windows para que AXCode pueda abrirse. Vuelve a activar el backend de WSL en Ajustes > Compartir y acceso cuando la distro de WSL esté arreglada.",
-  "99f271876be55812": "Otro servidor de AXCode, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `t3 update`. Si el lanzador antiguo no puede actualizarse, ejecuta `t3 service uninstall` y, si quieres, reinstálalo con `t3 service install` desde una CLI actual. Usa `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh` si falta `t3` o está desactualizado, y pasa `--base-dir` con el directorio de AXCode del servicio a cada comando. Después vuelve a abrir AXCode. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución.",
-  "8d811ec184793337": [
-    "Otro servidor de AXCode, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `t3 update`. Si el lanzador antiguo no puede actualizarse, ejecuta `t3 service uninstall` y, si quieres, reinstálalo con `t3 service install` desde una CLI actual. Usa `",
+  "8690ac6d8555a17e": "Otro servidor de AXCode, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `axcode update`. Si el lanzador antiguo no puede actualizarse, ejecuta `axcode service uninstall` y, si quieres, reinstálalo con `axcode service install` desde una CLI actual. Usa `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh` si falta `axcode` o está desactualizado, y pasa `--base-dir` con el directorio de AXCode del servicio a cada comando. Después vuelve a abrir AXCode. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución.",
+  "5b37f8f8c30b108b": [
+    "Otro servidor de AXCode, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `axcode update`. Si el lanzador antiguo no puede actualizarse, ejecuta `axcode service uninstall` y, si quieres, reinstálalo con `axcode service install` desde una CLI actual. Usa `",
     ["installCommand"],
-    "` si falta `t3` o está desactualizado, y pasa `",
+    "` si falta `axcode` o está desactualizado, y pasa `",
     ["flag"],
     "` a cada comando. Después vuelve a abrir AXCode. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
@@ -77,8 +77,8 @@
     ["command"],
     "` y vuelve a abrir AXCode. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
-  "faedfef86fd9c464": [
-    "Otro servidor de AXCode (por ejemplo, `t3 serve` o uno iniciado por SSH) está usando este directorio de AXCode (PID ",
+  "3c9ea3754759eaf3": [
+    "Otro servidor de AXCode (por ejemplo, `axcode serve` o uno iniciado por SSH) está usando este directorio de AXCode (PID ",
     ["pid"],
     ", puerto ",
     ["port"],
@@ -86,8 +86,8 @@
     ["version"],
     "). Si lo inició por SSH una app de AXCode en otra máquina, esa app lo reinicia: quita o desconecta allí ese entorno SSH, o cierra esa app. Después detén el servidor y vuelve a abrir AXCode. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
-  "b9a0e02bc408b84c": [
-    "Otro servidor de AXCode (por ejemplo, `t3 serve` o uno iniciado por SSH) está usando este directorio de AXCode (PID ",
+  "d0631410a3cbe41e": [
+    "Otro servidor de AXCode (por ejemplo, `axcode serve` o uno iniciado por SSH) está usando este directorio de AXCode (PID ",
     ["pid"],
     ", puerto ",
     ["port"],

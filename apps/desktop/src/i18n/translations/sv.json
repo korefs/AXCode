@@ -49,11 +49,11 @@
   "07a44754ba82441b": "AXCode använder Windows-backend för den här starten och försöker med WSL igen nästa gång appen startar.",
   "1d2cdba7f33a334f": "WSL-backend kunde inte starta",
   "e0af0e1fa8d950a2": "Faller tillbaka på Windows-backend så att AXCode kan öppnas. Aktivera WSL-backend igen i Inställningar > Delning och åtkomst när WSL-distributionen är åtgärdad.",
-  "99f271876be55812": "En annan AXCode-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `t3 update`. Om den äldre startaren inte kan uppdatera kör du `t3 service uninstall` och installerar eventuellt om med `t3 service install` från ett aktuellt CLI. Använd `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh` om `t3` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens AXCode-hemkatalog till varje kommando. Öppna sedan AXCode igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
-  "8d811ec184793337": [
-    "En annan AXCode-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `t3 update`. Om den äldre startaren inte kan uppdatera kör du `t3 service uninstall` och installerar eventuellt om med `t3 service install` från ett aktuellt CLI. Använd `",
+  "8690ac6d8555a17e": "En annan AXCode-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `axcode update`. Om den äldre startaren inte kan uppdatera kör du `axcode service uninstall` och installerar eventuellt om med `axcode service install` från ett aktuellt CLI. Använd `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh` om `axcode` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens AXCode-hemkatalog till varje kommando. Öppna sedan AXCode igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
+  "5b37f8f8c30b108b": [
+    "En annan AXCode-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `axcode update`. Om den äldre startaren inte kan uppdatera kör du `axcode service uninstall` och installerar eventuellt om med `axcode service install` från ett aktuellt CLI. Använd `",
     ["installCommand"],
-    "` om `t3` saknas eller är inaktuellt, och skicka med `",
+    "` om `axcode` saknas eller är inaktuellt, och skicka med `",
     ["flag"],
     "` till varje kommando. Öppna sedan AXCode igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
@@ -77,8 +77,8 @@
     ["command"],
     "` och öppna AXCode igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
-  "faedfef86fd9c464": [
-    "En annan AXCode-server (till exempel `t3 serve` eller en som startats över SSH) använder den här AXCode-hemkatalogen (PID ",
+  "3c9ea3754759eaf3": [
+    "En annan AXCode-server (till exempel `axcode serve` eller en som startats över SSH) använder den här AXCode-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -86,8 +86,8 @@
     ["version"],
     "). Om en AXCode-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna AXCode igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
-  "b9a0e02bc408b84c": [
-    "En annan AXCode-server (till exempel `t3 serve` eller en som startats över SSH) använder den här AXCode-hemkatalogen (PID ",
+  "d0631410a3cbe41e": [
+    "En annan AXCode-server (till exempel `axcode serve` eller en som startats över SSH) använder den här AXCode-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],

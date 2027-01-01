@@ -19,13 +19,13 @@ const shellQuote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
 // moves at each start. It reads the same home the backend does: the login shell's T3CODE_HOME, else ~/.axcode.
 const LAUNCHER = [
   "#!/bin/sh",
-  `# ${MARKER}`,
+  `# ${MARKER} axcode CLI.`,
   // Lets the CLI name this launcher, not the versioned runtime, in the commands it suggests.
   'export T3CODE_CLI_PATH="$0"',
   // Exec the resolved folder: pruning keeps a runtime only while a process names its real path.
   'case "${T3CODE_HOME:-}" in /*) ;; *) export T3CODE_HOME="$HOME/.axcode" ;; esac',
   `runtime_dir=$(cd -P "$T3CODE_HOME/wsl-runtime/${WSL_RUNTIME_CURRENT_LINK}" 2>/dev/null && pwd -P)`,
-  'runtime="$runtime_dir/t3"',
+  'runtime="$runtime_dir/axcode"',
   'if [ -z "$runtime_dir" ] || [ ! -x "$runtime" ]; then',
   '  echo "AXCode has not started its server in WSL yet. Open the app once to set up this command." >&2',
   "  exit 127",
@@ -60,7 +60,7 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
     '  [ -f "$1" ] && [ ! -L "$1" ] && [ "$(wc -c <"$1")" -le 16384 ] && grep -qF -- "$marker" "$1"',
     "}",
     "installed_at() {",
-    '  for candidate in "$local_bin/t3" "$home_bin/t3"; do',
+    '  for candidate in "$local_bin/axcode" "$home_bin/axcode"; do',
     '    if is_ours "$candidate"; then printf \'%s\\n\' "$candidate"; return 0; fi',
     "  done",
     "}",
@@ -73,8 +73,8 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
     "  IFS=:",
     "  set -f",
     "  for entry in $1; do",
-    '    if [ -n "$entry" ] && [ -f "$entry/t3" ] && [ -x "$entry/t3" ]; then',
-    "      IFS=$saved_ifs; set +f; printf '%s\\n' \"${entry%/}/t3\"; return 0",
+    '    if [ -n "$entry" ] && [ -f "$entry/axcode" ] && [ -x "$entry/axcode" ]; then',
+    "      IFS=$saved_ifs; set +f; printf '%s\\n' \"${entry%/}/axcode\"; return 0",
     "    fi",
     "  done",
     "  IFS=$saved_ifs",
@@ -103,20 +103,20 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
           "target=$(installed_at)",
           'first=$(first_t3 "$path")',
           'if [ -n "$first" ] && [ ! "$first" -ef "$target" ] && ! is_ours "$first"; then',
-          '  fail "Another t3 at $first runs first in a new terminal. Remove it, then install again."',
+          '  fail "Another axcode at $first runs first in a new terminal. Remove it, then install again."',
           "fi",
-          // Prefer a folder a new terminal already searches; never replace a t3 the app did not write.
+          // Prefer a folder a new terminal already searches; never replace an axcode the app did not write.
           'if [ -z "$target" ]; then',
           '  for dir in "$local_bin" "$home_bin"; do',
-          '    if on_path "$dir" "$path" && [ ! -e "$dir/t3" ] && [ ! -L "$dir/t3" ]; then target="$dir/t3"; break; fi',
+          '    if on_path "$dir" "$path" && [ ! -e "$dir/axcode" ] && [ ! -L "$dir/axcode" ]; then target="$dir/axcode"; break; fi',
           "  done",
           "fi",
           'if [ -z "$target" ]; then',
           '  for dir in "$local_bin" "$home_bin"; do',
-          '    if [ ! -e "$dir/t3" ] && [ ! -L "$dir/t3" ]; then target="$dir/t3"; break; fi',
+          '    if [ ! -e "$dir/axcode" ] && [ ! -L "$dir/axcode" ]; then target="$dir/axcode"; break; fi',
           "  done",
           "fi",
-          '[ -n "$target" ] || fail "Another t3 command is already in ~/.local/bin and ~/bin."',
+          '[ -n "$target" ] || fail "Another axcode command is already in ~/.local/bin and ~/bin."',
           'staging="$target.$$.tmp"',
           'if ! { mkdir -p "${target%/*}" &&',
           `  printf '%s' ${shellQuote(LAUNCHER)} >"$staging" &&`,
@@ -127,7 +127,7 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
         ]
       : action === "uninstall"
         ? [
-            'for candidate in "$local_bin/t3" "$home_bin/t3"; do',
+            'for candidate in "$local_bin/axcode" "$home_bin/axcode" "$local_bin/t3" "$home_bin/t3"; do',
             '  if is_ours "$candidate"; then rm -f "$candidate" || fail "Could not remove $candidate."; fi',
             "done",
           ]

@@ -7404,8 +7404,8 @@
     ["host"],
     " och godkänn den här enheten."
   ],
-  "f3e316ff9ac84c8f": [
-    "Eller kör `t3 auth connect-device approve ",
+  "01c7ceb1bca6660d": [
+    "Eller kör `axcode auth connect-device approve ",
     ["code"],
     "` på ",
     ["host"],
@@ -11427,10 +11427,10 @@
   "ce40c21be0818962": "Kopierar spårnings-id:t",
   "c084c4ddc415080e": ["Kopiera spårnings-id ", ["traceId"]],
   "5cfe84c84ebab779": ["Anslut till ", ["environment"]],
-  "063bcb497a48e505": [
+  "9a3eca90a36302cb": [
     "Skapa en parkopplingskod på ",
     ["environment"],
-    ", i dess Inställningar → Delning och åtkomst eller med `t3 auth pairing create`, och ange den här."
+    ", i dess Inställningar → Delning och åtkomst eller med `axcode auth pairing create`, och ange den här."
   ],
   "7faad0b047fe4aa9": "Skanna QR-kod",
   "5aecefdf7630f733": "Tryck för att skanna",

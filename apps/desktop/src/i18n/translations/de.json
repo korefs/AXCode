@@ -49,11 +49,11 @@
   "07a44754ba82441b": "AXCode verwendet für diesen Start das Windows-Backend und versucht es beim nächsten App-Start erneut mit WSL.",
   "1d2cdba7f33a334f": "Das WSL-Backend konnte nicht starten",
   "e0af0e1fa8d950a2": "Es wird auf das Windows-Backend ausgewichen, damit AXCode sich öffnen kann. Aktiviere das WSL-Backend unter Einstellungen > Freigabe & Zugriff wieder, sobald die WSL-Distribution repariert ist.",
-  "99f271876be55812": "Ein anderer AXCode-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `t3 update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `t3 service uninstall` aus und installiere ihn optional mit `t3 service install` aus einer aktuellen CLI neu. Verwende `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh`, wenn `t3` fehlt oder veraltet ist, und übergib jedem Befehl `--base-dir` mit dem AXCode-Home des Dienstes. Öffne AXCode dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln.",
-  "8d811ec184793337": [
-    "Ein anderer AXCode-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `t3 update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `t3 service uninstall` aus und installiere ihn optional mit `t3 service install` aus einer aktuellen CLI neu. Verwende `",
+  "8690ac6d8555a17e": "Ein anderer AXCode-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `axcode update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `axcode service uninstall` aus und installiere ihn optional mit `axcode service install` aus einer aktuellen CLI neu. Verwende `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh`, wenn `axcode` fehlt oder veraltet ist, und übergib jedem Befehl `--base-dir` mit dem AXCode-Home des Dienstes. Öffne AXCode dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln.",
+  "5b37f8f8c30b108b": [
+    "Ein anderer AXCode-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `axcode update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `axcode service uninstall` aus und installiere ihn optional mit `axcode service install` aus einer aktuellen CLI neu. Verwende `",
     ["installCommand"],
-    "`, wenn `t3` fehlt oder veraltet ist, und übergib jedem Befehl `",
+    "`, wenn `axcode` fehlt oder veraltet ist, und übergib jedem Befehl `",
     ["flag"],
     "`. Öffne AXCode dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
   ],
@@ -77,8 +77,8 @@
     ["command"],
     "` und öffne AXCode dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
   ],
-  "faedfef86fd9c464": [
-    "Ein anderer AXCode-Server (zum Beispiel `t3 serve` oder einer, der über SSH gestartet wurde) verwendet dieses AXCode-Home (PID ",
+  "3c9ea3754759eaf3": [
+    "Ein anderer AXCode-Server (zum Beispiel `axcode serve` oder einer, der über SSH gestartet wurde) verwendet dieses AXCode-Home (PID ",
     ["pid"],
     ", Port ",
     ["port"],
@@ -86,8 +86,8 @@
     ["version"],
     "). Wenn eine AXCode-App auf einem anderen Rechner ihn über SSH gestartet hat, startet diese App ihn neu: Entferne oder trenne dort diese SSH-Umgebung oder beende diese App. Stoppe dann den Server und öffne AXCode erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
   ],
-  "b9a0e02bc408b84c": [
-    "Ein anderer AXCode-Server (zum Beispiel `t3 serve` oder einer, der über SSH gestartet wurde) verwendet dieses AXCode-Home (PID ",
+  "d0631410a3cbe41e": [
+    "Ein anderer AXCode-Server (zum Beispiel `axcode serve` oder einer, der über SSH gestartet wurde) verwendet dieses AXCode-Home (PID ",
     ["pid"],
     ", Port ",
     ["port"],

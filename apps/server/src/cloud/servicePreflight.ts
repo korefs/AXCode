@@ -52,7 +52,7 @@ export type ServicePreflightResult =
     };
 
 /** What a trial risks under a launcher that may have a fixed deadline. Absent for a local
-    `t3 update` and under a launcher that says it waits for migrations. */
+    `axcode update` and under a launcher that says it waits for migrations. */
 export interface ServicePreflightTrial {
   /** Updates the same AXCode home from a shell on the host. */
   readonly updateCommand: string;
@@ -84,13 +84,13 @@ export function runServicePreflight(input: {
     return {
       status: "blocked",
       version,
-      // A stale `t3` earlier on PATH (an old npm/nvm global) makes `t3 service install`
+      // A stale `axcode` earlier on PATH (an old npm/nvm global) makes `axcode service install`
       // reinstall itself and report success, so name the exact install and the path check.
       reason: [
         `The installed service launcher speaks protocol ${launcherProtocol}, but AXCode ${version} requires protocol ${SERVICE_LAUNCHER_PROTOCOL}.`,
         `On the server machine, install this exact CLI: \`curl -fsSL https://korefs.github.io/AXCode/install.sh | T3CODE_VERSION=${version} sh\`.`,
-        `Check that \`t3 --version\` prints ${version} and that \`which -a t3\` lists no older t3 (such as an npm or nvm install) first, then run \`~/.local/bin/t3 service install\` (the installer's default path).`,
-        "Updating the desktop app does not update this CLI, and `t3 service update` only repairs the service with whichever CLI runs it.",
+        `Check that \`axcode --version\` prints ${version} and that \`which -an axcode\` lists no older axcode (such as an npm or nvm install) first, then run \`~/.local/bin/axcode service install\` (the installer's default path).`,
+        "Updating the desktop app does not update this CLI, and `axcode service update` only repairs the service with whichever CLI runs it.",
       ].join(" "),
     };
   }

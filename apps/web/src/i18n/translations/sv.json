@@ -2839,8 +2839,8 @@
     ["host"],
     " och godkänn den här enheten."
   ],
-  "f3e316ff9ac84c8f": [
-    "Eller kör `t3 auth connect-device approve ",
+  "01c7ceb1bca6660d": [
+    "Eller kör `axcode auth connect-device approve ",
     ["code"],
     "` på ",
     ["host"],
@@ -7844,19 +7844,19 @@
   "4b615738deb70c94": "Uppdatera alla",
   "fcd997c4fbc229c5": "Uppdateringskommandot kopierades",
   "8b21f11b7c0996f8": "Omstartskommandot kopierades",
-  "9aebed060b7e8b35": [
+  "a479b3cedbe83646": [
     "Kör `",
     ["command"],
     "` på ",
     ["serverLabel"],
-    " och starta sedan om t3 med dina vanliga alternativ."
+    " och starta sedan om AXCode med dina vanliga alternativ."
   ],
-  "966bdcf0e0beaf09": [
-    "Stoppa t3 på ",
+  "5fdefc7b546793b9": [
+    "Stoppa AXCode på ",
     ["serverLabel"],
     " och starta sedan om med `",
     ["command"],
-    "` med samma underkommando och alternativ. Det här uppdaterar inte ett installerat t3-kommando."
+    "` med samma underkommando och alternativ. Det här uppdaterar inte ett installerat axcode-kommando."
   ],
   "bb3c0629dd10fa7b": "Kunde inte kopiera uppdateringskommandot",
   "c37c46a5a0ea8976": [
@@ -9218,8 +9218,8 @@
   "1b97c33e42a717f1": "Utkastets miljö är inte tillgänglig för att städa transkriptionen.",
   "1db011556ef33d67": "Den ursprungliga transkriptionen lades till.",
   "6efe47ed9a984825": "Det gick inte att städa transkriptionen",
-  "148bdf408bc16284": "Kommandot t3 är inte tillgängligt.",
-  "1fd1fd941607f813": "Det gick inte att läsa in statusen för kommandot t3.",
+  "edc2e0c5e2b93596": "Kommandot axcode är inte tillgängligt.",
+  "d881549ca5c979c2": "Det gick inte att läsa in statusen för kommandot axcode.",
   "9b0bc9933df21dd0": "Skrivbordsappens nätverksåtkomst är inte tillgänglig.",
   "cd762e21e23327b2": "Det gick inte att läsa in skrivbordsserverns exponeringsstatus.",
   "fdc822182cb2f080": "Det gick inte att läsa in skrivbordsappens annonserade slutpunkter.",
@@ -9356,13 +9356,13 @@
   ],
   "c54cc9c75db9dc58": "Godkänn bara en inloggning som du själv precis har startat.",
   "e9f4b93c4ec30453": "Inloggningskod",
-  "67df632e1ed04944": [
+  "570c0c3c0cc5fc31": [
     "Hämta en från Använd AXCode i en annan app (MCP), Inställningar → Delning och åtkomst eller",
     " ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "axcode auth pairing create"
     },
     " på den här datorn."
   ],
@@ -13350,7 +13350,7 @@
     "i den här terminalen."
   ],
   "9d9b9624c7bd95df": "Andra mappar",
-  "cf0f6af764c149e2": [
+  "6b50849605877e1e": [
     "Tillagd i ",
     {
       "i": 1,
@@ -13361,16 +13361,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "axcode"
     },
     "."
   ],
-  "aa11fcec9c893353": [
+  "c669f39560032da4": [
     "Använd ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "axcode"
     },
     " från valfri terminal. Lägger till en rad i",
     " ",
@@ -15726,10 +15726,10 @@
   "5cfe84c84ebab779": ["Anslut till ", ["environment"]],
   "92d06a062c5b5236": "Lägg till miljö",
   "57523972fdd8efe5": "Parkoppla den här datorn igen via en annan adress, till exempel dess Tailscale-namn. Den ansluter till de befintliga rutterna i stället för att lägga till en andra dator.",
-  "063bcb497a48e505": [
+  "9a3eca90a36302cb": [
     "Skapa en parkopplingskod på ",
     ["environment"],
-    ", i dess Inställningar → Delning och åtkomst eller med `t3 auth pairing create`, och ange den här."
+    ", i dess Inställningar → Delning och åtkomst eller med `axcode auth pairing create`, och ange den här."
   ],
   "b8202934a70c3f04": "Parkoppla en annan miljö med den här klienten.",
   "6376c778fad07067": "Ange en backend-värd och en parkopplingskod.",
@@ -16270,15 +16270,19 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "Kunde inte installera t3",
-  "53d25c6a8148e181": "Kunde inte ta bort t3",
-  "c5e4d388ae5d901d": "Kunde inte lägga till t3 i PATH",
-  "6dce86fc0f54f376": [
-    "En annan t3 i ",
+  "a3d588fa5d70d606": "Kunde inte installera axcode",
+  "dde1674243da71f7": "Kunde inte ta bort axcode",
+  "d60ee49e24660417": "Kunde inte lägga till axcode i PATH",
+  "ad1258caa53020db": [
+    "En annan axcode i ",
     ["path"],
     " körs först i en ny terminal. Ta bort den för att använda AXCodes."
   ],
-  "3c2f50ecf15cbbc0": ["Kör AXCodes CLI som `t3` från valfri terminal i WSL (", ["distro"], ")."],
+  "41ef70117607fd2a": [
+    "Kör AXCodes CLI som `axcode` från valfri terminal i WSL (",
+    ["distro"],
+    ")."
+  ],
   "985671631c3dd1db": [
     "Installerad i WSL (",
     ["distro"],
@@ -16286,14 +16290,14 @@
     ["path"],
     ". Öppna en ny WSL-terminal för att använda den."
   ],
-  "b5de56eab5cea1d8": [
+  "97ef83af39655719": [
     "Installerad i WSL (",
     ["distro"],
     ") i ",
     ["path"],
-    ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `t3`."
+    ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `axcode`."
   ],
-  "4826076cb987a609": "Kör AXCodes CLI som `t3` från valfri terminal.",
+  "5920a34c314b15d5": "Kör AXCodes CLI som `axcode` från valfri terminal.",
   "497204e7b2dfae2d": ["Installerad i ", ["path"], ". Öppna en ny terminal för att använda den."],
   "08a21c563e58a6e1": [
     "Installerad i ",
@@ -16303,13 +16307,13 @@
     ". Öppna en ny terminal för att använda den."
   ],
   "0f4950bf5da43e32": ["Installerad i ", ["path"], ", som inte finns i din PATH än."],
-  "06d1d1d6663b2bf2": [
+  "5050a85ec56cf834": [
     "Installerad i ",
     ["path"],
-    ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `t3`."
+    ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `axcode`."
   ],
-  "9fcba6ab75be131d": "Ta bort",
-  "5a7141d30e272792": "Installera",
+  "90702df9f4640f45": "Ta bort",
+  "105d11ff561e0130": "Installera",
   "73076e4b1abe7154": "OpenRouter-modell",
   "3dd684fce2f7fd48": "Sök transkriberingsmodeller",
   "d6a83a50104ff552": "Kunde inte spara ändringen. Kontrollera anslutningen och försök igen.",
@@ -18627,8 +18631,8 @@
   "217b8df0fc8e3f8c": "Urklipps-API:t är inte tillgängligt vid kopiering av MCP-URL:en.",
   "1cd9f4b9279781b9": "Kunde inte kopiera MCP-URL:en till urklipp.",
   "874677ba5dd6e121": "MCP-URL kopierad",
-  "1c2db511899e1153": [
-    "Lägg till den i en agent, t.ex. claude mcp add --transport http t3 ",
+  "aafe11c2a2eecc5d": [
+    "Lägg till den i en agent, t.ex. claude mcp add --transport http axcode ",
     ["url"]
   ],
   "2fb402f2177b704f": "Kunde inte kopiera MCP-URL",
@@ -21333,7 +21337,7 @@
   "d503b7b5c884e329": "genererade trådtitlar prompt anpassad stil namngivning byt namn generera om",
   "4a586e2689f2d497": "om sök efter uppdateringar ladda ner installera uppgradera version",
   "44d8a71d6a8af6ff": "versionskanal stabil latest nightly förhandsversion",
-  "57e546f4a6e5972e": "Kommandot t3",
+  "12ea3de4040823ed": "Kommandot axcode",
   "53950e7deed2d40e": "cli terminal skal sökväg installera kommandorad",
   "85f5f7c3376675f8": "Välkomstsida",
   "52cc0414cbdbfbcf": "introduktion konfiguration första start kom igång agenter importera projekt",
@@ -21341,7 +21345,7 @@
   "0c46d104588a93ed": "telemetri analys användningsdata spårning juridiskt avböj",
   "4a235d1b7925d25e": "OTel OTLP telemetri export slutpunkter loggar spår mätvärden Grafana",
   "ed563ada609c0b4a": "loggar spår processer resurshistorik fel spans cpu minne",
-  "6d39b0ef101b8992": "rapport bugg problem t3 team skicka återkoppling agenter verktyg automatiskt när jag ber om det",
+  "a4fdb876240973c4": "rapport bugg problem axcode team skicka återkoppling agenter verktyg automatiskt när jag ber om det",
   "5201b8c26ff58c79": "kortkommandon snabbtangenter kommandon tangentbindningar json",
   "fd99201d73f2bd1d": "fönster fånga skärmbild",
   "e3a45cb8f4591ace": "Ta med apptext",

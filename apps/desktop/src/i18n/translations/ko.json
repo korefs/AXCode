@@ -49,9 +49,9 @@
   "07a44754ba82441b": "이번 실행에서는 AXCode가 Windows 백엔드를 사용하고, 다음에 앱을 시작할 때 WSL을 다시 시도합니다.",
   "1d2cdba7f33a334f": "WSL 백엔드를 시작할 수 없습니다",
   "e0af0e1fa8d950a2": "AXCode를 열 수 있도록 Windows 백엔드로 전환합니다. WSL 배포판을 고친 후 설정 > 공유 및 액세스에서 WSL 백엔드를 다시 켜세요.",
-  "99f271876be55812": "백그라운드 서비스 같은 다른 AXCode 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `t3 update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `t3 service uninstall`을 실행하고, 필요하면 최신 CLI에서 `t3 service install`로 다시 설치하세요. `t3`이 없거나 오래되었으면 `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh`를 사용하고, 각 명령에 서비스의 AXCode 홈과 함께 `--base-dir`을 전달하세요. 그런 다음 AXCode를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다.",
-  "8d811ec184793337": [
-    "백그라운드 서비스 같은 다른 AXCode 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `t3 update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `t3 service uninstall`을 실행하고, 필요하면 최신 CLI에서 `t3 service install`로 다시 설치하세요. `t3`이 없거나 오래되었으면 `",
+  "8690ac6d8555a17e": "백그라운드 서비스 같은 다른 AXCode 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `axcode update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `axcode service uninstall`을 실행하고, 필요하면 최신 CLI에서 `axcode service install`로 다시 설치하세요. `axcode`이 없거나 오래되었으면 `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh`를 사용하고, 각 명령에 서비스의 AXCode 홈과 함께 `--base-dir`을 전달하세요. 그런 다음 AXCode를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다.",
+  "5b37f8f8c30b108b": [
+    "백그라운드 서비스 같은 다른 AXCode 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `axcode update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `axcode service uninstall`을 실행하고, 필요하면 최신 CLI에서 `axcode service install`로 다시 설치하세요. `axcode`이 없거나 오래되었으면 `",
     ["installCommand"],
     "`를 사용하고, 각 명령에 `",
     ["flag"],
@@ -77,8 +77,8 @@
     ["command"],
     "`로 중지한 후 AXCode를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
-  "faedfef86fd9c464": [
-    "다른 AXCode 서버(예: `t3 serve` 또는 SSH로 시작한 서버)가 이 AXCode 홈을 사용 중입니다(PID ",
+  "3c9ea3754759eaf3": [
+    "다른 AXCode 서버(예: `axcode serve` 또는 SSH로 시작한 서버)가 이 AXCode 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],
@@ -86,8 +86,8 @@
     ["version"],
     "). 다른 머신의 AXCode 앱이 SSH로 시작했다면 그 앱이 서버를 다시 시작합니다. 그 앱에서 해당 SSH 환경을 제거하거나 연결을 끊거나, 앱을 종료하세요. 그런 다음 서버를 중지하고 AXCode를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
-  "b9a0e02bc408b84c": [
-    "다른 AXCode 서버(예: `t3 serve` 또는 SSH로 시작한 서버)가 이 AXCode 홈을 사용 중입니다(PID ",
+  "d0631410a3cbe41e": [
+    "다른 AXCode 서버(예: `axcode serve` 또는 SSH로 시작한 서버)가 이 AXCode 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],

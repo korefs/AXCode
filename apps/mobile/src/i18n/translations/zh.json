@@ -6812,10 +6812,10 @@
     " 的设备。"
   ],
   "da67210520c11ad7": ["在已连接到 ", ["host"], " 的设备上，打开“设置 > 共享与访问”，批准此设备。"],
-  "f3e316ff9ac84c8f": [
+  "01c7ceb1bca6660d": [
     "或在 ",
     ["host"],
-    " 上运行 `t3 auth connect-device approve ",
+    " 上运行 `axcode auth connect-device approve ",
     ["code"],
     "`。"
   ],
@@ -10540,10 +10540,10 @@
   "ce40c21be0818962": "复制追踪 ID",
   "c084c4ddc415080e": ["复制追踪 ID ", ["traceId"]],
   "5cfe84c84ebab779": ["连接到 ", ["environment"]],
-  "063bcb497a48e505": [
+  "9a3eca90a36302cb": [
     "在 ",
     ["environment"],
-    " 的设置 → 共享与访问中或使用 `t3 auth pairing create` 创建配对码，然后在此输入。"
+    " 的设置 → 共享与访问中或使用 `axcode auth pairing create` 创建配对码，然后在此输入。"
   ],
   "7faad0b047fe4aa9": "扫描二维码",
   "5aecefdf7630f733": "轻点以扫描",

@@ -237,16 +237,16 @@ export const unknownHomeOwnerMessage = (baseDir: string | null): string =>
   baseDir === null
     ? m(
         msg(
-          "Another AXCode server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh` if `t3` is missing or outdated, and pass `--base-dir` with the service's AXCode home to each command. Then reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server.",
+          "Another AXCode server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `axcode update`. If the older launcher cannot update, run `axcode service uninstall` and optionally reinstall with `axcode service install` from a current CLI. Use `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh` if `axcode` is missing or outdated, and pass `--base-dir` with the service's AXCode home to each command. Then reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server.",
         ),
       )
     : m(
-        msg`Another AXCode server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try \`t3 update\`. If the older launcher cannot update, run \`t3 service uninstall\` and optionally reinstall with \`t3 service install\` from a current CLI. Use \`${{ installCommand: installCommand(baseDir) }}\` if \`t3\` is missing or outdated, and pass \`${{ flag: `--base-dir "${baseDir}"` }}\` to each command. Then reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server.`,
+        msg`Another AXCode server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try \`axcode update\`. If the older launcher cannot update, run \`axcode service uninstall\` and optionally reinstall with \`axcode service install\` from a current CLI. Use \`${{ installCommand: installCommand(baseDir) }}\` if \`axcode\` is missing or outdated, and pass \`${{ flag: `--base-dir "${baseDir}"` }}\` to each command. Then reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server.`,
       );
 
 /** `baseDir` is the AXCode home itself, not its `userdata` state directory. */
 export const homeOwnedMessage = (owner: Option.Option<HomeOwner>, baseDir: string): string => {
-  const uninstallCommand = `t3 service uninstall --base-dir "${baseDir}"`;
+  const uninstallCommand = `axcode service uninstall --base-dir "${baseDir}"`;
   return Option.match(owner, {
     onNone: () => unknownHomeOwnerMessage(baseDir),
     onSome: (owner) => {
@@ -266,10 +266,10 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>, baseDir: strin
       }
       return owner.serverVersion
         ? m(
-            msg`Another AXCode server (for example \`t3 serve\`, or one started over SSH) is using this AXCode home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If an AXCode app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server.`,
+            msg`Another AXCode server (for example \`axcode serve\`, or one started over SSH) is using this AXCode home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If an AXCode app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server.`,
           )
         : m(
-            msg`Another AXCode server (for example \`t3 serve\`, or one started over SSH) is using this AXCode home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If an AXCode app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server.`,
+            msg`Another AXCode server (for example \`axcode serve\`, or one started over SSH) is using this AXCode home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If an AXCode app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server.`,
           );
     },
   });

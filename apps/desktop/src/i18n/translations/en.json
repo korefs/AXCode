@@ -44,11 +44,11 @@
   "07a44754ba82441b": "AXCode will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1d2cdba7f33a334f": "WSL backend couldn't start",
   "e0af0e1fa8d950a2": "Falling back to the Windows backend so AXCode can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
-  "99f271876be55812": "Another AXCode server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh` if `t3` is missing or outdated, and pass `--base-dir` with the service's AXCode home to each command. Then reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server.",
-  "8d811ec184793337": [
-    "Another AXCode server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `",
+  "8690ac6d8555a17e": "Another AXCode server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `axcode update`. If the older launcher cannot update, run `axcode service uninstall` and optionally reinstall with `axcode service install` from a current CLI. Use `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh` if `axcode` is missing or outdated, and pass `--base-dir` with the service's AXCode home to each command. Then reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "5b37f8f8c30b108b": [
+    "Another AXCode server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `axcode update`. If the older launcher cannot update, run `axcode service uninstall` and optionally reinstall with `axcode service install` from a current CLI. Use `",
     ["installCommand"],
-    "` if `t3` is missing or outdated, and pass `",
+    "` if `axcode` is missing or outdated, and pass `",
     ["flag"],
     "` to each command. Then reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
@@ -72,8 +72,8 @@
     ["command"],
     "` and reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "faedfef86fd9c464": [
-    "Another AXCode server (for example `t3 serve`, or one started over SSH) is using this AXCode home (PID ",
+  "3c9ea3754759eaf3": [
+    "Another AXCode server (for example `axcode serve`, or one started over SSH) is using this AXCode home (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -81,8 +81,8 @@
     ["version"],
     "). If an AXCode app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen AXCode. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "b9a0e02bc408b84c": [
-    "Another AXCode server (for example `t3 serve`, or one started over SSH) is using this AXCode home (PID ",
+  "d0631410a3cbe41e": [
+    "Another AXCode server (for example `axcode serve`, or one started over SSH) is using this AXCode home (PID ",
     ["pid"],
     ", port ",
     ["port"],

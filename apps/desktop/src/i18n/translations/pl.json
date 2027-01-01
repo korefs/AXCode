@@ -45,11 +45,11 @@
   "07a44754ba82441b": "Przy tym uruchomieniu AXCode użyje backendu Windows i spróbuje ponownie z WSL przy następnym starcie aplikacji.",
   "1d2cdba7f33a334f": "Nie udało się uruchomić backendu WSL",
   "e0af0e1fa8d950a2": "Przechodzimy na backend Windows, aby AXCode mógł się otworzyć. Po naprawieniu dystrybucji WSL włącz ponownie backend WSL w Ustawienia > Udostępnianie i dostęp.",
-  "99f271876be55812": "Inny serwer AXCode, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym AXCode usługi. Następnie otwórz AXCode ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem.",
-  "8d811ec184793337": [
-    "Inny serwer AXCode, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `",
+  "8690ac6d8555a17e": "Inny serwer AXCode, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `axcode update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `axcode service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `axcode service install` z aktualnego interfejsu CLI. Użyj `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh`, jeśli polecenie `axcode` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym AXCode usługi. Następnie otwórz AXCode ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem.",
+  "5b37f8f8c30b108b": [
+    "Inny serwer AXCode, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `axcode update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `axcode service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `axcode service install` z aktualnego interfejsu CLI. Użyj `",
     ["installCommand"],
-    "`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `",
+    "`, jeśli polecenie `axcode` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `",
     ["flag"],
     "`. Następnie otwórz AXCode ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
@@ -73,8 +73,8 @@
     ["command"],
     "`, a następnie otwórz AXCode ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "faedfef86fd9c464": [
-    "Inny serwer AXCode (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego AXCode (PID ",
+  "3c9ea3754759eaf3": [
+    "Inny serwer AXCode (na przykład `axcode serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego AXCode (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -82,8 +82,8 @@
     ["version"],
     "). Jeśli aplikacja AXCode na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz AXCode ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "b9a0e02bc408b84c": [
-    "Inny serwer AXCode (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego AXCode (PID ",
+  "d0631410a3cbe41e": [
+    "Inny serwer AXCode (na przykład `axcode serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego AXCode (PID ",
     ["pid"],
     ", port ",
     ["port"],
