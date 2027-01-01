@@ -308,7 +308,7 @@ export const layer = HttpApiBuilder.group(
             const credential = EnvironmentAuth.selectRequestCredential(
               request,
               sessions.cookieName,
-              sessions.legacyCookieName,
+              sessions.legacyCookieNames,
             );
             if (
               credential?.source === "legacy-cookie" &&
@@ -340,7 +340,7 @@ export const layer = HttpApiBuilder.group(
             const previousCredential = EnvironmentAuth.selectRequestCredential(
               request,
               sessions.cookieName,
-              sessions.legacyCookieName,
+              sessions.legacyCookieNames,
             );
             const result = yield* serverAuth.createBrowserSession(
               args.payload.credential,
@@ -358,12 +358,13 @@ export const layer = HttpApiBuilder.group(
               }),
             ).pipe(Effect.catch(() => failEnvironmentInternal("browser_session_cookie_failed")));
             const sessionCookies = result.expireNormalCookie
-              ? yield* Effect.fromResult(
-                  Cookies.expireCookie(
-                    selectedCookie,
-                    sessions.cookieName,
-                    sessionCookieOptions(request),
-                  ),
+              ? yield* Effect.reduce(
+                  [sessions.cookieName, ...sessions.legacyCookieNames],
+                  () => selectedCookie,
+                  (cookies, name) =>
+                    Effect.fromResult(
+                      Cookies.expireCookie(cookies, name, sessionCookieOptions(request)),
+                    ),
                 ).pipe(Effect.catch(() => failEnvironmentInternal("browser_session_cookie_failed")))
               : selectedCookie;
 

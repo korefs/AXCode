@@ -212,7 +212,11 @@ const handler = Effect.gen(function* () {
   );
 });
 
-const PORT_REFUSED_HEADERS = { [PREVIEW_TUNNEL_PORT_REFUSED_HEADER]: "1" };
-const DISABLED_HEADERS = { [PREVIEW_TUNNEL_DISABLED_HEADER]: "1" };
+// Installed clients read the original names; the AXCode names are for later ones.
+const PORT_REFUSED_HEADERS = {
+  [PREVIEW_TUNNEL_PORT_REFUSED_HEADER]: "1",
+  "x-axcode-tunnel-port-refused": "1",
+};
+const DISABLED_HEADERS = { [PREVIEW_TUNNEL_DISABLED_HEADER]: "1", "x-axcode-tunnel-disabled": "1" };
 
 export const routeLayer = HttpRouter.add("GET", PREVIEW_TUNNEL_ROUTE, handler);

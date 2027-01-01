@@ -1022,7 +1022,7 @@ describe("AcpRegistryAdapter", () => {
           url: endpoint,
           headers: [
             { name: "Authorization", value: authorization },
-            { name: "t3-tool-exposure", value: exposure },
+            { name: "axcode-tool-exposure", value: exposure },
           ],
         },
       ];

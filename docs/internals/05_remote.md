@@ -19,6 +19,14 @@ execution model.
 - Pull request routing trust covers the saved route set: adding or changing a route revokes trust;
   reordering does not.
 
+## Wire names stay compatible
+
+Clients and hosts update at different times, and AXCode clients can also connect to T3 Code hosts.
+Clients therefore keep sending the original `t3` names: the `/.well-known/t3/environment` path,
+`x-t3-*` headers and the `urn:t3:` token type. Renaming one in a client breaks every host that has
+not updated. Hosts also accept the `axcode` form of each name
+([`httpWireNames.ts`](../../apps/server/src/httpWireNames.ts)), so add both when you add one.
+
 ## Peer links
 
 A [peer link](../../apps/server/src/peer/PeerLinks.ts) lets one environment's agents work in another

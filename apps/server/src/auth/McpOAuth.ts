@@ -349,7 +349,9 @@ const make = Effect.gen(function* () {
         });
       }
       // RFC 7591 allows ignoring unsupported registration options; all clients use public PKCE.
-      const peerLink = metadata.software_id === MCP_PEER_LINK_SOFTWARE_ID;
+      const peerLink =
+        metadata.software_id === MCP_PEER_LINK_SOFTWARE_ID ||
+        metadata.software_id === "axcode-peer-link";
       if (peerLink && linksDisabled !== undefined) {
         return yield* new AuthMcpRegistrationError({
           error: "invalid_client_metadata",

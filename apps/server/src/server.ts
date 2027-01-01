@@ -42,6 +42,7 @@ import * as KeepAwake from "./background/KeepAwake.ts";
 import * as ServerConfig from "./config.ts";
 import packageJson from "../package.json" with { type: "json" };
 import { withRootRequestSpans, withUntracedRequests } from "./http.ts";
+import { acceptAxcodeWireNames } from "./httpWireNames.ts";
 import * as ServerHttp from "./http.ts";
 import {
   exemptLongUploadsFromRequestTimeout,
@@ -1471,6 +1472,7 @@ const layerMakeServer = Layer.unwrap(
     const layerRoutes = HttpRouter.serve(layerMakeRoutes.pipe(Layer.provide(layerLauncher)), {
       disableLogger: !config.logWebSocketEvents,
       routerConfig: HTTP_ROUTER_CONFIG,
+      middleware: acceptAxcodeWireNames,
     }).pipe(
       withUntracedRequests,
       withRootRequestSpans,

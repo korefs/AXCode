@@ -56,6 +56,7 @@ import * as ManagedPolicy from "./policy/ManagedPolicy.ts";
 
 import { assetResponseHeaders, assetFileResponse, downloadContentDisposition } from "./http.ts";
 import * as ServerHttp from "./http.ts";
+import { acceptAxcodeWireNames } from "./httpWireNames.ts";
 
 describe("MCP app asset responses", () => {
   it.effect(
@@ -462,6 +463,40 @@ describe("desktop readiness proof", () => {
       expect((yield* get("")).status).toBe(404);
       expect((yield* get(`?challenge=${"a".repeat(129)}`)).status).toBe(404);
     }).pipe(Effect.scoped, Effect.provide(NodeCrypto.layerMac)),
+  );
+});
+
+// Later clients switch to these names without waiting for hosts to update.
+it.effect("routes requests that use the AXCode wire names", () => {
+  const layerEcho = HttpRouter.add(
+    "GET",
+    "/.well-known/t3/environment",
+    Effect.map(HttpServerRequest.HttpServerRequest, ({ headers, url }) =>
+      HttpServerResponse.jsonUnsafe({
+        url,
+        protocol: headers[ORCHESTRATION_PROTOCOL_HEADER],
+        sender: headers["t3-sender-thread"],
+      }),
+    ),
+  );
+  return Effect.gen(function* () {
+    const response = yield* HttpClient.get("/.well-known/axcode/environment?fresh=1", {
+      headers: { "x-axcode-orchestration-protocol": "2", "axcode-sender-thread": "env/thread" },
+    });
+    expect(response.status).toBe(200);
+    expect(yield* response.json).toEqual({
+      url: "/.well-known/t3/environment?fresh=1",
+      protocol: "2",
+      sender: "env/thread",
+    });
+  }).pipe(
+    Effect.provide(
+      HttpRouter.serve(layerEcho, {
+        disableListenLog: true,
+        disableLogger: true,
+        middleware: acceptAxcodeWireNames,
+      }).pipe(Layer.provideMerge(NodeHttpServer.layerTest)),
+    ),
   );
 });
 

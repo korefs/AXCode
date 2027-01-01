@@ -13,6 +13,7 @@ export const browserApiCorsAllowedHeaders = [
   // Disk-image previews probe with a suffix range (`bytes=-512`), which is not CORS-safelisted.
   "range",
   ORCHESTRATION_PROTOCOL_HEADER,
+  "x-axcode-orchestration-protocol",
 ] as const;
 export const browserApiCorsExposedHeaders = ["etag", "content-range", "content-encoding"] as const;
 

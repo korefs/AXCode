@@ -1551,7 +1551,7 @@ describe("AntigravityAdapter html_render pages", () => {
             typeof e === "object" &&
             e !== null &&
             "name" in e &&
-            e.name === "t3-tool-exposure" &&
+            e.name === "axcode-tool-exposure" &&
             "value" in e &&
             e.value === "deferred-proxy",
         ),

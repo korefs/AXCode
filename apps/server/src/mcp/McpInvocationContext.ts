@@ -184,7 +184,7 @@ export interface McpInvocationScope {
   readonly origin?: string | undefined;
   /** False when the calling thread's project is on no forge AXCode reads; `/mcp` reads it per request. */
   readonly forge?: boolean;
-  /** Set from `t3-tool-exposure` when an ACP client defers optional AXCode MCP tools. */
+  /** Set from `axcode-tool-exposure` when an ACP client defers optional AXCode MCP tools. */
   readonly toolExposure?: McpToolExposureMode | undefined;
 }
 

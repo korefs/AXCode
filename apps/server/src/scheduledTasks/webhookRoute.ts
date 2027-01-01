@@ -20,8 +20,9 @@ import * as ScheduledTaskService from "./ScheduledTaskService.ts";
 /** The relay enforces the same cap. */
 export const WEBHOOK_MAX_BODY_BYTES = 1024 * 1024;
 
-// The relay records this outcome header.
-const WEBHOOK_OUTCOME_HEADER = "x-t3-hook-outcome";
+// The relay records this outcome header. Relays deployed before the rename read the second name.
+const WEBHOOK_OUTCOME_HEADER = "x-axcode-hook-outcome";
+const LEGACY_WEBHOOK_OUTCOME_HEADER = "x-t3-hook-outcome";
 
 const json = (
   status: number,
@@ -31,7 +32,11 @@ const json = (
 ) =>
   HttpServerResponse.jsonUnsafe(body, {
     status,
-    headers: { ...headers, [WEBHOOK_OUTCOME_HEADER]: outcome },
+    headers: {
+      ...headers,
+      [WEBHOOK_OUTCOME_HEADER]: outcome,
+      [LEGACY_WEBHOOK_OUTCOME_HEADER]: outcome,
+    },
   });
 
 export const layer = HttpApiBuilder.group(
