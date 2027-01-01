@@ -401,7 +401,7 @@ it.live("adopts the checkouts a project's own layout command makes, and runs its
       const web = yield* repository("shop/web");
       // The project checks `api` out itself, copies its build cache and leaves `web` out.
       yield* fileSystem.writeFileString(
-        path.join(shop, "t3.json"),
+        path.join(shop, "axcode.json"),
         JSON.stringify({
           worktreeLayout: {
             // A plain project's folder is no worktree, even when the command leaves a `.git` there.
@@ -481,7 +481,7 @@ rmdirSync(folder);
 symlinkSync(checkout, folder, process.platform === "win32" ? "junction" : "dir");`,
       );
       yield* fileSystem.writeFileString(
-        path.join(project, "t3.json"),
+        path.join(project, "axcode.json"),
         JSON.stringify({ worktreeLayout: { create: "node layout.cjs" } }),
       );
       state.workspaceRoot = project;
@@ -520,7 +520,7 @@ it.live("keeps a checkout that gained work while its folder's remove command wai
       const ran = path.join(tmp, "ran");
       // The project's teardown clears a checkout's drafts.
       yield* fileSystem.writeFileString(
-        path.join(shop, "t3.json"),
+        path.join(shop, "axcode.json"),
         JSON.stringify({
           worktreeLayout: {
             create: `mkdir -p "$AXCODE_WORKTREE_PROJECT_PATH" && git -C "$AXCODE_PROJECT_ROOT/api" worktree add -q -b "$AXCODE_WORKTREE_BRANCH" "$AXCODE_WORKTREE_PROJECT_PATH/api"`,
@@ -707,7 +707,7 @@ it.live("leaves a project's layout commands out for a request that may not run t
       const api = yield* repository("shop/api");
       const ran = path.join(tmp, "ran");
       yield* fileSystem.writeFileString(
-        path.join(shop, "t3.json"),
+        path.join(shop, "axcode.json"),
         JSON.stringify({
           worktreeLayout: {
             create: `echo create >> "${ran}" && mkdir -p "$AXCODE_WORKTREE_PROJECT_PATH" && git -C "$AXCODE_PROJECT_ROOT/api" worktree add -q -b "$AXCODE_WORKTREE_BRANCH" "$AXCODE_WORKTREE_PROJECT_PATH/api"`,
@@ -771,7 +771,7 @@ it.live(
         const taskFolders = yield* TaskFolders.TaskFolders;
         const attempt = Effect.fnUntraced(function* (command: string) {
           yield* fileSystem.writeFileString(
-            path.join(shop, "t3.json"),
+            path.join(shop, "axcode.json"),
             JSON.stringify({ worktreeLayout: { create: command } }),
           );
           yield* approveLayoutCommands;
@@ -829,7 +829,7 @@ it.live.each([{ linked: false }])(
         const mono = path.join(tmp, "mono");
         if (linked) yield* run(origin, "worktree", "add", "-q", "-b", "dev", mono);
         yield* fileSystem.writeFileString(
-          path.join(mono, "t3.json"),
+          path.join(mono, "axcode.json"),
           JSON.stringify({
             worktreeLayout: {
               create:

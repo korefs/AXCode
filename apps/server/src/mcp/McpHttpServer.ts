@@ -70,7 +70,11 @@ import {
   MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH,
   MAX_TOOL_OUTPUT_IMAGES,
 } from "@t3tools/shared/toolOutput";
-import { resolveT3McpToolId, type T3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
+import {
+  currentT3McpToolName,
+  resolveT3McpToolId,
+  type T3McpToolId,
+} from "@t3tools/shared/t3McpToolPresentation";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import {
   CODEX_DIRECT_ONLY_T3_TOOL_SET,
@@ -1129,22 +1133,22 @@ const registerHtmlPreview = Effect.fn("McpHttpServer.registerHtmlPreview")(funct
 const HANDOFF_TOOLS: ReadonlySet<string> = new Set([
   "delegate_task",
   "create_threads",
-  "t3_thread_launch",
-  "t3_thread_send",
-  "t3_thread_send_attachments",
+  "axcode_thread_launch",
+  "axcode_thread_send",
+  "axcode_thread_send_attachments",
   "schedule_task",
   "run_scheduled_task_now",
 ]);
 
 /** Tool actions that hand work over with only a `{ sequence }` result; the input names the thread. */
 const INPUT_TARGET_ACTIONS: Readonly<Record<string, ReadonlySet<string>>> = {
-  t3_queue: new Set(["edit", "promote_to_steer"]),
-  t3_pending_request: new Set(["respond"]),
+  axcode_queue: new Set(["edit", "promote_to_steer"]),
+  axcode_pending_request: new Set(["respond"]),
 };
 
 /** Tool actions that hand work over and name the receiving thread in their result. */
 const RESULT_TARGET_ACTIONS: Readonly<Record<string, ReadonlySet<string>>> = {
-  t3_thread_transfer: new Set(["fork", "merge_back"]),
+  axcode_thread_transfer: new Set(["fork", "merge_back"]),
 };
 
 const hasAction = (
@@ -1766,7 +1770,7 @@ export const layerTools = Layer.mergeAll(
 const enabledWhenFallbackClient = {
   protocolVersion: "2025-06-18",
   capabilities: {},
-  clientInfo: { name: "t3-code", version: packageJson.version },
+  clientInfo: { name: "axcode", version: packageJson.version },
 } as const;
 
 const isToolRegistrationEnabled = (
@@ -1819,6 +1823,46 @@ const withoutUndeclaredToolSummary = (
   return rest;
 };
 
+/** The MCP client of the current request, rebuilt for stateless requests that carry none. */
+const requestClient = (fiber: Fiber.Fiber<unknown, unknown>) => {
+  const requestContext = Context.getOrUndefined(fiber.context, McpSchema.McpRequestContext);
+  return (
+    Context.getOrUndefined(fiber.context, McpSchema.McpServerClient) ??
+    McpSchema.McpServerClient.of({
+      clientId: 0,
+      clientCapabilities: requestContext?.clientCapabilities ?? {},
+      clientInfo: requestContext?.clientInfo ?? enabledWhenFallbackClient.clientInfo,
+      protocolVersion: enabledWhenFallbackClient.protocolVersion,
+      initializePayload: {
+        protocolVersion: enabledWhenFallbackClient.protocolVersion,
+        capabilities: requestContext?.clientCapabilities ?? {},
+        clientInfo: requestContext?.clientInfo ?? enabledWhenFallbackClient.clientInfo,
+      },
+      getClient: Effect.die("Stateless MCP requests do not expose a client RPC handle."),
+    })
+  );
+};
+
+/** Calls by the `t3_*` names from before the AXCode rename, which older environments, CLIs and agents send. */
+const registerLegacyToolNames = Effect.fn("McpHttpServer.registerLegacyToolNames")(function* () {
+  const server = yield* McpServer.McpServer;
+  yield* server.addToolSource({
+    owns: (name) => currentT3McpToolName(name) !== name,
+    list: Effect.succeed([]),
+    call: (name, args) =>
+      Effect.withFiber((fiber) =>
+        server.callTool({ name: currentT3McpToolName(name), arguments: args }).pipe(
+          Effect.provideService(McpSchema.McpServerClient, requestClient(fiber)),
+          Effect.mapError((error) =>
+            isMcpInvalidParams(error) || isMcpInternalError(error)
+              ? error
+              : new McpSchema.InternalError({ message: error.message }),
+          ),
+        ),
+      ),
+  });
+});
+
 /**
  * Runs a deferred AXCode MCP tool by name for ACP harnesses that freeze their tool list
  * per turn. Registered directly on `McpServer` so image results pass through intact.
@@ -1865,7 +1909,8 @@ const registerToolCall = Effect.fn("McpHttpServer.registerToolCall")(function* (
           typeof payload === "object" && payload !== null && !Array.isArray(payload)
             ? (payload as Record<string, unknown>)
             : undefined;
-        const name = typeof record?.name === "string" ? record.name.trim() : "";
+        const name =
+          typeof record?.name === "string" ? currentT3McpToolName(record.name.trim()) : "";
         if (name.length === 0) {
           return Effect.fail(new McpSchema.InvalidParams({ message: "name is required." }));
         }
@@ -1883,21 +1928,7 @@ const registerToolCall = Effect.fn("McpHttpServer.registerToolCall")(function* (
             new McpSchema.InvalidParams({ message: "arguments must be a JSON object." }),
           );
         }
-        const requestContext = Context.getOrUndefined(fiber.context, McpSchema.McpRequestContext);
-        const client =
-          Context.getOrUndefined(fiber.context, McpSchema.McpServerClient) ??
-          McpSchema.McpServerClient.of({
-            clientId: 0,
-            clientCapabilities: requestContext?.clientCapabilities ?? {},
-            clientInfo: requestContext?.clientInfo ?? enabledWhenFallbackClient.clientInfo,
-            protocolVersion: enabledWhenFallbackClient.protocolVersion,
-            initializePayload: {
-              protocolVersion: enabledWhenFallbackClient.protocolVersion,
-              capabilities: requestContext?.clientCapabilities ?? {},
-              clientInfo: requestContext?.clientInfo ?? enabledWhenFallbackClient.clientInfo,
-            },
-            getClient: Effect.die("Stateless MCP requests do not expose a client RPC handle."),
-          });
+        const client = requestClient(fiber);
         return server
           .callTool({
             name,
@@ -1983,6 +2014,7 @@ const layerDeferredListing = McpServer.visibility(
 export const layerToolSearch = Layer.mergeAll(
   servedToolkitRegistration(ToolSearchToolkit, ToolSearchHandlers.layer),
   Layer.effectDiscard(registerToolCall()),
+  Layer.effectDiscard(registerLegacyToolNames()),
   layerDeferredListing,
 ).pipe(Layer.provide(layerToolExposure));
 

@@ -178,7 +178,7 @@ import {
   withVendorCliInstallPath,
 } from "@t3tools/provider-core/server/instanceEnvironment";
 import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
-import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
+import { legacyT3McpToolName, resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import {
   MCP_APP_EXTENSION_ID,
@@ -1040,7 +1040,7 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
     const workspaceContext =
       workspaceInstructions === ""
         ? undefined
-        : { t3_code_workspace: { kind: "application" as const, value: workspaceInstructions } };
+        : { axcode_workspace: { kind: "application" as const, value: workspaceInstructions } };
     const additionalContext =
       t3Context === undefined &&
       workspaceContext === undefined &&
@@ -1812,10 +1812,10 @@ const CODEX_LATE_BACKGROUND_COMPACTION_CONFIG = {
 
 // request_secret can wait an hour; keep Codex's MCP timeout above that.
 const CODEX_T3_MCP_TOOL_TIMEOUT_SEC = 65 * 60;
-const CODEX_T3_MCP_SERVER = "t3-code";
+const CODEX_T3_MCP_SERVER = "axcode";
 // Holds AXCode tools Codex must call directly, never from Code Mode. Calls arrive as
-// `t3-code-direct.<tool>`; t3McpToolPresentation.ts must keep resolving that form.
-const CODEX_T3_DIRECT_MCP_SERVER = "t3-code-direct";
+// `axcode-direct.<tool>`; t3McpToolPresentation.ts must keep resolving that form.
+const CODEX_T3_DIRECT_MCP_SERVER = "axcode-direct";
 // The names this adapter registers AXCode's MCP server under, and so the ones Codex gives for it.
 const CODEX_T3_MCP_SERVERS: ReadonlySet<string> = new Set([
   CODEX_T3_MCP_SERVER,
@@ -7418,8 +7418,9 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 ? {
                     projectId: context.input.appThread.projectId,
                     instanceId: adapterOptions.instanceId,
-                    server,
-                    tool,
+                    // Saved and sent to clients under the names from before the AXCode rename.
+                    server: server === CODEX_T3_DIRECT_MCP_SERVER ? "t3-code-direct" : "t3-code",
+                    tool: legacyT3McpToolName(tool),
                   }
                 : undefined;
             if (projectApproval !== undefined) {

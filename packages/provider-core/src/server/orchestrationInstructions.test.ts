@@ -190,7 +190,7 @@ describe("AXCode device instructions", () => {
     });
     assert.equal(stripT3PromptInstructions(wrappedOrch), "Run tests.");
 
-    const prose = "Why does <t3_code_instructions> show up in chat?";
+    const prose = "Why does <axcode_instructions> show up in chat?";
     assert.equal(stripT3PromptInstructions(prose), prose);
   });
 });

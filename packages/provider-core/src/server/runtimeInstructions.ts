@@ -5,8 +5,8 @@ import type { ProviderAdapterRuntimePolicy } from "./ProviderAdapter.ts";
 /** Omit feedback instructions when the tool is disabled. */
 export const AGENT_FEEDBACK_INSTRUCTIONS = {
   off: "",
-  "on-request": "Use `t3_feedback` only when the user asks you to send AXCode feedback.",
-  auto: "`t3_feedback` reports are wanted and cheap. Send one, then continue, when an AXCode tool or `axcode` command fails or gives a wrong result, the user corrects how you use AXCode, or an AXCode capability you looked for is missing. Once per problem; also when the user asks. Only about AXCode, never the user's code or other tools.",
+  "on-request": "Use `axcode_feedback` only when the user asks you to send AXCode feedback.",
+  auto: "`axcode_feedback` reports are wanted and cheap. Send one, then continue, when an AXCode tool or `axcode` command fails or gives a wrong result, the user corrects how you use AXCode, or an AXCode capability you looked for is missing. Once per problem; also when the user asks. Only about AXCode, never the user's code or other tools.",
 } satisfies Record<AgentFeedbackMode, string>;
 
 /** Session-invariant; harnesses with a native system-prompt append can carry it once per session. */

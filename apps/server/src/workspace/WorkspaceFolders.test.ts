@@ -482,7 +482,7 @@ it.layer(NodeServices.layer)("WorkspaceFolders", (it) => {
   );
 
   it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
-    "skips a FIFO t3.json or .gitmodules instead of blocking discovery",
+    "skips a FIFO axcode.json or .gitmodules instead of blocking discovery",
     () =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
@@ -491,7 +491,7 @@ it.layer(NodeServices.layer)("WorkspaceFolders", (it) => {
         yield* fileSystem.makeDirectory(path.join(workspaceRoot, "api", ".git"), {
           recursive: true,
         });
-        for (const name of ["t3.json", ".gitmodules"]) {
+        for (const name of ["axcode.json", ".gitmodules"]) {
           NodeChildProcess.execFileSync("mkfifo", [path.join(workspaceRoot, name)]);
         }
 
@@ -504,7 +504,7 @@ it.layer(NodeServices.layer)("WorkspaceFolders", (it) => {
       }),
   );
 
-  it.effect("leaves out the git dependencies Mix clones into deps/ without a t3.json", () =>
+  it.effect("leaves out the git dependencies Mix clones into deps/ without a axcode.json", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
@@ -564,7 +564,7 @@ it.layer(NodeServices.layer)("WorkspaceFolders", (it) => {
       yield* fs.writeFileString(path.join(root, "AGENTS.md"), "");
       yield* fs.symlink(path.join(root, "AGENTS.md"), path.join(root, "CLAUDE.md"));
       yield* fs.writeFileString(
-        path.join(root, "t3.json"),
+        path.join(root, "axcode.json"),
         JSON.stringify({ ignoreRepositories: ["vendor", "packages/big"] }),
       );
       const vendor = path.join(root, "vendor");

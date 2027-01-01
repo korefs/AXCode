@@ -5,9 +5,11 @@ import { ThreadEnvMode, WorktreeSubmodules } from "./environment.ts";
 import { ProjectScriptIcon } from "./project.ts";
 import type { ProjectScopedServerSettingKey, ServerSettings } from "./settings.ts";
 
-export const T3_PROJECT_FILE_NAME = "t3.json";
+export const T3_PROJECT_FILE_NAME = "axcode.json";
+/** The file's name before the AXCode rename, read when a project has no `axcode.json`. */
+export const LEGACY_T3_PROJECT_FILE_NAME = "t3.json";
 
-export const T3_PROJECT_FILE_SCHEMA_URL = "https://korefs.github.io/AXCode/schema/t3.json";
+export const T3_PROJECT_FILE_SCHEMA_URL = "https://korefs.github.io/AXCode/schema/axcode.json";
 
 const T3_PROJECT_FILE_PATH_MAX_LENGTH = 512;
 const T3_PROJECT_FILE_COMMAND_MAX_LENGTH = 4096;
@@ -151,11 +153,11 @@ export const T3ProjectFile = Schema.Struct({
 }).annotate({
   title: "AXCode project file",
   description:
-    "Checked-in project configuration for AXCode (t3.json at the repository root). See https://korefs.github.io/AXCode/ for documentation.",
+    "Checked-in project configuration for AXCode (axcode.json at the repository root). See https://korefs.github.io/AXCode/ for documentation.",
 });
 export type T3ProjectFile = typeof T3ProjectFile.Type;
 
-/** Keys must be nullable in ServerSettings so both environment and project overrides can inherit t3.json. */
+/** Keys must be nullable in ServerSettings so both environment and project overrides can inherit axcode.json. */
 export const PROJECT_FILE_BACKED_SETTINGS = {
   defaultThreadEnvMode: { field: "defaultThreadEnvMode", builtIn: "local" },
   worktreeSubmodules: { field: "worktreeSubmodules", builtIn: "recursive" },

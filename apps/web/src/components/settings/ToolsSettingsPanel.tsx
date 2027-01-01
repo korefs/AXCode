@@ -1,3 +1,4 @@
+import { currentT3McpToolName } from "@t3tools/shared/t3McpToolPresentation";
 import { ConnectedApps } from "../bots/ConnectedApps";
 import {
   AuthSettingsWriteScope,
@@ -371,14 +372,14 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
             return (
               <SettingsRow
                 key={codexMcpToolApprovalKey(approval)}
-                title={approval.tool}
+                title={currentT3McpToolName(approval.tool)}
                 description={detail}
                 control={
                   <Button
                     size="sm"
                     variant="outline"
                     disabled={!canWriteSettings}
-                    aria-label={`${gt`Revoke approval for ${{ tool: approval.tool }}`} · ${detail}`}
+                    aria-label={`${gt`Revoke approval for ${{ tool: currentT3McpToolName(approval.tool) }}`} · ${detail}`}
                     onClick={() =>
                       void updateSettings({
                         environmentId,

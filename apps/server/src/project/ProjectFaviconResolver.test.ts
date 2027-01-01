@@ -86,12 +86,12 @@ it.layer(layerTest)("ProjectFaviconResolverLive", (it) => {
   });
 
   describe("resolvePath", () => {
-    it.effect("prefers a t3.json iconPath over well-known files", () =>
+    it.effect("prefers a axcode.json iconPath over well-known files", () =>
       Effect.gen(function* () {
         const resolver = yield* ProjectFaviconResolver.ProjectFaviconResolver;
         const path = yield* Path.Path;
         const cwd = yield* makeTempDir;
-        yield* writeTextFile(cwd, "t3.json", '{ "iconPath": "brand/mark.svg" }');
+        yield* writeTextFile(cwd, "axcode.json", '{ "iconPath": "brand/mark.svg" }');
         yield* writeTextFile(cwd, "brand/mark.svg", "<svg>mark</svg>");
         yield* writeTextFile(cwd, "favicon.svg", "<svg>favicon</svg>");
 

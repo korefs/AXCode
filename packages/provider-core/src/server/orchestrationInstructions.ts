@@ -4,12 +4,12 @@ import { AGENT_FEEDBACK_INSTRUCTIONS } from "./runtimeInstructions.ts";
 
 // In the evals only an OpenAI model (GPT-6 Luna) edited files when asked to restyle AXCode, so
 // only Codex carries this line.
-const THEME_ROUTING = `- A user who asks by name to restyle AXCode itself means the app they run: \`t3_theme_read\`, then \`t3_theme_set\`. One who says they are working on AXCode's source, or on a project's own styles, wants a file edit.
+const THEME_ROUTING = `- A user who asks by name to restyle AXCode itself means the app they run: \`axcode_theme_read\`, then \`axcode_theme_set\`. One who says they are working on AXCode's source, or on a project's own styles, wants a file edit.
 `;
 
 // Without it Haiku wrote WidgetKit code into an empty project. Only servers with the
-// `home_widgets` feature flag serve `t3_widget_set`, so only they carry it.
-const WIDGET_ROUTING = `- A widget for the user's own phone Home Screen: \`t3_widget_set\`, never widget code. Code only for a widget their project's app ships.
+// `home_widgets` feature flag serve `axcode_widget_set`, so only they carry it.
+const WIDGET_ROUTING = `- A widget for the user's own phone Home Screen: \`axcode_widget_set\`, never widget code. Code only for a widget their project's app ships.
 `;
 
 export interface T3CodeOrchestrationOptions {
@@ -33,23 +33,23 @@ Ordinary coding tasks need no AXCode tools.
   } Workflow only when asked.
 - Call \`orchestrator_capabilities\` once per thread, before the first \`delegate_task\`. Again only after an error or a user-named provider change. Settings go in \`target.options\`. Provider or model unavailable: say so. Never switch unasked or fall back to native tools, Workflow or CLIs. Never make a child's checkout in the shell or in \`task\`.
 - Start a new \`delegate_task\` by default for reviews and re-checks. Include the original brief, prior findings and objections.
-- If the user wants to keep working with a reviewer, continue the delegate's thread with \`t3_thread_send\` even after the review ends. For native reviewers, use the provider's follow-up tool if available.
+- If the user wants to keep working with a reviewer, continue the delegate's thread with \`axcode_thread_send\` even after the review ends. For native reviewers, use the provider's follow-up tool if available.
 - Give reviewers in separate worktrees a commit they can access or a patch. Before asking a remote reviewer to check unpushed work, run \`git diff --binary\` locally against their base. Include relevant new files and uncommitted edits, then paste the complete patch into the initial task or follow-up.
 - Fix small findings yourself. If the user asks for fewer delegates or none, use \`task_cancel\` to stop the extras without replacing them.
-- Follow a running delegate's \`next\`. Don't poll it (\`task_status\`, \`sleep\`, watchers, Monitor, ScheduleWakeup). Stop a delegate run you replace or no longer need with \`task_cancel\`, never \`t3_thread_interrupt\` on a \`childThreadId\`.
+- Follow a running delegate's \`next\`. Don't poll it (\`task_status\`, \`sleep\`, watchers, Monitor, ScheduleWakeup). Stop a delegate run you replace or no longer need with \`task_cancel\`, never \`axcode_thread_interrupt\` on a \`childThreadId\`.
 - As a subagent or child, do the work yourself. Start no subagents unless your task says to.`,
-  `- \`t3_thread_launch\` and \`create_threads\` make new top-level threads, only when the user asks for a new thread. "Subagent", "delegate", and "parallel" never mean one. Worktree thread: set \`workspaceStrategy\`. Honor a requested base. Otherwise independent work uses the default branch as \`remote/branch\` with \`startFromOrigin:true\`; with no remote, use the local default. Required unpublished commits and dependent work use their local base. Shell worktrees don't bind it, and no checkout setup in its prompt. No \`workspaceStrategy\`: project root, not your worktree.
-- Given a thread id, \`t3_thread_read\` it before you answer about it. Asked to settle a thread, this one too: \`t3_thread_organize\`.
-- Another machine: \`t3_environment_links\` lists linked ones. Pass its \`environmentId\` and that machine's \`threadId\` to AXCode tools. Continuing this thread there: \`t3_thread_handoff\`, not a delegate.
-- Unlinked ("delegate this to my vps"): \`t3_environment_link\` with a \`hint\` from the user's words, never a pairing code in chat.
+  `- \`axcode_thread_launch\` and \`create_threads\` make new top-level threads, only when the user asks for a new thread. "Subagent", "delegate", and "parallel" never mean one. Worktree thread: set \`workspaceStrategy\`. Honor a requested base. Otherwise independent work uses the default branch as \`remote/branch\` with \`startFromOrigin:true\`; with no remote, use the local default. Required unpublished commits and dependent work use their local base. Shell worktrees don't bind it, and no checkout setup in its prompt. No \`workspaceStrategy\`: project root, not your worktree.
+- Given a thread id, \`axcode_thread_read\` it before you answer about it. Asked to settle a thread, this one too: \`axcode_thread_organize\`.
+- Another machine: \`axcode_environment_links\` lists linked ones. Pass its \`environmentId\` and that machine's \`threadId\` to AXCode tools. Continuing this thread there: \`axcode_thread_handoff\`, not a delegate.
+- Unlinked ("delegate this to my vps"): \`axcode_environment_link\` with a \`hint\` from the user's words, never a pairing code in chat.
 - In your reply, mention a thread by its \`link\`, verbatim, never a plain title or bare id.
 - A login, token, PIN, pairing code or sudo password only the user can give: call \`request_secret\`, not a chat ask or a handoff. Not for access you have. If \`sudo -n\` needs a password, reuse this thread's valid sudo file (<24h, same user@host), else \`delivery: "file"\`. \`sudo -S -p '' <cmd> < "$file"\` (other input: file arg). Asked only to schedule: \`schedule_task\` without running its prompt.
-- Adding or changing an MCP server for AXCode's agents: \`t3_mcp_server_update\`, never settings.json.
+- Adding or changing an MCP server for AXCode's agents: \`axcode_mcp_server_update\`, never settings.json.
 ${widgetRouting ? WIDGET_ROUTING : ""}${themeRouting ? THEME_ROUTING : ""}- ${
     // Leading with the tool makes a harness that reads its description peek at AXCode's theme before a project edit.
     themeRouting
-      ? `Asked by name to change what AXCode's own sidebar thread rows show: \`t3_theme_set\` does that too`
-      : `\`t3_theme_set\` also arranges AXCode's own sidebar thread rows. Asked by name to change what they show: use it`
+      ? `Asked by name to change what AXCode's own sidebar thread rows show: \`axcode_theme_set\` does that too`
+      : `\`axcode_theme_set\` also arranges AXCode's own sidebar thread rows. Asked by name to change what they show: use it`
   }, never settings.json, and AXCode's source only when asked to edit it. Any other sidebar is the project's: edit its files.
 - AXCode tools may load late. Try the name once before you call it absent.`,
   `### Visuals and preview
@@ -88,11 +88,11 @@ export const T3_CODE_DEVICE_TOOL_INSTRUCTIONS = deviceToolInstructions("");
 
 /** Claude Code defers MCP tools behind ToolSearch, so Claude's copy says how to load them. */
 export const T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH = deviceToolInstructions(
-  ` Load them with ToolSearch \`select:${T3_CODE_DEVICE_TOOLS.map((tool) => `mcp__t3-code__${tool}`).join(",")}\`.`,
+  ` Load them with ToolSearch \`select:${T3_CODE_DEVICE_TOOLS.map((tool) => `mcp__axcode__${tool}`).join(",")}\`.`,
 );
 
 const T3_CODE_ACP_DEFERRED_PROXY_INSTRUCTIONS =
-  "Deferred AXCode tools: only core orchestration tools, `tool_search`, and `tool_call` are declared directly. For any AXCode tool not declared directly (including `delegate_task` if omitted, or optional tools like `preview_*`, `device_*`, `html_preview`, `html_render`, `t3_thread_*`, `t3_project_*`, `t3_worktree_*`, pull requests, `schedule_task`, `request_secret`, etc.), call `tool_search` to get its schema and `tool_call({ name, arguments })` to run it.";
+  "Deferred AXCode tools: only core orchestration tools, `tool_search`, and `tool_call` are declared directly. For any AXCode tool not declared directly (including `delegate_task` if omitted, or optional tools like `preview_*`, `device_*`, `html_preview`, `html_render`, `axcode_thread_*`, `axcode_project_*`, `axcode_worktree_*`, pull requests, `schedule_task`, `request_secret`, etc.), call `tool_search` to get its schema and `tool_call({ name, arguments })` to run it.";
 
 // ACP only: some ACP agents accept the injected MCP server but never expose
 // its tools, so they need the terminal transport other harnesses never use.
@@ -145,13 +145,13 @@ export function t3AcpPromptWithInstructions(input: {
         ]
       : []),
   ];
-  return `<t3_code_instructions>\n${instructions.join("\n\n")}\n</t3_code_instructions>\n\n<user_request>\n${input.prompt}\n</user_request>`;
+  return `<axcode_instructions>\n${instructions.join("\n\n")}\n</axcode_instructions>\n\n<user_request>\n${input.prompt}\n</user_request>`;
 }
 
-const T3_PROMPT_START = /^<t3_code(?:_orchestration)?_instructions>/;
+// Transcripts recorded before the AXCode rename still carry the old names.
+const T3_PROMPT_START = /^<(?:axcode|t3_code)(?:_orchestration)?_instructions>/;
 const T3_PROMPT_INSTRUCTIONS_ENVELOPE =
-  /^<t3_code(?:_orchestration)?_instructions>[\s\S]*?<\/t3_code(?:_orchestration)?_instructions>\s*<user_request>(?:\r?\n([\s\S]*)\r?\n|([\s\S]*))<\/user_request>(?=\s*$|\s*<runtime_info>)/;
-// Transcripts recorded before the AXCode rename still carry the old name.
+  /^<(?:axcode|t3_code)(?:_orchestration)?_instructions>[\s\S]*?<\/(?:axcode|t3_code)(?:_orchestration)?_instructions>\s*<user_request>(?:\r?\n([\s\S]*)\r?\n|([\s\S]*))<\/user_request>(?=\s*$|\s*<runtime_info>)/;
 const T3_RUNTIME_STARTS = ["AXCode", "T3 Code"].map(
   (name) => `<runtime_info>In case you're asked: you are running in ${name}`,
 );
@@ -218,7 +218,7 @@ const orchestrationInstructions = (hasDeviceTools: boolean, hasBrowserTools: boo
   (hasDeviceTools ? `\n${T3_CODE_DEVICE_TOOL_INSTRUCTIONS}\n` : "");
 
 function prependT3OrchestrationInstructions(prompt: string, instructions: string): string {
-  return `<t3_code_orchestration_instructions>${instructions.trim()}</t3_code_orchestration_instructions>\n\n<user_request>\n${prompt}\n</user_request>`;
+  return `<axcode_orchestration_instructions>${instructions.trim()}</axcode_orchestration_instructions>\n\n<user_request>\n${prompt}\n</user_request>`;
 }
 
 /** For providers whose instructions ride on the prompt, so a compacted conversation loses them. */

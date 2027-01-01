@@ -289,9 +289,9 @@ describe("CodexAdapter runtime policy", () => {
       assert.deepEqual((yield* build("approval-required")).sandboxPolicy, { type: "readOnly" });
       assert.deepEqual((yield* build("full-access")).sandboxPolicy, { type: "dangerFullAccess" });
       // The folder list reaches the model without AXCode's MCP tools.
-      assert.deepEqual(Object.keys(autoAcceptEdits.additionalContext ?? {}), ["t3_code_workspace"]);
+      assert.deepEqual(Object.keys(autoAcceptEdits.additionalContext ?? {}), ["axcode_workspace"]);
       assert.include(
-        autoAcceptEdits.additionalContext?.["t3_code_workspace"]?.value,
+        autoAcceptEdits.additionalContext?.["axcode_workspace"]?.value,
         "- api (Git repository): /work/api",
       );
     }),
@@ -324,7 +324,7 @@ describe("CodexAdapter runtime policy", () => {
         kind: "untrusted",
         value: "Filtered to overdue",
       });
-      assert.isDefined(withT3.additionalContext?.["t3_code_runtime"]);
+      assert.isDefined(withT3.additionalContext?.["axcode_runtime"]);
     }),
   );
 });
@@ -967,14 +967,14 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
 
   it.effect.each([
     {
-      serverName: "t3-code",
+      serverName: "axcode",
       asked: true,
       runtimeMode: "auto-accept-edits" as const,
       decision: "accept" as const,
       expectedOwn: true,
     },
     {
-      serverName: "t3-code",
+      serverName: "axcode",
       asked: true,
       runtimeMode: "full-access" as const,
       decision: "decline" as const,
@@ -988,7 +988,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
       expectedOwn: false,
     },
     {
-      serverName: "t3-code",
+      serverName: "axcode",
       asked: false,
       runtimeMode: "auto-accept-edits" as const,
       decision: "accept" as const,
@@ -1062,7 +1062,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
   );
 
   it.effect.each([
-    { serverName: "t3-code-direct", offersAlways: false },
+    { serverName: "axcode-direct", offersAlways: false },
     { serverName: "deploys", offersAlways: true },
   ])(
     "offers Always allow for $serverName tool approvals: $offersAlways",
@@ -1129,9 +1129,9 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
                   {
                     threadId,
                     turnId,
-                    serverName: "t3-code-direct",
+                    serverName: "axcode-direct",
                     mode: "form",
-                    message: `Allow the t3-code-direct MCP server to run tool "${toolName}"?`,
+                    message: `Allow the axcode-direct MCP server to run tool "${toolName}"?`,
                     _meta: {
                       codex_approval_kind: "mcp_tool_call",
                       tool_name: toolName,
@@ -1177,7 +1177,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         { action: "accept", content: {} },
       ]);
 
-      toolName = "t3_thread_wait";
+      toolName = "axcode_thread_wait";
       const otherTool = yield* second.thread.startTurn("Wait for a thread.");
       const waitRequest = yield* otherTool.awaitRequest();
       yield* otherTool.respond({ requestId: waitRequest.id, decision: "cancel" });
@@ -1863,20 +1863,20 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
       });
       assert.isUndefined(config.mcp_servers);
       assert.deepEqual(config.skills, { config: [{ name: "grill-me", enabled: false }] });
-      assert.deepEqual(config["mcp_servers.t3-code"], {
+      assert.deepEqual(config["mcp_servers.axcode"], {
         url: "http://127.0.0.1:43123/mcp",
         tool_timeout_sec: 3_900,
         http_headers: { Authorization: "Bearer secret-codex-token" },
-        disabled_tools: ["t3_thread_wait", "delegate_task"],
+        disabled_tools: ["axcode_thread_wait", "delegate_task"],
       });
-      assert.deepEqual(config["mcp_servers.t3-code-direct"], {
+      assert.deepEqual(config["mcp_servers.axcode-direct"], {
         url: "http://127.0.0.1:43123/mcp",
         tool_timeout_sec: 3_900,
         http_headers: {
           Authorization: "Bearer secret-codex-token",
           "t3-direct-tools": "1",
         },
-        enabled_tools: ["t3_thread_wait", "delegate_task"],
+        enabled_tools: ["axcode_thread_wait", "delegate_task"],
         omit_tools_from: ["code_mode", "deferred"],
       });
     }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
@@ -5941,8 +5941,8 @@ describe("CodexAdapter background commands, Stop containment & MCP apps", () => 
                   item: {
                     type: "mcpToolCall",
                     id: "completed-wait",
-                    server: "t3-code",
-                    tool: "t3_thread_wait",
+                    server: "axcode",
+                    tool: "axcode_thread_wait",
                     status: "inProgress",
                     arguments: { threadId: "t-done" },
                   },
@@ -5954,8 +5954,8 @@ describe("CodexAdapter background commands, Stop containment & MCP apps", () => 
                   item: {
                     type: "mcpToolCall",
                     id: "completed-wait",
-                    server: "t3-code",
-                    tool: "t3_thread_wait",
+                    server: "axcode",
+                    tool: "axcode_thread_wait",
                     status: "completed",
                     arguments: { threadId: "t-done" },
                     result: { content: [{ type: "text", text: "idle" }] },
@@ -5968,8 +5968,8 @@ describe("CodexAdapter background commands, Stop containment & MCP apps", () => 
                   item: {
                     type: "mcpToolCall",
                     id: "orphan-wait",
-                    server: "t3-code",
-                    tool: "t3_thread_wait",
+                    server: "axcode",
+                    tool: "axcode_thread_wait",
                     status: "inProgress",
                     arguments: { threadId: "t-orphan" },
                   },

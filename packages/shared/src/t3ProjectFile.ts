@@ -1,7 +1,13 @@
+import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Schema from "effect/Schema";
 
-import { T3ProjectFile, T3_PROJECT_FILE_SCHEMA_URL } from "@t3tools/contracts";
+import {
+  LEGACY_T3_PROJECT_FILE_NAME,
+  T3ProjectFile,
+  T3_PROJECT_FILE_NAME,
+  T3_PROJECT_FILE_SCHEMA_URL,
+} from "@t3tools/contracts";
 
 import { fromLenientJson } from "./schemaJson.ts";
 
@@ -13,6 +19,16 @@ export function parseT3ProjectFile(contents: string): T3ProjectFile | null {
   const decoded = decodeT3ProjectFile(contents);
   return Exit.isSuccess(decoded) ? decoded.value : null;
 }
+
+/** The project file's text, from its name before the AXCode rename when the current one is absent. */
+export const readT3ProjectFileText = <E, R>(
+  read: (fileName: string) => Effect.Effect<string | null, E, R>,
+): Effect.Effect<string | null, E, R> =>
+  Effect.filterOrElse(
+    read(T3_PROJECT_FILE_NAME),
+    (text) => text !== null,
+    () => read(LEGACY_T3_PROJECT_FILE_NAME),
+  );
 
 export function buildT3ProjectFileJsonSchema(): Record<string, unknown> {
   const document = Schema.toJsonSchemaDocument(T3ProjectFile, { onExcessProperty: "error" });

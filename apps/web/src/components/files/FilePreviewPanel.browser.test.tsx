@@ -179,6 +179,7 @@ vi.mock(import("./projectFilesQueryState"), async (original) => ({
       isPending: false,
       readError: state.readError,
       isNotFile: false,
+      isMissing: false,
       isFile: true,
       refresh: state.fileRefresh,
     };

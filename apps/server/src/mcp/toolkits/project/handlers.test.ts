@@ -331,7 +331,7 @@ it.effect(
               ...(refusedByCeiling === undefined ? {} : { refusedByCeiling }),
             });
             const result = yield* call(
-              "t3_thread_launch",
+              "axcode_thread_launch",
               targeted === false ? input : { ...input, projectId },
             );
             return { result: result.at(-1)?.result, launched, projectId, modelSelection };
@@ -473,7 +473,7 @@ it.effect("a launch steps an inherited mode down to the provider's, and refuses 
             },
           ],
         });
-        const result = yield* call("t3_thread_launch", {
+        const result = yield* call("axcode_thread_launch", {
           projectId,
           title: "Fix",
           modelSelection: { instanceId: pi, model: "pi-model" },
@@ -507,7 +507,7 @@ it.effect("launches a review only with PR access and a recognized URL", () =>
           pullRequests,
         });
         const launch = (reviewPullRequest: string) =>
-          call("t3_thread_launch", {
+          call("axcode_thread_launch", {
             projectId,
             modelSelection,
             title: "Review",
@@ -556,7 +556,7 @@ it.effect("a worker launched by a thread starts with that thread's tool override
           toolOverrides,
         },
       });
-      yield* call("t3_thread_launch", { projectId, title: "Worker", modelSelection });
+      yield* call("axcode_thread_launch", { projectId, title: "Worker", modelSelection });
 
       expect(launched[0]?.toolOverrides).toEqual(toolOverrides);
     }),
@@ -612,7 +612,7 @@ it.effect("a launch with a model its provider does not advertise creates no thre
         providers,
       });
       const launchWith = (instanceId: string, model: string) =>
-        call("t3_thread_launch", {
+        call("axcode_thread_launch", {
           title: "Fix",
           projectId,
           modelSelection: { instanceId: ProviderInstanceId.make(instanceId), model },
@@ -688,7 +688,7 @@ it.effect("only a full-access client may pick the agent's own mode at launch", (
               },
             ],
           });
-          const result = yield* call("t3_thread_launch", {
+          const result = yield* call("axcode_thread_launch", {
             projectId,
             title: "Fix",
             message: "Fix the bug",
@@ -740,7 +740,7 @@ it.effect("a launch retried with the same clientRequestId replays the first one"
         launched,
       });
       const launch = (clientRequestId: string | undefined) =>
-        call("t3_thread_launch", {
+        call("axcode_thread_launch", {
           title: "Fix",
           projectId,
           message: "Fix the bug",
@@ -804,7 +804,7 @@ it.effect("a launch binds only an existing checkout that is one of the project's
       yield* git.execute({ operation: "test.setupRepo", cwd: repo, args });
     }
     const launchInto = (worktreePath: string, clientRequestId?: string) =>
-      call("t3_thread_launch", {
+      call("axcode_thread_launch", {
         title: "Fix",
         projectId,
         ...(clientRequestId === undefined ? {} : { clientRequestId }),
@@ -832,7 +832,7 @@ it.effect("a launch binds only an existing checkout that is one of the project's
       { type: "existing_worktree", worktreePath: worktree },
     ]);
 
-    const imported = yield* call("t3_thread_import", {
+    const imported = yield* call("axcode_thread_import", {
       source: {
         environmentId: EnvironmentId.make("elsewhere"),
         threadId: ThreadId.make("thread-there"),
@@ -884,7 +884,7 @@ it.effect("a launch into a new worktree creates nothing when its base ref has no
                 : Effect.void,
       });
       const launchFrom = (baseRef: string, branch?: string) =>
-        call("t3_thread_launch", {
+        call("axcode_thread_launch", {
           title: "Fix",
           projectId,
           workspaceStrategy: {
@@ -940,7 +940,7 @@ it.effect("a launch that omits its workspace follows the new-threads-in-a-worktr
           JSON.stringify({ defaultThreadEnvMode: "worktree" }),
         );
       for (const workspaceStrategy of [undefined, { type: "root" as const }]) {
-        yield* call("t3_thread_launch", {
+        yield* call("axcode_thread_launch", {
           title: "Fix",
           projectId,
           ...(workspaceStrategy === undefined ? {} : { workspaceStrategy }),
@@ -995,7 +995,9 @@ it.effect("a defaulted worktree launch stays shared only when Git says HEAD has 
           `[include]\n\tpath = ${repo}/not a git repository\n`,
         );
       }
-      const result = (yield* call("t3_thread_launch", { title: "Fix", projectId })).at(-1)?.result;
+      const result = (yield* call("axcode_thread_launch", { title: "Fix", projectId })).at(
+        -1,
+      )?.result;
 
       if (expected === "refused") {
         expect(result, checkout).toMatchObject({ code: "orchestration_error" });
@@ -1017,7 +1019,7 @@ it.effect("a client that is not a linked environment cannot import a thread", ()
         runtimeModeCeiling: "full-access",
         launched: [],
       });
-      const result = yield* call("t3_thread_import", {
+      const result = yield* call("axcode_thread_import", {
         source: {
           environmentId: EnvironmentId.make("elsewhere"),
           threadId: ThreadId.make("thread-there"),
@@ -1065,7 +1067,7 @@ it.effect("a client launches with the fallback for an exhausted default", () =>
         fallbackModel,
         providers,
       });
-      const result = yield* call("t3_thread_launch", {
+      const result = yield* call("axcode_thread_launch", {
         projectId,
         title: "Fallback",
       });
@@ -1090,7 +1092,7 @@ it.effect("an agent cannot delete the built-in scratch project, even with force"
         },
       });
 
-      const refused = yield* call("t3_project_delete", { projectId, force: true });
+      const refused = yield* call("axcode_project_delete", { projectId, force: true });
 
       expect(deleted).toEqual([]);
       expect(refused.at(-1)?.result).toMatchObject({
@@ -1110,7 +1112,7 @@ it.effect("a project read reports the automatic pull that Settings applies", () 
         launched: [],
       });
 
-      const result = yield* call("t3_project_read", { projectId });
+      const result = yield* call("axcode_project_read", { projectId });
 
       expect(result.at(-1)?.result).toMatchObject({ id: projectId, autoPull: true });
     }),

@@ -1,5 +1,9 @@
 import { AgentFeedbackKind, AgentFeedbackTrace } from "@t3tools/contracts";
-import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
+import {
+  currentT3McpToolName,
+  legacyT3McpToolName,
+  resolveT3McpToolId,
+} from "@t3tools/shared/t3McpToolPresentation";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Struct from "effect/Struct";
@@ -66,7 +70,7 @@ export const FeedbackSubmitResult = Schema.Struct({
 export const FEEDBACK_AWAITING_APPROVAL_NOTE =
   "The user sees this report in a card and chooses there whether to send it and whether to include the conversation. Nothing is sent until they do, and you will not learn their choice. Do not wait for it or send it another way. Call again only if the user asks to change it; that shows a new card.";
 
-/** What `t3_feedback` answers for a requested report: shown to the user, not yet sent. */
+/** What `axcode_feedback` answers for a requested report: shown to the user, not yet sent. */
 export const FeedbackAwaitingApproval = Schema.Struct({
   status: Schema.Literal("awaiting_approval"),
   note: Schema.String,
@@ -235,17 +239,23 @@ export type FeedbackInput = typeof FeedbackInput.Type;
 export type FeedbackReport = typeof FeedbackReport.Type;
 
 // The shared resolver knows the presented tools; the prefix covers the rest, such as these.
-// Codex also registers `t3-code-direct` for AXCode tools it keeps out of Code Mode.
-const T3_PREFIX = /^(?:mcp[-_]{1,2})?t3[-_]?code(?:[-_]direct)?(?:_{1,2}|[.:/])/iu;
+// Codex also registers `axcode-direct` for AXCode tools it keeps out of Code Mode.
+const T3_PREFIX = /^(?:mcp[-_]{1,2})?(?:axcode|t3[-_]?code)(?:[-_]direct)?(?:_{1,2}|[.:/])/iu;
 
 /** The bare name of a registered AXCode tool however a provider prefixed it, else undefined. */
 export const resolveT3ToolName = (name: string, toolNames: ReadonlyArray<string>) => {
-  const tool = resolveT3McpToolId(name) ?? name.replace(T3_PREFIX, "");
-  if (toolNames.includes(tool)) return tool;
-  // OpenCode 2 prefixes tools with `t3-code-<thread>_`, underscores and all: the longest name wins.
-  if (!/^t3-code-/iu.test(name)) return undefined;
+  const tool = [
+    resolveT3McpToolId(name),
+    currentT3McpToolName(name),
+    currentT3McpToolName(name.replace(T3_PREFIX, "")),
+  ].find((candidate) => candidate !== null && toolNames.includes(candidate));
+  if (tool) return tool;
+  // OpenCode 2 prefixes tools with `axcode-<thread>_`, underscores and all: the longest name wins.
+  if (!/^(?:axcode|t3-code)-/iu.test(name)) return undefined;
   return toolNames
-    .filter((candidate) => name.endsWith(`_${candidate}`))
+    .filter((candidate) =>
+      [candidate, legacyT3McpToolName(candidate)].some((known) => name.endsWith(`_${known}`)),
+    )
     .toSorted((a, b) => b.length - a.length)[0];
 };
 

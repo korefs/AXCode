@@ -1,4 +1,5 @@
 import {
+  LEGACY_T3_PROJECT_FILE_NAME,
   T3_PROJECT_FILE_NAME,
   type EnvironmentId,
   type ProjectReadFileResult,
@@ -11,6 +12,7 @@ import { AsyncResult } from "effect/reactivity";
 
 import {
   getProjectFileQueryAtom,
+  projectConfigFileNameAtom,
   resolveProjectFileQueryData,
 } from "~/components/files/projectFilesQueryState";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
@@ -18,14 +20,10 @@ import { appAtomRegistry } from "~/rpc/atomRegistry";
 function toT3ProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
+  fileName: string,
   result: ProjectReadFileResult | null,
 ): T3ProjectFile | null {
-  const data = resolveProjectFileQueryData(
-    environmentId,
-    workspaceRoot,
-    T3_PROJECT_FILE_NAME,
-    result,
-  );
+  const data = resolveProjectFileQueryData(environmentId, workspaceRoot, fileName, result);
   if (data === null || data.exists === false || data.truncated) return null;
   return parseT3ProjectFile(data.contents);
 }
@@ -38,7 +36,29 @@ export async function readT3ProjectFile(
   workspaceRoot: string,
   signal?: AbortSignal,
 ): Promise<T3ProjectFile | null> {
-  const query = getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME);
+  const read = (fileName: string) =>
+    readProjectFileNamed(environmentId, workspaceRoot, fileName, signal);
+  const current = await read(T3_PROJECT_FILE_NAME);
+  const isMissing =
+    resolveProjectFileQueryData(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME, current)
+      ?.exists === false;
+  return isMissing
+    ? toT3ProjectFile(
+        environmentId,
+        workspaceRoot,
+        LEGACY_T3_PROJECT_FILE_NAME,
+        await read(LEGACY_T3_PROJECT_FILE_NAME),
+      )
+    : toT3ProjectFile(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME, current);
+}
+
+async function readProjectFileNamed(
+  environmentId: EnvironmentId,
+  workspaceRoot: string,
+  fileName: string,
+  signal?: AbortSignal,
+): Promise<ProjectReadFileResult | null> {
+  const query = getProjectFileQueryAtom(environmentId, workspaceRoot, fileName);
   // A refresh that fails, or stalls on a reconnecting host, keeps the last file read.
   const lastRead = Option.getOrNull(AsyncResult.value(appAtomRegistry.get(query)));
   const refreshWait = AbortSignal.timeout(REFRESH_WAIT_MS);
@@ -48,22 +68,25 @@ export async function readT3ProjectFile(
     signal:
       lastRead === null ? signal : AbortSignal.any(signal ? [signal, refreshWait] : [refreshWait]),
   });
-  return toT3ProjectFile(
-    environmentId,
-    workspaceRoot,
-    result._tag === "Success" ? result.value : lastRead,
-  );
+  return result._tag === "Success" ? result.value : lastRead;
 }
 
-/** The project's settled t3.json, or `undefined` while none has loaded or a refresh is in flight. */
+/** The project's settled axcode.json, or `undefined` while none has loaded or a refresh is in flight. */
 export function peekT3ProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
 ): T3ProjectFile | null | undefined {
-  const result = appAtomRegistry.get(
-    getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME),
-  );
-  return AsyncResult.isSuccess(result) && !result.waiting
-    ? toT3ProjectFile(environmentId, workspaceRoot, result.value)
-    : undefined;
+  const settled = (fileName: string) => {
+    const result = appAtomRegistry.get(
+      getProjectFileQueryAtom(environmentId, workspaceRoot, fileName),
+    );
+    return AsyncResult.isSuccess(result) && !result.waiting ? result.value : undefined;
+  };
+  const current = settled(T3_PROJECT_FILE_NAME);
+  if (current === undefined) return undefined;
+  const fileName = appAtomRegistry.get(projectConfigFileNameAtom(environmentId, workspaceRoot));
+  const data = fileName === T3_PROJECT_FILE_NAME ? current : settled(fileName);
+  return data === undefined
+    ? undefined
+    : toT3ProjectFile(environmentId, workspaceRoot, fileName, data);
 }

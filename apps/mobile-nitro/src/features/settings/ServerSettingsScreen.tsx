@@ -1,3 +1,4 @@
+import { currentT3McpToolName } from "@t3tools/shared/t3McpToolPresentation";
 import { MEMORY_OPTIONS } from "@t3tools/client-runtime/project-bots";
 import {
   T3_TOOLS_TITLE,
@@ -103,7 +104,7 @@ const WORKSPACE_CHOICES: ReadonlyArray<Choice<ThreadEnvMode | null>> = [
   {
     value: null,
     title: msg({ context: "use the inherited value" })`Inherit`,
-    description: msg("Use the repository's t3.json, or the current checkout."),
+    description: msg("Use the repository's axcode.json, or the current checkout."),
   },
   {
     value: "local",
@@ -157,7 +158,7 @@ const SUBMODULE_CHOICES: ReadonlyArray<Choice<WorktreeSubmodules | null>> = [
   {
     value: null,
     title: msg({ context: "use the inherited value" })`Inherit`,
-    description: msg("Use the repository's t3.json, or initialize recursively."),
+    description: msg("Use the repository's axcode.json, or initialize recursively."),
   },
   {
     value: "recursive",
@@ -371,7 +372,7 @@ function BranchNamingSettings(props: {
         >
           <Text fontSize={14} color={theme.secondary} numberOfLines={0}>
             {m(
-              msg`Use ${{ short: "t3" }} or ${{ slash: "t3/" }} for ${{ example: "t3/add-search" }}. Leave empty for no prefix.`,
+              msg`Use ${{ short: "axcode" }} or ${{ slash: "axcode/" }} for ${{ example: "axcode/add-search" }}. Leave empty for no prefix.`,
             )}
           </Text>
           <View
@@ -857,7 +858,7 @@ export function ServerSettingsScreen() {
                   return (
                     <GroupedRow
                       key={JSON.stringify([environmentId, codexMcpToolApprovalKey(approval)])}
-                      title={approval.tool}
+                      title={currentT3McpToolName(approval.tool)}
                       subtitle={detail}
                       accessory={
                         <Button

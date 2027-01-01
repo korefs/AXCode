@@ -493,7 +493,7 @@ it.effect.each(["sqlite"] as const)(
           ...item,
           id: TurnItemId.make("attachment:recording"),
           type: "dynamic_tool",
-          toolName: "mcp__t3-code__preview_recording_stop",
+          toolName: "mcp__axcode__preview_recording_stop",
           input: {},
           output: [
             { type: "text", text: JSON.stringify({ id: recordingId, mimeType: "video/webm" }) },
@@ -516,7 +516,7 @@ it.effect.each(["sqlite"] as const)(
       const switchItems = yield* store.getProviderSwitchHistory(threadId, [oldRunId]);
       const tool = switchItems.find((entry) => entry.id === "attachment:recording");
       assert.ok(tool && !("skipped" in tool) && tool.type === "dynamic_tool");
-      assert.equal(tool.toolName, "mcp__t3-code__preview_recording_stop");
+      assert.equal(tool.toolName, "mcp__axcode__preview_recording_stop");
       assert.isUndefined(tool.output);
       const fetch = switchItems.find((entry) => entry.id === "attachment:fetch");
       assert.ok(fetch && !("skipped" in fetch) && fetch.type === "web_search");
