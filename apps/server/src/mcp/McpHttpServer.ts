@@ -1742,7 +1742,7 @@ export const layerMcpTransport = <RA, RE, RR>(registrations: Layer.Layer<RA, RE,
     path: MCP_HTTP_PATH,
     protocols: mcpProtocols,
     allowSessionTermination: true,
-    registrations,
+    registrations: Layer.merge(registrations, Layer.effectDiscard(registerLegacyToolNames())),
   }).pipe(Layer.provide(layerMcpAuthMiddleware));
 
 /** Every tool the AXCode MCP server advertises. AgentContextBudget.test.ts measures this set. */
@@ -2014,7 +2014,6 @@ const layerDeferredListing = McpServer.visibility(
 export const layerToolSearch = Layer.mergeAll(
   servedToolkitRegistration(ToolSearchToolkit, ToolSearchHandlers.layer),
   Layer.effectDiscard(registerToolCall()),
-  Layer.effectDiscard(registerLegacyToolNames()),
   layerDeferredListing,
 ).pipe(Layer.provide(layerToolExposure));
 

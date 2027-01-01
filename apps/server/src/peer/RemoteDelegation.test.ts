@@ -1178,7 +1178,7 @@ const captureThreadReads = (
       } = JSON.parse(body);
       if (
         rpc.method === "tools/call" &&
-        rpc.params?.name === "axcode_thread_read" &&
+        rpc.params?.name === "t3_thread_read" &&
         rpc.params.arguments !== undefined
       ) {
         reads.push(rpc.params.arguments);

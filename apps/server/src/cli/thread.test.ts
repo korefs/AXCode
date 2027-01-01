@@ -14,6 +14,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
+import { currentT3McpToolName } from "@t3tools/shared/t3McpToolPresentation";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import * as TestClock from "effect/testing/TestClock";
 import * as TestConsole from "effect/testing/TestConsole";
@@ -36,7 +37,10 @@ import {
 } from "./thread.ts";
 
 const provideToolSession = (call: McpToolSession["call"]) =>
-  Effect.provideService(ThreadToolSessionConnector, () => Effect.succeed({ call }));
+  Effect.provideService(ThreadToolSessionConnector, () =>
+    // Like the real server, answers a tool under its old name too.
+    Effect.succeed({ call: (tool, args) => call(currentT3McpToolName(tool), args) }),
+  );
 
 const threadId = ThreadId.make("thread-1");
 const runId = RunId.make("run-1");
