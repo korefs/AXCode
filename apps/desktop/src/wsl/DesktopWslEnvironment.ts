@@ -110,7 +110,7 @@ export class DesktopWslEnvironment extends Context.Service<
     readonly getUserHome: (distro: string | null) => Effect.Effect<Option.Option<string>>;
     // Use the distro IP to avoid unreliable wslhost localhost forwarding.
     readonly getDistroIp: (distro: string | null) => Effect.Effect<Option.Option<string>>;
-    // A null t3Home means the distro's login shell has no absolute T3CODE_HOME, so ~/.axcode applies.
+    // A null t3Home means the distro's login shell has no absolute AXCODE_HOME, so ~/.axcode applies.
     readonly prepareRuntime: (
       distro: string | null,
       archive: WslRuntimeArchive,
@@ -269,10 +269,10 @@ const runWslShell = (
 
 const shellQuote = (value: string): string => `'${value.replaceAll("'", "'\\''")}'`;
 
-const WSL_RUNTIME_READY_MARKER = ".t3code-wsl-runtime-ready";
-const WSL_RUNTIME_SELECTED_MARKER = ".t3code-wsl-runtime-selected";
+const WSL_RUNTIME_READY_MARKER = ".axcode-wsl-runtime-ready";
+const WSL_RUNTIME_SELECTED_MARKER = ".axcode-wsl-runtime-selected";
 const WSL_RUNTIME_SELECTION_GRACE_MINUTES = 5;
-/** Under the runtime parent: a link to the runtime the backend last started, for the t3 command. */
+/** Under the runtime parent: a link to the runtime the backend last started, for the axcode command. */
 export const WSL_RUNTIME_CURRENT_LINK = "current";
 
 const sanitizeWslRuntimeId = (value: string): string => value.replace(/[^A-Za-z0-9._-]/g, "_");
@@ -296,11 +296,11 @@ export const buildWslRuntimeInstallScript = (
     `runtime_root="$runtime_parent/${safeRuntimeId}"`,
     `ready_marker="$runtime_root/${WSL_RUNTIME_READY_MARKER}"`,
     "runtime_entry_runs() {",
-    '  [ -x "$1/t3" ] && "$1/t3" --version >/dev/null',
+    '  [ -x "$1/axcode" ] && "$1/axcode" --version >/dev/null',
     "}",
     // Hash the entry to detect a swapped or partially written executable, even if it still runs.
     "runtime_server_entry_digest() {",
-    `  sha256sum "$1/t3" 2>/dev/null | cut -d ' ' -f 1`,
+    `  sha256sum "$1/axcode" 2>/dev/null | cut -d ' ' -f 1`,
     "}",
     "runtime_is_ready() {",
     '  [ -f "$ready_marker" ] &&',
@@ -311,7 +311,7 @@ export const buildWslRuntimeInstallScript = (
     "}",
     "select_runtime() {",
     `  touch "$runtime_root/${WSL_RUNTIME_SELECTED_MARKER}"`,
-    // A failed link only leaves the t3 command on the runtime before; startup goes on.
+    // A failed link only leaves the axcode command on the runtime before; startup goes on.
     `  ln -sfn ${shellQuote(safeRuntimeId)} "$runtime_parent/.current.tmp.$$" &&`,
     `    mv -Tf "$runtime_parent/.current.tmp.$$" "$runtime_parent/${WSL_RUNTIME_CURRENT_LINK}" || true`,
     "}",
@@ -369,7 +369,7 @@ export const buildWslRuntimeInstallScript = (
     "trap cleanup_runtime_install EXIT",
     `tar -xzf ${shellQuote(linuxArchivePath)} -C "$runtime_tmp" --strip-components=1`,
     'if ! runtime_entry_runs "$runtime_tmp"; then',
-    "  printf 'WSL runtime archive does not contain a working t3 executable\\n' >&2",
+    "  printf 'WSL runtime archive does not contain a working axcode executable\\n' >&2",
     "  exit 1",
     "fi",
     'installed_entry_digest=$(runtime_server_entry_digest "$runtime_tmp")',
@@ -464,8 +464,8 @@ const formatNodePtyProbeFailureReason = (exitCode: number): string | null =>
 
 // Capture login-shell PATH because the server launches provider CLIs by name.
 const RESOLVED_PATH_LINE = `printf 'resolvedPath:%s\\n' "$PATH"`;
-// wsl.exe --exec skips the profile, so the server only sees a profile-exported T3CODE_HOME if passed on.
-const T3_HOME_LINE = `case "\${T3CODE_HOME:-}" in /*) printf 't3Home:%s\\n' "$T3CODE_HOME" ;; *) printf 't3Home:%s\\n' "$HOME/.axcode" ;; esac`;
+// wsl.exe --exec skips the profile, so the server only sees a profile-exported AXCODE_HOME if passed on.
+const T3_HOME_LINE = `case "\${AXCODE_HOME:-}" in /*) printf 't3Home:%s\\n' "$AXCODE_HOME" ;; *) printf 't3Home:%s\\n' "$HOME/.axcode" ;; esac`;
 
 const NODE_PTY_PROBE_SCRIPT = (
   linuxServerDir: string,
@@ -499,7 +499,7 @@ require("node-pty");
 NODE`;
 
 // Resolve version-managed Node for providers without making runtime readiness depend on it.
-// The install script already ran the staged t3, so running it again here only adds a second startup.
+// The install script already ran the staged axcode, so running it again here only adds a second startup.
 export const buildWslRuntimeProbeScript = () =>
   `bash -lc ${shellQuote(`${buildWslNodeEnvPreamble()}${RESOLVED_PATH_LINE}\n${T3_HOME_LINE}`)} 2>/dev/null || { ${RESOLVED_PATH_LINE}; ${T3_HOME_LINE}; }`;
 

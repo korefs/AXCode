@@ -40,7 +40,7 @@ import { repositoryPathFromRemoteUrl } from "@t3tools/source-control-core/server
 import * as ServerConfig from "../config.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
-import { CLAUDE_COMPACTION_TITLE } from "../orchestration-v2/Adapters/claudePreparedCompaction.ts";
+import { isClaudeCompactionTitle } from "../orchestration-v2/Adapters/claudePreparedCompaction.ts";
 import * as ProviderSessionRuntime from "../persistence/ProviderSessionRuntime.ts";
 import { resolveCodexHomeLayout } from "../provider/Drivers/CodexHomeLayout.ts";
 import { mergeProviderInstanceEnvironment } from "@t3tools/provider-core/server/instanceEnvironment";
@@ -667,7 +667,7 @@ function parseAgentSessionRecords(
   claudeFields: ClaudeFields,
   droppedMessageCount: number,
 ): AgentSessionThread | "empty" | null {
-  if (input.source === "claudeAgent" && claudeFields.customTitle === CLAUDE_COMPACTION_TITLE)
+  if (input.source === "claudeAgent" && isClaudeCompactionTitle(claudeFields.customTitle))
     return "empty";
   const fallbackTimestamp = DateTime.formatIso(DateTime.makeUnsafe(input.lastActiveAtMs));
   // Claude filenames are session IDs. Codex rollout filenames include extra
@@ -984,6 +984,7 @@ function isT3ManagedWorktree(
   const normalized = normalizeForWorktreeMatch(candidatePath, caseFold);
   return (
     normalized.startsWith(normalizeForWorktreeMatch(worktreesDir, caseFold)) ||
+    normalized.includes("/.axcode/worktrees/") ||
     normalized.includes("/.t3/worktrees/")
   );
 }
@@ -1108,7 +1109,7 @@ export const make = Effect.gen(function* () {
     baseDir: path.resolve(serverConfig.baseDir),
     worktreesDir: path.resolve(serverConfig.worktreesDir),
   };
-  // Resolved candidates are compared with T3's folders as resolved too, so a symlinked base still matches.
+  // Resolved candidates are compared with AXCode's folders as resolved too, so a symlinked base still matches.
   const realPathOf = (directory: string) =>
     fileSystem.realPath(directory).pipe(Effect.orElseSucceed(() => directory));
   const realT3Dirs = {
@@ -1856,7 +1857,7 @@ export const make = Effect.gen(function* () {
     }).pipe(Effect.orElseSucceed((): ReadonlyMap<string, ReadonlyArray<string>> => new Map()));
   });
 
-  // Only chats left in a scratch folder, such as Codex's, take their project's root; T3's own stay excluded.
+  // Only chats left in a scratch folder, such as Codex's, take their project's root; AXCode's own stay excluded.
   const projectCwd = Effect.fnUntraced(function* (
     cwd: string,
     projectRoots: ReadonlyArray<string> | undefined,

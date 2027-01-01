@@ -12,13 +12,35 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <script>
       (() => {
+        // Entries saved as "t3code:…" or "t3.…" move to their "axcode" names before any code
+        // reads them. The old entry goes first so a nearly full quota does not block the move.
+        for (const storageName of ["localStorage", "sessionStorage"]) {
+          try {
+            const storage = window[storageName];
+            for (const oldKey of Object.keys(storage)) {
+              const newKey = oldKey.replace(/^t3(code)?(?=[:.])/, "axcode");
+              if (newKey === oldKey) continue;
+              const value = storage.getItem(oldKey);
+              storage.removeItem(oldKey);
+              if (storage.getItem(newKey) !== null) continue;
+              try {
+                storage.setItem(newKey, value);
+              } catch {
+                storage.setItem(oldKey, value);
+              }
+            }
+          } catch {
+            // The browser can deny storage; the app then runs on its defaults.
+          }
+        }
+
         const LIGHT_BACKGROUND = "#ffffff";
         const DARK_BACKGROUND = "#000000";
-        const CUSTOM_THEMES_STORAGE_KEY = "t3code:themes:v1";
-        const ENVIRONMENT_THEMES_STORAGE_KEY = "t3code:environment-themes:v1";
-        const THEME_FOLLOW_SYSTEM_STORAGE_KEY = "t3code:theme-follow-system";
-        const THEME_APPEARANCE_MODE_STORAGE_KEY = "t3code:theme-appearance-mode";
-        const THEME_HALVES_STORAGE_KEY = "t3code:theme-halves:v1";
+        const CUSTOM_THEMES_STORAGE_KEY = "axcode:themes:v1";
+        const ENVIRONMENT_THEMES_STORAGE_KEY = "axcode:environment-themes:v1";
+        const THEME_FOLLOW_SYSTEM_STORAGE_KEY = "axcode:theme-follow-system";
+        const THEME_APPEARANCE_MODE_STORAGE_KEY = "axcode:theme-appearance-mode";
+        const THEME_HALVES_STORAGE_KEY = "axcode:theme-halves:v1";
         const SPLASH_COLORS = {
           light: {
             background: "#ffffff",
@@ -219,7 +241,7 @@
         };
 
         try {
-          const storedTheme = window.localStorage.getItem("t3code:theme");
+          const storedTheme = window.localStorage.getItem("axcode:theme");
           const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
           const LEGACY_THEME_IDS = {
             "t3-chat-dark": "t3-chat",

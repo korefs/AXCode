@@ -24,6 +24,7 @@ import {
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Console from "effect/Console";
 import * as Context from "effect/Context";
+import { legacyT3McpToolName } from "@t3tools/shared/t3McpToolPresentation";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -49,7 +50,7 @@ import { projectLocationFlags, resolveCliAuthConfig } from "./config.ts";
 
 /**
  * Short enough that a run which stops to ask the user something is noticed
- * soon, since `t3_thread_wait` only returns on a terminal run.
+ * soon, since `axcode_thread_wait` only returns on a terminal run.
  */
 const WAIT_SLICE_MS = 15_000;
 const WAKE_GRACE_MS = 10_000;
@@ -71,7 +72,7 @@ export class ThreadServerNotRunningError extends Schema.TaggedError<ThreadServer
 ) {
   override readonly [Runtime.errorReported] = false;
   override get message(): string {
-    return `No running T3 Code server uses ${this.baseDir}. Start T3 Code, then retry.`;
+    return `No running AXCode server uses ${this.baseDir}. Start AXCode, then retry.`;
   }
 }
 
@@ -82,7 +83,7 @@ export class ThreadServerUnreachableError extends Schema.TaggedError<ThreadServe
   override readonly [Runtime.errorReported] = false;
   override get message(): string {
     const reason = this.cause instanceof Error ? ` ${this.cause.message}` : "";
-    return `Could not reach the T3 Code server at ${this.origin}.${reason}`;
+    return `Could not reach the AXCode server at ${this.origin}.${reason}`;
   }
 }
 
@@ -103,7 +104,7 @@ class ThreadToolMissingError extends Schema.TaggedError<ThreadToolMissingError>(
 ) {
   override readonly [Runtime.errorReported] = false;
   override get message(): string {
-    return `This T3 Code server has no ${this.tool} tool. Update T3 Code, then retry.`;
+    return `This AXCode server has no ${this.tool} tool. Update AXCode, then retry.`;
   }
 }
 
@@ -123,7 +124,7 @@ export class ThreadProjectNotFoundError extends Schema.TaggedError<ThreadProject
 ) {
   override readonly [Runtime.errorReported] = false;
   override get message(): string {
-    return `No T3 Code project matches '${this.identifier}'. Pass a project id or a path inside a project.`;
+    return `No AXCode project matches '${this.identifier}'. Pass a project id or a path inside a project.`;
   }
 }
 
@@ -136,7 +137,7 @@ export class ThreadNeedsInputError extends Schema.TaggedError<ThreadNeedsInputEr
   override readonly [Runtime.errorExitCode] = 2;
 
   override get message(): string {
-    return `Thread ${this.threadId} is waiting for an answer. Open it in T3 Code to respond.`;
+    return `Thread ${this.threadId} is waiting for an answer. Open it in AXCode to respond.`;
   }
 }
 
@@ -227,7 +228,7 @@ const makeThreadTools = (session: McpToolSession, origin: string) => {
   const unexpected = (tool: string) =>
     new ThreadToolFailedError({
       tool,
-      detail: `The server sent an unexpected ${tool} result. Update the t3 CLI to match the server.`,
+      detail: `The server sent an unexpected ${tool} result. Update the axcode CLI to match the server.`,
     });
   return {
     call: Effect.fn("cli.thread.callTool")(function* <S extends Schema.Decoder<unknown>>(
@@ -238,13 +239,15 @@ const makeThreadTools = (session: McpToolSession, origin: string) => {
       S["Type"],
       ThreadServerUnreachableError | ThreadToolFailedError | ThreadToolMissingError
     > {
-      const raw = yield* session.call(tool, args).pipe(
+      // The running server can be from before the AXCode rename; newer ones accept the old name.
+      const sent = legacyT3McpToolName(tool);
+      const raw = yield* session.call(sent, args).pipe(
         Effect.mapError((cause) =>
           cause.rpcError === undefined
             ? new ThreadServerUnreachableError({ origin, cause })
             : // Effect's MCP server words an unknown or hidden tool exactly this way.
               cause.rpcError.code === -32602 &&
-                cause.rpcError.message === `Tool '${tool}' not found`
+                [tool, sent].some((name) => cause.rpcError?.message === `Tool '${name}' not found`)
               ? new ThreadToolMissingError({ tool })
               : new ThreadToolFailedError({ tool, detail: rpcErrorDetail(cause.rpcError) }),
         ),
@@ -292,7 +295,7 @@ export const withThreadTools = Effect.fn("cli.thread.withThreadTools")(function*
     const environmentAuth = yield* EnvironmentAuth.EnvironmentAuth;
     const issued = yield* Effect.acquireRelease(
       environmentAuth.issueMcpClientSession({
-        label: flags.clientLabel ?? "t3 thread cli",
+        label: flags.clientLabel ?? "axcode thread cli",
         // The CLI runs as the machine's owner. New threads still start at
         // the project's default mode, never at this ceiling by default.
         access: "full-access",
@@ -374,7 +377,7 @@ const listAllProjects = Effect.fn("cli.thread.listAllProjects")(function* (tools
   let cursor: number | null = 0;
   while (cursor !== null) {
     const page: typeof ProjectListResult.Type = yield* tools.call(
-      "t3_project_list",
+      "axcode_project_list",
       { cursor, limit: 100 },
       ProjectListResult,
     );
@@ -591,7 +594,7 @@ const readTimeline = Effect.fn("cli.thread.readTimeline")(function* (
   let page: OrchestratorMcpThreadReadResult;
   do {
     page = yield* tools.call(
-      "t3_thread_read",
+      "axcode_thread_read",
       {
         threadId,
         view,
@@ -623,7 +626,7 @@ export const readLatestMessages = Effect.fn("cli.thread.readLatestMessages")(fun
   count: number,
 ) {
   let { thread } = yield* tools.call(
-    "t3_thread_read",
+    "axcode_thread_read",
     { threadId, limit: 1, runLimit: 1 },
     OrchestratorMcpThreadReadResult,
   );
@@ -642,7 +645,7 @@ export const readLatestMessages = Effect.fn("cli.thread.readLatestMessages")(fun
     let page: OrchestratorMcpThreadReadResult;
     do {
       page = yield* tools.call(
-        "t3_thread_read",
+        "axcode_thread_read",
         {
           threadId,
           view: "messages",
@@ -683,7 +686,7 @@ const readFullText = Effect.fn("cli.thread.readFullText")(function* (
   let nextTextOffset = item.textTruncated ? (item.nextTextOffset ?? null) : null;
   while (nextTextOffset !== null) {
     const page = yield* tools.call(
-      "t3_thread_read",
+      "axcode_thread_read",
       {
         threadId,
         itemId: item.itemId,
@@ -750,7 +753,7 @@ const threadIsIdle = Effect.fn("cli.thread.threadIsIdle")(function* (
   threadId: ThreadId,
 ) {
   const waited = yield* tools.call(
-    "t3_thread_wait",
+    "axcode_thread_wait",
     { threadId, timeoutMs: 1, untilDelegatedWorkSettled: true },
     OrchestratorMcpThreadWaitResult,
   );
@@ -768,7 +771,7 @@ const runsAfter = Effect.fn("cli.thread.runsAfter")(function* (
   runId: RunId,
 ) {
   const { recentRuns } = yield* tools.call(
-    "t3_thread_read",
+    "axcode_thread_read",
     { threadId, limit: 1, runLimit: 50 },
     OrchestratorMcpThreadReadResult,
   );
@@ -797,7 +800,7 @@ export const waitForRun = Effect.fn("cli.thread.waitForRun")(function* (
 ) {
   const waitSlice = (timeoutMs: number, untilDelegatedWorkSettled?: true) =>
     tools.call(
-      "t3_thread_wait",
+      "axcode_thread_wait",
       {
         threadId,
         runId,
@@ -820,7 +823,7 @@ export const waitForRun = Effect.fn("cli.thread.waitForRun")(function* (
       // A pending request on this run, or on an earlier run this one is queued
       // behind, blocks it until someone answers.
       const { thread } = yield* tools.call(
-        "t3_thread_read",
+        "axcode_thread_read",
         { threadId, limit: 1, runLimit: 1 },
         OrchestratorMcpThreadReadResult,
       );
@@ -872,7 +875,7 @@ export const waitForRun = Effect.fn("cli.thread.waitForRun")(function* (
     }
     workOutlivedRun = true;
     const { thread } = yield* tools.call(
-      "t3_thread_read",
+      "axcode_thread_read",
       { threadId, limit: 1, runLimit: 1 },
       OrchestratorMcpThreadReadResult,
     );
@@ -1093,7 +1096,7 @@ const threadListCommand = Command.make("list", {
         let cursor: number | null = 0;
         while (cursor !== null) {
           const page: OrchestratorMcpThreadListResult = yield* tools.call(
-            "t3_thread_list",
+            "axcode_thread_list",
             { projectId: project.id, includeSubagents: true, limit: 100, cursor },
             OrchestratorMcpThreadListResult,
           );
@@ -1168,7 +1171,7 @@ const threadStartCommand = Command.make("start", {
         Effect.fn("cli.thread.start")(function* (tools) {
           const project = yield* resolveProject(tools, flags.project);
           const launched = yield* tools.call(
-            "t3_thread_launch",
+            "axcode_thread_launch",
             {
               projectId: project.id,
               title,
@@ -1252,7 +1255,7 @@ const answerPendingQuestion = Effect.fn("cli.thread.answerPendingQuestion")(func
   message: string,
 ) {
   const { requestIds } = yield* tools.call(
-    "t3_pending_request",
+    "axcode_pending_request",
     { action: "list", threadId },
     PendingRequestList,
   );
@@ -1260,27 +1263,27 @@ const answerPendingQuestion = Effect.fn("cli.thread.answerPendingQuestion")(func
   if (requestId === undefined) return null;
   if (others.length > 0) {
     return yield* new ThreadUsageError({
-      detail: `Thread ${threadId} is waiting on ${requestIds.length} questions. Answer them in T3 Code.`,
+      detail: `Thread ${threadId} is waiting on ${requestIds.length} questions. Answer them in AXCode.`,
     });
   }
   const { questions } = yield* tools.call(
-    "t3_pending_request",
+    "axcode_pending_request",
     { action: "read", threadId, requestId },
     PendingQuestions,
   );
   if (questions.length > 1) {
     return yield* new ThreadUsageError({
-      detail: `Thread ${threadId} is waiting on ${questions.length} questions. Answer them in T3 Code.`,
+      detail: `Thread ${threadId} is waiting on ${questions.length} questions. Answer them in AXCode.`,
     });
   }
   const answers = questions.map((question) => [question.id, messageAnswer(question, message)]);
   if (answers.some(([, answer]) => answer === null)) {
     return yield* new ThreadUsageError({
-      detail: `Thread ${threadId} is waiting on a question this message does not answer. Answer it in T3 Code.`,
+      detail: `Thread ${threadId} is waiting on a question this message does not answer. Answer it in AXCode.`,
     });
   }
   yield* tools.call(
-    "t3_pending_request",
+    "axcode_pending_request",
     { action: "respond", threadId, requestId, answers: Object.fromEntries(answers) },
     PendingRequestAnswered,
   );
@@ -1312,7 +1315,7 @@ const threadSendCommand = Command.make("send", {
           if (requestId !== null) {
             if (flags.wait) {
               const { thread } = yield* tools.call(
-                "t3_thread_read",
+                "axcode_thread_read",
                 { threadId, limit: 1, runLimit: 1 },
                 OrchestratorMcpThreadReadResult,
               );
@@ -1326,7 +1329,7 @@ const threadSendCommand = Command.make("send", {
               : Console.log("Answered.");
           }
           const sent = yield* tools.call(
-            "t3_thread_send",
+            "axcode_thread_send",
             { threadId, message, mode: "queue", ...output },
             OrchestratorMcpThreadSendResult,
           );
@@ -1441,13 +1444,13 @@ const threadConfigureCommand = Command.make("configure", {
         Effect.fn("cli.thread.configure")(function* (tools) {
           if (modelSelection !== undefined) {
             yield* tools.call(
-              "t3_thread_configure",
+              "axcode_thread_configure",
               { threadId, modelSelection },
               ThreadConfigured,
             );
           }
           const configuration = yield* tools.call(
-            "t3_thread_configure",
+            "axcode_thread_configure",
             { threadId },
             ThreadConfiguration,
           );

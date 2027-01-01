@@ -42,6 +42,7 @@ import * as KeepAwake from "./background/KeepAwake.ts";
 import * as ServerConfig from "./config.ts";
 import packageJson from "../package.json" with { type: "json" };
 import { withRootRequestSpans, withUntracedRequests } from "./http.ts";
+import { acceptAxcodeWireNames } from "./httpWireNames.ts";
 import * as ServerHttp from "./http.ts";
 import {
   exemptLongUploadsFromRequestTimeout,
@@ -387,7 +388,7 @@ const layerRelayClient = Layer.unwrap(
     const policy = yield* ManagedPolicy.ManagedPolicy;
     const layerCloudflared = RelayClient.layerCloudflared({ baseDir: config.baseDir });
     if (ManagedLimits.allowsConnect(policy)) return layerCloudflared;
-    // The connector only carries T3 Connect, so a policy without Connect never installs one.
+    // The connector only carries Axurion Connect, so a policy without Connect never installs one.
     const refused = Effect.fn("RelayClient.installRefusedByPolicy")(function* () {
       return yield* new RelayClient.RelayClientInstallError({
         reason: "managed_by_policy",
@@ -1066,7 +1067,7 @@ const layerMakeRoutes = Layer.mergeAll(
   // Links agents ask for: shown in a thread from /mcp, answered over WebSocket.
   Layer.provide(PeerLinkRequests.layer),
   // Moving a thread to a linked environment, from Settings, menus and agents,
-  // and applying one moved here (t3_thread_import).
+  // and applying one moved here (axcode_thread_import).
   Layer.provide(
     Layer.merge(
       ThreadHandoff.layer.pipe(Layer.provide(ProjectionStoreV2.layer)),
@@ -1123,7 +1124,7 @@ const layerMakeRoutes = Layer.mergeAll(
 const layerMakeServer = Layer.unwrap(
   Effect.gen(function* () {
     const config = yield* ServerConfig.ServerConfig;
-    // Before anything opens the database: one server per T3 home.
+    // Before anything opens the database: one server per AXCode home.
     const ownership = yield* ServerOwnership.acquireServerOwnership(config.serverRuntimeStatePath);
     yield* ServerOwnership.claimServerOwnerMachine(config.serverRuntimeStatePath);
     const activation = yield* Deferred.make<void>();
@@ -1471,6 +1472,7 @@ const layerMakeServer = Layer.unwrap(
     const layerRoutes = HttpRouter.serve(layerMakeRoutes.pipe(Layer.provide(layerLauncher)), {
       disableLogger: !config.logWebSocketEvents,
       routerConfig: HTTP_ROUTER_CONFIG,
+      middleware: acceptAxcodeWireNames,
     }).pipe(
       withUntracedRequests,
       withRootRequestSpans,

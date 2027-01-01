@@ -1,3 +1,4 @@
+import { currentT3McpToolName } from "@t3tools/shared/t3McpToolPresentation";
 import { MEMORY_OPTIONS } from "@t3tools/client-runtime/project-bots";
 import { msg, T, useGT, useMessages, Var, type Msg } from "gt-react-native";
 import { useNavigation } from "@react-navigation/native";
@@ -97,7 +98,7 @@ const SUBMODULE_CHOICES: ReadonlyArray<{
   {
     mode: null,
     label: msg({ context: "use the inherited value" })`Inherit`,
-    description: msg("Use the repository's t3.json, or initialize recursively."),
+    description: msg("Use the repository's axcode.json, or initialize recursively."),
   },
   {
     mode: "recursive",
@@ -124,7 +125,7 @@ const WORKSPACE_CHOICES: ReadonlyArray<{
   {
     mode: null,
     label: msg({ context: "use the inherited value" })`Inherit`,
-    description: msg("Use the repository's t3.json, or the current checkout."),
+    description: msg("Use the repository's axcode.json, or the current checkout."),
   },
   {
     mode: "local",
@@ -511,7 +512,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                             >
                               <View className="min-w-0 flex-1 gap-1 py-3">
                                 <Text textRole="body" className="text-foreground">
-                                  {approval.tool}
+                                  {currentT3McpToolName(approval.tool)}
                                 </Text>
                                 <Text textRole="footnote" className="text-foreground-muted">
                                   {detail}
@@ -519,7 +520,7 @@ function ServerSettingsDetail(props: { readonly page: SettingsPage }) {
                               </View>
                               <Pressable
                                 accessibilityRole="button"
-                                accessibilityLabel={`${gt`Revoke approval for ${{ tool: approval.tool }}`} · ${detail}`}
+                                accessibilityLabel={`${gt`Revoke approval for ${{ tool: currentT3McpToolName(approval.tool) }}`} · ${detail}`}
                                 className="min-h-[48px] justify-center px-3 active:opacity-60 disabled:opacity-45"
                                 disabled={disabled}
                                 onPress={() =>
@@ -750,7 +751,11 @@ const AGENT_FEEDBACK_CHOICES: ReadonlyArray<{
   readonly label: string;
   readonly description: string;
 }> = [
-  { mode: "off", label: msg("Off"), description: msg("Agents send no feedback to the T3 team.") },
+  {
+    mode: "off",
+    label: msg("Off"),
+    description: msg("Agents send no feedback to the AXCode team."),
+  },
   {
     mode: "on-request",
     label: msg("When I ask"),
@@ -820,9 +825,9 @@ function AgentFeedbackSection({
       })}
       <Text className="px-2 text-sm text-foreground-muted">
         <T>
-          Reports go to the T3 team. A report you ask for is shown to you first in a card, with an
-          outline of recent turns. Turn on Include the conversation there to add the messages of the
-          turns the report is about.
+          Reports go to the AXCode team. A report you ask for is shown to you first in a card, with
+          an outline of recent turns. Turn on Include the conversation there to add the messages of
+          the turns the report is about.
         </T>
       </Text>
     </View>

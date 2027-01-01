@@ -11,12 +11,12 @@ export const isSupportedLauncherProtocol = (
   protocol: unknown,
 ): protocol is SupportedLauncherProtocol =>
   protocol === 3 || protocol === SERVICE_LAUNCHER_PROTOCOL;
-export const SERVICE_LAUNCHER_CONTEXT_ENV = "T3_SERVICE_LAUNCHER_CONTEXT";
+export const SERVICE_LAUNCHER_CONTEXT_ENV = "AXCODE_SERVICE_LAUNCHER_CONTEXT";
 export const SERVICE_ENV_FILE = "service.env";
 export const SERVICE_STATE_FILE = "service-state.json";
 /** Set by the unit or launch agent to its own file name, so the launcher can
     find the definition that started it. */
-export const SERVICE_UNIT_ENV = "T3_BOOT_SERVICE_UNIT";
+export const SERVICE_UNIT_ENV = "AXCODE_BOOT_SERVICE_UNIT";
 /** Written before explicit stop to distinguish shutdown from update handoff. */
 export const SERVICE_STOP_MARKER_FILE = ".service-stopping";
 /** Marks a repointed unit whose service still runs the old version; launcher startup clears it. */
@@ -59,18 +59,20 @@ export const disabledServiceTask = (taskXml: string): string =>
     ? taskXml
     : taskXml.replace("  </Settings>", "    <Enabled>false</Enabled>\n  </Settings>");
 
+/** Also reads units from before the rename, which have the variable under its `T3CODE_` name. */
 export function serviceUnitEnvironmentValueOf(
   contents: string,
-  name: "T3CODE_HOME" | "T3CODE_INSTALL_BIN_DIR",
+  name: "AXCODE_HOME" | "AXCODE_INSTALL_BIN_DIR",
 ): string | undefined {
-  const systemd = new RegExp(`^Environment=${name}=(.*)$`, "m").exec(contents)?.[1];
+  const names = `(?:${name}|${name.replace("AXCODE_", "T3CODE_")})`;
+  const systemd = new RegExp(`^Environment=${names}=(.*)$`, "m").exec(contents)?.[1];
   if (systemd !== undefined) return unquoteSystemdValue(systemd.trim());
-  const plist = new RegExp(`<key>${name}</key>\\s*<string>([^<]*)</string>`).exec(contents)?.[1];
+  const plist = new RegExp(`<key>${names}</key>\\s*<string>([^<]*)</string>`).exec(contents)?.[1];
   return plist === undefined ? undefined : unescapeXmlText(plist);
 }
 
 export function serviceUnitBaseDirOf(contents: string): string | undefined {
-  const unix = serviceUnitEnvironmentValueOf(contents, "T3CODE_HOME");
+  const unix = serviceUnitEnvironmentValueOf(contents, "AXCODE_HOME");
   if (unix !== undefined) return unix;
   const task = /<Arguments>[^<]* "--base-dir" "([^"]*)"/.exec(contents)?.[1];
   return task === undefined ? undefined : unquoteWindowsArgument(task);

@@ -109,6 +109,9 @@ const en = {
     ],
   ],
   license: "MIT license",
+  legal: "Legal",
+  legalIntro: "Privacy, terms and security for AXCode and Axurion Connect.",
+  updated: "Last updated:",
   credit: "An independent, unofficial fork of",
   independent: "AXCode is not affiliated with, maintained by, or endorsed by T3 Tools, Inc.",
 };
@@ -218,6 +221,9 @@ const ptBR: typeof en = {
     ],
   ],
   license: "Licença MIT",
+  legal: "Avisos legais",
+  legalIntro: "Privacidade, termos e segurança do AXCode e do Axurion Connect.",
+  updated: "Última atualização:",
   credit: "Um fork independente e não oficial do",
   independent:
     "O AXCode não tem vínculo com a T3 Tools, Inc., que não mantém nem endossa o projeto.",
@@ -329,6 +335,9 @@ const es: typeof en = {
     ],
   ],
   license: "Licencia MIT",
+  legal: "Avisos legales",
+  legalIntro: "Privacidad, términos y seguridad de AXCode y Axurion Connect.",
+  updated: "Última actualización:",
   credit: "Un fork independiente y no oficial de",
   independent:
     "AXCode no tiene relación con T3 Tools, Inc., que no mantiene ni respalda el proyecto.",

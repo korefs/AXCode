@@ -221,7 +221,7 @@ const layerDesktopEnvironmentFor = (platform: NodeJS.Platform) =>
         NodeServices.layer,
         NodePath.layerPosix,
         DesktopConfig.layerTest({
-          T3CODE_PORT: "3773",
+          AXCODE_PORT: "3773",
           VITE_DEV_SERVER_URL: "http://127.0.0.1:5733",
         }),
       ),
@@ -993,7 +993,7 @@ describe("DesktopWindow", () => {
         createCount,
         mainWindow,
         onReveal: () => {
-          foreground = "T3 Code";
+          foreground = "AXCode";
           operations.push("reveal");
         },
       });
@@ -1006,7 +1006,7 @@ describe("DesktopWindow", () => {
         operations.length = 0;
         foreground = "Discord";
         yield* desktopWindow.dispatchSnapShotEvent({ type: "started", id: captureOne });
-        assert.equal(foreground, "T3 Code");
+        assert.equal(foreground, "AXCode");
         foreground = "Explorer";
         yield* desktopWindow.dispatchSnapShotEvent({ type: "ready", id: captureOne });
         yield* desktopWindow.dispatchSnapShotEvent({ type: "failed", id: captureTwo });

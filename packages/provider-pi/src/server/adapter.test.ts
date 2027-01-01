@@ -666,7 +666,7 @@ describe("PiAdapter", () => {
   );
 
   piTest(
-    "stops provider-initiated work that has no T3 turn owner",
+    "stops provider-initiated work that has no AXCode turn owner",
     Effect.gen(function* () {
       const { fake, harness } = yield* openPi();
       yield* fake.emit(pi.agentStart);
@@ -712,7 +712,7 @@ describe("PiAdapter", () => {
         Effect.provideService(AgentScope, {
           ...AgentScope.defaultValue(),
           wrap: ({ command, args }) =>
-            Effect.succeed({ command, args, unit: "t3code-pi-test.scope" }),
+            Effect.succeed({ command, args, unit: "axcode-pi-test.scope" }),
           stop: (unit) =>
             Effect.sync(() => void stopped.push({ unit, processReleased })).pipe(
               Effect.andThen(Deferred.succeed(scopeStopped, undefined)),
@@ -721,7 +721,7 @@ describe("PiAdapter", () => {
         }),
       );
       assert.deepStrictEqual(stopped, [
-        { unit: "t3code-pi-test.scope", processReleased: exit === "session" },
+        { unit: "axcode-pi-test.scope", processReleased: exit === "session" },
       ]);
     }).pipe(Effect.provide(layerTest)),
   );
@@ -741,7 +741,7 @@ describe("PiAdapter", () => {
   );
 
   piTest(
-    "injects the T3 MCP extension and bearer when a session exists",
+    "injects the AXCode MCP extension and bearer when a session exists",
     Effect.gen(function* () {
       yield* (yield* McpProviderSessions.McpProviderSessions).set({
         environmentId: EnvironmentId.make("environment-pi-mcp"),
@@ -761,10 +761,10 @@ describe("PiAdapter", () => {
       assert.notInclude(args, "--offline");
       assert.isUndefined(env.PI_OFFLINE);
       assert.deepInclude(env, {
-        T3_MCP_URL: "http://127.0.0.1:43123/mcp",
-        T3_MCP_BEARER_TOKEN: "secret-pi-token",
-        T3_PI_RUNTIME_MODE: "full-access",
-        T3CODE_THREAD_ID: THREAD_ID,
+        AXCODE_MCP_URL: "http://127.0.0.1:43123/mcp",
+        AXCODE_MCP_BEARER_TOKEN: "secret-pi-token",
+        AXCODE_PI_RUNTIME_MODE: "full-access",
+        AXCODE_THREAD_ID: THREAD_ID,
       });
     }),
   );
@@ -1522,7 +1522,7 @@ describe("PiAdapter", () => {
         { type: "text", text: "first" },
         { type: "text", text: "second" },
       ];
-      const preview = { server: "t3-code", tool: "preview_snapshot" };
+      const preview = { server: "axcode", tool: "preview_snapshot" };
       const cases = [
         [
           "read",
@@ -1536,7 +1536,7 @@ describe("PiAdapter", () => {
           { content, structuredContent: structured },
         ],
         [
-          "mcp__t3-code__preview_snapshot",
+          "mcp__axcode__preview_snapshot",
           {
             content,
             structuredContent: { content, structuredContent: { threadId: "child-thread" } },
@@ -1555,7 +1555,7 @@ describe("PiAdapter", () => {
           { content, structuredContent: { content: ["domain content"], ready: true } },
         ],
         [
-          "mcp__t3-code__preview_snapshot",
+          "mcp__axcode__preview_snapshot",
           { content: twoText, structuredContent: { content: twoText }, details: preview },
           { content: twoText },
         ],
@@ -1674,7 +1674,7 @@ describe("PiAdapter", () => {
         const bridge = yield* Effect.promise(() =>
           loadMcpBridge({ modern: true, result: { content, structuredContent: metadata } }),
         );
-        const tool = bridge.tools.find((entry) => entry.name === "mcp__t3-code__preview_snapshot")!;
+        const tool = bridge.tools.find((entry) => entry.name === "mcp__axcode__preview_snapshot")!;
         const result = yield* Effect.promise(() => tool.execute("screenshot", {}));
         assert.deepEqual(result.structuredContent, { content, structuredContent: metadata });
 
@@ -2296,7 +2296,7 @@ describe("PiAdapter", () => {
       );
       assert.deepEqual(forkedEntries(), ["u3"]);
 
-      // An adopted wake precedes its T3 turn, but follows turn 1 and its steer.
+      // An adopted wake precedes its AXCode turn, but follows turn 1 and its steer.
       fake.queueEntries(UNCAPTURED_TREE);
       yield* rollBackToFirst(uncapturedTurns(id));
       assert.deepEqual(forkedEntries(), ["u3", "u2"]);
@@ -3264,7 +3264,7 @@ describe("PiAdapter", () => {
       assert.lengthOf(extensions, 2);
       // OpenAI keys its cache on the session id, so the copy's requests carry the live one.
       assert.equal(
-        forkFake.lastSpawn().env["T3_PI_CACHE_SESSION_ID"],
+        forkFake.lastSpawn().env["AXCODE_PI_CACHE_SESSION_ID"],
         "00000000-0000-4000-8000-000000000002",
       );
       assert.isTrue(extensions.some((arg) => arg.endsWith("suggestion-guard.ts")));

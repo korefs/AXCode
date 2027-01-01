@@ -125,7 +125,7 @@ const MAX_EXTENSION_STATUSES = 32;
 const MAX_EXTENSION_STATUS_KEY_LENGTH = 256;
 const MAX_EXTENSION_STATUS_TEXT_LENGTH = 4096;
 const PI_UNSOLICITED_ACTIVITY_ERROR =
-  "Pi started agent work outside an active T3 turn. The session was stopped to prevent invisible tool execution.";
+  "Pi started agent work outside an active AXCode turn. The session was stopped to prevent invisible tool execution.";
 const SETTLE_PROBE_MAX_ATTEMPTS = 3;
 import { PiProviderCapabilities } from "./capabilities.ts";
 /** pi-subagents batches an idle parent's completion wake for up to 1 s by default. */
@@ -516,7 +516,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
             environment: {
               ...options.environment,
               ...ProviderAdapter.runtimePolicyEnvironment(input.runtimePolicy),
-              T3CODE_THREAD_ID: input.threadId,
+              AXCODE_THREAD_ID: input.threadId,
             },
             mcpSession,
             extensionPath,
@@ -547,7 +547,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
                 ? trackAgentProcess(agentScope, connectionScope, pid, "pi", input.threadId)
                 : agentScope.hold(scopeUnit, pid),
           });
-          // Its tools carry T3CODE_THREAD_ID, so port discovery must scan while Pi runs.
+          // Its tools carry AXCODE_THREAD_ID, so port discovery must scan while Pi runs.
           const trackAgent = host.trackAgent;
           if (trackAgent !== undefined) {
             yield* Effect.acquireRelease(Effect.sync(trackAgent), (release) =>
@@ -719,7 +719,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
       // Pi rejects every prompt while it compacts, including compaction an
       // extension starts after the turn settled. Hold prompts until it ends.
       let nativeCompacting = false;
-      // Whether T3's extension may hold a prepared summary. Extension commands run even
+      // Whether AXCode's extension may hold a prepared summary. Extension commands run even
       // mid-compaction, so clears wait for compaction_end, which clears any summary: the
       // scheduler forgets its copy on every compaction, and a failed one leaves it installed.
       let preparedMayBeInstalled = false;
@@ -3341,7 +3341,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
             const disposition = recordString(result, "disposition");
             if (disposition !== undefined && disposition !== "handled") {
               return yield* protocolError(
-                "T3 Code's Pi extension did not take the prepared compaction",
+                "AXCode's Pi extension did not take the prepared compaction",
               );
             }
             if (payload === undefined) preparedMayBeInstalled = false;
@@ -3400,7 +3400,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
                 environment: {
                   ...options.environment,
                   ...copyInput.environment,
-                  T3CODE_THREAD_ID: input.threadId,
+                  AXCODE_THREAD_ID: input.threadId,
                 },
                 mcpSession,
                 extensionPath,
@@ -3563,7 +3563,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
         "orchestration-v2.pi-prompt-suggestion-failed",
       );
 
-      // Pi's own compaction on a copy of the session, handed to T3's extension in the live Pi,
+      // Pi's own compaction on a copy of the session, handed to AXCode's extension in the live Pi,
       // which uses it the next time Pi compacts. The live session keeps working meanwhile.
       const prepareCompaction = Effect.fn("PiAdapter.prepareCompaction")(
         function* (prepareInput: {
@@ -4143,7 +4143,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
           // Pi before 0.99 acknowledges a handled extension command without a disposition.
           const disposition = recordString(result, "disposition");
           if (disposition !== undefined && disposition !== "handled") {
-            return yield* protocolError("T3 Code's Pi extension did not apply the service tier");
+            return yield* protocolError("AXCode's Pi extension did not apply the service tier");
           }
           serviceTierMayBeSet = serviceTier !== null;
         }
@@ -4160,7 +4160,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
           );
           return;
         }
-        // Turned off since: nothing T3 handed over may outlive the setting.
+        // Turned off since: nothing AXCode handed over may outlive the setting.
         yield* clearPreparedCompaction;
         if (!compactionPointReporting) return;
         yield* request({ type: "prompt", message: `/${PI_T3_COMPACTION_POINT_COMMAND} off` }).pipe(
@@ -5485,7 +5485,7 @@ function piForkEntry<E>(
 }
 
 /**
- * Pi shares the server clock. An adopted wake can precede its T3 turn, so search from the target
+ * Pi shares the server clock. An adopted wake can precede its AXCode turn, so search from the target
  * turn's end through the boundary turn's end. A boundary turn still running has no end yet, so
  * the window stays open through the tree read. At thread start, use the earlier of thread
  * creation and turn start to include adopted wakes while preserving inherited session history.

@@ -1,4 +1,5 @@
 import {
+  LEGACY_T3_PROJECT_FILE_NAME,
   T3_PROJECT_FILE_NAME,
   type EnvironmentId,
   type T3ProjectFile,
@@ -21,10 +22,21 @@ export function useT3ProjectFileState(
   environmentId: EnvironmentId,
   cwd: string | null,
 ): T3ProjectFileState {
-  const query = useProjectFileQuery(environmentId, cwd ?? "", T3_PROJECT_FILE_NAME, cwd !== null);
+  const current = useProjectFileQuery(environmentId, cwd ?? "", T3_PROJECT_FILE_NAME, cwd !== null);
+  const usesLegacyName = cwd !== null && current.isMissing;
+  const legacy = useProjectFileQuery(
+    environmentId,
+    cwd ?? "",
+    LEGACY_T3_PROJECT_FILE_NAME,
+    usesLegacyName,
+  );
+  const query = usesLegacyName ? legacy : current;
   const contents = query.data && !query.data.truncated ? query.data.contents : null;
   const isPending = query.isPending;
-  const refresh = query.refresh;
+  const refresh = () => {
+    current.refresh();
+    if (usesLegacyName) legacy.refresh();
+  };
   if (contents === null) {
     return {
       status: isPending ? "loading" : "missing",

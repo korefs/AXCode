@@ -17,7 +17,8 @@ import * as Mac from "effect/crypto/Mac";
 import * as Base64Url from "effect/encoding/Base64Url";
 import * as Result from "effect/Result";
 
-const SESSION_COOKIE_NAME = "t3_session";
+const SESSION_COOKIE_NAME = "axcode_session";
+const LEGACY_SESSION_COOKIE_NAME = "t3_session";
 
 /** Cookies span ports; use separate names for servers sharing a hostname. */
 export function resolveSessionCookieName(input: {
@@ -48,14 +49,17 @@ export function resolveSessionCookieName(input: {
   return `${SESSION_COOKIE_NAME}_${input.port}_${instanceHash}`;
 }
 
-export function resolveLegacySessionCookieName(input: {
-  readonly mode: "web" | "desktop";
-  readonly host: string | undefined;
-  readonly development: boolean;
-}): string | undefined {
+/** Names earlier versions used. A browser signed in under one of them stays signed in. */
+export function resolveLegacySessionCookieNames(
+  input: Parameters<typeof resolveSessionCookieName>[0],
+): ReadonlyArray<string> {
+  const renamed = resolveSessionCookieName(input).replace(
+    SESSION_COOKIE_NAME,
+    LEGACY_SESSION_COOKIE_NAME,
+  );
   return input.mode === "web" && !input.development && isRemoteReachableHost(input.host)
-    ? SESSION_COOKIE_NAME
-    : undefined;
+    ? [renamed, LEGACY_SESSION_COOKIE_NAME]
+    : [renamed];
 }
 
 /**

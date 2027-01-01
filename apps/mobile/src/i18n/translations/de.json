@@ -201,6 +201,7 @@
   "f5d52ecc6e4e824d": ["Melde dich bei ", ["product"], " an, um Agenten zu sehen"],
   "48e19f09d546191b": [["product"], " nicht erreichbar"],
   "46031a631d8ffd36": "Agenten werden geladen…",
+  "93b465be78a2c5da": "Bitte einen Agenten in AXCode, ein Widget zu erstellen",
   "715f10c75e69c6df": "Konto",
   "018f9e5edf0f7b0a": ["Öffne ", ["app"], " zum Aktualisieren"],
   "b41df0905d0e909e": "Kein Sitzungslimit gemeldet",
@@ -468,6 +469,7 @@
   "803b8be95bc84f86": ["In ", ["folder"], " gespeichert"],
   "adf5b34fa8c2558e": "Video konnte nicht gespeichert werden",
   "5d9ec13a4496fad2": "Bild konnte nicht gespeichert werden",
+  "c61010672e6512d6": "Erlaube AXCode in den Einstellungen, Fotos hinzuzufügen.",
   "02a856cd05be1a3a": "Teilen",
   "a2abf7c762846f68": "Bild",
   "0b303b3ba7026e1f": "Dateien",
@@ -663,6 +665,12 @@
   ],
   "a2ef71d438eccb33": "Einige Aufgaben warten auf eine freie CPU.",
   "17fa2f20e4ca5c3f": "Einige Aufgaben warten auf Lese- oder Schreibvorgänge.",
+  "cfedd322a613da24": "macOS kann lokale Agenten und ihre Tools zum Speicherverbrauch von AXCode zählen.",
+  "434afb3fc5d1c2dd": [
+    "Lokale Agenten und ihre Tools nutzen etwa ",
+    ["usage"],
+    ". macOS kann diesen Speicher zu AXCode zählen."
+  ],
   "8331636ba4228be0": [["agent"], " (geteilt)"],
   "c1063e828b48acfd": "Der Agent konnte nicht zwangsweise gestoppt werden",
   "64fc680292b5ee66": "Agent erzwungen stoppen?",
@@ -841,6 +849,7 @@
   "a8fc51f0b2663813": "Zurückgestellter Thread",
   "01d4c303ea0528cd": "Losgelöster Thread",
   "c9d86f68f5e2e61f": "Rückgängig",
+  "495a50f2a39c6539": "Das hat zu lange gedauert, daher hat AXCode es nicht ausgeführt. Versuch es noch einmal.",
   "dd633616606eb095": "Labels durchsuchen",
   "fc859072a76ba3d6": "Personen suchen",
   "07c70cd83e3aa30c": "Labels konnten nicht geladen werden",
@@ -2325,7 +2334,11 @@
   "4453bd64f3953ed4": ["Konfigurationsordner, z. B. ", ["path"]],
   "200b118f02777c45": "Hinzufügen",
   "a7ddc2e3231f2462": "Umgebungen aktualisieren",
-  "b7a9f45c51f95881": ["Melde dich bei deinem T3-Konto an, um ", ["product"], " einzurichten."],
+  "9c8f8b376418f9ff": [
+    "Melde dich bei deinem Axurion-Konto an, um ",
+    ["product"],
+    " einzurichten."
+  ],
   "ec88a8212d95fe67": "Nicht mehr anzeigen",
   "f340e3b7ed882d90": [
     "Er bleibt in deinem ",
@@ -2424,8 +2437,9 @@
   "8a8ff278f0e01f14": "Cloud-Umgebungen aktualisieren",
   "27c4ea0622dd8d08": "Noch keine Umgebungen verbunden.",
   "20fb17df3ae85930": "Tippe auf +, um eine hinzuzufügen.",
+  "50623891147446dc": "Bitte einen Agenten um ein Widget, etwa „ein Widget mit meinen offenen PRs“. Füge dann das AXCode-Widget zu deinem Home-Bildschirm hinzu und wähle es aus.",
   "30744965b7824336": "Aus",
-  "a0027242afc82925": "Agenten senden kein Feedback an das T3-Team.",
+  "e6e3800a28bf7b95": "Agenten senden kein Feedback an das AXCode-Team.",
   "67b629d0f2dcabdb": "Wenn ich darum bitte",
   "0c642bfe7530bfda": "Wenn du darum bittest, siehst du einen kurzen Bericht und sendest ihn, wenn du zustimmst.",
   "7649181bd2173f19": "Automatisch",
@@ -2434,11 +2448,10 @@
   "84629ebbe25ce4a5": ["Agenten-Feedback · ", ["label"]],
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "eaa192350a5a77de": "Schneller Worktree-Checkout",
-  "852caba091be79ab": "Auf einem Mac neue Worktrees aus einem im T3-Home-Ordner zwischengespeicherten Checkout klonen, statt jede Datei zu schreiben. Verwendet den normalen Git-Checkout, wenn das nicht geht. Beim Ausschalten wird der Cache gelöscht.",
+  "57be6ae74a0232c6": "Auf einem Mac neue Worktrees aus einem im AXCode-Home-Ordner zwischengespeicherten Checkout klonen, statt jede Datei zu schreiben. Verwendet den normalen Git-Checkout, wenn das nicht geht. Beim Ausschalten wird der Cache gelöscht.",
   "bfe8496c33b2169d": "Komprimierung im Hintergrund",
   "889c35cc22f62748": "MCP-Gateway",
   "c4bc4360ac3a2f9c": "Agenten erreichen HTTP-MCP-Server über AXCode, das sie anmeldet und die Anmeldung aus der Konfiguration des Agenten heraushält. Anderswo angemeldete Server werden hier neu angemeldet. Offene Threads wechseln, sobald ihr Agent neu startet.",
-  "6bcab932555ed08c": "Berichte gehen an das T3-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
   "e16a9dad2a2b646f": "Verbinde eine Umgebung, um ihre Betas auszuprobieren.",
   "2e9a0d339c3466d9": "The bottom bar shows the first three enabled sections alongside Settings. Remaining sections appear at the top of Settings. Hidden sections appear only here. Settings always stays last. Saved on this device.",
   "55e1dbf06069a49a": "Tab-Reihenfolge",
@@ -2771,7 +2784,7 @@
   "643ce90b70e3e880": "Worktrees",
   "bc8eac5a8919c85d": "Wartung",
   "e6535d88f90039cc": "Übernehmen",
-  "750644884d474a34": "Die t3.json des Repositorys oder den aktuellen Checkout verwenden.",
+  "6c73a7438c59f4c3": "Die axcode.json des Repositorys oder den aktuellen Checkout verwenden.",
   "5d846b3658d199c0": "Neue Threads im bestehenden Arbeitsbereich starten.",
   "8026905e4e0749c4": "Jedem neuen Thread einen eigenen Checkout geben.",
   "112aa42155af0019": "Vor Befehlen und Dateiänderungen nachfragen.",
@@ -2782,7 +2795,7 @@
   "5289ecdc32c9f73d": "Die Antwort anzeigen, wenn der Agent fertig ist.",
   "edb858c509e59378": "Fertige Absätze",
   "4049cded13bd35e9": "Jeden Absatz oder Codeblock anzeigen, sobald er vollständig ist.",
-  "daf7725a67ee91fe": "Die t3.json des Repositorys verwenden oder rekursiv initialisieren.",
+  "51bcdb802cd59d2b": "Die axcode.json des Repositorys verwenden oder rekursiv initialisieren.",
   "4f2415e4e64f745b": "Rekursiv",
   "ce56f2b3158d3b23": "Auch verschachtelte Submodule initialisieren.",
   "6da640c1bb806b85": "Nur oberste Ebene",
@@ -2895,6 +2908,7 @@
   "cc219dda86f357ab": "Unterbrochene Threads nach einem Update oder Neustart fortsetzen.",
   "ed2b58aa84b4ca1c": "Wach halten, während Agenten arbeiten",
   "6422aaf10e826a7a": "Verhindern, dass der Computer in den Ruhezustand wechselt, während Agenten arbeiten. Das Zuklappen eines Laptops versetzt ihn trotzdem in den Ruhezustand.",
+  "1a34d2ce5fec0eb6": "Berichte gehen an das AXCode-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
   "b35682794f0edef1": "Verbindungen",
   "7bd42e572b0d7ae5": "Axurion-Konto",
   "d29aa6295b2ed960": "anmelden",
@@ -3531,8 +3545,8 @@
   "334d39ccc4da3883": "Werte sicher eingeben",
   "60bdf5a1798475b3": "Sicher eingeben",
   "11635de46626cc0f": "Ablehnen",
-  "40a7e6fe2f6fce24": "Feedback für das T3-Team",
-  "04c01f2b2fd9f85e": "Diesen Bericht an das T3-Team senden?",
+  "b533cc12eb25e646": "Feedback für das AXCode-Team",
+  "458414c49cca962c": "Diesen Bericht an das AXCode-Team senden?",
   "b8cf226928423636": "Das ist alles, was deinen Rechner verlässt. Erst wenn du auf Senden tippst, wird etwas gesendet.",
   "840a2c62208b6191": "Unterhaltung mitsenden",
   "3edaf4f782a485b3": "Nur wer auf diesem Rechner Agenten ausführen kann, kann den Bericht senden oder ablehnen.",
@@ -3700,7 +3714,6 @@
   "08ace06c89b1257e": "Anmeldung abschließen",
   "702686f194689cec": "Nicht mehr fragen",
   "688280f8a1e75025": "Deaktivieren",
-  "b95d9870da419ff5": [["server"], " für Agenten in AXCode deaktivieren"],
   "2f534072153fe558": "Deaktiviert",
   "a10f79215faceff5": [["preview"], ", deaktiviert"],
   "9fe86c1eda93d28b": ["Bild nicht verfügbar. ", ["detail"]],
@@ -3976,7 +3989,7 @@
   "c0de756bfd28035a": "Keine MCP-Server gefunden",
   "db6d9be9e4adf903": "Weder Claude, Codex, Grok Build, Kiro, Antigravity noch fx nennt einen in seiner Konfiguration.",
   "5b58929ccaaf1135": "SSE-Transport",
-  "e24849f4b9104688": "Hinzugefügt",
+  "215518cc20b8abb8": "Hinzugefügt",
   "cef1b6a90a93731d": "Nicht unterstützt",
   "fcd156036dc2d6e9": "Der Arbeitsordner konnte nicht geändert werden.",
   "771498d98b72af60": "Dieser Thread wird in einem leeren Ordner fortgesetzt. Der Gesprächsverlauf bleibt erhalten.",
@@ -4787,12 +4800,6 @@
   "883d489d2c10e9c0": ["Für ", ["machine"], " angenommen"],
   "9438f05ee269d191": "Abgelehnt",
   "d507ee6caf81d7fd": "Geschlossen",
-  "cfedd322a613da24": "macOS kann lokale Agenten und ihre Tools zum Speicherverbrauch von AXCode zählen.",
-  "434afb3fc5d1c2dd": [
-    "Lokale Agenten und ihre Tools nutzen etwa ",
-    ["usage"],
-    ". macOS kann diesen Speicher zu AXCode zählen."
-  ],
   "cd1f04ec5213bc69": ["hat dies als ", ["reason"], " geschlossen"],
   "37e7b53aa3d58048": "hat dies geschlossen",
   "1dde5015333c008e": "hat dies wieder geöffnet",
@@ -5951,6 +5958,26 @@
       {
         "one": ["Versucht, ", ["count"], " Nachricht zu senden"],
         "other": ["Versucht, ", ["count"], " Nachrichten zu senden"]
+      }
+    ]
+  ],
+  "4dd44b753a348f9b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " AXCode-Feedbackbericht verfasst"],
+        "other": [["count"], " AXCode-Feedbackberichte verfasst"]
+      }
+    ]
+  ],
+  "377da038e5ea0218": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Versucht, ", ["count"], " AXCode-Feedbackbericht zu verfassen"],
+        "other": ["Versucht, ", ["count"], " AXCode-Feedbackberichte zu verfassen"]
       }
     ]
   ],
@@ -7381,7 +7408,7 @@
     ", um dich zu verbinden."
   ],
   "061db4286660c980": "Dieses Gerät ist offline",
-  "2112d884eb89114a": "Dieses Gerät lädt noch seine T3-Connect-Anmeldung",
+  "2112d884eb89114a": "Dieses Gerät lädt noch seine AXCode-Connect-Anmeldung",
   "bc1e9f13486ec3a5": [["host"], " wartet darauf, dass jemand dieses Gerät genehmigt"],
   "9d7d8656e27db0b6": [["host"], " verwendet eine ältere AXCode-Version"],
   "1264a8595d7f54c0": "Die Uhr dieses Geräts geht falsch",
@@ -7403,13 +7430,6 @@
   "6e8ced87ee4f28ad": "Dieses Gerät kann Axurion Connect nicht erreichen",
   "8f820ec6dbabefd2": ["Dieses Gerät kann den Tunnel von ", ["host"], " nicht erreichen"],
   "29c5f6bd197d20a5": ["Axurion Connect konnte den Tunnel von ", ["host"], " nicht erreichen"],
-  "8b1d239d101cda27": ["AXCode auf ", ["host"], " hat dieses Gerät nicht akzeptiert"],
-  "8e2db7651623dad3": ["AXCode auf ", ["host"], " hat nicht geantwortet"],
-  "eefa94683e2a633b": [
-    "Prüfe auf ",
-    ["host"],
-    " Einstellungen > Freigabe & Zugriff oder führe `axcode connect status` aus."
-  ],
   "080261ba66cdf5a4": "Verbinde dieses Gerät mit dem Internet. AXCode verbindet sich von selbst neu.",
   "03d1bef2272482a5": "Warte einen Moment. AXCode versucht es von selbst erneut.",
   "ce5412e1c5e17981": "Wenn es weiter wartet, lade AXCode auf diesem Gerät neu oder starte es neu.",
@@ -7425,8 +7445,8 @@
     ["host"],
     " verbunden ist, Einstellungen > Freigabe & Zugriff und genehmige dieses Gerät."
   ],
-  "f3e316ff9ac84c8f": [
-    "Oder führe `t3 auth connect-device approve ",
+  "01c7ceb1bca6660d": [
+    "Oder führe `axcode auth connect-device approve ",
     ["code"],
     "` auf ",
     ["host"],
@@ -7648,7 +7668,7 @@
     ")."
   ],
   "0560476c2fd9b770": "Das Relay hat keine aktive Verknüpfung für diese Umgebung. Falls sie bei Axurion Connect abgemeldet wurde, verknüpfe sie auf diesem Rechner erneut.",
-  "e53bbd537bd55d8b": "Der T3-Connect-Tunnel der Umgebung wird noch eingerichtet.",
+  "e53bbd537bd55d8b": "Der AXCode-Connect-Tunnel der Umgebung wird noch eingerichtet.",
   "3ba32c2630467b5d": "Diese Umgebung ist nur zum Veröffentlichen von Agentenaktivität verknüpft und kann daher keine Verbindungen annehmen. Öffne auf diesem Computer Einstellungen > Freigabe & Zugriff und aktiviere Axurion Connect.",
   "0185144978496216": [
     "Das Relay hat die Verbindungsanfrage der Umgebung abgelehnt (",
@@ -7689,7 +7709,7 @@
   "95690dfe04bff138": ["Im Relay ist ein interner Fehler aufgetreten (", ["reason"], ")."],
   "451052f59781a678": "Zeitüberschreitung des Relays vor Abschluss der Anfrage (HTTP 504). Versuche es in ein paar Minuten erneut. Wenn es weiter fehlschlägt, kopiere beim Melden die Trace-ID.",
   "cd1b7f7fe4209f60": ["Das Relay hat unerwartet HTTP ", ["status"], " zurückgegeben."],
-  "f141bd35c4312c9c": "Eine Weile offline, daher wurde der T3-Connect-Tunnel entfernt. Starte AXCode auf diesem Computer und aktualisiere es auf die neueste Version, um die Verbindung wiederherzustellen.",
+  "f141bd35c4312c9c": "Eine Weile offline, daher wurde der AXCode-Connect-Tunnel entfernt. Starte AXCode auf diesem Computer und aktualisiere es auf die neueste Version, um die Verbindung wiederherzustellen.",
   "2047a3b7ca77f365": "Der DPoP-Nachweisschlüssel des Relays konnte nicht geladen werden.",
   "9516251633488486": "Zeitüberschreitung beim Austausch des DPoP-Zugriffstokens des Relays.",
   "1860144bdea16f13": "Zeitüberschreitung beim Auflisten der Relay-Umgebungen.",
@@ -7703,8 +7723,8 @@
   "fb761922741fe1c4": "Zeitüberschreitung beim Abmelden des Mobilgeräts vom Relay.",
   "3f2f592f75954336": "Zeitüberschreitung bei der Registrierung der Live-Aktivität beim Relay.",
   "0cf612f686bb2491": "Zeitüberschreitung beim Abruf des Agentenaktivitäts-Snapshots vom Relay.",
-  "aac81e62cf8cd19b": "Zeitüberschreitung bei der Suche nach der T3-Chat-Verknüpfung über das Relay.",
-  "fd16edb8e14be650": "Zeitüberschreitung bei der T3-Chat-Verknüpfungsanfrage über das Relay.",
+  "aac81e62cf8cd19b": "Zeitüberschreitung bei der Suche nach der AXCode-Chat-Verknüpfung über das Relay.",
+  "fd16edb8e14be650": "Zeitüberschreitung bei der AXCode-Chat-Verknüpfungsanfrage über das Relay.",
   "3757a7e7e6614061": "Zeitüberschreitung beim Trennen von T3 Chat über das Relay.",
   "3972e190f347696f": "Die Relay-URL muss ein sicherer, absoluter HTTPS-Origin sein.",
   "ea5ada135b0ccf17": "Das DPoP-Zugriffstoken des Relays konnte nicht ausgetauscht werden.",
@@ -7731,12 +7751,12 @@
   "ec24a20f52d9a3a9": "Die Live-Aktivität konnte nicht beim Relay registriert werden:",
   "3b970dd08cd01ad7": "Der Agentenaktivitäts-Snapshot des Relays konnte nicht gelesen werden.",
   "07e22f29bc10acdc": "Der Agentenaktivitäts-Snapshot des Relays konnte nicht gelesen werden:",
-  "63e5559bcec057a3": "Das verknüpfte T3-Chat-Konto konnte nicht gelesen werden.",
-  "023665709a4a8cce": "Das verknüpfte T3-Chat-Konto konnte nicht gelesen werden:",
+  "63e5559bcec057a3": "Das verknüpfte AXCode-Chat-Konto konnte nicht gelesen werden.",
+  "023665709a4a8cce": "Das verknüpfte AXCode-Chat-Konto konnte nicht gelesen werden:",
   "95d4efeeb910db27": "Die Verknüpfung mit T3 Chat konnte nicht gestartet werden.",
   "2a84feba2a5a0f50": "Die Verknüpfung mit T3 Chat konnte nicht gestartet werden:",
-  "2574c185a04794cc": "Das T3-Chat-Konto konnte nicht getrennt werden.",
-  "9aede2e3f482a399": "Das T3-Chat-Konto konnte nicht getrennt werden:",
+  "2574c185a04794cc": "Das AXCode-Chat-Konto konnte nicht getrennt werden.",
+  "9aede2e3f482a399": "Das AXCode-Chat-Konto konnte nicht getrennt werden:",
   "732a89aba392f0e2": "Das Relay hat unerwartete Berechtigungen für das DPoP-Zugriffstoken gewährt.",
   "5f452876d6f22e93": "Der DPoP-Nachweis für das Relay-Token konnte nicht erstellt werden.",
   "5ccb5d6ac62fb4c4": "Der DPoP-Nachweis für die Relay-Anfrage konnte nicht erstellt werden.",
@@ -7748,7 +7768,7 @@
   "1eb2a252de13bb62": "Melde dich bei Axurion Connect an, bevor du T3 Chat trennst.",
   "98844aa1230b2f0b": "Melde dich bei Axurion Connect an, bevor du einen Rechner hinzufügst oder ablehnst.",
   "341b022aaf7fe9b0": "Melde dich bei Axurion Connect an, bevor du Relay-Daten lädst.",
-  "425b79b64e52f59a": "T3-Connect-Daten konnten nicht geladen werden.",
+  "425b79b64e52f59a": "AXCode-Connect-Daten konnten nicht geladen werden.",
   "3d04fa76db44a4c8": ["Diese Verbindung erfordert ", ["scope"], "."],
   "849d98121b8e81c5": [["host"], " ist nicht verbunden."],
   "0521142bfed308ba": [
@@ -8089,27 +8109,26 @@
   "bebcd316dae945d9": "Dadurch werden nur die Projekteinträge entfernt, nicht die Dateien auf der Festplatte.",
   "35dbd4fa0d95b57e": "Andere Einträge in diesem gruppierten Projekt sind nicht betroffen.",
   "0e54bead1984a4c7": "Diese Aktion kann nicht rückgängig gemacht werden.",
-  "040546556b1a173c": "Diese Umgebungssitzung ist nicht mehr gültig (invalid_credential). Lade die Seite neu oder beende AXCode und öffne es erneut.",
   "f35ed412353e4761": "Die Umgebung hat nicht auf die PR-Anfrage geantwortet.",
   "fbd8f6c6e68baa18": "Die Umgebung wurde entfernt.",
   "d08ccb18ce9f350f": "Die HTTP-Verbindung der Umgebung ist nicht bereit.",
   "bc5b3e98befaf0e5": ["Umgebung ", ["environmentId"], " ist offline."],
   "a73d2c3ed489108b": ["Umgebung ", ["environmentId"], " ist blockiert."],
   "c1600e511e771dce": ["Umgebung ", ["environmentId"], " ist nicht verbunden."],
-  "90164b8a5bf68c9f": [
-    "Es konnte nicht bestätigt werden, dass der Server mit t3@",
+  "0ae21ad0ec855896": [
+    "Es konnte nicht bestätigt werden, dass der Server mit AXCode ",
     ["version"],
     " weiterläuft. Verbinde dich erneut, um das Ergebnis des Updates zu prüfen."
   ],
-  "0c081aa150cccda2": [
-    "Das Update auf t3@",
+  "74d59889cd224000": [
+    "Das Update auf AXCode ",
     ["version"],
     " wurde beendet, bevor der Server den Neustart angenommen hat."
   ],
   "a21dc78925a16ea3": "Die Desktop-App wurde fortgesetzt, ohne das vorbereitete Update zu installieren.",
-  "a39fc2719a7760d6": ["Das Update auf t3@", ["version"], " wurde übernommen."],
-  "94a4108f41bb9fa7": ["Das Update auf t3@", ["version"], " wurde zurückgerollt."],
-  "b0e78051d0f50f7d": ["Das Update auf t3@", ["version"], " ist fehlgeschlagen."],
+  "19d214df758372c1": ["Das Update auf AXCode ", ["version"], " wurde übernommen."],
+  "54a0c75d5aa83276": ["Das Update auf AXCode ", ["version"], " wurde zurückgerollt."],
+  "e7a965647cf60588": ["Das Update auf AXCode ", ["version"], " ist fehlgeschlagen."],
   "271334d88b8554f9": "Server-Update fehlgeschlagen.",
   "65a0c52354e19a48": [
     "Dieser ",
@@ -10293,6 +10312,20 @@
       }
     ]
   ],
+  "d611e6f9179d7cff": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "AXCode-Feedback verfasst",
+        "declined": "Verfassen von AXCode-Feedback abgelehnt",
+        "failed": "AXCode-Feedback konnte nicht verfasst werden",
+        "inProgress": "AXCode-Feedback wird verfasst",
+        "other": "AXCode-Feedback wird verfasst",
+        "stopped": "Verfassen von AXCode-Feedback abgebrochen"
+      }
+    ]
+  ],
   "e9425ec49c42b470": "Gedanke",
   "547f96861c267f10": "Datei gelesen",
   "7e2c9d593ebbeb07": [["path"], " +", ["count"], " weitere"],
@@ -10484,10 +10517,10 @@
   "e4f88a48cbc0fc9d": "Dieser Link verweist auf einen Pull Request, den AXCode nicht lesen kann.",
   "7e2a2a42f64ae9aa": "Dieser Link enthält keinen Prompt.",
   "e02d65684f2e5640": "Dieser Link verweist auf ein Repository, das AXCode nicht lesen kann.",
-  "f6dd82054d2c8b75": [
+  "a10fcef38761f42c": [
     "Wenn du stoppst, sendet ",
     ["environment"],
-    " die Aufnahme an OpenRouter. OpenRouter wählt aus, wer dein Modell ausführt. T3 fordert keine Datenspeicherung an; dein OpenRouter-Konto erlaubt möglicherweise eine Speicherung aus Sicherheitsgründen."
+    " die Aufnahme an OpenRouter. OpenRouter wählt aus, wer dein Modell ausführt. AXCode fordert keine Datenspeicherung an; dein OpenRouter-Konto erlaubt möglicherweise eine Speicherung aus Sicherheitsgründen."
   ],
   "3dddfb8a85fbfab9": [
     "Wenn du stoppst, sendet ",
@@ -10776,7 +10809,6 @@
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Vorschau",
   "72204cfcf2944f48": "Mobile Steuerung für deine laufenden Coding-Umgebungen",
-  "ca51eee9940b17a5": "AXCode, Threads",
   "fef8fba3d31d6e90": ["Hochladen von ", ["name"], " wiederholen"],
   "c487d01b5d9e8bf4": [["name"], " wird hochgeladen, ", ["percent"], " %"],
   "b7fc3c8b11777d62": [["name"], " öffnen"],
@@ -11454,23 +11486,23 @@
   "bdfd50409fc94532": "Schwebende Vorschau schließen",
   "50a3f1ad686cf15d": "In diesem Thread geöffnete Browser-Tabs ansehen und steuern",
   "d600a23042aca16a": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "Ein Tab geöffnet",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " Tabs geöffnet"
-        ]
+        ],
+        "singular": "Ein Tab geöffnet"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
-  "d2530c0dba337302": "Hilft dem T3 Code-Team, Verbindungsprobleme zu beheben. Traces enthalten Zeiten, Fehlertypen, eine ID für diese App-Sitzung und die App-Version, nie deine Threads, Prompts oder deinen Code. Du kannst das unter Einstellungen > Über AXCode > Diagnose ändern.",
+  "66433b619bd4c4d6": "Hilft dem AXCode-Team, Verbindungsprobleme zu beheben. Traces enthalten Zeiten, Fehlertypen, eine ID für diese App-Sitzung und die App-Version, nie deine Threads, Prompts oder deinen Code. Du kannst das unter Einstellungen > Über AXCode > Diagnose ändern.",
   "303f9e0e53a6ce33": ["Aktionen für ", ["environment"]],
   "380ac33a4ff9f22e": "Umgebungen werden geladen",
   "5db99c0d6e154509": "Verbindungen auf diesem Gerät werden in den Einstellungen verwaltet.",
@@ -11521,10 +11553,10 @@
   "ce40c21be0818962": "Kopiert die Trace-ID",
   "c084c4ddc415080e": ["Trace-ID ", ["traceId"], " kopieren"],
   "5cfe84c84ebab779": ["Mit ", ["environment"], " verbinden"],
-  "063bcb497a48e505": [
+  "9a3eca90a36302cb": [
     "Erstelle auf ",
     ["environment"],
-    " einen Kopplungscode, in dessen Einstellungen → Freigabe & Zugriff oder mit `t3 auth pairing create`, und gib ihn hier ein."
+    " einen Kopplungscode, in dessen Einstellungen → Freigabe & Zugriff oder mit `axcode auth pairing create`, und gib ihn hier ein."
   ],
   "7faad0b047fe4aa9": "QR-Code scannen",
   "5aecefdf7630f733": "Zum Scannen tippen",
@@ -11585,9 +11617,9 @@
   "28494052dfb4647a": [
     "Tippe auf ",
     {
-      "t": "Text",
+      "c": "+",
       "i": 1,
-      "c": "+"
+      "t": "Text"
     },
     ", um eine hinzuzufügen."
   ],
@@ -11613,21 +11645,21 @@
   "a373590cbd15c434": "Verbindung zum Gerät wird hergestellt...",
   "67f0f24add51966c": "In diesem Thread geöffnete Geräte ansehen und steuern",
   "de3efe0728808a78": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "Ein Gerät geöffnet",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " Geräte geöffnet"
-        ]
+        ],
+        "singular": "Ein Gerät geöffnet"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
   "464403aea87c6189": "Absturzprotokoll nicht verfügbar",
   "7464b878a45eda77": "Aufzeichnungen über Abstürze beim Start werden nur in Store- und TestFlight-Builds gespeichert.",
@@ -11635,7 +11667,7 @@
   "dc7bb245682702c3": "Absturzberichte senden",
   "93eb8ae0bf209025": "Absturzprotokoll wird gelesen…",
   "4429ccae147b2b2f": "Füge den Bericht in ein GitHub-Issue ein. Er enthält die App-Version, die JavaScript-Fehlermeldung und den Komponenten-Stack. Fehlermeldungen können Werte aus der App zitieren, also lies ihn vor dem Teilen durch.",
-  "58df920ec2681250": "Wenn die App abstürzt oder auf einen Fehler stößt, sendet sie die Fehlermeldung, den Stacktrace, die App-Version sowie Gerätemodell und Betriebssystemversion an das T3-Code-Team. Jeder Start sendet außerdem Startzeiten. Berichte tragen eine zufällige ID für diese Installation.",
+  "de5726cf785f9373": "Wenn die App abstürzt oder auf einen Fehler stößt, sendet sie die Fehlermeldung, den Stacktrace, die App-Version sowie Gerätemodell und Betriebssystemversion an das Axurion-Code-Team. Jeder Start sendet außerdem Startzeiten. Berichte tragen eine zufällige ID für diese Installation.",
   "1dd993097b000338": "Diff konnte nicht angezeigt werden",
   "9f5803fbf9c4c9f2": "Versuch, die Diff-Ansicht erneut zu laden.",
   "6303d25312581389": "Diff erneut laden",
@@ -11714,8 +11746,6 @@
       "v": "v"
     },
     {
-      "t": "Text",
-      "i": 2,
       "c": [
         " ",
         "von ",
@@ -11723,9 +11753,12 @@
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 2,
+      "t": "Text"
     }
   ],
+  "ca51eee9940b17a5": "AXCode, Threads",
   "da26d922c7e1895b": ["Stopp für ", ["name"], " erzwingen"],
   "c4664e872a13bbbb": "Threads nach Umgebung filtern",
   "52df2c66071357de": "Threads nach Projekt filtern",
@@ -12100,62 +12133,62 @@
   "61f42539358d6835": ["Commit ", ["sha"], " ansehen, ", ["headline"]],
   "928d3424675dfce4": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " hat genehmigt",
       "i": 3,
-      "c": " hat genehmigt"
+      "t": "Text"
     }
   ],
   "e22ef57cbb035e7f": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " hat Änderungen angefordert",
       "i": 3,
-      "c": " hat Änderungen angefordert"
+      "t": "Text"
     }
   ],
   "d8c589a7b99420a2": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " hat kommentiert",
       "i": 3,
-      "c": " hat kommentiert"
+      "t": "Text"
     }
   ],
   "e8209ed8444d2a47": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " hat eine Diskussion gestartet",
       "i": 3,
-      "c": " hat eine Diskussion gestartet"
+      "t": "Text"
     }
   ],
   "29f0824614831f53": "Übersicht",
@@ -12528,6 +12561,7 @@
   "5ee499da9d4d9c40": "Agenten erhalten ihn nicht mehr über AXCode.",
   "5debd2174f396089": "Ausgewählte Projekt-Checkouts verwenden unterschiedliche Werte",
   "2e07ac73a545eb58": "Ausgewählte Umgebungen verwenden unterschiedliche Werte",
+  "888fbe4b7329a046": "Berichte gehen an das AXCode-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
   "3c65f5fcf5915911": "Gemischt",
   "373a91e6afc23b7b": [
     "Einige Einstellungen werden von ",
@@ -12583,7 +12617,6 @@
   "c8c52fccfab3ed12": "Inaktive Tage",
   "bd1801b4c1402c9f": "Standards für automatisches Erledigen unterscheiden sich",
   "a39859173ceced06": "Laufende und überwachende Threads im Bereich „In Arbeit“ bündeln. Sie rücken in der Liste wieder nach oben, sobald sie dich brauchen. Solange das aktiv ist, werden aktive Threads nach Zeit sortiert und können nicht verschoben werden.",
-  "3a260203f2c67208": "Berichte gehen an das T3-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
   "dd96626316161779": [["model"], " herunterladen?"],
   "99efdf5c165f63db": [
     ["environment"],
@@ -12604,12 +12637,12 @@
     },
     " ",
     {
-      "t": "Text",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "Text"
     },
     " ",
     "(",
@@ -12754,7 +12787,7 @@
   ],
   "cd33167e7c49cac0": "Diese Aktion braucht einen gespeicherten Thread.",
   "bd011a70a5d3a000": "Pullen fehlgeschlagen",
-  "4e0710d19dfc2e7e": "Diesen Bericht an das T3-Team senden?",
+  "84c5a478460100c3": "Diesen Bericht an das AXCode-Team senden?",
   "bddfc683c21e1362": "Das ist alles, was deinen Rechner verlässt. Erst wenn du auf Senden tippst, wird etwas gesendet.",
   "bf19826f81484328": "Unterhaltung mitsenden",
   "ddb7e6f8ce99e657": "Nur wer auf diesem Rechner Agenten ausführen kann, kann den Bericht senden oder ablehnen.",
@@ -12901,6 +12934,7 @@
     " kann nicht geladen werden"
   ],
   "22061afc7cad5f74": "Adresse der Seite, die dein Browser geöffnet hat",
+  "b95d9870da419ff5": [["server"], " für Agenten in AXCode deaktivieren"],
   "8aecbd38f1facf71": "Erlaube den Zugriff in deinem Browser. Danach öffnet er eine Seite, die vielleicht nicht lädt: Kopiere die Adresse dieser Seite und füge sie hier ein.",
   "4740c38b2edd194d": "Nur lesen. Diese Subagenten können keine Nachrichten annehmen.",
   "5a0125dd9241cdec": "Wird geladen…",
@@ -13969,9 +14003,16 @@
   "094493e534b9b735": ["AXCode auf ", ["host"], " hat die Anmeldung dieses Geräts nicht erhalten"],
   "229f62c1713bdb23": "Axurion Connect hat den Anmeldenachweis dieses Geräts abgelehnt",
   "672e136eef85c0a9": ["AXCode auf ", ["host"], " hat den Anmeldenachweis dieses Geräts abgelehnt"],
-  "4eb42e60baff8039": [["host"], " ist nicht mit deinem T3-Connect-Konto verknüpft"],
+  "4eb42e60baff8039": [["host"], " ist nicht mit deinem AXCode-Connect-Konto verknüpft"],
   "731d53d195ea2d6b": "Axurion Connect hat einen Fehler zurückgegeben",
   "99764ff16fb386f2": ["Dieses Gerät hat keine Berechtigung für den Zugriff auf ", ["host"]],
+  "8b1d239d101cda27": ["AXCode auf ", ["host"], " hat dieses Gerät nicht akzeptiert"],
+  "8e2db7651623dad3": ["AXCode auf ", ["host"], " hat nicht geantwortet"],
+  "eefa94683e2a633b": [
+    "Prüfe auf ",
+    ["host"],
+    " Einstellungen > Freigabe & Zugriff oder führe `axcode connect status` aus."
+  ],
   "296de0abdaad2844": [
     "Die Sitzung dieses Geräts auf ",
     ["host"],
@@ -14006,7 +14047,7 @@
     ["host"],
     " oder kopple dieses Gerät erneut."
   ],
-  "6fcff37e862bc2f4": "Prüfe, ob dieses Gerät beim selben T3-Connect-Konto angemeldet ist wie der Host.",
+  "6fcff37e862bc2f4": "Prüfe, ob dieses Gerät beim selben AXCode-Connect-Konto angemeldet ist wie der Host.",
   "4750321b203af6bb": [
     "Öffne auf ",
     ["host"],
@@ -14029,6 +14070,7 @@
   "3db2fe8775c0c11c": "Die Umgebungssitzung wurde widerrufen.",
   "dfed99393c514126": "Diese Umgebungssitzung ist abgelaufen. Lade die Seite neu oder kopple dieses Gerät erneut.",
   "e86e515f1ecc08b7": "Diese Umgebungssitzung wurde widerrufen. Kopple dieses Gerät erneut, um den Zugriff wiederherzustellen.",
+  "040546556b1a173c": "Diese Umgebungssitzung ist nicht mehr gültig (invalid_credential). Lade die Seite neu oder beende AXCode und öffne es erneut.",
   "efe351f7ec99eea8": "Diese Antwort konnte nicht vorgelesen werden.",
   "15dd6ee655517763": "Wiedergabe konnte nicht fortgesetzt werden.",
   "e91952ce5869d80c": "jetzt",
@@ -14465,12 +14507,10 @@
   "3191668c53a48a74": "Videoaufnahme beenden",
   "b3e9819921187846": "Die Kamera konnte nicht geöffnet werden.",
   "ee904ce2d9eb12e8": "Dieses Bild konnte nicht geladen werden.",
-  "c61010672e6512d6": "Erlaube AXCode in den Einstellungen, Fotos hinzuzufügen.",
   "9cbfb8fc9be6b579": ["Pull Requests ", ["references"], " werden beobachtet"],
   "8aa9ad39cfb09049": "Das Relay begrenzt Agentenaktivitäts-Updates von dieser Umgebung.",
   "3706b4712aa54731": "Verbinde dich mit dieser Umgebung, bevor du direkt koppelst.",
   "09e9b0952074140e": "Verbinde dich über Axurion Connect mit dieser Umgebung, bevor du direkt koppelst.",
-  "bc5285aaefa2f991": "Aktualisiere AXCode in dieser Umgebung, um direkt zu koppeln.",
   "2f27f3ecb9bf8c15": ["Die Umgebung konnte keinen Kopplungscode ausstellen: ", ["cause"]],
   "fdf05ae83a79abfe": "Diese Umgebung ist nicht mehr gespeichert.",
   "515cd49a93147b17": "Dieses Gerät konnte die Kopplungsanfrage nicht signieren.",
@@ -14478,6 +14518,7 @@
   "e0714695efb14842": "automatisch gefunden",
   "ef47854ab3206640": "Wird gekoppelt…",
   "38d7dab5d4d934bd": "Direkt koppeln",
+  "bc5285aaefa2f991": "Aktualisiere AXCode in dieser Umgebung, um direkt zu koppeln.",
   "7277ba8fdbec9bf4": "direkt gekoppelt",
   "e5b172ccc7d67441": "Direkt gekoppelt",
   "821176ca099b70db": "Wird entfernt, wenn du dich von Axurion Connect abmeldest oder das Konto wechselst.",
@@ -14671,40 +14712,6 @@
   "3b2d9ef9d4799c03": "Threads öffnen",
   "a4b4399b75cd2179": "Zeigt deine letzte Nachricht oben und die Antwort darunter, statt ans Ende zu springen.",
   "b7a6a8d6c37949f6": [["name"], " auf einen anderen Rechner verschieben"],
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " T3-Feedbackbericht verfasst"],
-        "other": [["count"], " T3-Feedbackberichte verfasst"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Versucht, ", ["count"], " T3-Feedbackbericht zu verfassen"],
-        "other": ["Versucht, ", ["count"], " T3-Feedbackberichte zu verfassen"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3-Feedback verfasst",
-        "declined": "Verfassen von T3-Feedback abgelehnt",
-        "failed": "T3-Feedback konnte nicht verfasst werden",
-        "inProgress": "T3-Feedback wird verfasst",
-        "other": "T3-Feedback wird verfasst",
-        "stopped": "Verfassen von T3-Feedback abgebrochen"
-      }
-    ]
-  ],
   "edd5b9c2bacf2514": [
     [
       "count",
@@ -14739,11 +14746,9 @@
       }
     ]
   ],
-  "93b465be78a2c5da": "Bitte einen Agenten in AXCode, ein Widget zu erstellen",
   "16c8e9fab922a117": "Dieses Widget wurde gelöscht",
   "78ec8705c8d14b46": "Aktualisiert {time}",
   "90edb9eecfedfd91": "Home-Bildschirm-Widgets",
-  "50623891147446dc": "Bitte einen Agenten um ein Widget, etwa „ein Widget mit meinen offenen PRs“. Füge dann das AXCode-Widget zu deinem Home-Bildschirm hinzu und wähle es aus.",
   "c543325e531ea56f": "Die Verbindung wurde getrennt, bevor die Widgets geladen wurden.",
   "4d7489f5c0d58939": "Der Server dieser Umgebung unterstützt noch keine Home-Bildschirm-Widgets.",
   "1a6d5148c6afc7b2": "Widgets werden geladen…",
@@ -14815,6 +14820,7 @@
   "25bccb6a4e3571f5": "Dieser Thread wurde nicht geladen. Prüfe, ob seine Umgebung verbunden ist.",
   "159da61a487ae4d0": ["An ", ["title"], " gesendet."],
   "200b4b8a0e780bff": "Dieses Projekt wurde nicht geladen. Prüfe, ob seine Umgebung verbunden ist.",
+  "0438680f895a1f0f": "AXCode konnte die Branches des Projekts nicht lesen. Versuch es noch einmal.",
   "bde35a67a94a3e42": [
     "Chat in ",
     ["project"],
@@ -14823,25 +14829,23 @@
   "6310de4b0aa9e385": ["Chat in ", ["project"], " gestartet."],
   "af14d98ea14638ce": [["title"], " gestartet."],
   "bad7259c6feecf80": "AXCode konnte das nicht ausführen.",
-  "495a50f2a39c6539": "Das hat zu lange gedauert, daher hat AXCode es nicht ausgeführt. Versuch es noch einmal.",
-  "0438680f895a1f0f": "AXCode konnte die Branches des Projekts nicht lesen. Versuch es noch einmal.",
   "f4b11cba3f95acdb": "Home-Bildschirm-Widget",
   "3de27c47288a73e8": "Widget wird geladen…",
   "79660b93d914e497": "Dieses Widget wurde gelöscht.",
   "c9dfe145a351c5d0": "Home-Bildschirm-Widget",
   "2c8c9a369371dbc7": "Home-Bildschirm-Widgets werden in dieser App nicht unterstützt.",
   "6759f4c70136add9": "Zum Home-Bildschirm",
+  "710587169b128ae5": [
+    "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und füge „Custom Widget“ von AXCode hinzu. Wähle dann „",
+    ["title"],
+    "“."
+  ],
   "1e79954ef5289af7": [
     "Halte eine freie Stelle auf deinem Home-Bildschirm gedrückt, tippe auf „Bearbeiten“ und dann auf „Widget hinzufügen“. Suche nach AXCode und füge „Custom Widget“ hinzu. Halte es dann gedrückt, tippe auf „Widget bearbeiten“ und wähle „",
     ["title"],
     "“."
   ],
   "4db0f99622091c2c": "Dieses Widget konnte nicht geladen werden. Prüfe, ob seine Umgebung verbunden ist.",
-  "710587169b128ae5": [
-    "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und füge „Custom Widget“ von AXCode hinzu. Wähle dann „",
-    ["title"],
-    "“."
-  ],
   "1d39176684bf17b3": "Die Skill-Anweisungen konnten nicht eingefügt werden. Wähle eine vollständige, lesbare lokale Skill-Datei.",
   "184a922d82984a2b": "Diese Skill-Anweisungen würden die Nachricht zu lang zum Senden machen. Kürze den Entwurf oder wähle einen kürzeren Skill.",
   "0a0aefcbfebac904": [["hop"], " · Fehlgeschlagen"],

@@ -72,7 +72,7 @@ const withImporter = Effect.fnUntraced(function* () {
         Layer.provide(DesktopManagedPolicy.layerTest()),
         Layer.provide(layerEnvironment),
         Layer.provide(Layer.succeed(HostProcess.Platform, "darwin")),
-        Layer.provide(Layer.succeed(HostProcess.ExecutablePath, "/Applications/T3 Code.app")),
+        Layer.provide(Layer.succeed(HostProcess.ExecutablePath, "/Applications/AXCode.app")),
         Layer.provide(NodeServices.layer),
       ),
     ),
@@ -89,7 +89,7 @@ describe("BrowserImport.importCookies", () => {
     ({ platform, cookiePath, directory }) =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
-        const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3code-chromium-" });
+        const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "axcode-chromium-" });
         const root =
           platform === "darwin"
             ? `${home}/Library/Application Support/Chromium`

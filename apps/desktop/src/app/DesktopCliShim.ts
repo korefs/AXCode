@@ -10,7 +10,8 @@ import { makeComponentLogger } from "./DesktopObservability.ts";
 // AppImage mounts change each run; the launcher must mount the image itself.
 const { logInfo, logWarning } = makeComponentLogger("desktop-cli-shim");
 
-export const MARKER = "Written by AXCode: runs the desktop app's bundled t3 CLI.";
+/** Also in launchers from before the rename, whose line ends in "t3 CLI.". */
+export const MARKER = "Written by AXCode: runs the desktop app's bundled";
 
 const SERVER_ENTRY = "apps/server/dist/bin.mjs";
 
@@ -40,7 +41,7 @@ export const renderCliShim = (input: {
     const restore = utf8 ? ["chcp %t3_codepage% >nul"] : [];
     return [
       "@echo off",
-      `rem ${MARKER}`,
+      `rem ${MARKER} axcode CLI.`,
       // Delayed expansion would rewrite `!name!` in paths and arguments.
       "setlocal EnableExtensions DisableDelayedExpansion",
       // Ctrl-C skips codepage restoration, so switch to UTF-8 only for non-ASCII install paths.
@@ -50,11 +51,11 @@ export const renderCliShim = (input: {
             "chcp 65001 >nul",
           ]
         : []),
-      `set "T3CODE_CLI_PATH=${cmdText(input.shimPath)}"`,
-      `if not defined T3CODE_HOME set "T3CODE_HOME=${cmdText(input.t3Home)}"`,
+      `set "AXCODE_CLI_PATH=${cmdText(input.shimPath)}"`,
+      `if not defined AXCODE_HOME set "AXCODE_HOME=${cmdText(input.t3Home)}"`,
       'set "ELECTRON_RUN_AS_NODE=1"',
       // Electron's Windows executable starts without stdin; this tells the CLI to reopen the console.
-      'set "T3CODE_DESKTOP_CLI_LAUNCHER=1"',
+      'set "AXCODE_DESKTOP_CLI_LAUNCHER=1"',
       // A goto, not a parenthesized block: "Program Files (x86)" would close the block early.
       `if exist ${cmdWord(target.executable)} goto run`,
       ...restore,
@@ -70,10 +71,10 @@ export const renderCliShim = (input: {
   }
   const header = [
     "#!/bin/sh",
-    `# ${MARKER}`,
-    `export T3CODE_CLI_PATH=${shellWord(input.shimPath)}`,
+    `# ${MARKER} axcode CLI.`,
+    `export AXCODE_CLI_PATH=${shellWord(input.shimPath)}`,
     `home=${shellWord(input.t3Home)}`,
-    'export T3CODE_HOME="${T3CODE_HOME:-$home}"',
+    'export AXCODE_HOME="${AXCODE_HOME:-$home}"',
     "export ELECTRON_RUN_AS_NODE=1",
     `app=${shellWord(target.kind === "appimage" ? target.appImage : target.executable)}`,
     'if [ ! -x "$app" ]; then',
@@ -164,6 +165,14 @@ export const launcherPath = (environment: DesktopEnvironment.DesktopEnvironment[
   environment.path.join(
     environment.baseDir,
     "bin",
+    environment.platform === "win32" ? "axcode.cmd" : "axcode",
+  );
+
+/** Where builds from before the rename wrote it. */
+const legacyLauncherPath = (environment: DesktopEnvironment.DesktopEnvironment["Service"]) =>
+  environment.path.join(
+    environment.baseDir,
+    "bin",
     environment.platform === "win32" ? "t3.cmd" : "t3",
   );
 
@@ -187,26 +196,35 @@ export const install = Effect.gen(function* () {
       });
   const content = renderCliShim({ target, shimPath, t3Home: environment.baseDir });
 
+  const write = Effect.fn("desktop.cliShim.write")(function* (launcher: string) {
+    yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
+    // Unique per call: backend startup and the first-launch command install can race here.
+    const staging = `${launcher}.${process.pid}.${yield* Random.nextIntBetween(0, 0xffffff)}.tmp`;
+    yield* fs.writeFileString(staging, content, { mode: 0o755 });
+    yield* fs.rename(staging, launcher);
+  });
+
   return yield* Effect.gen(function* () {
     const existing = yield* fs.readFileString(shimPath).pipe(Effect.option);
     if (Option.isSome(existing) && !existing.value.includes(MARKER)) {
-      yield* logWarning("leaving a t3 launcher the app did not write", { shimPath });
+      yield* logWarning("leaving an axcode launcher the app did not write", { shimPath });
       return Option.none<string>();
     }
     if (Option.getOrUndefined(existing) !== content) {
-      yield* fs.makeDirectory(path.dirname(shimPath), { recursive: true });
-      // Unique per call: backend startup and the first-launch command install can race here.
-      const staging = `${shimPath}.${process.pid}.${yield* Random.nextIntBetween(0, 0xffffff)}.tmp`;
-      yield* fs.writeFileString(staging, content, { mode: 0o755 });
-      yield* fs.rename(staging, shimPath);
-      yield* logInfo("installed t3 launcher", { shimPath });
+      yield* write(shimPath);
+      yield* logInfo("installed axcode launcher", { shimPath });
     }
+    // A `t3` the user already has keeps running this app; a new install never adds one.
+    const legacyPath = legacyLauncherPath(environment);
+    const legacy = yield* fs.readFileString(legacyPath).pipe(Effect.orElseSucceed(() => ""));
+    if (legacy.includes(MARKER) && legacy !== content) yield* write(legacyPath);
     return Option.some(shimPath);
   }).pipe(
     Effect.catchCause((cause) =>
-      logWarning("could not install t3 launcher", { shimPath, cause: Cause.pretty(cause) }).pipe(
-        Effect.as(Option.none<string>()),
-      ),
+      logWarning("could not install axcode launcher", {
+        shimPath,
+        cause: Cause.pretty(cause),
+      }).pipe(Effect.as(Option.none<string>())),
     ),
     Effect.withSpan("desktop.cliShim.install"),
   );

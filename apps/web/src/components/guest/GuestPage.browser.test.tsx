@@ -102,12 +102,12 @@ const items: ReadonlyArray<OrchestrationV2TurnItem> = [
   {
     ...itemBase("visual", 2),
     type: "dynamic_tool",
-    toolName: "mcp__t3-code__html_render",
+    toolName: "mcp__axcode__html_render",
     input: null,
     output: { htmlRender: { attachmentId: "thread-a-1", title: "Chart", height: 200 } },
   },
   reply("reply", 3, "All checks pass."),
-  // T3 Code sends this itself when a usage limit resets.
+  // AXCode sends this itself when a usage limit resets.
   {
     ...itemBase("resume", 4),
     type: "user_message",
@@ -215,7 +215,7 @@ describe("GuestPage", () => {
     await using screen = await render(<GuestPage />, { container });
 
     await expect.element(screen.getByText("All checks pass.")).toBeVisible();
-    // Screen readers name who wrote each message: the owner, the agent, then T3 Code itself.
+    // Screen readers name who wrote each message: the owner, the agent, then AXCode itself.
     await expect.element(screen.getByText("Continue where you left off.")).toBeInTheDocument();
     expect(
       screen

@@ -1,15 +1,16 @@
 import { DEFAULT_HOSTED_APP_URL } from "@t3tools/shared/connectAuth";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 
-import appleAppSiteAssociation from "../web/public/.well-known/apple-app-site-association.json";
 import assetLinks from "../web/public/.well-known/assetlinks.json";
 
 // Keep config parsing independent of local env files and build credentials.
 vi.mock("../../scripts/lib/public-config.ts", () => ({
   loadRepoEnv: () => ({
     APP_VARIANT: process.env.APP_VARIANT,
-    T3CODE_HOSTED_APP_URL: process.env.T3CODE_HOSTED_APP_URL,
-    T3CODE_CLERK_PASSKEY_RP_DOMAINS: process.env.T3CODE_CLERK_PASSKEY_RP_DOMAINS,
+    AXCODE_IOS_PERSONAL_TEAM: process.env.AXCODE_IOS_PERSONAL_TEAM,
+    AXCODE_IOS_PERSONAL_TEAM_BUNDLE_ID: process.env.AXCODE_IOS_PERSONAL_TEAM_BUNDLE_ID,
+    AXCODE_HOSTED_APP_URL: process.env.AXCODE_HOSTED_APP_URL,
+    AXCODE_CLERK_PASSKEY_RP_DOMAINS: process.env.AXCODE_CLERK_PASSKEY_RP_DOMAINS,
   }),
 }));
 
@@ -20,8 +21,8 @@ afterEach(() => {
 async function loadConfig(variant: string | undefined, hostedUrl?: string) {
   vi.resetModules();
   vi.stubEnv("APP_VARIANT", variant);
-  vi.stubEnv("T3CODE_HOSTED_APP_URL", hostedUrl);
-  vi.stubEnv("T3CODE_CLERK_PASSKEY_RP_DOMAINS", hostedUrl ? "clerk.example.com" : undefined);
+  vi.stubEnv("AXCODE_HOSTED_APP_URL", hostedUrl);
+  vi.stubEnv("AXCODE_CLERK_PASSKEY_RP_DOMAINS", hostedUrl ? "clerk.example.com" : undefined);
   return (await import("./app.config.ts")).default;
 }
 
@@ -37,24 +38,30 @@ it.each(["prod"])("rejects APP_VARIANT=%j before selecting production IDs", asyn
   );
 });
 
-it.each([
-  [undefined, "com.t3tools.t3code"],
-  ["production", "com.t3tools.t3code"],
-])("keeps the iOS and Android identifiers for APP_VARIANT=%j", async (value, identifier) => {
+it("keeps the personal iPhone build independent of the store signing team and updates", async () => {
+  vi.stubEnv("AXCODE_IOS_PERSONAL_TEAM", "1");
+  vi.stubEnv("AXCODE_IOS_PERSONAL_TEAM_BUNDLE_ID", "com.example.axcode");
+  const config = await loadConfig("production", DEFAULT_HOSTED_APP_URL);
+  expect(config.ios?.bundleIdentifier).toBe("com.example.axcode");
+  expect(config.ios?.associatedDomains).toBeUndefined();
+  expect(config.ios?.appleTeamId).toBeUndefined();
+  expect(config.updates).toEqual({ enabled: false });
+  expect(config.extra?.eas.projectId).toBeUndefined();
+});
+
+it.each([undefined, "production"])("uses release app links for APP_VARIANT=%j", async (value) => {
   const config = await loadConfig(value, DEFAULT_HOSTED_APP_URL);
-  expect(config.ios?.bundleIdentifier).toBe(identifier);
-  expect(config.android?.package).toBe(identifier);
+  expect(config.scheme).toBe("axcode");
+  expect(config.ios?.bundleIdentifier).toBe("co.axurion.axcode.ios");
   const host = new URL(DEFAULT_HOSTED_APP_URL).host;
   expect(config.ios?.associatedDomains).toEqual([
     "applinks:clerk.example.com",
     "webcredentials:clerk.example.com",
     `applinks:${host}`,
   ]);
-  expect(appleAppSiteAssociation.applinks.details[0]?.appIDs).toContain(
-    `${config.ios?.appleTeamId}.${identifier}`,
-  );
   expect(config.android?.intentFilters?.[0]?.data).toEqual([
     { scheme: "https", host, pathPrefix: "/threads/" },
   ]);
-  expect(assetLinks.map((link) => link.target.package_name)).toContain(identifier);
+  expect(config.android?.package).toBe("co.axurion.axcode");
+  expect(assetLinks.map((link) => link.target.package_name)).toEqual([config.android?.package]);
 });

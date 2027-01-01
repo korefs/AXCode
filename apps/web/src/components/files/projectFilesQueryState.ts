@@ -6,6 +6,7 @@ import {
   type ProjectListEntriesResult,
   ProjectReadFileError,
   type ProjectReadFileResult,
+  LEGACY_T3_PROJECT_FILE_NAME,
   T3_PROJECT_FILE_NAME,
 } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
@@ -54,6 +55,8 @@ interface ProjectQueryState<A> {
 interface ProjectFileQueryState extends ProjectQueryState<ProjectReadFileResult> {
   readonly readError: ProjectReadFileError | null;
   readonly isNotFile: boolean;
+  /** The host answered that no file has this name, and none is being written here. */
+  readonly isMissing: boolean;
   readonly isFile: boolean;
 }
 
@@ -78,10 +81,29 @@ export function getProjectFileQueryAtom(
     input: {
       cwd,
       relativePath: relativePath ?? EMPTY_PROJECT_FILE_PATH,
-      ...(relativePath === T3_PROJECT_FILE_NAME ? { allowMissing: true } : {}),
+      ...(relativePath === T3_PROJECT_FILE_NAME || relativePath === LEGACY_T3_PROJECT_FILE_NAME
+        ? { allowMissing: true }
+        : {}),
     },
   });
 }
+
+const projectConfigFileNameFamily = Atom.family((key: string) => {
+  const [environmentId, cwd] = JSON.parse(key) as [EnvironmentId, string];
+  return Atom.make((get) => {
+    if (get(optimisticFileAtom(environmentId, cwd, T3_PROJECT_FILE_NAME))) {
+      return T3_PROJECT_FILE_NAME;
+    }
+    const current = get(getProjectFileQueryAtom(environmentId, cwd, T3_PROJECT_FILE_NAME));
+    return AsyncResult.getOrElse(current, () => null)?.exists === false
+      ? LEGACY_T3_PROJECT_FILE_NAME
+      : T3_PROJECT_FILE_NAME;
+  }).pipe(Atom.withLabel(`project-config-file-name:${key}`));
+});
+
+/** Which project file a checkout has: `axcode.json`, or `t3.json` while it has no `axcode.json`. */
+export const projectConfigFileNameAtom = (environmentId: EnvironmentId, cwd: string) =>
+  projectConfigFileNameFamily(JSON.stringify([environmentId, cwd]));
 
 export function setProjectFileQueryData(
   environmentId: EnvironmentId,
@@ -297,6 +319,7 @@ export function useProjectFileQuery(
     isPending: isQueryEnabled && (fileAccess.isPending || result.waiting),
     readError,
     isNotFile,
+    isMissing: isMissing && !optimisticFile,
     isFile: !isNotFile && (data !== null || readError?.failure === "binary_file"),
     refresh,
   };

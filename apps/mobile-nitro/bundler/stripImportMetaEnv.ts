@@ -11,9 +11,9 @@ interface BuildOptions {
 export default function stripImportMetaEnv(context: { readonly mode: string }) {
   const env = loadRepoEnv();
   const connect = JSON.stringify({
-    relayUrl: env.T3CODE_RELAY_URL?.trim() ?? "",
-    clerkPublishableKey: env.T3CODE_CLERK_PUBLISHABLE_KEY?.trim() ?? "",
-    clerkJwtTemplate: env.T3CODE_CLERK_JWT_TEMPLATE?.trim() ?? "",
+    relayUrl: env.AXCODE_RELAY_URL?.trim() ?? "",
+    clerkPublishableKey: env.AXCODE_CLERK_PUBLISHABLE_KEY?.trim() ?? "",
+    clerkJwtTemplate: env.AXCODE_CLERK_JWT_TEMPLATE?.trim() ?? "",
   });
   return {
     name: "t3-strip-import-meta-env",

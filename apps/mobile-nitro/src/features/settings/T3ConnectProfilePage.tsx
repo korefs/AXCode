@@ -467,7 +467,7 @@ function ClerkRow(props: {
 
 let connectPage: ViewController | undefined;
 
-/** Opens apps/mobile's T3 Account sheet. The T3 Connect page's React root is made once and reused. */
+/** Opens apps/mobile's AXCode Account sheet. The Axurion Connect page's React root is made once and reused. */
 export function openAccount(): void {
   if (connectPage === undefined) {
     connectPage = new ViewController();

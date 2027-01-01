@@ -490,6 +490,10 @@
       "types": "./src/FeatureFlags.ts",
       "import": "./src/FeatureFlags.ts"
     },
+    "./legacyEnv": {
+      "types": "./src/legacyEnv.ts",
+      "import": "./src/legacyEnv.ts"
+    },
     "./HostProcess": {
       "types": "./src/HostProcess.ts",
       "import": "./src/HostProcess.ts"

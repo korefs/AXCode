@@ -6,6 +6,8 @@ import * as NodeModule from "node:module";
 import * as NodeSea from "node:sea";
 import * as NodeURL from "node:url";
 
+import { adoptLegacyEnv } from "@t3tools/shared/legacyEnv";
+
 import { cliName, isAxcodeCli } from "./axcodeBuild.ts";
 import { isEntrypoint } from "./entrypoint.ts";
 
@@ -55,22 +57,25 @@ if (
     runtimeMain: import.meta.main,
   })
 ) {
+  // This CLI never took its home from the old name.
+  if (isAxcodeCli) delete process.env.T3CODE_HOME;
+  adoptLegacyEnv(process.env);
   if (isAxcodeCli) {
     // An agent can start AXCode from a shell belonging to a different desktop installation.
-    process.env.T3CODE_HOME =
+    process.env.AXCODE_HOME =
       process.env.AXCODE_HOME?.trim() || NodePath.join(NodeOS.homedir(), ".axcode");
     for (const key of [
-      "T3CODE_TELEMETRY_HOST",
-      "T3CODE_TELEMETRY_KEY",
-      "T3CODE_CLI_PATH",
-      "T3CODE_NPM_LAUNCHER_PATH",
-      "T3CODE_RELAY_URL",
-      "T3CODE_HOSTED_APP_URL",
-      "T3CODE_CLERK_PUBLISHABLE_KEY",
-      "T3CODE_CLERK_CLI_OAUTH_CLIENT_ID",
-      "T3CODE_HOST",
-      "T3CODE_PORT",
-      "T3CODE_LAN",
+      "AXCODE_TELEMETRY_HOST",
+      "AXCODE_TELEMETRY_KEY",
+      "AXCODE_CLI_PATH",
+      "AXCODE_NPM_LAUNCHER_PATH",
+      "AXCODE_RELAY_URL",
+      "AXCODE_HOSTED_APP_URL",
+      "AXCODE_CLERK_PUBLISHABLE_KEY",
+      "AXCODE_CLERK_CLI_OAUTH_CLIENT_ID",
+      "AXCODE_HOST",
+      "AXCODE_PORT",
+      "AXCODE_LAN",
       "VITE_DEV_SERVER_URL",
     ]) {
       delete process.env[key];

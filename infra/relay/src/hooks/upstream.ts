@@ -105,7 +105,8 @@ export const sendUpstream = Effect.fn("upstream.sendUpstream")(function* (
     Effect.flatMap((response) =>
       readCapped(response).pipe(
         Effect.map((body): UpstreamResponse => {
-          const outcome = response.headers["x-t3-hook-outcome"];
+          const outcome =
+            response.headers["x-axcode-hook-outcome"] ?? response.headers["x-t3-hook-outcome"];
           return {
             status: response.status,
             contentType: response.headers["content-type"],

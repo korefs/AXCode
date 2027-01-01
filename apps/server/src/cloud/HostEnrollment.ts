@@ -27,12 +27,12 @@ import { EnvironmentSigningKey } from "./environmentKeys.ts";
 import { acquireServiceSelectionLock } from "./serviceSelectionLock.ts";
 
 /**
- * `t3 connect --for`: the CLI files a request and exits. The background server polls it with
+ * `axcode connect --for`: the CLI files a request and exits. The background server polls it with
  * proofs signed by the environment key and, once a signed-in device approves, links through the
  * normal link flow exactly once. See docs/internals/06_t3-connect.md.
  */
 
-const RETRY_HINT = "Run `t3 connect --for <email>` to ask again.";
+const RETRY_HINT = "Run `axcode connect --for <email>` to ask again.";
 
 /** `failed` is local only: the approval was spent but this machine did not finish linking. */
 export const LocalHostRequestStatus = Schema.Union([
@@ -84,7 +84,7 @@ const terminalStatusForRefusal = (
     : null;
 };
 
-/** True when this machine holds a T3 Connect link that was not revoked. */
+/** True when this machine holds an Axurion Connect link that was not revoked. */
 export const isLinkedLocally = Effect.gen(function* () {
   const secrets = yield* ServerSecretStore.ServerSecretStore;
   const [linkedUser, revoked] = yield* Effect.all([

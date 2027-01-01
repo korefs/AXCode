@@ -77,7 +77,12 @@ const badRequest = HttpServerResponse.json(
 );
 
 const sessionFor = (request: HttpServerRequest.HttpServerRequest, shareId: string | null) =>
-  shareId === null ? "" : (request.cookies[guestSessionCookieName(shareId)] ?? "");
+  shareId === null
+    ? ""
+    : (request.cookies[guestSessionCookieName(shareId)] ??
+      // Guests who joined before the rename hold this cookie until it expires.
+      request.cookies[`t3_guest_${shareId}`] ??
+      "");
 
 const requestedShareId = (request: HttpServerRequest.HttpServerRequest) =>
   new URLSearchParams(request.url.split("?", 2)[1] ?? "").get(GUEST_SHARE_PARAM);

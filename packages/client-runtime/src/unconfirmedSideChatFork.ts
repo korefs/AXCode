@@ -62,7 +62,7 @@ export const sideChatTurnKey = (message: {
 export function makeUnconfirmedSideChatForks(storage: () => UnconfirmedSideChatForkStorage) {
   const written = new Map<string, UnconfirmedSideChatFork | null>();
   const keyOf = (parent: ScopedThreadRef, turnKey?: string) => {
-    const key = `t3code.side-chat-unconfirmed-fork.${parent.environmentId}.${parent.threadId}`;
+    const key = `axcode.side-chat-unconfirmed-fork.${parent.environmentId}.${parent.threadId}`;
     return turnKey === undefined ? key : `${key}.${turnKey}`;
   };
 

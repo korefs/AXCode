@@ -202,6 +202,7 @@
   "f5d52ecc6e4e824d": ["Zaloguj się do ", ["product"], ", aby zobaczyć agentów"],
   "48e19f09d546191b": ["Nie udało się połączyć z ", ["product"]],
   "46031a631d8ffd36": "Ładowanie agentów…",
+  "93b465be78a2c5da": "Poproś agenta w AXCode o utworzenie widżetu",
   "715f10c75e69c6df": "Konto",
   "018f9e5edf0f7b0a": ["Otwórz ", ["app"], ", aby odświeżyć"],
   "b41df0905d0e909e": "Brak zgłoszonego limitu sesji",
@@ -474,6 +475,7 @@
   "803b8be95bc84f86": ["Zapisano w ", ["folder"]],
   "adf5b34fa8c2558e": "Nie udało się zapisać filmu",
   "5d9ec13a4496fad2": "Nie udało się zapisać obrazu",
+  "c61010672e6512d6": "Zezwól aplikacji AXCode na dodawanie zdjęć w Ustawieniach.",
   "02a856cd05be1a3a": "Udostępnij",
   "a2abf7c762846f68": "Obraz",
   "0b303b3ba7026e1f": "Pliki",
@@ -491,9 +493,9 @@
       "count",
       "plural",
       {
-        "one": [["count"], " wiersz"],
         "few": [["count"], " wiersze"],
         "many": [["count"], " wierszy"],
+        "one": [["count"], " wiersz"],
         "other": [["count"], " wierszy"]
       }
     ]
@@ -718,6 +720,12 @@
   ],
   "a2ef71d438eccb33": "Niektóre zadania czekają na wolny procesor.",
   "17fa2f20e4ca5c3f": "Niektóre zadania czekają na odczyt lub zapis danych na dysku.",
+  "cfedd322a613da24": "macOS może wliczać pamięć lokalnych agentów i ich narzędzi do pamięci używanej przez AXCode.",
+  "434afb3fc5d1c2dd": [
+    "Lokalni agenci i ich narzędzia używają około ",
+    ["usage"],
+    ". macOS może wliczać tę pamięć do zużycia AXCode."
+  ],
   "8331636ba4228be0": [["agent"], " (współdzielony)"],
   "c1063e828b48acfd": "Nie udało się wymusić zatrzymania agenta",
   "64fc680292b5ee66": "Wymusić zatrzymanie agenta?",
@@ -902,6 +910,7 @@
   "a8fc51f0b2663813": "Wątek uśpiony",
   "01d4c303ea0528cd": "Wątek odpięty",
   "c9d86f68f5e2e61f": "Cofnij",
+  "495a50f2a39c6539": "Trwało to zbyt długo, więc AXCode tego nie zrobił. Spróbuj ponownie.",
   "dd633616606eb095": "Szukaj etykiet",
   "fc859072a76ba3d6": "Szukaj osób",
   "07c70cd83e3aa30c": "Nie udało się wczytać etykiet",
@@ -2472,7 +2481,11 @@
   "4453bd64f3953ed4": ["Folder konfiguracji, np. ", ["path"]],
   "200b118f02777c45": "Dodaj",
   "a7ddc2e3231f2462": "Odśwież środowiska",
-  "b7a9f45c51f95881": ["Zaloguj się do swojego konta T3, aby skonfigurować ", ["product"], "."],
+  "9c8f8b376418f9ff": [
+    "Zaloguj się do swojego konta Axurion, aby skonfigurować ",
+    ["product"],
+    "."
+  ],
   "ec88a8212d95fe67": "Nie pokazuj tego ponownie",
   "f340e3b7ed882d90": [
     "Pozostaje na Twoim koncie ",
@@ -2569,8 +2582,9 @@
   "8a8ff278f0e01f14": "Odśwież środowiska chmurowe",
   "27c4ea0622dd8d08": "Nie połączono jeszcze żadnych środowisk.",
   "20fb17df3ae85930": "Tap + to add one.",
+  "50623891147446dc": "Poproś agenta o widżet, np. „widżet z moimi otwartymi PR-ami”. Następnie dodaj widżet AXCode do ekranu początkowego i wybierz go.",
   "30744965b7824336": "Wyłączone",
-  "a0027242afc82925": "Agenci nie wysyłają feedbacku zespołowi T3.",
+  "e6e3800a28bf7b95": "Agenci nie wysyłają feedbacku zespołowi AXCode.",
   "67b629d0f2dcabdb": "Gdy zapytam",
   "0c642bfe7530bfda": "Gdy zapytasz, widzisz krótki raport i wysyłasz go po zatwierdzeniu.",
   "7649181bd2173f19": "Automatycznie",
@@ -2579,11 +2593,10 @@
   "84629ebbe25ce4a5": ["Informacje zwrotne agentów · ", ["label"]],
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "eaa192350a5a77de": "Szybki checkout worktree",
-  "852caba091be79ab": "Na Macu klonuj nowe worktree z checkoutu zapisanego w pamięci podręcznej w folderze domowym T3 zamiast zapisywać każdy plik. Używa normalnego checkoutu Gita, gdy się nie da. Wyłączenie usuwa pamięć podręczną.",
+  "57be6ae74a0232c6": "Na Macu klonuj nowe worktree z checkoutu zapisanego w pamięci podręcznej w folderze domowym AXCode zamiast zapisywać każdy plik. Używa normalnego checkoutu Gita, gdy się nie da. Wyłączenie usuwa pamięć podręczną.",
   "bfe8496c33b2169d": "Kompaktowanie w tle",
   "889c35cc22f62748": "Brama MCP",
   "c4bc4360ac3a2f9c": "Agenci łączą się z serwerami HTTP MCP przez AXCode, który się na nich loguje i trzyma logowanie poza konfiguracją agenta. Serwery zalogowane gdzie indziej logują się tu ponownie. Otwarte wątki przełączają się po ponownym uruchomieniu agenta.",
-  "6bcab932555ed08c": "Raporty trafiają do zespołu T3. Raport, o który poprosisz, jest najpierw pokazywany Tobie w karcie, wraz ze zarysami ostatnich tur. Włącz tam Dołącz rozmowę, aby dodać wiadomości tur, których dotyczy raport.",
   "e16a9dad2a2b646f": "Connect an environment to try its betas.",
   "2e9a0d339c3466d9": "The bottom bar shows the first three enabled sections alongside Settings. Remaining sections appear at the top of Settings. Hidden sections appear only here. Settings always stays last. Saved on this device.",
   "55e1dbf06069a49a": "Kolejność kart",
@@ -2906,7 +2919,7 @@
   "643ce90b70e3e880": "Worktree'y",
   "bc8eac5a8919c85d": "Konserwacja",
   "e6535d88f90039cc": "Dziedzicz",
-  "750644884d474a34": "Użyj t3.json repozytorium albo bieżącego checkoutu.",
+  "6c73a7438c59f4c3": "Użyj axcode.json repozytorium albo bieżącego checkoutu.",
   "5d846b3658d199c0": "Rozpoczynaj nowe wątki w istniejącym obszarze roboczym.",
   "8026905e4e0749c4": "Daj każdemu nowemu wątkowi osobny checkout.",
   "112aa42155af0019": "Pytaj przed poleceniami i zmianami plików.",
@@ -2917,7 +2930,7 @@
   "5289ecdc32c9f73d": "Pokaż odpowiedź, gdy agent skończy.",
   "edb858c509e59378": "Dokończone akapity",
   "4049cded13bd35e9": "Pokazuj każdy akapit lub blok kodu, gdy zostaje dokończony.",
-  "daf7725a67ee91fe": "Użyj t3.json repozytorium albo zainicjuj rekurencyjnie.",
+  "51bcdb802cd59d2b": "Użyj axcode.json repozytorium albo zainicjuj rekurencyjnie.",
   "4f2415e4e64f745b": "Rekurencyjnie",
   "ce56f2b3158d3b23": "Zainicjuj też zagnieżdżone podmoduły.",
   "6da640c1bb806b85": "Tylko najwyższy poziom",
@@ -3026,6 +3039,7 @@
   "cc219dda86f357ab": "Wznawiaj przerwane wątki po aktualizacji lub ponownym uruchomieniu.",
   "ed2b58aa84b4ca1c": "Nie usypiaj, gdy pracują agenci",
   "6422aaf10e826a7a": "Powstrzymuj komputer przed usypianiem, gdy pracują agenci. Zamknięcie pokrywy laptopa nadal go usypia.",
+  "1a34d2ce5fec0eb6": "Raporty trafiają do zespołu AXCode. Raport, o który poprosisz, jest najpierw pokazywany Tobie w karcie, wraz ze zarysami ostatnich tur. Włącz tam Dołącz rozmowę, aby dodać wiadomości tur, których dotyczy raport.",
   "b35682794f0edef1": "Połączenia",
   "7bd42e572b0d7ae5": "Konto Axurion",
   "d29aa6295b2ed960": "zaloguj się",
@@ -3461,9 +3475,9 @@
       "count",
       "plural",
       {
-        "one": [["count"], " język"],
         "few": [["count"], " języki"],
         "many": [["count"], " języków"],
+        "one": [["count"], " język"],
         "other": [["count"], " języków"]
       }
     ]
@@ -3678,8 +3692,8 @@
   "334d39ccc4da3883": "Enter values securely",
   "60bdf5a1798475b3": "Enter securely",
   "11635de46626cc0f": "Odrzuć",
-  "40a7e6fe2f6fce24": "Informacja zwrotna dla zespołu T3",
-  "04c01f2b2fd9f85e": "Wysłać ten raport do zespołu T3?",
+  "b533cc12eb25e646": "Informacja zwrotna dla zespołu AXCode",
+  "458414c49cca962c": "Wysłać ten raport do zespołu AXCode?",
   "b8cf226928423636": "To wszystko, co opuszcza Twoją maszynę. Nic nie zostanie wysłane, dopóki nie dotkniesz Wyślij.",
   "840a2c62208b6191": "Dołącz rozmowę",
   "3edaf4f782a485b3": "Tylko ktoś, kto może uruchamiać agentów na tej maszynie, może go wysłać lub odrzucić.",
@@ -3847,7 +3861,6 @@
   "08ace06c89b1257e": "Dokończ logowanie",
   "702686f194689cec": "Nie pytaj ponownie",
   "688280f8a1e75025": "Wyłącz",
-  "b95d9870da419ff5": ["Wyłącz ", ["server"], " dla agentów w AXCode"],
   "2f534072153fe558": "Wyłączony",
   "a10f79215faceff5": [["preview"], ", wyłączony"],
   "9fe86c1eda93d28b": ["Obraz niedostępny. ", ["detail"]],
@@ -4121,7 +4134,7 @@
   "c0de756bfd28035a": "Nie znaleziono serwerów MCP",
   "db6d9be9e4adf903": "Żaden z Claude, Codex, Grok Build, Kiro, Antigravity ani fx nie wymienia serwera w swojej konfiguracji.",
   "5b58929ccaaf1135": "Transport SSE",
-  "e24849f4b9104688": "Dodane",
+  "215518cc20b8abb8": "Dodane",
   "cef1b6a90a93731d": "Nieobsługiwany",
   "fcd156036dc2d6e9": "Nie udało się zmienić obszaru roboczego.",
   "771498d98b72af60": "Ten wątek będzie kontynuowany w pustym folderze. Historia rozmowy zostanie tutaj.",
@@ -4948,12 +4961,6 @@
   "883d489d2c10e9c0": ["Zaakceptowano dla ", ["machine"]],
   "9438f05ee269d191": "Odrzucono",
   "d507ee6caf81d7fd": "Zamknięto",
-  "cfedd322a613da24": "macOS może wliczać pamięć lokalnych agentów i ich narzędzi do pamięci używanej przez AXCode.",
-  "434afb3fc5d1c2dd": [
-    "Lokalni agenci i ich narzędzia używają około ",
-    ["usage"],
-    ". macOS może wliczać tę pamięć do zużycia AXCode."
-  ],
   "cd1f04ec5213bc69": ["zamknął to jako ", ["reason"]],
   "37e7b53aa3d58048": "zamknął to",
   "1dde5015333c008e": "otworzył to ponownie",
@@ -6292,6 +6299,30 @@
       }
     ]
   ],
+  "4dd44b753a348f9b": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Napisano ", ["count"], " raporty opinii AXCode"],
+        "many": ["Napisano ", ["count"], " raportów opinii AXCode"],
+        "one": ["Napisano ", ["count"], " raport opinii AXCode"],
+        "other": ["Napisano ", ["count"], " raportu opinii AXCode"]
+      }
+    ]
+  ],
+  "377da038e5ea0218": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Próbowano napisać ", ["count"], " raporty opinii AXCode"],
+        "many": ["Próbowano napisać ", ["count"], " raportów opinii AXCode"],
+        "one": ["Próbowano napisać ", ["count"], " raport opinii AXCode"],
+        "other": ["Próbowano napisać ", ["count"], " raportu opinii AXCode"]
+      }
+    ]
+  ],
   "8c1d2bab52241228": [
     [
       "count",
@@ -6729,9 +6760,9 @@
       "count",
       "plural",
       {
-        "one": ["Sprawdzono serwery MCP ", ["count"], " raz"],
         "few": ["Sprawdzono serwery MCP ", ["count"], " razy"],
         "many": ["Sprawdzono serwery MCP ", ["count"], " razy"],
+        "one": ["Sprawdzono serwery MCP ", ["count"], " raz"],
         "other": ["Sprawdzono serwery MCP ", ["count"], " razy"]
       }
     ]
@@ -6741,9 +6772,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano sprawdzić serwery MCP ", ["count"], " raz"],
         "few": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"],
         "many": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"],
+        "one": ["Próbowano sprawdzić serwery MCP ", ["count"], " raz"],
         "other": ["Próbowano sprawdzić serwery MCP ", ["count"], " razy"]
       }
     ]
@@ -6753,9 +6784,9 @@
       "count",
       "plural",
       {
-        "one": ["Skonfigurowano ", ["count"], " serwer MCP"],
         "few": ["Skonfigurowano ", ["count"], " serwery MCP"],
         "many": ["Skonfigurowano ", ["count"], " serwerów MCP"],
+        "one": ["Skonfigurowano ", ["count"], " serwer MCP"],
         "other": ["Skonfigurowano ", ["count"], " serwera MCP"]
       }
     ]
@@ -6765,9 +6796,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano skonfigurować ", ["count"], " serwer MCP"],
         "few": ["Próbowano skonfigurować ", ["count"], " serwery MCP"],
         "many": ["Próbowano skonfigurować ", ["count"], " serwerów MCP"],
+        "one": ["Próbowano skonfigurować ", ["count"], " serwer MCP"],
         "other": ["Próbowano skonfigurować ", ["count"], " serwera MCP"]
       }
     ]
@@ -6777,9 +6808,9 @@
       "count",
       "plural",
       {
-        "one": ["Usunięto ", ["count"], " serwer MCP"],
         "few": ["Usunięto ", ["count"], " serwery MCP"],
         "many": ["Usunięto ", ["count"], " serwerów MCP"],
+        "one": ["Usunięto ", ["count"], " serwer MCP"],
         "other": ["Usunięto ", ["count"], " serwera MCP"]
       }
     ]
@@ -6789,9 +6820,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano usunąć ", ["count"], " serwer MCP"],
         "few": ["Próbowano usunąć ", ["count"], " serwery MCP"],
         "many": ["Próbowano usunąć ", ["count"], " serwerów MCP"],
+        "one": ["Próbowano usunąć ", ["count"], " serwer MCP"],
         "other": ["Próbowano usunąć ", ["count"], " serwera MCP"]
       }
     ]
@@ -8134,13 +8165,6 @@
   "6e8ced87ee4f28ad": "To urządzenie nie może się połączyć z Axurion Connect",
   "8f820ec6dbabefd2": ["To urządzenie nie może się połączyć z tunelem ", ["host"]],
   "29c5f6bd197d20a5": ["Axurion Connect nie mógł połączyć się z tunelem ", ["host"]],
-  "8b1d239d101cda27": ["AXCode na ", ["host"], " nie zaakceptował tego urządzenia"],
-  "8e2db7651623dad3": ["AXCode na ", ["host"], " nie odpowiedział"],
-  "eefa94683e2a633b": [
-    "Na ",
-    ["host"],
-    " sprawdź Ustawienia > Udostępnianie i dostęp lub uruchom `axcode connect status`."
-  ],
   "080261ba66cdf5a4": "Połącz to urządzenie z internetem. AXCode połączy się ponownie sam.",
   "03d1bef2272482a5": "Odczekaj chwilę. AXCode ponowi próbę sam.",
   "ce5412e1c5e17981": "Jeśli będzie dalej czekać, odśwież lub zrestartuj AXCode na tym urządzeniu.",
@@ -8156,8 +8180,8 @@
     ["host"],
     " otwórz Ustawienia > Udostępnianie i dostęp i zatwierdź to urządzenie."
   ],
-  "f3e316ff9ac84c8f": [
-    "Albo uruchom `t3 auth connect-device approve ",
+  "01c7ceb1bca6660d": [
+    "Albo uruchom `axcode auth connect-device approve ",
     ["code"],
     "` na ",
     ["host"],
@@ -8810,27 +8834,26 @@
   "bebcd316dae945d9": "To usuwa tylko wpisy projektów, a nie pliki na dysku.",
   "35dbd4fa0d95b57e": "Inne wpisy w tym zgrupowanym projekcie pozostają bez zmian.",
   "0e54bead1984a4c7": "Tej akcji nie można cofnąć.",
-  "040546556b1a173c": "Ta sesja środowiska nie jest już ważna (invalid_credential). Odśwież stronę albo wyjdź i otwórz ponownie AXCode.",
   "f35ed412353e4761": "Środowisko nie odpowiedziało na żądanie PR.",
   "fbd8f6c6e68baa18": "Środowisko zostało usunięte.",
   "d08ccb18ce9f350f": "Połączenie HTTP środowiska nie jest gotowe.",
   "bc5b3e98befaf0e5": ["Środowisko ", ["environmentId"], " jest offline."],
   "a73d2c3ed489108b": ["Środowisko ", ["environmentId"], " jest zablokowane."],
   "c1600e511e771dce": ["Środowisko ", ["environmentId"], " nie jest połączone."],
-  "90164b8a5bf68c9f": [
-    "Nie udało się potwierdzić, że serwer wznowił działanie na t3@",
+  "0ae21ad0ec855896": [
+    "Nie udało się potwierdzić, że serwer wznowił działanie na AXCode ",
     ["version"],
     ". Połącz się ponownie, aby sprawdzić wynik aktualizacji."
   ],
-  "0c081aa150cccda2": [
-    "Aktualizacja t3@",
+  "74d59889cd224000": [
+    "Aktualizacja AXCode ",
     ["version"],
     " zakończyła się, zanim serwer przyjął ponowne uruchomienie."
   ],
   "a21dc78925a16ea3": "Aplikacja desktopowa wznowiła działanie bez zainstalowania przygotowanej aktualizacji.",
-  "a39fc2719a7760d6": ["Aktualizacja t3@", ["version"], " została zacommitowana."],
-  "94a4108f41bb9fa7": ["Aktualizacja t3@", ["version"], " została wycofana."],
-  "b0e78051d0f50f7d": ["Aktualizacja t3@", ["version"], " nie powiodła się."],
+  "19d214df758372c1": ["Aktualizacja AXCode ", ["version"], " została zacommitowana."],
+  "54a0c75d5aa83276": ["Aktualizacja AXCode ", ["version"], " została wycofana."],
+  "e7a965647cf60588": ["Aktualizacja AXCode ", ["version"], " nie powiodła się."],
   "271334d88b8554f9": "Aktualizacja serwera nie powiodła się.",
   "65a0c52354e19a48": [
     "Ten build ",
@@ -11038,6 +11061,20 @@
       }
     ]
   ],
+  "d611e6f9179d7cff": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Napisano opinię AXCode",
+        "declined": "Odrzucono pisanie opinii AXCode",
+        "failed": "Nie udało się napisać opinii AXCode",
+        "inProgress": "Pisanie opinii AXCode",
+        "other": "Pisanie opinii AXCode",
+        "stopped": "Zatrzymano pisanie opinii AXCode"
+      }
+    ]
+  ],
   "e9425ec49c42b470": "Myśl",
   "547f96861c267f10": "Przeczytano plik",
   "7e2c9d593ebbeb07": [["path"], " +", ["count"], " więcej"],
@@ -11235,10 +11272,10 @@
   "e4f88a48cbc0fc9d": "Ten link wskazuje pull request, którego AXCode nie może odczytać.",
   "7e2a2a42f64ae9aa": "Ten link nie ma promptu.",
   "e02d65684f2e5640": "Ten link wskazuje repozytorium, którego AXCode nie może odczytać.",
-  "f6dd82054d2c8b75": [
+  "a10fcef38761f42c": [
     "Po zatrzymaniu ",
     ["environment"],
-    " wysyła nagranie do OpenRouter. OpenRouter wybiera, kto uruchamia Twój model. T3 żąda zerowego przechowywania danych; Twoje konto OpenRouter może zezwalać na przechowywanie ze względów bezpieczeństwa."
+    " wysyła nagranie do OpenRouter. OpenRouter wybiera, kto uruchamia Twój model. AXCode żąda zerowego przechowywania danych; Twoje konto OpenRouter może zezwalać na przechowywanie ze względów bezpieczeństwa."
   ],
   "3dddfb8a85fbfab9": [
     "Po zatrzymaniu ",
@@ -11535,7 +11572,6 @@
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Podgląd",
   "72204cfcf2944f48": "Mobilna powierzchnia sterowania dla Twoich środowisk kodowania na żywo",
-  "ca51eee9940b17a5": "AXCode, Wątki",
   "fef8fba3d31d6e90": ["Ponów wysyłanie ", ["name"]],
   "c487d01b5d9e8bf4": ["Wysyłanie ", ["name"], ", ", ["percent"], "%"],
   "b7fc3c8b11777d62": ["Otwórz ", ["name"]],
@@ -12413,23 +12449,23 @@
   "bdfd50409fc94532": "Zamknij pływający podgląd",
   "50a3f1ad686cf15d": "Oglądaj i kontroluj karty przeglądarki otwarte w tym wątku",
   "d600a23042aca16a": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "Jedna karta otwarta",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " otwartych kart"
-        ]
+        ],
+        "singular": "Jedna karta otwarta"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
-  "d2530c0dba337302": "Pomaga zespołowi T3 Code naprawiać problemy z połączeniami. Ślady zawierają czasy, typy błędów, identyfikator tej sesji aplikacji i wersję aplikacji, nigdy Twoje wątki, prompty ani kod. Możesz to zmienić w Ustawienia > O AXCode > Diagnostyka.",
+  "66433b619bd4c4d6": "Pomaga zespołowi AXCode naprawiać problemy z połączeniami. Ślady zawierają czasy, typy błędów, identyfikator tej sesji aplikacji i wersję aplikacji, nigdy Twoje wątki, prompty ani kod. Możesz to zmienić w Ustawienia > O AXCode > Diagnostyka.",
   "303f9e0e53a6ce33": ["Akcje dla ", ["environment"]],
   "380ac33a4ff9f22e": "Wczytywanie środowisk",
   "5db99c0d6e154509": "Połączenia na tym urządzeniu są zarządzane w Ustawieniach.",
@@ -12475,10 +12511,10 @@
   "ce40c21be0818962": "Kopiuje identyfikator trace'a",
   "c084c4ddc415080e": ["Skopiuj identyfikator trace'a ", ["traceId"]],
   "5cfe84c84ebab779": ["Połącz z ", ["environment"]],
-  "063bcb497a48e505": [
+  "9a3eca90a36302cb": [
     "Utwórz kod parowania na ",
     ["environment"],
-    ", w jego Ustawieniach → Udostępnianie i dostęp albo poleceniem `t3 auth pairing create`, i wpisz go tutaj."
+    ", w jego Ustawieniach → Udostępnianie i dostęp albo poleceniem `axcode auth pairing create`, i wpisz go tutaj."
   ],
   "7faad0b047fe4aa9": "Zeskanuj kod QR",
   "5aecefdf7630f733": "Dotknij, aby zeskanować",
@@ -12544,9 +12580,9 @@
   "28494052dfb4647a": [
     "Dotknij ",
     {
-      "t": "Text",
+      "c": "+",
       "i": 1,
-      "c": "+"
+      "t": "Text"
     },
     " aby dodać jedno."
   ],
@@ -12572,21 +12608,21 @@
   "a373590cbd15c434": "Łączenie z urządzeniem...",
   "67f0f24add51966c": "Oglądaj i kontroluj urządzenia otwarte w tym wątku",
   "de3efe0728808a78": {
-    "t": "Select",
-    "i": 1,
     "d": {
       "b": {
-        "singular": "Jedno urządzenie otwarte",
         "other": [
           {
             "i": 2,
             "v": "v"
           },
           " otwartych urządzeń"
-        ]
+        ],
+        "singular": "Jedno urządzenie otwarte"
       },
       "t": "s"
-    }
+    },
+    "i": 1,
+    "t": "Select"
   },
   "464403aea87c6189": "Dziennik awarii niedostępny",
   "7464b878a45eda77": "Zapisy awarii przy uruchamianiu są przechowywane tylko w wersjach ze sklepu i TestFlight.",
@@ -12594,7 +12630,7 @@
   "dc7bb245682702c3": "Wysyłaj raporty awarii",
   "93eb8ae0bf209025": "Odczytywanie dziennika awarii…",
   "4429ccae147b2b2f": "Wklej raport do zgłoszenia na GitHubie. Zawiera wersję aplikacji, komunikat błędu JavaScript i stos komponentów. Komunikaty błędów mogą cytować wartości z aplikacji, więc przeczytaj go przed udostępnieniem.",
-  "58df920ec2681250": "Gdy aplikacja ulega awarii albo napotyka błąd, wysyła komunikat błędu, ślad stosu, wersję aplikacji oraz model urządzenia i wersję systemu operacyjnego do zespołu T3 Code. Każde uruchomienie wysyła też czasy startu. Raporty zawierają losowy identyfikator tej instalacji.",
+  "de5726cf785f9373": "Gdy aplikacja ulega awarii albo napotyka błąd, wysyła komunikat błędu, ślad stosu, wersję aplikacji oraz model urządzenia i wersję systemu operacyjnego do zespołu AXCode. Każde uruchomienie wysyła też czasy startu. Raporty zawierają losowy identyfikator tej instalacji.",
   "1dd993097b000338": "Nie udało się wyświetlić diffu",
   "9f5803fbf9c4c9f2": "Spróbuj ponownie wczytać widok diffu.",
   "6303d25312581389": "Ponów diff",
@@ -12675,8 +12711,6 @@
       "v": "v"
     },
     {
-      "t": "Text",
-      "i": 2,
       "c": [
         " ",
         "z ",
@@ -12684,9 +12718,12 @@
           "i": 3,
           "v": "v"
         }
-      ]
+      ],
+      "i": 2,
+      "t": "Text"
     }
   ],
+  "ca51eee9940b17a5": "AXCode, Wątki",
   "da26d922c7e1895b": ["Wymuś zatrzymanie ", ["name"]],
   "c4664e872a13bbbb": "Filtruj wątki według środowiska",
   "52df2c66071357de": "Filtruj wątki według projektu",
@@ -13084,62 +13121,62 @@
   "61f42539358d6835": ["Zobacz commit ", ["sha"], ", ", ["headline"]],
   "928d3424675dfce4": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " zatwierdził",
       "i": 3,
-      "c": " zatwierdził"
+      "t": "Text"
     }
   ],
   "e22ef57cbb035e7f": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " zażądał zmian",
       "i": 3,
-      "c": " zażądał zmian"
+      "t": "Text"
     }
   ],
   "d8c589a7b99420a2": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " skomentował",
       "i": 3,
-      "c": " skomentował"
+      "t": "Text"
     }
   ],
   "e8209ed8444d2a47": [
     {
-      "t": "Text",
-      "i": 1,
       "c": {
         "i": 2,
         "v": "v"
-      }
+      },
+      "i": 1,
+      "t": "Text"
     },
     {
-      "t": "Text",
+      "c": " rozpoczął dyskusję",
       "i": 3,
-      "c": " rozpoczął dyskusję"
+      "t": "Text"
     }
   ],
   "29f0824614831f53": "Przegląd",
@@ -13528,6 +13565,7 @@
   "5ee499da9d4d9c40": "Agenci przestają go dostawać od AXCode.",
   "5debd2174f396089": "Wybrane checkouty projektu używają różnych wartości",
   "2e07ac73a545eb58": "Wybrane środowiska używają różnych wartości",
+  "888fbe4b7329a046": "Raporty trafiają do zespołu AXCode. Raport, o który poprosisz, jest najpierw pokazywany Tobie w karcie, wraz ze zarysami ostatnich tur. Włącz tam Dołącz rozmowę, aby dodać wiadomości tur, których dotyczy raport.",
   "3c65f5fcf5915911": "Mieszane",
   "373a91e6afc23b7b": [
     "Niektóre ustawienia są zarządzane przez ",
@@ -13583,7 +13621,6 @@
   "c8c52fccfab3ed12": "Dni bezczynności",
   "bd1801b4c1402c9f": "Domyślne automatyczne dokańczanie różni się",
   "a39859173ceced06": "Składaj wątki robocze i monitorujące do Sekcji roboczej. Wracają na górę listy, gdy Cię potrzebują. Gdy to jest włączone, aktywne wątki są uporządkowane według czasu i nie można ich przenosić.",
-  "3a260203f2c67208": "Raporty trafiają do zespołu T3. Raport, o który poprosisz, jest najpierw pokazywany Tobie w karcie, wraz ze zarysami ostatnich tur. Włącz tam Dołącz rozmowę, aby dodać wiadomości tur, których dotyczy raport.",
   "dd96626316161779": ["Pobrać ", ["model"], "?"],
   "99efdf5c165f63db": [
     ["environment"],
@@ -13604,12 +13641,12 @@
     },
     " ",
     {
-      "t": "Text",
-      "i": 2,
       "c": {
         "i": 3,
         "v": "v"
-      }
+      },
+      "i": 2,
+      "t": "Text"
     },
     " ",
     "(",
@@ -13752,7 +13789,7 @@
   ],
   "cd33167e7c49cac0": "To działanie wymaga zapisanego wątku.",
   "bd011a70a5d3a000": "Nie udało się wykonać pull",
-  "4e0710d19dfc2e7e": "Wysłać ten raport do zespołu T3?",
+  "84c5a478460100c3": "Wysłać ten raport do zespołu AXCode?",
   "bddfc683c21e1362": "To wszystko, co opuszcza Twoją maszynę. Nic nie zostanie wysłane, dopóki nie dotkniesz Wyślij.",
   "bf19826f81484328": "Dołącz rozmowę",
   "ddb7e6f8ce99e657": "Tylko ktoś, kto może uruchamiać agentów na tej maszynie, może go wysłać lub odrzucić.",
@@ -13899,6 +13936,7 @@
     " na tym urządzeniu"
   ],
   "22061afc7cad5f74": "Adres strony, którą otworzyła przeglądarka",
+  "b95d9870da419ff5": ["Wyłącz ", ["server"], " dla agentów w AXCode"],
   "8aecbd38f1facf71": "Zatwierdź dostęp w przeglądarce. Następnie otworzy się strona, która może się nie wczytać: skopiuj adres tej strony i wklej go tutaj.",
   "4740c38b2edd194d": "Tylko do odczytu. Te subagenty nie mogą odbierać wiadomości.",
   "5a0125dd9241cdec": "Ładowanie…",
@@ -14949,9 +14987,9 @@
       "count",
       "plural",
       {
-        "one": [["count"], " wątku nie udało się zaktualizować"],
         "few": [["count"], " wątków nie udało się zaktualizować"],
         "many": [["count"], " wątków nie udało się zaktualizować"],
+        "one": [["count"], " wątku nie udało się zaktualizować"],
         "other": [["count"], " wątku nie udało się zaktualizować"]
       }
     ]
@@ -14967,9 +15005,9 @@
       "count",
       "plural",
       {
-        "one": [["shown"], " wątek"],
         "few": [["shown"], " wątki"],
         "many": [["shown"], " wątków"],
+        "one": [["shown"], " wątek"],
         "other": [["shown"], " wątku"]
       }
     ]
@@ -15006,6 +15044,13 @@
   "4eb42e60baff8039": [["host"], " nie jest połączony z Twoim kontem Axurion Connect"],
   "731d53d195ea2d6b": "Axurion Connect zwrócił błąd",
   "99764ff16fb386f2": ["To urządzenie nie ma uprawnień do dostępu do ", ["host"]],
+  "8b1d239d101cda27": ["AXCode na ", ["host"], " nie zaakceptował tego urządzenia"],
+  "8e2db7651623dad3": ["AXCode na ", ["host"], " nie odpowiedział"],
+  "eefa94683e2a633b": [
+    "Na ",
+    ["host"],
+    " sprawdź Ustawienia > Udostępnianie i dostęp lub uruchom `axcode connect status`."
+  ],
   "296de0abdaad2844": [
     "Sesja tego urządzenia na ",
     ["host"],
@@ -15063,6 +15108,7 @@
   "3db2fe8775c0c11c": "Sesja środowiska została odwołana.",
   "dfed99393c514126": "Ta sesja środowiska wygasła. Odśwież stronę lub sparuj to urządzenie ponownie.",
   "e86e515f1ecc08b7": "Ta sesja środowiska została odwołana. Sparuj to urządzenie ponownie, aby przywrócić dostęp.",
+  "040546556b1a173c": "Ta sesja środowiska nie jest już ważna (invalid_credential). Odśwież stronę albo wyjdź i otwórz ponownie AXCode.",
   "efe351f7ec99eea8": "Nie udało się odczytać tej odpowiedzi.",
   "15dd6ee655517763": "Nie udało się wznowić mowy.",
   "e91952ce5869d80c": "teraz",
@@ -15327,9 +15373,9 @@
       "count",
       "plural",
       {
-        "one": ["Zaznaczono ", ["count"]],
         "few": ["Zaznaczono ", ["count"]],
         "many": ["Zaznaczono ", ["count"]],
+        "one": ["Zaznaczono ", ["count"]],
         "other": ["Zaznaczono ", ["count"]]
       }
     ]
@@ -15340,9 +15386,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się dokończyć ", ["count"], " wątku"],
         "few": ["Nie udało się dokończyć ", ["count"], " wątków"],
         "many": ["Nie udało się dokończyć ", ["count"], " wątków"],
+        "one": ["Nie udało się dokończyć ", ["count"], " wątku"],
         "other": ["Nie udało się dokończyć ", ["count"], " wątków"]
       }
     ]
@@ -15352,9 +15398,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się cofnąć dokończenia ", ["count"], " wątku"],
         "few": ["Nie udało się cofnąć dokończenia ", ["count"], " wątków"],
         "many": ["Nie udało się cofnąć dokończenia ", ["count"], " wątków"],
+        "one": ["Nie udało się cofnąć dokończenia ", ["count"], " wątku"],
         "other": ["Nie udało się cofnąć dokończenia ", ["count"], " wątków"]
       }
     ]
@@ -15364,9 +15410,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się uśpić ", ["count"], " wątku"],
         "few": ["Nie udało się uśpić ", ["count"], " wątków"],
         "many": ["Nie udało się uśpić ", ["count"], " wątków"],
+        "one": ["Nie udało się uśpić ", ["count"], " wątku"],
         "other": ["Nie udało się uśpić ", ["count"], " wątków"]
       }
     ]
@@ -15376,9 +15422,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się obudzić ", ["count"], " wątku"],
         "few": ["Nie udało się obudzić ", ["count"], " wątków"],
         "many": ["Nie udało się obudzić ", ["count"], " wątków"],
+        "one": ["Nie udało się obudzić ", ["count"], " wątku"],
         "other": ["Nie udało się obudzić ", ["count"], " wątków"]
       }
     ]
@@ -15388,9 +15434,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się przypiąć ", ["count"], " wątku"],
         "few": ["Nie udało się przypiąć ", ["count"], " wątków"],
         "many": ["Nie udało się przypiąć ", ["count"], " wątków"],
+        "one": ["Nie udało się przypiąć ", ["count"], " wątku"],
         "other": ["Nie udało się przypiąć ", ["count"], " wątków"]
       }
     ]
@@ -15400,9 +15446,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się odpiąć ", ["count"], " wątku"],
         "few": ["Nie udało się odpiąć ", ["count"], " wątków"],
         "many": ["Nie udało się odpiąć ", ["count"], " wątków"],
+        "one": ["Nie udało się odpiąć ", ["count"], " wątku"],
         "other": ["Nie udało się odpiąć ", ["count"], " wątków"]
       }
     ]
@@ -15412,9 +15458,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się wygenerować ponownie ", ["count"], " tytułu"],
         "few": ["Nie udało się wygenerować ponownie ", ["count"], " tytułów"],
         "many": ["Nie udało się wygenerować ponownie ", ["count"], " tytułów"],
+        "one": ["Nie udało się wygenerować ponownie ", ["count"], " tytułu"],
         "other": ["Nie udało się wygenerować ponownie ", ["count"], " tytułów"]
       }
     ]
@@ -15426,9 +15472,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się oznaczyć ", ["count"], " wątku jako nieprzeczytanego"],
         "few": ["Nie udało się oznaczyć ", ["count"], " wątków jako nieprzeczytanych"],
         "many": ["Nie udało się oznaczyć ", ["count"], " wątków jako nieprzeczytanych"],
+        "one": ["Nie udało się oznaczyć ", ["count"], " wątku jako nieprzeczytanego"],
         "other": ["Nie udało się oznaczyć ", ["count"], " wątków jako nieprzeczytanych"]
       }
     ]
@@ -15438,9 +15484,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się zarchiwizować ", ["count"], " wątku"],
         "few": ["Nie udało się zarchiwizować ", ["count"], " wątków"],
         "many": ["Nie udało się zarchiwizować ", ["count"], " wątków"],
+        "one": ["Nie udało się zarchiwizować ", ["count"], " wątku"],
         "other": ["Nie udało się zarchiwizować ", ["count"], " wątków"]
       }
     ]
@@ -15450,9 +15496,9 @@
       "count",
       "plural",
       {
-        "one": ["Usunąć ", ["count"], " wątek?"],
         "few": ["Usunąć ", ["count"], " wątki?"],
         "many": ["Usunąć ", ["count"], " wątków?"],
+        "one": ["Usunąć ", ["count"], " wątek?"],
         "other": ["Usunąć ", ["count"], " wątków?"]
       }
     ]
@@ -15462,13 +15508,13 @@
       "count",
       "plural",
       {
-        "one": ["Ten ", ["count"], " wątek zostanie trwale usunięty wraz z historią terminala."],
         "few": ["Te ", ["count"], " wątki zostaną trwale usunięte wraz z historią terminala."],
         "many": [
           "Tych ",
           ["count"],
           " wątków zostanie trwale usuniętych wraz z historią terminala."
         ],
+        "one": ["Ten ", ["count"], " wątek zostanie trwale usunięty wraz z historią terminala."],
         "other": [
           "Tych ",
           ["count"],
@@ -15482,9 +15528,9 @@
       "count",
       "plural",
       {
-        "one": ["Nie udało się usunąć ", ["count"], " wątku"],
         "few": ["Nie udało się usunąć ", ["count"], " wątków"],
         "many": ["Nie udało się usunąć ", ["count"], " wątków"],
+        "one": ["Nie udało się usunąć ", ["count"], " wątku"],
         "other": ["Nie udało się usunąć ", ["count"], " wątków"]
       }
     ]
@@ -15494,9 +15540,9 @@
       "count",
       "plural",
       {
-        "one": ["Dokończono ", ["count"], " wątek"],
         "few": ["Dokończono ", ["count"], " wątki"],
         "many": ["Dokończono ", ["count"], " wątków"],
+        "one": ["Dokończono ", ["count"], " wątek"],
         "other": ["Dokończono ", ["count"], " wątków"]
       }
     ]
@@ -15506,9 +15552,9 @@
       "count",
       "plural",
       {
-        "one": ["Uśpiono ", ["count"], " wątek"],
         "few": ["Uśpiono ", ["count"], " wątki"],
         "many": ["Uśpiono ", ["count"], " wątków"],
+        "one": ["Uśpiono ", ["count"], " wątek"],
         "other": ["Uśpiono ", ["count"], " wątków"]
       }
     ]
@@ -15518,9 +15564,9 @@
       "count",
       "plural",
       {
-        "one": ["Odpięto ", ["count"], " wątek"],
         "few": ["Odpięto ", ["count"], " wątki"],
         "many": ["Odpięto ", ["count"], " wątków"],
+        "one": ["Odpięto ", ["count"], " wątek"],
         "other": ["Odpięto ", ["count"], " wątków"]
       }
     ]
@@ -15533,12 +15579,10 @@
   "3191668c53a48a74": "Zatrzymaj nagrywanie wideo",
   "b3e9819921187846": "Nie udało się otworzyć aparatu.",
   "ee904ce2d9eb12e8": "Nie udało się wczytać tego obrazu.",
-  "c61010672e6512d6": "Zezwól aplikacji AXCode na dodawanie zdjęć w Ustawieniach.",
   "9cbfb8fc9be6b579": ["Obserwowanie pull requestów ", ["references"]],
   "8aa9ad39cfb09049": "Relay ogranicza aktualizacje aktywności agenta z tego środowiska.",
   "3706b4712aa54731": "Połącz się z tym środowiskiem przed bezpośrednim parowaniem.",
   "09e9b0952074140e": "Połącz się z tym środowiskiem przez Axurion Connect przed bezpośrednim parowaniem.",
-  "bc5285aaefa2f991": "Zaktualizuj AXCode w tym środowisku, aby sparować bezpośrednio.",
   "2f27f3ecb9bf8c15": ["Środowisko nie mogło wydać kodu parowania: ", ["cause"]],
   "fdf05ae83a79abfe": "To środowisko nie jest już zapisane.",
   "515cd49a93147b17": "To urządzenie nie mogło podpisać żądania parowania.",
@@ -15546,6 +15590,7 @@
   "e0714695efb14842": "znaleziono automatycznie",
   "ef47854ab3206640": "Parowanie…",
   "38d7dab5d4d934bd": "Sparuj bezpośrednio",
+  "bc5285aaefa2f991": "Zaktualizuj AXCode w tym środowisku, aby sparować bezpośrednio.",
   "7277ba8fdbec9bf4": "sparowano bezpośrednio",
   "e5b172ccc7d67441": "Sparowano bezpośrednio",
   "821176ca099b70db": "Usuwane po wylogowaniu z Axurion Connect lub zmianie konta.",
@@ -15741,52 +15786,14 @@
   "3b2d9ef9d4799c03": "Otwieranie wątków",
   "a4b4399b75cd2179": "Pokazuje Twoją ostatnią wiadomość u góry, a odpowiedź pod nią, zamiast przewijać na koniec.",
   "b7a6a8d6c37949f6": ["Przenieś ", ["name"], " na inną maszynę"],
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Napisano ", ["count"], " raport opinii T3"],
-        "few": ["Napisano ", ["count"], " raporty opinii T3"],
-        "many": ["Napisano ", ["count"], " raportów opinii T3"],
-        "other": ["Napisano ", ["count"], " raportu opinii T3"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Próbowano napisać ", ["count"], " raport opinii T3"],
-        "few": ["Próbowano napisać ", ["count"], " raporty opinii T3"],
-        "many": ["Próbowano napisać ", ["count"], " raportów opinii T3"],
-        "other": ["Próbowano napisać ", ["count"], " raportu opinii T3"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Napisano opinię T3",
-        "declined": "Odrzucono pisanie opinii T3",
-        "failed": "Nie udało się napisać opinii T3",
-        "inProgress": "Pisanie opinii T3",
-        "other": "Pisanie opinii T3",
-        "stopped": "Zatrzymano pisanie opinii T3"
-      }
-    ]
-  ],
   "edd5b9c2bacf2514": [
     [
       "count",
       "plural",
       {
-        "one": ["Przeszukano narzędzia AXCode ", ["count"], " raz"],
         "few": ["Przeszukano narzędzia AXCode ", ["count"], " razy"],
         "many": ["Przeszukano narzędzia AXCode ", ["count"], " razy"],
+        "one": ["Przeszukano narzędzia AXCode ", ["count"], " raz"],
         "other": ["Przeszukano narzędzia AXCode ", ["count"], " razy"]
       }
     ]
@@ -15796,9 +15803,9 @@
       "count",
       "plural",
       {
-        "one": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " raz"],
         "few": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " razy"],
         "many": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " razy"],
+        "one": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " raz"],
         "other": ["Próbowano przeszukać narzędzia AXCode ", ["count"], " razy"]
       }
     ]
@@ -15817,11 +15824,9 @@
       }
     ]
   ],
-  "93b465be78a2c5da": "Poproś agenta w AXCode o utworzenie widżetu",
   "16c8e9fab922a117": "Ten widżet został usunięty",
   "78ec8705c8d14b46": "Zaktualizowano {time}",
   "90edb9eecfedfd91": "Widżety na ekranie początkowym",
-  "50623891147446dc": "Poproś agenta o widżet, np. „widżet z moimi otwartymi PR-ami”. Następnie dodaj widżet AXCode do ekranu początkowego i wybierz go.",
   "c543325e531ea56f": "Połączenie zostało przerwane przed załadowaniem widżetów.",
   "4d7489f5c0d58939": "Serwer tego środowiska nie obsługuje jeszcze widżetów na ekranie początkowym.",
   "1a6d5148c6afc7b2": "Ładowanie widżetów…",
@@ -15905,6 +15910,7 @@
   "25bccb6a4e3571f5": "Nie udało się wczytać tego wątku. Sprawdź, czy jego środowisko jest połączone.",
   "159da61a487ae4d0": ["Wysłano do ", ["title"], "."],
   "200b4b8a0e780bff": "Nie udało się wczytać tego projektu. Sprawdź, czy jego środowisko jest połączone.",
+  "0438680f895a1f0f": "AXCode nie mógł odczytać gałęzi projektu. Spróbuj ponownie.",
   "bde35a67a94a3e42": [
     "Zapisano czat w ",
     ["project"],
@@ -15913,25 +15919,23 @@
   "6310de4b0aa9e385": ["Rozpoczęto czat w ", ["project"], "."],
   "af14d98ea14638ce": ["Uruchomiono ", ["title"], "."],
   "bad7259c6feecf80": "AXCode nie mógł tego zrobić.",
-  "495a50f2a39c6539": "Trwało to zbyt długo, więc AXCode tego nie zrobił. Spróbuj ponownie.",
-  "0438680f895a1f0f": "AXCode nie mógł odczytać gałęzi projektu. Spróbuj ponownie.",
   "f4b11cba3f95acdb": "Widżet ekranu głównego",
   "3de27c47288a73e8": "Wczytywanie widżetu…",
   "79660b93d914e497": "Ten widżet został usunięty.",
   "c9dfe145a351c5d0": "Widżet ekranu głównego",
   "2c8c9a369371dbc7": "Widżety ekranu głównego nie są obsługiwane w tej aplikacji.",
   "6759f4c70136add9": "Dodaj do ekranu głównego",
+  "710587169b128ae5": [
+    "Przytrzymaj puste miejsce na ekranie głównym, stuknij Widżety i dodaj Custom Widget z AXCode. Następnie wybierz „",
+    ["title"],
+    "”."
+  ],
   "1e79954ef5289af7": [
     "Przytrzymaj puste miejsce na ekranie głównym, stuknij Edytuj, a potem Dodaj widżet. Wyszukaj AXCode i dodaj Custom Widget. Następnie przytrzymaj go, stuknij Edytuj widżet i wybierz „",
     ["title"],
     "”."
   ],
   "4db0f99622091c2c": "Nie udało się wczytać tego widżetu. Sprawdź, czy jego środowisko jest połączone.",
-  "710587169b128ae5": [
-    "Przytrzymaj puste miejsce na ekranie głównym, stuknij Widżety i dodaj Custom Widget z AXCode. Następnie wybierz „",
-    ["title"],
-    "”."
-  ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "184a922d82984a2b": "Te instrukcje umiejętności sprawiłyby, że wiadomość byłaby zbyt długa do wysłania. Skróć wersję roboczą lub wybierz krótszą umiejętność.",
   "0a0aefcbfebac904": [["hop"], " · Niepowodzenie"],

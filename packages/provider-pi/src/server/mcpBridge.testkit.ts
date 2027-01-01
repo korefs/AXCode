@@ -5,7 +5,7 @@ import * as NodePath from "node:path";
 import * as NodeVM from "node:vm";
 import { PI_T3_MCP_EXTENSION_SOURCE } from "./mcpExtensionSource.ts";
 
-// Only stub modules supplied by Pi and Node. A leftover T3 import must fail here.
+// Only stub modules supplied by Pi and Node. A leftover AXCode import must fail here.
 const source = NodeModule.stripTypeScriptTypes(PI_T3_MCP_EXTENSION_SOURCE)
   .replace(/^import [^;]+ from "(?:node:[^"]+|@earendil-works\/pi-coding-agent|typebox)";/gm, "")
   .replace("export default async function", "async function");
@@ -104,11 +104,11 @@ export async function loadMcpBridge(
   await mcpExtensionScript.runInNewContext({
     process: {
       env: {
-        T3_MCP_BROWSER_TOOLS: options.browserToolsAvailable ? "1" : "0",
-        T3_MCP_URL: "http://fixture.invalid/mcp",
-        T3_MCP_BEARER_TOKEN: "fixture-token",
-        T3_PI_MCP_EXTENSION_PATH: "/fixture/pi-t3-extension.ts",
-        T3_PI_RUNTIME_MODE: options.runtimeMode,
+        AXCODE_MCP_BROWSER_TOOLS: options.browserToolsAvailable ? "1" : "0",
+        AXCODE_MCP_URL: "http://fixture.invalid/mcp",
+        AXCODE_MCP_BEARER_TOKEN: "fixture-token",
+        AXCODE_PI_MCP_EXTENSION_PATH: "/fixture/pi-t3-extension.ts",
+        AXCODE_PI_RUNTIME_MODE: options.runtimeMode,
       },
     },
     AbortSignal,

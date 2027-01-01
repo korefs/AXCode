@@ -15,6 +15,7 @@ build/
 .logs/
 release/
 release-mock/
+.axcode
 .t3
 .idea/
 apps/web/.playwright

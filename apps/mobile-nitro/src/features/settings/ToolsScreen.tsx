@@ -78,7 +78,7 @@ const quiet = { reportFailure: false, reportDefect: false } as const;
 
 /**
  * apps/mobile's Settings → Tools, as on web: each environment's own MCP servers with the sign-ins
- * T3 holds for them, and the servers its agents load from their own configs. Adding and editing a
+ * AXCode holds for them, and the servers its agents load from their own configs. Adding and editing a
  * server stay on web and desktop.
  */
 export function ToolsScreen() {
@@ -484,7 +484,7 @@ function AgentMcpServerSection(props: {
     );
   }
   const servers = sortAgentMcpServers(query.data.servers, settings.mcpServers);
-  // A disabled server may come from a file T3 doesn't read, such as a plugin's.
+  // A disabled server may come from a file AXCode doesn't read, such as a plugin's.
   const found = new Set(query.data.servers.map((server) => server.name));
   const unlisted = settings.disabledAgentMcpServers.filter(
     (name) => isAgentMcpServerOff(settings, name) && !found.has(name),
@@ -526,7 +526,7 @@ function AgentMcpServerSection(props: {
                 off
                   ? undefined
                   : added
-                    ? m(msg({ context: "agent MCP server already added to T3 Code" })`Added`)
+                    ? m(msg({ context: "agent MCP server already added to AXCode" })`Added`)
                     : server.transport === undefined
                       ? m(
                           msg({

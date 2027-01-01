@@ -73,7 +73,7 @@ const make = Effect.gen(function* () {
     if (parseThreadSegmentFromAttachmentId(attachmentId) !== "pending") {
       return yield* new OrchestratorMcpFailure({
         code: "invalid_request",
-        message: "The file must be a pending upload from t3_attachment_prepare_upload.",
+        message: "The file must be a pending upload from axcode_attachment_prepare_upload.",
       });
     }
     if (!uploadOwners.owns(attachmentId, uploadOwner)) {

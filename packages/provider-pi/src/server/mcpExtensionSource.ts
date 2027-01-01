@@ -11,18 +11,18 @@ import { SCRIPT_PUNCTUATION } from "@t3tools/shared/markdownLinks";
 
 export const PI_T3_MCP_EXTENSION_FILENAME = "pi-t3-mcp-extension.ts";
 
-export const T3_MCP_BROWSER_TOOLS_ENV = "T3_MCP_BROWSER_TOOLS";
+export const T3_MCP_BROWSER_TOOLS_ENV = "AXCODE_MCP_BROWSER_TOOLS";
 
-export const T3_MCP_URL_ENV = "T3_MCP_URL";
-export const T3_MCP_BEARER_ENV = "T3_MCP_BEARER_TOKEN";
-export const T3_PI_RUNTIME_MODE_ENV = "T3_PI_RUNTIME_MODE";
-export const T3_PI_MCP_EXTENSION_PATH_ENV = "T3_PI_MCP_EXTENSION_PATH";
+export const T3_MCP_URL_ENV = "AXCODE_MCP_URL";
+export const T3_MCP_BEARER_ENV = "AXCODE_MCP_BEARER_TOKEN";
+export const T3_PI_RUNTIME_MODE_ENV = "AXCODE_PI_RUNTIME_MODE";
+export const T3_PI_MCP_EXTENSION_PATH_ENV = "AXCODE_PI_MCP_EXTENSION_PATH";
 export const PI_T3_SERVICE_TIER_COMMAND = "t3-service-tier";
 export const PI_T3_PREPARED_COMPACTION_COMMAND = "t3-prepared-compaction";
 // Pi reports no compaction settings over RPC, so the extension reports its model's compaction
 // point as this status whenever a turn starts or the model changes.
 export const PI_T3_COMPACTION_POINT_STATUS = "t3-compaction-point";
-// Turns that status on; T3 sends it before each turn while background compaction is on.
+// Turns that status on; AXCode sends it before each turn while background compaction is on.
 export const PI_T3_COMPACTION_POINT_COMMAND = "t3-compaction-point";
 // Pi's built-in compaction.reserveTokens.
 const PI_DEFAULT_COMPACTION_RESERVE_TOKENS = 16_384;
@@ -38,14 +38,14 @@ export const PI_FILE_CHANGE_TOOLS = ["edit", "write"] as const;
 
 // Pi serializes the first 2,000 characters of a tool result. Keep that prefix intact
 // and show a bounded continuation only to the summarizer on the copy.
-export const T3_PI_CACHE_SESSION_ID_ENV = "T3_PI_CACHE_SESSION_ID";
+export const T3_PI_CACHE_SESSION_ID_ENV = "AXCODE_PI_CACHE_SESSION_ID";
 
 /**
  * Loaded into a prompt-suggestion copy of a session: nothing the prediction asks for may run,
  * and requests carry the live session's id, which providers like OpenAI key their cache on.
  */
 export const PI_T3_SUGGESTION_GUARD_EXTENSION_SOURCE = `\
-const LIVE_SESSION_ID = process.env[${JSON.stringify("T3_PI_CACHE_SESSION_ID")}];
+const LIVE_SESSION_ID = process.env[${JSON.stringify("AXCODE_PI_CACHE_SESSION_ID")}];
 
 export default function t3SuggestionGuard(pi) {
   pi.on("tool_call", () => ({
@@ -120,11 +120,11 @@ export const piMcpConfig = {
   FILE_CHANGE_TOOLS: PI_FILE_CHANGE_TOOLS,
 };
 
-declare const __T3CODE_PI_MCP_EXTENSION__: string;
+declare const __AXCODE_PI_MCP_EXTENSION__: string;
 
 const extension =
-  typeof __T3CODE_PI_MCP_EXTENSION__ === "string"
-    ? __T3CODE_PI_MCP_EXTENSION__
+  typeof __AXCODE_PI_MCP_EXTENSION__ === "string"
+    ? __AXCODE_PI_MCP_EXTENSION__
     : NodeFS.readFileSync(new URL("./mcpExtension.ts", import.meta.url), "utf8");
 
 // Pi loads this file from its cache and resolves its own dependencies.

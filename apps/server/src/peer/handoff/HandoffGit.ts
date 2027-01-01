@@ -1,13 +1,12 @@
 import {
   MAX_HANDOFF_SUBAGENT_BRANCHES,
-  T3_PROJECT_FILE_NAME,
   VcsProcessTimeoutError,
   type WorktreeSubmodules,
 } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as KeyedLock from "@t3tools/shared/KeyedLock";
 import { resolveProjectFileBackedSetting } from "@t3tools/shared/projectSettings";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
+import { parseT3ProjectFile, readT3ProjectFileText } from "@t3tools/shared/t3ProjectFile";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -189,7 +188,7 @@ export class HandoffGit extends Context.Service<
       readonly branch: string | null;
       readonly tip: string;
       readonly snapshot: string;
-      /** Project's saved worktreeSubmodules setting; null falls back to repoRoot's HEAD:t3.json. */
+      /** Project's saved worktreeSubmodules setting; null falls back to repoRoot's HEAD:axcode.json. */
       readonly submodules?: WorktreeSubmodules | null | undefined;
       /** True when the move arrived over a non-full-access peer link. */
       readonly fenced?: boolean | undefined;
@@ -206,10 +205,10 @@ export class HandoffGit extends Context.Service<
 >()("t3/peer/handoff/HandoffGit") {}
 
 const IDENTITY = {
-  GIT_AUTHOR_NAME: "T3 Code",
-  GIT_AUTHOR_EMAIL: "t3code@users.noreply.github.com",
-  GIT_COMMITTER_NAME: "T3 Code",
-  GIT_COMMITTER_EMAIL: "t3code@users.noreply.github.com",
+  GIT_AUTHOR_NAME: "AXCode",
+  GIT_AUTHOR_EMAIL: "noreply@axurion.co",
+  GIT_COMMITTER_NAME: "AXCode",
+  GIT_COMMITTER_EMAIL: "noreply@axurion.co",
 };
 
 interface SubmoduleDeclaration {
@@ -1249,7 +1248,7 @@ const make = Effect.gen(function* () {
       const staged =
         indexTree === tipTree || (input.extra && indexTree === tree)
           ? null
-          : yield* commitTree(indexTree, tip, "T3 Code handoff index");
+          : yield* commitTree(indexTree, tip, "AXCode handoff index");
       const uncommitted = tree !== tipTree || staged !== null;
       const snapshot =
         input.extra && !uncommitted
@@ -1367,7 +1366,7 @@ const make = Effect.gen(function* () {
       topLevel,
       tip,
       indexPath,
-      message: `T3 Code handoff ${input.handoffId}`,
+      message: `AXCode handoff ${input.handoffId}`,
       env: packNoHooksEnv,
     });
     // `origin` first: the peer most likely has it. The branch's own remote covers a clone without one.
@@ -1432,7 +1431,7 @@ const make = Effect.gen(function* () {
             tree,
             ...[...parents].flatMap((id) => ["-p", id]),
             "-m",
-            `T3 Code handoff branches ${input.handoffId}`,
+            `AXCode handoff branches ${input.handoffId}`,
           ],
           { env: { ...packNoHooksEnv, ...IDENTITY } },
         );
@@ -1565,14 +1564,15 @@ const make = Effect.gen(function* () {
         savedSetting != null
           ? null
           : // Read repoRoot's own HEAD so incoming bundle content cannot override destination policy.
-            yield* git(repoRoot, ["show", `HEAD:${T3_PROJECT_FILE_NAME}`], {
-              allowNonZeroExit: true,
-            }).pipe(
-              Effect.map((result) =>
-                result.exitCode === 0 && !result.stdoutTruncated
-                  ? parseT3ProjectFile(result.stdout)
-                  : null,
+            yield* readT3ProjectFileText((fileName) =>
+              git(repoRoot, ["show", `HEAD:${fileName}`], { allowNonZeroExit: true }).pipe(
+                Effect.map((result) =>
+                  // A truncated file does not parse, and must not fall back to the other name.
+                  result.exitCode !== 0 ? null : result.stdoutTruncated ? "" : result.stdout,
+                ),
               ),
+            ).pipe(
+              Effect.map((text) => (text === null ? null : parseT3ProjectFile(text))),
               Effect.orElseSucceed(() => null),
             );
       return resolveProjectFileBackedSetting(

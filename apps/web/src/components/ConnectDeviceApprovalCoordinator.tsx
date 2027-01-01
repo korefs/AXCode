@@ -69,7 +69,7 @@ const connectedManagedHostsAtom = Atom.make((get) => {
 }).pipe(Atom.withLabel("web-connect-device-managed-hosts"));
 
 /**
- * Asks whoever can approve to look at T3 Connect devices waiting on an environment, and tells
+ * Asks whoever can approve to look at Axurion Connect devices waiting on an environment, and tells
  * them about devices that got in without approval.
  */
 export function ConnectDeviceApprovalCoordinator() {
@@ -92,7 +92,7 @@ export function ConnectDeviceApprovalCoordinator() {
   );
 }
 
-const CONNECT_DEVICES_SEEN_KEY = "t3code:connect-devices-seen-through";
+const CONNECT_DEVICES_SEEN_KEY = "axcode:connect-devices-seen-through";
 const ConnectDevicesSeenThrough = Schema.Record(Schema.String, Schema.Number);
 
 /**

@@ -1,6 +1,6 @@
 {
   "ca6bd87fa560b49b": "O AXCode não conseguiu iniciar",
-  "eb7a98801da6a8d7": "Este T3 home não está disponível",
+  "9b0f1b415bb8b708": "Este AXCode home não está disponível",
   "a296e790f9a214aa": ["Mudar para ", ["requestedApp"], "?"],
   "0ce4afa127b42905": [
     "Ao mudar, ",
@@ -29,11 +29,10 @@
   "542df728e6d87def": "Confira se há atualizações na página de versões.",
   "c53bda742e62e95f": "Abrir versões",
   "a4eb4cda9362e592": "A política gerenciada da sua organização impediu o AXCode de iniciar. Envie os detalhes abaixo para o administrador de TI.",
-  "3998978707600fbb": "Esta versão do AXCode não é compatível com o histórico de migrações do banco de dados. Use a versão que gravou dados nele pela última vez ou instale uma atualização compatível.",
-  "965a4a7788e5abe9": "O AXCode não pôde iniciar",
   "2a1bb6d6e945a5e9": "Copiar detalhes",
   "36376190a4b2e0fa": "Sair",
   "8ac85f6f6b935f15": "O servidor não gerou saída.",
+  "3998978707600fbb": "Esta versão do AXCode não é compatível com o histórico de migrações do banco de dados. Use a versão que gravou dados nele pela última vez ou instale uma atualização compatível.",
   "4b99117c06a10209": ["Versão ", ["version"], ". Logs: ", ["logDir"]],
   "07822e9de15d2e39": [
     "Versão ",
@@ -41,18 +40,21 @@
     ". O AXCode tenta novamente em segundo plano. Logs: ",
     ["logDir"]
   ],
+  "965a4a7788e5abe9": "O AXCode não pôde iniciar",
   "4f12f349194f1c68": "O backend do WSL continua indisponível",
   "07a44754ba82441b": "O AXCode vai usar o backend do Windows nesta execução e tentar o WSL de novo na próxima vez que o app iniciar.",
   "1d2cdba7f33a334f": "O backend do WSL não pôde iniciar",
   "e0af0e1fa8d950a2": "Usando o backend do Windows para que o AXCode possa abrir. Reative o backend do WSL em Configurações > Compartilhamento e acesso quando a distro do WSL for corrigida.",
-  "6190573418db3ad6": "Outro servidor do AXCode, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `t3 update`. Se o inicializador mais antigo não conseguir atualizar, execute `t3 service uninstall` e, se quiser, reinstale com `t3 service install` a partir de uma CLI atual. Use `npx t3@latest` se o `t3` estiver ausente ou desatualizado e passe `--base-dir` com o T3 home do serviço em cada comando. Depois, reabra o AXCode. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução.",
-  "34231325f8afa0cc": [
-    "Outro servidor do AXCode, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `t3 update`. Se o inicializador mais antigo não conseguir atualizar, execute `t3 service uninstall` e, se quiser, reinstale com `t3 service install` a partir de uma CLI atual. Use `npx t3@latest` se o `t3` estiver ausente ou desatualizado e passe `",
+  "53d49447abc202c9": "Outro servidor do AXCode, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `axcode update`. Se o inicializador mais antigo não conseguir atualizar, execute `axcode service uninstall` e, se quiser, reinstale com `axcode service install` a partir de uma CLI atual. Use `curl -fsSL https://korefs.github.io/AXCode/install.sh | sh` se o `axcode` estiver ausente ou desatualizado e passe `--base-dir` com o AXCode home do serviço em cada comando. Depois, reabra o AXCode. Você também pode definir um AXCODE_HOME separado e parear com o servidor em execução.",
+  "f0fe8cab2b0669c0": [
+    "Outro servidor do AXCode, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `axcode update`. Se o inicializador mais antigo não conseguir atualizar, execute `axcode service uninstall` e, se quiser, reinstale com `axcode service install` a partir de uma CLI atual. Use `",
+    ["installCommand"],
+    "` se o `axcode` estiver ausente ou desatualizado e passe `",
     ["flag"],
-    "` em cada comando. Depois, reabra o AXCode. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+    "` em cada comando. Depois, reabra o AXCode. Você também pode definir um AXCODE_HOME separado e parear com o servidor em execução."
   ],
-  "6f5602c0e03170a9": [
-    "O serviço em segundo plano do AXCode está usando este T3 home (PID ",
+  "840873015bed6a22": [
+    "O serviço em segundo plano do AXCode está usando este AXCode home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
@@ -60,32 +62,32 @@
     ["version"],
     "). Pare-o com `",
     ["command"],
-    "` e reabra o AXCode. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+    "` e reabra o AXCode. Você também pode definir um AXCODE_HOME separado e parear com o servidor em execução."
   ],
-  "f05915bad4ffede3": [
-    "O serviço em segundo plano do AXCode está usando este T3 home (PID ",
+  "ad9028b8eb525bbd": [
+    "O serviço em segundo plano do AXCode está usando este AXCode home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
     "). Pare-o com `",
     ["command"],
-    "` e reabra o AXCode. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+    "` e reabra o AXCode. Você também pode definir um AXCODE_HOME separado e parear com o servidor em execução."
   ],
-  "6b2c994529445dbf": [
-    "Outro servidor do AXCode (por exemplo, `t3 serve` ou um iniciado por SSH) está usando este T3 home (PID ",
+  "9c302babc1a7d1bc": [
+    "Outro servidor do AXCode (por exemplo, `axcode serve` ou um iniciado por SSH) está usando este AXCode home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
     ", versão ",
     ["version"],
-    "). Se um app do AXCode em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o AXCode. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+    "). Se um app do AXCode em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o AXCode. Você também pode definir um AXCODE_HOME separado e parear com o servidor em execução."
   ],
-  "47dce1113ab47599": [
-    "Outro servidor do AXCode (por exemplo, `t3 serve` ou um iniciado por SSH) está usando este T3 home (PID ",
+  "738c4a9bbae671a7": [
+    "Outro servidor do AXCode (por exemplo, `axcode serve` ou um iniciado por SSH) está usando este AXCode home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
-    "). Se um app do AXCode em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o AXCode. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
+    "). Se um app do AXCode em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o AXCode. Você também pode definir um AXCODE_HOME separado e parear com o servidor em execução."
   ],
   "8d0e24a49eef1cd1": "Verifique o servidor de desenvolvimento e tente novamente.",
   "84da4a267b180590": "Compile o app web nesta pasta. A janela recarrega quando o index.html aparecer.",
@@ -143,7 +145,6 @@
   "ab467af44496032c": ["O AXCode ", ["version"], " é a versão mais recente disponível."],
   "bc180ba81f137d59": "Atualização disponível",
   "89b9ffabfdef676a": "Há uma nova versão do AXCode disponível.",
-  "7d4f8600fa68da91": ["O AXCode ", ["version"], " está disponível."],
   "5024383e099ab94a": ["Você está usando o AXCode ", ["version"], "."],
   "716c7a6c7bba40ad": "Baixar",
   "e821adbeb7085e2f": "Depois",
@@ -219,7 +220,7 @@
   "d0e24bc088b596e9": "Procurar…",
   "823f1de841139edb": "Use apenas código em que você confia.",
   "bcc8af7701664bbc": "Esta interface e futuras alterações podem acessar seus ambientes conectados e executar comandos com suas permissões.",
-  "913be9aaf7c9ef7c": "Use por sua conta e risco. A responsabilidade da T3 Tools é limitada.",
+  "a535df4f6c97791a": "Use por sua conta e risco. A responsabilidade da Axurion é limitada.",
   "5b9857a9cd0e7a6f": "Termos de Serviço",
   "da5fddb339325f89": "Guia de interfaces personalizadas",
   "cb27bf7770f47446": "Confiar e usar",
@@ -234,6 +235,7 @@
   "a99041bf11de0677": "Configuração do desktop",
   "4188ef53a7b02ef1": "Imagens",
   "c38ec1ad5100c82e": "Atualização manual necessária",
+  "7d4f8600fa68da91": ["O AXCode ", ["version"], " está disponível."],
   "50423d47fe8e463f": "Esta cópia não pode instalar atualizações. Execute o AppImage diretamente ou instale o pacote .deb no Ubuntu ou Debian.",
   "9836bb67559ddebc": "Abrir página de downloads"
 }

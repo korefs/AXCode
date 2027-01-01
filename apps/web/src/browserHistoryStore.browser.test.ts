@@ -3,14 +3,15 @@ import { expect, it, vi } from "vite-plus/test";
 import { resetBrowserHistoryForTests, useBrowserHistoryStore } from "./browserHistoryStore";
 import { randomUUID } from "./lib/utils";
 
-const storageKey = "t3code:browser-history:v1";
+const storageKey = "axcode:browser-history:v1";
+const databaseName = "t3code:browser-history:v1";
 const oldEntry = { url: "http://example.test/removed", lastVisitedAt: 1 };
 const otherEntry = { url: "http://example.test/other", lastVisitedAt: 2 };
 const page = { url: "http://localhost:3000/page", lastVisitedAt: 3, title: "Page" };
 
 function openHistoryFixture(disposables: DisposableStack) {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open(storageKey, 1);
+    const request = indexedDB.open(databaseName, 1);
     request.onupgradeneeded = () => request.result.createObjectStore("history");
     request.onsuccess = () => {
       const db = request.result;
@@ -23,7 +24,7 @@ function openHistoryFixture(disposables: DisposableStack) {
 
 function readHistoryFixture(db: IDBDatabase): Promise<unknown> {
   return new Promise((resolve, reject) => {
-    const request = db.transaction("history").objectStore("history").get(storageKey);
+    const request = db.transaction("history").objectStore("history").get(databaseName);
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
@@ -32,7 +33,7 @@ function readHistoryFixture(db: IDBDatabase): Promise<unknown> {
 function writeHistoryFixture(db: IDBDatabase, state: unknown): Promise<void> {
   return new Promise((resolve, reject) => {
     const transaction = db.transaction("history", "readwrite");
-    transaction.objectStore("history").put(state, storageKey);
+    transaction.objectStore("history").put(state, databaseName);
     transaction.oncomplete = () => resolve();
     transaction.onabort = () => reject(transaction.error);
   });
@@ -95,7 +96,7 @@ async function openHistoryDocument() {
 
 function deleteHistoryDatabase() {
   return new Promise<void>((resolve, reject) => {
-    const request = indexedDB.deleteDatabase(storageKey);
+    const request = indexedDB.deleteDatabase(databaseName);
     request.onsuccess = () => resolve();
     request.onerror = () => reject(request.error);
   });

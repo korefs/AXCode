@@ -6593,7 +6593,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
 
         yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
 
-        // A rewrite would mean a Git child took the submodule's index.lock during T3's read.
+        // A rewrite would mean a Git child took the submodule's index.lock during AXCode's read.
         assert.strictEqual(NodeFS.statSync(submoduleIndex).ino, before);
       }).pipe(withGitFileProtocol),
     );
@@ -7757,7 +7757,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
               SSH_ASKPASS: "ssh-askpass",
               SSH_ASKPASS_REQUIRE: "force",
               T3_TEST_SSH_ASKPASS_LOG: sshLogPath,
-              T3CODE_GIT_PRESERVE_ASKPASS: preserveAskpass ? "1" : "0",
+              AXCODE_GIT_PRESERVE_ASKPASS: preserveAskpass ? "1" : "0",
             }),
           );
         }),
@@ -8941,7 +8941,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         }),
     );
 
-    it.effect("resolves the submodule mode from the option, then t3.json", () =>
+    it.effect("resolves the submodule mode from the option, then axcode.json", () =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
         const pathService = yield* Path.Path;
@@ -8970,11 +8970,11 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           branch: string,
           submodules: WorktreeSubmodules | null = null,
         ) {
-          yield* writeTextFile(cwd, "t3.json", `{ "worktreeSubmodules": "${fileMode}" }`);
-          yield* git(cwd, ["add", "t3.json"]);
+          yield* writeTextFile(cwd, "axcode.json", `{ "worktreeSubmodules": "${fileMode}" }`);
+          yield* git(cwd, ["add", "axcode.json"]);
           yield* git(cwd, ["commit", "--allow-empty", "-m", `submodules: ${fileMode}`]);
           const worktreePath = pathService.join(worktreesDir, branch);
-          const disabled = yield* Ref.make<"settings" | "t3.json" | false>(false);
+          const disabled = yield* Ref.make<"settings" | "axcode.json" | false>(false);
           yield* driver.createWorktree(
             { cwd, path: worktreePath, refName: initialBranch, newRefName: branch },
             {
@@ -9012,80 +9012,87 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           nested: false,
         });
         assert.deepEqual(yield* createWithMode("none", "none"), {
-          disabled: "t3.json",
+          disabled: "axcode.json",
           inner: false,
           nested: false,
         });
       }).pipe(withGitFileProtocol),
     );
 
-    it.effect("checks out only the t3.json sparse patterns in a new worktree", () =>
-      Effect.gen(function* () {
-        const fileSystem = yield* FileSystem.FileSystem;
-        const pathService = yield* Path.Path;
-        const repo = yield* makeTmpDir();
-        const { initialBranch } = yield* initRepoWithCommit(repo);
-        yield* writeTextFile(repo, "src/app.ts", "export {};\n");
-        yield* writeTextFile(repo, "assets/large.bin", "large\n");
-        yield* writeTextFile(repo, "sparse-patterns.txt", "/*\n!/assets/\n");
-        yield* writeTextFile(
-          repo,
-          "t3.json",
-          `{ "worktreeSparsePatternsPath": "./sparse-patterns.txt" }`,
-        );
-        yield* git(repo, ["add", "."]);
-        yield* git(repo, ["commit", "-m", "sparse patterns"]);
-        yield* git(repo, ["checkout", "-q", "-b", "previous"]);
-        yield* git(repo, ["checkout", "-q", initialBranch]);
-        const driver = yield* GitVcsDriver.GitVcsDriver;
-        const worktrees = yield* makeTmpDir("git-worktrees-");
-        // A project opened at a subdirectory still reads both files from the repository root.
-        const cwd = pathService.join(repo, "src");
-
-        const assertSparse = Effect.fn(function* (worktreePath: string, branch: string) {
-          assert.isTrue(yield* fileSystem.exists(pathService.join(worktreePath, "src", "app.ts")));
-          assert.isFalse(
-            yield* fileSystem.exists(pathService.join(worktreePath, "assets", "large.bin")),
+    it.effect(
+      "checks out only the sparse patterns of a t3.json from before the rename in a new worktree",
+      () =>
+        Effect.gen(function* () {
+          const fileSystem = yield* FileSystem.FileSystem;
+          const pathService = yield* Path.Path;
+          const repo = yield* makeTmpDir();
+          const { initialBranch } = yield* initRepoWithCommit(repo);
+          yield* writeTextFile(repo, "src/app.ts", "export {};\n");
+          yield* writeTextFile(repo, "assets/large.bin", "large\n");
+          yield* writeTextFile(repo, "sparse-patterns.txt", "/*\n!/assets/\n");
+          yield* writeTextFile(
+            repo,
+            "t3.json",
+            `{ "worktreeSparsePatternsPath": "./sparse-patterns.txt" }`,
           );
-          assert.equal(yield* git(worktreePath, ["sparse-checkout", "list"]), "/*\n!/assets/");
-          assert.equal(yield* git(worktreePath, ["branch", "--show-current"]), branch);
-        });
+          yield* git(repo, ["add", "."]);
+          yield* git(repo, ["commit", "-m", "sparse patterns"]);
+          yield* git(repo, ["checkout", "-q", "-b", "previous"]);
+          yield* git(repo, ["checkout", "-q", initialBranch]);
+          const driver = yield* GitVcsDriver.GitVcsDriver;
+          const worktrees = yield* makeTmpDir("git-worktrees-");
+          // A project opened at a subdirectory still reads both files from the repository root.
+          const cwd = pathService.join(repo, "src");
 
-        const sparse = pathService.join(worktrees, "sparse");
-        yield* driver.createWorktree({
-          cwd,
-          path: pathService.relative(cwd, sparse),
-          refName: initialBranch,
-          newRefName: "feature/sparse",
-        });
-        yield* assertSparse(sparse, "feature/sparse");
+          const assertSparse = Effect.fn(function* (worktreePath: string, branch: string) {
+            assert.isTrue(
+              yield* fileSystem.exists(pathService.join(worktreePath, "src", "app.ts")),
+            );
+            assert.isFalse(
+              yield* fileSystem.exists(pathService.join(worktreePath, "assets", "large.bin")),
+            );
+            assert.equal(yield* git(worktreePath, ["sparse-checkout", "list"]), "/*\n!/assets/");
+            assert.equal(yield* git(worktreePath, ["branch", "--show-current"]), branch);
+          });
 
-        const fromPrevious = pathService.join(worktrees, "from-previous");
-        yield* driver.createWorktree({
-          cwd,
-          path: fromPrevious,
-          refName: "-",
-          newRefName: "feature/from-previous",
-        });
-        yield* assertSparse(fromPrevious, "feature/from-previous");
-        assert.notInclude(yield* git(repo, ["worktree", "list", "--porcelain"]), "locked");
-
-        // Only the sparse checkout runs the hook, so its failure removes the locked registration.
-        yield* writeTextFile(repo, ".git/hooks/post-checkout", "#!/bin/sh\nexit 1\n");
-        yield* fileSystem.chmod(pathService.join(repo, ".git/hooks/post-checkout"), 0o755);
-        const failed = pathService.join(worktrees, "failed");
-        yield* Effect.flip(
-          driver.createWorktree({
+          const sparse = pathService.join(worktrees, "sparse");
+          yield* driver.createWorktree({
             cwd,
-            path: failed,
+            path: pathService.relative(cwd, sparse),
             refName: initialBranch,
-            newRefName: "feature/failed",
-          }),
-        );
-        assert.isFalse(yield* fileSystem.exists(failed));
-        assert.notInclude(yield* git(repo, ["worktree", "list", "--porcelain"]), "feature/failed");
-        assert.equal(yield* git(repo, ["branch", "--list", "feature/failed"]), "");
-      }),
+            newRefName: "feature/sparse",
+          });
+          yield* assertSparse(sparse, "feature/sparse");
+
+          const fromPrevious = pathService.join(worktrees, "from-previous");
+          yield* driver.createWorktree({
+            cwd,
+            path: fromPrevious,
+            refName: "-",
+            newRefName: "feature/from-previous",
+          });
+          yield* assertSparse(fromPrevious, "feature/from-previous");
+          assert.notInclude(yield* git(repo, ["worktree", "list", "--porcelain"]), "locked");
+
+          // Only the sparse checkout runs the hook, so its failure removes the locked registration.
+          yield* writeTextFile(repo, ".git/hooks/post-checkout", "#!/bin/sh\nexit 1\n");
+          yield* fileSystem.chmod(pathService.join(repo, ".git/hooks/post-checkout"), 0o755);
+          const failed = pathService.join(worktrees, "failed");
+          yield* Effect.flip(
+            driver.createWorktree({
+              cwd,
+              path: failed,
+              refName: initialBranch,
+              newRefName: "feature/failed",
+            }),
+          );
+          assert.isFalse(yield* fileSystem.exists(failed));
+          assert.notInclude(
+            yield* git(repo, ["worktree", "list", "--porcelain"]),
+            "feature/failed",
+          );
+          assert.equal(yield* git(repo, ["branch", "--list", "feature/failed"]), "");
+        }),
     );
 
     it.effect.each([true])(
@@ -11056,7 +11063,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           yield* git(origin, ["init", "--bare"]);
           yield* git(fork, ["init", "--bare"]);
           yield* git(cwd, ["remote", "add", "origin", origin]);
-          // e.g. the remote T3 adds when checking out a pull request from alice's fork.
+          // e.g. the remote AXCode adds when checking out a pull request from alice's fork.
           yield* git(cwd, ["remote", "add", "alice", fork]);
           yield* git(cwd, ["checkout", "-b", "alice/fix"]);
           yield* writeTextFile(cwd, "fix.txt", "fix\n");

@@ -1,0 +1,59 @@
+---
+import "@fontsource-variable/inter";
+import "../../site.css";
+import "../../legal.css";
+import Footer from "../../Footer.astro";
+import { copy, languages } from "../../../src/i18n/axcode";
+import { legalDocuments, legalPage, sitePath } from "../../legal";
+import logo from "../../../../../assets/axc.svg?url";
+import favicon from "../../../../../assets/icon.svg?url";
+
+export function getStaticPaths() {
+  return languages.flatMap(({ code, path }) =>
+    ["legal", ...legalDocuments].map((document) => ({
+      params: { lang: path || undefined, document },
+      props: { code, path, document },
+    })),
+  );
+}
+const { code, path, document } = Astro.props;
+const t = copy[code];
+const page = document === "legal" ? undefined : legalPage(document, code);
+const title = page?.frontmatter.title ?? t.legal;
+const description = page?.frontmatter.description ?? t.legalIntro;
+const updated = page && new Intl.DateTimeFormat(code, { dateStyle: "long", timeZone: "UTC" })
+  .format(new Date(page.frontmatter.updated));
+---
+<!doctype html>
+<html lang={code}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title} | AXCode</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#060912" />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {languages.map(lang => <link rel="alternate" hreflang={lang.code} href={new URL(sitePath(lang.path, document), Astro.site)} />)}
+  </head>
+  <body>
+    <header class="header wrap">
+      <a class="brand" href={sitePath(path)}><img src={logo} width="40" height="24" alt="" /> AXCode</a>
+      <div class="legal-languages">
+        {languages.map(lang => <a lang={lang.code} hreflang={lang.code} href={sitePath(lang.path, document)} aria-label={lang.label} aria-current={lang.code===code ? "page" : undefined}>{lang.code.toUpperCase()}</a>)}
+      </div>
+    </header>
+    <main class="legal">
+      {page && <a class="legal-back" href={sitePath(path, "legal")}>{t.legal}</a>}
+      <h1>{title}</h1>
+      <p class="legal-intro">{description}</p>
+      {page
+        ? <><p class="legal-date">{t.updated} <time datetime={page.frontmatter.updated}>{updated}</time></p><article><page.Content /></article></>
+        : <ul class="legal-list">{legalDocuments.map(item => {
+            const { title, description } = legalPage(item, code).frontmatter;
+            return <li><a href={sitePath(path, item)}><strong>{title}</strong><span>{description}</span></a></li>;
+          })}</ul>}
+    </main>
+    <Footer code={code} />
+  </body>
+</html>

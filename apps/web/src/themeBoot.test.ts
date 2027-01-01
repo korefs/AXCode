@@ -17,7 +17,7 @@ import {
   toCanonicalThemeColor,
 } from "./themePalette";
 
-const THEME_STORAGE_KEY = "t3code:theme";
+const THEME_STORAGE_KEY = "axcode:theme";
 
 const bootScript = (() => {
   const match = indexHtml.match(/<script>([\s\S]*?)<\/script>/);
@@ -32,6 +32,7 @@ type BootResult = {
   backgroundColor: string;
   bootVariables: Record<string, string>;
   metaContent: string | null;
+  storedValues: Record<string, string>;
 };
 
 function runBootScript(options: {
@@ -70,13 +71,20 @@ function runBootScript(options: {
     documentElement,
     querySelectorAll: (selector: string) => (selector === 'meta[name="theme-color"]' ? [meta] : []),
   };
-  const fakeWindow = {
-    localStorage: {
-      getItem: (key: string): string | null => {
-        if (options.storageThrows) throw new Error("storage blocked");
-        return options.storage?.[key] ?? null;
-      },
+  const storedValues: Record<string, string> = { ...options.storage };
+  const storageMethods = {
+    getItem: (key: string): string | null => {
+      if (options.storageThrows) throw new Error("storage blocked");
+      return storedValues[key] ?? null;
     },
+    setItem: (key: string, value: string) => void (storedValues[key] = value),
+    removeItem: (key: string) => void delete storedValues[key],
+  };
+  const fakeWindow = {
+    // Like a real Storage object, only the stored keys are enumerable.
+    localStorage: new Proxy(storedValues, {
+      get: (_target, name) => Reflect.get(storageMethods, name),
+    }),
     matchMedia: () => ({ matches: options.prefersDark }),
   };
 
@@ -94,6 +102,7 @@ function runBootScript(options: {
     backgroundColor: documentElement.style.backgroundColor,
     bootVariables,
     metaContent: meta.content,
+    storedValues,
   };
 }
 
@@ -197,6 +206,26 @@ describe("index.html boot script", () => {
   it.each(parityCases)("matches the runtime appearance: $name", ({ storage, prefersDark }) => {
     const boot = runBootScript({ storage, prefersDark });
     expect(boot.isDark).toBe(runtimeResolvedAppearance(storage, prefersDark) === "dark");
+  });
+
+  it("moves entries saved under the old names without replacing newer ones", () => {
+    const boot = runBootScript({
+      storage: {
+        "t3code:theme": "dark",
+        "t3.issues.preferences": "old",
+        "t3code.renderTable": "old",
+        "axcode.renderTable": "new",
+        unrelated: "kept",
+      },
+      prefersDark: false,
+    });
+    expect(boot.isDark).toBe(true);
+    expect(boot.storedValues).toEqual({
+      "axcode:theme": "dark",
+      "axcode.issues.preferences": "old",
+      "axcode.renderTable": "new",
+      unrelated: "kept",
+    });
   });
 
   it("keeps every built-in boot splash in sync with the real palettes", () => {
