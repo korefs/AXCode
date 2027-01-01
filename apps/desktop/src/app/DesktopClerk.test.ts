@@ -262,7 +262,7 @@ describe("DesktopClerk", () => {
           revealed.resolve();
         }),
     } as unknown as ElectronWindow.ElectronWindow["Service"];
-    const launcher = { stageLabel: "Dev", execPath: "/opt/AXCode/t3code" };
+    const launcher = { stageLabel: "Dev", execPath: "/opt/AXCode/axcode" };
 
     return Effect.gen(function* () {
       const clerk = yield* DesktopClerk.DesktopClerk;
@@ -270,14 +270,14 @@ describe("DesktopClerk", () => {
       yield* clerk.configure();
       // A restart or update install also sets quitting, but keeps the window and owns the exit.
       yield* Ref.set(state.quitting, true);
-      listeners.get("second-instance")!({}, ["t3code"], "/tmp", launcher);
+      listeners.get("second-instance")!({}, ["axcode"], "/tmp", launcher);
       yield* Effect.promise(() => revealed.promise);
       assert.deepEqual(relaunches, []);
       assert.equal(reveal.mock.calls.length, 1);
 
       yield* Ref.set(state.quitClosedWindows, true);
-      listeners.get("second-instance")!({}, ["t3code", "--flag"], "/tmp", launcher);
-      listeners.get("second-instance")!({}, ["t3code", "--again"], "/tmp", launcher);
+      listeners.get("second-instance")!({}, ["axcode", "--flag"], "/tmp", launcher);
+      listeners.get("second-instance")!({}, ["axcode", "--again"], "/tmp", launcher);
 
       assert.deepEqual(relaunches, [{ execPath: launcher.execPath, args: ["--flag"] }]);
       assert.equal(reveal.mock.calls.length, 1);

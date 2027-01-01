@@ -2,7 +2,7 @@ import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts";
 
 const FALLBACK_TRIAGE_COMMAND = "axcode connect status";
 const ISSUE_URL = "https://github.com/korefs/AXCode/issues/new";
-const LAST_FAILURE_KEY = "t3code:boot-failed-at";
+const LAST_FAILURE_KEY = "axcode:boot-failed-at";
 const REPEAT_FAILURE_MS = 5 * 60_000;
 const MAX_CAUSES = 3;
 const MAX_ERROR_CHARS = 6_000;

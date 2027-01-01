@@ -89,7 +89,7 @@ describe("BrowserImport.importCookies", () => {
     ({ platform, cookiePath, directory }) =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
-        const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3code-chromium-" });
+        const home = yield* fileSystem.makeTempDirectoryScoped({ prefix: "axcode-chromium-" });
         const root =
           platform === "darwin"
             ? `${home}/Library/Application Support/Chromium`

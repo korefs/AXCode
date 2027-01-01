@@ -4,7 +4,7 @@ AXCode can add MCP servers to the agent sessions on an environment and hide skil
 agents. Add, edit and remove servers in **Settings → Tools**, or ask an agent to add one: it asks you
 for any key in a private card. Either way, a value marked **Secret** goes to AXCode's secret store,
 never into settings.json. You can also edit the environment's `<t3-home>/userdata/settings.json`
-(`~/.t3/userdata/settings.json` by default) yourself. AXCode reads the file as soon as it's saved.
+(`~/.axcode/userdata/settings.json` by default) yourself. AXCode reads the file as soon as it's saved.
 Agent sessions get the change when they next start.
 
 The mobile app's Settings → Tools lists the same servers: sign in or out, turn a server back on, or

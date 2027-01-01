@@ -23,7 +23,7 @@ See [Install AXCode](./install.md#command-line) for installation (`curl -fsSL ht
 | `axcode service`          | Manage the background service (`install`, `status`, `restart`, `uninstall`, `protect [--undo]`). See [Background service](./background-service.md). |
 | `axcode update [version]` | Update `axcode` and the service (`--channel nightly`, `--allow-downgrade`, `--yes`).                                                                |
 | `axcode install`          | Install this version as the `axcode` command. To install the background service, run `axcode service install`.                                      |
-| `axcode uninstall`        | Remove the launcher, background service, and downloaded versions (keeps `~/.t3/userdata` and `service.env`).                                        |
+| `axcode uninstall`        | Remove the launcher, background service, and downloaded versions (keeps `~/.axcode/userdata` and `service.env`).                                    |
 
 ## Threads, projects, and workflows
 

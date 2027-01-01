@@ -3725,7 +3725,7 @@ it.effect("SQL shells read a subagent family and a worktree's threads", () =>
     const store = yield* ProjectionStore.ProjectionStoreV2;
     const now = yield* DateTime.now;
     const projectId = ProjectId.make("project:family");
-    const worktreePath = "/repo/.t3/worktrees/family";
+    const worktreePath = "/repo/.axcode/worktrees/family";
     const id = (name: string) => ThreadId.make(`thread:family:${name}`);
     const payloadOf = (input: {
       readonly name: string;
@@ -17469,7 +17469,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
             "thread:pr-incidental",
             payload("thread:pr-incidental", [link(1, { repository: "acme/watchtower" })], {
               title: "watch the build",
-              worktreePath: "C:\\Users\\user\\.t3\\worktrees\\ui",
+              worktreePath: "C:\\Users\\user\\.axcode\\worktrees\\ui",
             }),
             false,
           ],

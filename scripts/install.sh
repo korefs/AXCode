@@ -8,7 +8,7 @@
 #   AXCODE_CHANNEL           release train to follow: stable, nightly, or preview
 #                            (default: stable; preview is a maintainers' test train)
 #   AXCODE_VERSION           exact version to install (overrides AXCODE_CHANNEL)
-#   AXCODE_HOME              AXCode home directory (default: ~/.t3)
+#   AXCODE_HOME              AXCode home directory (default: ~/.axcode)
 #   AXCODE_INSTALL_BIN_DIR   where the `axcode` command goes (default: ~/.local/bin)
 #   AXCODE_RELEASE_BASE_URL  mirror for releases/download (default: GitHub)
 #
@@ -23,7 +23,7 @@ repo="korefs/AXCode"
 : "${AXCODE_HOME:=${T3CODE_HOME:-}}" "${AXCODE_INSTALL_BIN_DIR:=${T3CODE_INSTALL_BIN_DIR:-}}"
 : "${AXCODE_RELEASE_BASE_URL:=${T3CODE_RELEASE_BASE_URL:-}}"
 base_url="${AXCODE_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
-t3_home="${AXCODE_HOME:-$HOME/.t3}"
+t3_home="${AXCODE_HOME:-$HOME/.axcode}"
 case "$t3_home" in
   /*) ;;
   *)

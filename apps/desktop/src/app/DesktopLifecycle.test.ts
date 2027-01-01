@@ -271,16 +271,16 @@ describe("DesktopLifecycle", () => {
         return yield* Deferred.await(relaunched);
       }).pipe(
         Effect.provide(layer),
-        Effect.provideService(HostProcess.ExecutablePath, "/opt/AXCode/t3code"),
+        Effect.provideService(HostProcess.ExecutablePath, "/opt/AXCode/axcode"),
         Effect.provideService(HostProcess.Arguments, [
-          "/opt/AXCode/t3code",
+          "/opt/AXCode/axcode",
           "--no-sandbox",
           "AXCODE://pair?token=spent",
           "axcode://new?prompt=hello",
         ]),
       );
 
-      assert.deepEqual(options, { execPath: "/opt/AXCode/t3code", args: ["--no-sandbox"] });
+      assert.deepEqual(options, { execPath: "/opt/AXCode/axcode", args: ["--no-sandbox"] });
     }),
   );
 

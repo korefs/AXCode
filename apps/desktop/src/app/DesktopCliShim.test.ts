@@ -44,7 +44,7 @@ const REPORTER =
 const fakeAppImage = (canMount = true, app = REPORTER) => {
   const root = tempRoot();
   const image = NodePath.join(root, "image");
-  writeExecutable(NodePath.join(image, "t3code"), app);
+  writeExecutable(NodePath.join(image, "axcode"), app);
   const appImage = NodePath.join(root, "AXCode.AppImage");
   writeExecutable(
     appImage,
@@ -63,7 +63,7 @@ const fakeAppImage = (canMount = true, app = REPORTER) => {
       "",
     ].join("\n"),
   );
-  const shim = writeShim(root, { kind: "appimage", appImage, executableName: "t3code" });
+  const shim = writeShim(root, { kind: "appimage", appImage, executableName: "axcode" });
   return { root, image, appImage, shim };
 };
 
@@ -95,7 +95,7 @@ describe("renderCliShim", () => {
     const root = tempRoot();
     const image = NodePath.join(root, "image");
     // The CLI empties the mount, as the server's files leave it once the image is unmounted.
-    writeExecutable(NodePath.join(image, "t3code"), '#!/bin/sh\nrm -f "$0"\nexit 3\n');
+    writeExecutable(NodePath.join(image, "axcode"), '#!/bin/sh\nrm -f "$0"\nexit 3\n');
     const runtime = NodePath.join(root, "runtime");
     writeExecutable(
       runtime,
@@ -121,7 +121,7 @@ describe("renderCliShim", () => {
         "",
       ].join("\n"),
     );
-    const shim = writeShim(root, { kind: "appimage", appImage, executableName: "t3code" });
+    const shim = writeShim(root, { kind: "appimage", appImage, executableName: "axcode" });
     const pids: Array<number> = [];
     try {
       expect(run(shim, ["--version"]).status).toBe(3);
@@ -158,7 +158,7 @@ describe("renderCliShim", () => {
 
   it("runs an installed app's server directly", () => {
     const root = tempRoot();
-    const executable = NodePath.join(root, "opt", "AXCode", "t3code");
+    const executable = NodePath.join(root, "opt", "AXCode", "axcode");
     writeExecutable(executable, REPORTER);
     const shim = writeShim(root, {
       kind: "direct",
@@ -177,8 +177,8 @@ describe("renderCliShim", () => {
     const executable = "C:\\Apps\\R&whoami&X 100%\\!CHANNEL!\\AXCode.exe";
     const script = renderCliShim({
       target: { kind: "windows", executable, entry: "C:\\Apps\\server.asar\\bin.mjs" },
-      shimPath: "C:\\Users\\José\\.t3\\bin\\axcode.cmd",
-      t3Home: "C:\\Users\\José\\.t3",
+      shimPath: "C:\\Users\\José\\.axcode\\bin\\axcode.cmd",
+      t3Home: "C:\\Users\\José\\.axcode",
     });
     const lines = script.split("\r\n");
     expect(lines).toContain("setlocal EnableExtensions DisableDelayedExpansion");
@@ -190,6 +190,6 @@ describe("renderCliShim", () => {
       (line) => line.includes("whoami") && !/"[^"]*whoami[^"]*"/.test(line),
     );
     expect(bare).toEqual([]);
-    expect(lines).toContain('set "AXCODE_CLI_PATH=C:\\Users\\José\\.t3\\bin\\axcode.cmd"');
+    expect(lines).toContain('set "AXCODE_CLI_PATH=C:\\Users\\José\\.axcode\\bin\\axcode.cmd"');
   });
 });

@@ -3,12 +3,12 @@ interface MergeStorage {
   setItem(key: string, value: string): void;
 }
 
-const PROMPT_STASH_KEY = "t3code:prompt-stash:v2";
-const COMPOSER_DRAFTS_KEY = "t3code:composer-drafts:v1";
+const PROMPT_STASH_KEY = "axcode:prompt-stash:v2";
+const COMPOSER_DRAFTS_KEY = "axcode:composer-drafts:v1";
 const NOT_IMPORTED_KEYS = new Set([
   // Identifies one running install to the server; two apps must not share it.
-  "t3.backgroundActivity.clientId",
-  "t3code:snap-shot-setup-resume:v1",
+  "axcode.backgroundActivity.clientId",
+  "axcode:snap-shot-setup-resume:v1",
 ]);
 /** Matches MAX_STASH_ENTRIES in apps/web/src/promptStashStore.ts. */
 const MAX_STASH_ENTRIES = 100;
@@ -59,7 +59,12 @@ function mergeComposerDrafts(current: JsonObject, legacy: JsonObject): JsonObjec
   return { ...current, state };
 }
 
-const isMergedKey = (key: string) => key === PROMPT_STASH_KEY || key === COMPOSER_DRAFTS_KEY;
+/** Same rename as the boot script in apps/web/index.html. */
+const currentKey = (key: string) => key.replace(/^t3(code)?(?=[:.])/, "axcode");
+const isMergedKey = (key: string) => {
+  const current = currentKey(key);
+  return current === PROMPT_STASH_KEY || current === COMPOSER_DRAFTS_KEY;
+};
 
 function mergeValue(key: string, current: string, legacy: string): string | null {
   const merge =
@@ -85,10 +90,12 @@ export function mergeLegacyLocalStorage(
   const keys = Object.keys(legacyItems).sort(
     (left, right) => Number(isMergedKey(right)) - Number(isMergedKey(left)),
   );
-  for (const key of keys) {
+  for (const legacyKey of keys) {
+    const key = currentKey(legacyKey);
     if (NOT_IMPORTED_KEYS.has(key)) continue;
-    const legacy = legacyItems[key]!;
-    const current = storage.getItem(key);
+    const legacy = legacyItems[legacyKey]!;
+    // The page renames its own old entries after this runs.
+    const current = storage.getItem(key) ?? storage.getItem(legacyKey);
     const next = current === null ? legacy : mergeValue(key, current, legacy);
     if (next === null || next === current) continue;
     try {

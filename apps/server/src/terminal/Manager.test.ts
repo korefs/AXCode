@@ -279,7 +279,7 @@ const createManager = (
   Effect.flatMap(Effect.service(FileSystem.FileSystem), (fs) =>
     Effect.gen(function* () {
       const { join } = yield* Path.Path;
-      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3code-terminal-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "axcode-terminal-" });
       const logsDir = join(baseDir, "userdata", "logs", "terminals");
       const ptyAdapter = options.ptyAdapter ?? new FakePtyAdapter();
 
@@ -2205,7 +2205,7 @@ it.layer(
 
   it.effect("opens pages in AXCode's browser unless BROWSER is already set", () =>
     Effect.gen(function* () {
-      const browserCommand = "/home/me/.t3/userdata/bin/t3-browser";
+      const browserCommand = "/home/me/.axcode/userdata/bin/t3-browser";
       const parentEnv = { BROWSER: "firefox" };
       for (const [env, terminalEnv, providerUnset, expected] of [
         [{}, undefined, undefined, browserCommand],

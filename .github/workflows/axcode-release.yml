@@ -94,7 +94,7 @@ jobs:
         run: |
           migration=$(ls apps/server/src/persistence/Migrations | sed -nE 's/^([0-9]+)_[A-Za-z0-9_]+\.ts$/\1/p' | sort -n | tail -1)
           jq -n --arg version "$VERSION" --argjson migration "$((10#$migration))" \
-            '{version: $version, t3code: {databaseMigration: $migration}}' | tee axcode-release.json
+            '{version: $version, axcode: {databaseMigration: $migration}}' | tee axcode-release.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cli-manifest

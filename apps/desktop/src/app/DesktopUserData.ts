@@ -1,62 +1,19 @@
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
-import * as PlatformError from "effect/PlatformError";
-import * as Schema from "effect/Schema";
-
-export class DesktopUserDataInitializationError extends Schema.TaggedError<DesktopUserDataInitializationError>()(
-  "DesktopUserDataInitializationError",
-  {
-    operation: Schema.Literal("inspect"),
-    resourcePath: Schema.String,
-    category: Schema.String,
-    cause: Schema.Defect(),
-  },
-) {
-  override get message() {
-    return `Could not initialize Electron user data during ${this.operation} at ${this.resourcePath} (${this.category}).`;
-  }
-
-  static fromFileSystem(
-    cause: PlatformError.PlatformError,
-    operation: DesktopUserDataInitializationError["operation"],
-    resourcePath: string,
-  ) {
-    return new DesktopUserDataInitializationError({
-      operation,
-      resourcePath,
-      category: cause.reason._tag,
-      cause,
-    });
-  }
-}
 
 export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPath")(
   function* (input: {
     readonly appDataDirectory: string;
     readonly userDataDirectoryOverride?: string | undefined;
     readonly isDevelopment: boolean;
-    readonly platform: NodeJS.Platform;
   }) {
     const path = yield* Path.Path;
     if (input.isDevelopment && input.userDataDirectoryOverride !== undefined) {
       return path.resolve(input.userDataDirectoryOverride);
     }
-    // Chromium's profile lock and Windows safeStorage keys must stay separate from AXCode.
-    if (input.platform === "win32" || input.platform === "darwin") {
-      return path.join(input.appDataDirectory, input.isDevelopment ? "axcode-dev" : "axcode");
-    }
-    if (!input.isDevelopment) return path.join(input.appDataDirectory, "t3code-v2");
-    const fs = yield* FileSystem.FileSystem;
-    const legacyPath = path.join(input.appDataDirectory, "T3 Code (Dev)");
-    const hasLegacyProfile = yield* fs
-      .exists(legacyPath)
-      .pipe(
-        Effect.mapError((cause) =>
-          DesktopUserDataInitializationError.fromFileSystem(cause, "inspect", legacyPath),
-        ),
-      );
-    return hasLegacyProfile ? legacyPath : path.join(input.appDataDirectory, "t3code-dev");
+    // Chromium's profile lock and Windows safeStorage keys must stay separate from T3 Code.
+    return path.join(input.appDataDirectory, input.isDevelopment ? "axcode-dev" : "axcode");
   },
 );
 

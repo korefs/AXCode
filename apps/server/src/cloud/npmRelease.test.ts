@@ -10,7 +10,7 @@ import * as NpmRelease from "./npmRelease.ts";
 
 const version = "0.5.0";
 const releases = "https://github.com/korefs/AXCode/releases";
-const manifest = JSON.stringify({ version, t3code: { databaseMigration: 42 } });
+const manifest = JSON.stringify({ version, axcode: { databaseMigration: 42 } });
 
 const makeService = (respond: (url: string) => Response) => {
   const urls: string[] = [];

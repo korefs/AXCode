@@ -78,7 +78,7 @@ it.effect.each([
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-trial-" });
-      const baseDir = path.join(root, ".t3");
+      const baseDir = path.join(root, ".axcode");
       const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "axcode");
       const installed = path.join(root, ".local/bin/axcode");
       const recordedLauncher = path.join(root, "custom/bin/axcode");
@@ -291,7 +291,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
-        const baseDir = path.join(root, ".t3");
+        const baseDir = path.join(root, ".axcode");
         const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "axcode");
         const installed = path.join(root, "custom/bin/axcode");
         const onPath = path.join(root, "bin/axcode");
@@ -353,7 +353,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
-      const baseDir = path.join(root, ".t3");
+      const baseDir = path.join(root, ".axcode");
       const exe = (version: string) =>
         path.join(baseDir, "runtime/versions", version, "axcode.exe");
       const shim = path.join(root, ".local/bin/axcode.cmd");
@@ -382,7 +382,7 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
-      const baseDir = path.join(root, ".t3");
+      const baseDir = path.join(root, ".axcode");
       const installed = path.join(root, ".local/bin/axcode");
       const onPath = path.join(root, "bin/axcode");
       const foreign = path.join(root, "other-home/runtime/versions/1.0.0/axcode");

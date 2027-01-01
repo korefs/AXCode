@@ -21,7 +21,7 @@ Add `"$schema": "https://korefs.github.io/AXCode/schema/axcode.json"` for editor
   "iconPath": "assets/logo.svg",
   "defaultThreadEnvMode": "worktree",
   "worktreeSubmodules": "top-level",
-  "worktreeSparsePatternsPath": ".t3/sparse-checkout",
+  "worktreeSparsePatternsPath": ".axcode/sparse-checkout",
   "ignoreRepositories": ["vendor/big"],
   "scripts": [
     {

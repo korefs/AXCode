@@ -19,7 +19,7 @@ const setup = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-install-" });
-  const runtimeDir = path.join(root, ".t3/runtime");
+  const runtimeDir = path.join(root, ".axcode/runtime");
   const executable = path.join(runtimeDir, "versions", VERSION, "axcode");
   yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
   yield* fs.writeFileString(executable, "");
@@ -64,7 +64,7 @@ it.layer(NodeServices.layer)("axcode install", (it) => {
 
       // A link written through a symlinked AXCode home is still ours.
       const alias = path.join(root, "alias");
-      yield* fs.symlink(path.join(root, ".t3"), alias);
+      yield* fs.symlink(path.join(root, ".axcode"), alias);
       yield* fs.remove(link);
       yield* fs.symlink(path.join(alias, "runtime/versions", VERSION, "axcode"), link);
       const onPath = yield* provide(installCli(), { PATH: `/usr/bin:${path.join(root, "bin")}/` });
@@ -123,7 +123,7 @@ it.layer(NodeServices.layer)("axcode install", (it) => {
       assert.include(sibling.message, "Another axcode is already at");
       // This home's desktop launcher is replaced, as install.sh does.
       yield* fs.remove(link);
-      yield* fs.symlink(path.join(root, ".t3/bin/axcode"), link);
+      yield* fs.symlink(path.join(root, ".axcode/bin/axcode"), link);
       yield* provide(installCli());
       assert.equal(yield* fs.readFileString(link), posixLauncherScript(executable));
 
@@ -135,7 +135,7 @@ it.layer(NodeServices.layer)("axcode install", (it) => {
       // install.sh can have written the script through a symlinked AXCODE_HOME.
       yield* fs.makeDirectory(path.dirname(older));
       yield* fs.writeFileString(older, "", { mode: 0o755 });
-      yield* fs.symlink(path.join(root, ".t3"), alias);
+      yield* fs.symlink(path.join(root, ".axcode"), alias);
       yield* fs.writeFileString(
         link,
         posixLauncherScript(path.join(alias, "runtime/versions/0.0.1/axcode")),
@@ -192,7 +192,7 @@ it.layer(NodeServices.layer)("axcode install", (it) => {
       const olderExe = path.join(runtimeDir, "versions/0.0.1/axcode.exe");
       yield* fs.writeFileString(olderExe, "");
       const junction = path.join(root, "junction");
-      yield* fs.symlink(path.join(root, ".t3"), junction);
+      yield* fs.symlink(path.join(root, ".axcode"), junction);
       yield* fs.writeFileString(
         shim,
         `@echo off\r\n"${path.join(junction, "runtime/versions/0.0.1/axcode.exe")}" %*`,
@@ -271,7 +271,7 @@ it.layer(NodeServices.layer)("axcode install", (it) => {
         const pruned = path.join(alias, "runtime/versions/0.0.1/axcode");
         const desktop = path.join(alias, "bin/axcode");
         const outside = path.join(root, "outside");
-        yield* fs.symlink(path.join(root, ".t3"), alias);
+        yield* fs.symlink(path.join(root, ".axcode"), alias);
         yield* fs.makeDirectory(binDir, { recursive: true });
         yield* fs.makeDirectory(path.join(outside, "d0/d1/d2"), { recursive: true });
         yield* fs.makeDirectory(path.join(outside, "bin"));
@@ -297,13 +297,13 @@ it.layer(NodeServices.layer)("axcode install", (it) => {
         yield* replaced(
           fs.writeFileString(
             link,
-            posixLauncherScript(`${root}/./.t3/runtime/versions/${VERSION}/axcode`),
+            posixLauncherScript(`${root}/./.axcode/runtime/versions/${VERSION}/axcode`),
           ),
         );
         yield* replaced(
           fs.writeFileString(
             link,
-            posixLauncherScript(`${root}/bin/../.t3/runtime/versions/${VERSION}/axcode`),
+            posixLauncherScript(`${root}/bin/../.axcode/runtime/versions/${VERSION}/axcode`),
           ),
         );
         yield* replaced(fs.symlink(`../alias/runtime/./versions/${VERSION}/axcode`, link));
@@ -315,7 +315,7 @@ it.layer(NodeServices.layer)("axcode install", (it) => {
           `${alias}/runtime/versions/evil/../../../bin/axcode`,
           `${alias}/runtime/versions/missing/../0.0.1/axcode`,
           // On POSIX this is one literal filename in binDir, not a path up to the runtime.
-          "..\\.t3\\runtime\\versions\\0.0.1\\axcode",
+          "..\\.axcode\\runtime\\versions\\0.0.1\\axcode",
           "../alias/runtime/versions/0.0.1\\axcode",
           // A backslash inside the version directory, followed by a real separator.
           "../alias/runtime/versions/0.0.1\\tools/axcode",
@@ -329,8 +329,8 @@ it.layer(NodeServices.layer)("axcode install", (it) => {
         }
 
         // A desktop launcher that is itself a link to a foreign binary is not ours.
-        yield* fs.makeDirectory(path.join(root, ".t3/bin"));
-        yield* fs.symlink(path.join(outside, "axcode"), path.join(root, ".t3/bin/axcode"));
+        yield* fs.makeDirectory(path.join(root, ".axcode/bin"));
+        yield* fs.symlink(path.join(outside, "axcode"), path.join(root, ".axcode/bin/axcode"));
         yield* fs.remove(link);
         yield* fs.symlink(desktop, link);
         const hijacked = yield* provide(installCli()).pipe(Effect.flip);

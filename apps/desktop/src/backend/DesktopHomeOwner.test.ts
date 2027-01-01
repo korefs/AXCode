@@ -200,16 +200,16 @@ describe("DesktopHomeOwner.homeOwnedMessage", () => {
   it("gives a background service owner a stop command that names the AXCode home", () => {
     const message = DesktopHomeOwner.homeOwnedMessage(
       Option.some({ pid: 24684, port: 3773, serviceManaged: true, serverVersion: "0.1.16" }),
-      "C:\\Users\\me\\.t3",
+      "C:\\Users\\me\\.axcode",
     );
     assert.match(message, /axcode service uninstall --base-dir \S+/);
-    assert.include(message, 'axcode service uninstall --base-dir "C:\\Users\\me\\.t3"');
+    assert.include(message, 'axcode service uninstall --base-dir "C:\\Users\\me\\.axcode"');
   });
 
   it("names a known home when no owner is recorded, and stays generic when the home is unknown", () => {
     assert.include(
-      DesktopHomeOwner.unknownHomeOwnerMessage("/home/me/.t3"),
-      '`--base-dir "/home/me/.t3"`',
+      DesktopHomeOwner.unknownHomeOwnerMessage("/home/me/.axcode"),
+      '`--base-dir "/home/me/.axcode"`',
     );
     assert.notInclude(DesktopHomeOwner.unknownHomeOwnerMessage(null), '--base-dir "');
   });

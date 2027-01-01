@@ -35,42 +35,49 @@ describe("mergeLegacyLocalStorage", () => {
       "t3code:prompt-stash:v2": stash("a"),
       "t3.backgroundActivity.clientId": "v1-client",
     });
-    assert.equal(storage.getItem("t3code:theme"), "dark");
-    assert.equal(storage.getItem("t3code:prompt-stash:v2"), stash("a"));
-    assert.equal(storage.getItem("t3.backgroundActivity.clientId"), null);
+    assert.equal(storage.getItem("axcode:theme"), "dark");
+    assert.equal(storage.getItem("axcode:prompt-stash:v2"), stash("a"));
+    assert.equal(storage.getItem("axcode.backgroundActivity.clientId"), null);
+  });
+
+  it("keeps V2 values the page has not renamed yet", () => {
+    const storage = memoryStorage({ "t3code:theme": "light" });
+    mergeLegacyLocalStorage(storage, { "t3code:theme": "dark" });
+    assert.equal(storage.getItem("axcode:theme"), null);
+    assert.equal(storage.getItem("t3code:theme"), "light");
   });
 
   it("keeps V2 values for plain keys", () => {
-    const storage = memoryStorage({ "t3code:theme": "light" });
+    const storage = memoryStorage({ "axcode:theme": "light" });
     mergeLegacyLocalStorage(storage, { "t3code:theme": "dark" });
-    assert.equal(storage.getItem("t3code:theme"), "light");
+    assert.equal(storage.getItem("axcode:theme"), "light");
   });
 
   it("adds V1 drafts for other threads and keeps V2's draft for the same thread", () => {
     const storage = memoryStorage({
-      "t3code:composer-drafts:v1": drafts(9, "env:shared", "v2 text"),
+      "axcode:composer-drafts:v1": drafts(9, "env:shared", "v2 text"),
     });
     const legacy = JSON.parse(drafts(9, "env:shared", "v1 text"));
     legacy.state.draftsByThreadKey["env:old"] = { prompt: "v1 only" };
     mergeLegacyLocalStorage(storage, { "t3code:composer-drafts:v1": JSON.stringify(legacy) });
-    const merged = JSON.parse(storage.getItem("t3code:composer-drafts:v1")!);
+    const merged = JSON.parse(storage.getItem("axcode:composer-drafts:v1")!);
     assert.equal(merged.state.draftsByThreadKey["env:shared"].prompt, "v2 text");
     assert.equal(merged.state.draftsByThreadKey["env:old"].prompt, "v1 only");
   });
 
   it("leaves V2 drafts alone when the stored shapes differ in version", () => {
     const current = drafts(10, "env:a", "v2");
-    const storage = memoryStorage({ "t3code:composer-drafts:v1": current });
+    const storage = memoryStorage({ "axcode:composer-drafts:v1": current });
     mergeLegacyLocalStorage(storage, { "t3code:composer-drafts:v1": drafts(9, "env:b", "v1") });
-    assert.equal(storage.getItem("t3code:composer-drafts:v1"), current);
+    assert.equal(storage.getItem("axcode:composer-drafts:v1"), current);
   });
 
   it("keeps up to 100 stashed prompts", () => {
     const v2Ids = Array.from({ length: 60 }, (_, index) => `v2-${index}`);
     const v1Ids = Array.from({ length: 45 }, (_, index) => `v1-${index}`);
-    const storage = memoryStorage({ "t3code:prompt-stash:v2": stash(...v2Ids) });
+    const storage = memoryStorage({ "axcode:prompt-stash:v2": stash(...v2Ids) });
     mergeLegacyLocalStorage(storage, { "t3code:prompt-stash:v2": stash(...v1Ids) });
-    const merged = JSON.parse(storage.getItem("t3code:prompt-stash:v2")!);
+    const merged = JSON.parse(storage.getItem("axcode:prompt-stash:v2")!);
     assert.deepEqual(
       merged.state.entries.map((entry: { id: string }) => entry.id),
       [...v2Ids, ...v1Ids.slice(0, 40)],

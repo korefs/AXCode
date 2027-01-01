@@ -10,7 +10,7 @@ it.effect.each([
   { isDevelopment: false, destination: "axcode" },
   { isDevelopment: true, destination: "axcode-dev" },
 ])(
-  "uses a separate Windows profile for $destination without importing AXCode credentials",
+  "uses a separate profile for $destination without importing T3 Code credentials",
   ({ isDevelopment, destination }) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
@@ -25,7 +25,6 @@ it.effect.each([
       const userData = yield* resolveUserDataPath({
         appDataDirectory: directory,
         isDevelopment,
-        platform: "win32",
       });
       assert.equal(userData, path.join(directory, destination));
       assert.isFalse(yield* fs.exists(path.join(userData, "Local State")));

@@ -33,8 +33,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
           supported: true,
           installed: true,
           current: true,
-          unitPath: "/home/me/.config/systemd/user/t3code.service",
-          logPath: "/home/me/.t3/userdata/logs/boot-service.log",
+          unitPath: "/home/me/.config/systemd/user/axcode.service",
+          logPath: "/home/me/.axcode/userdata/logs/boot-service.log",
         };
         const bootService = BootService.BootService.of({
           status: Effect.succeed(status),

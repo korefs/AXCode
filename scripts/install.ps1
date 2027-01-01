@@ -7,7 +7,7 @@
 #   AXCODE_CHANNEL           release train to follow: stable, nightly, or preview
 #                            (default: stable; preview is a maintainers' test train)
 #   AXCODE_VERSION           exact version to install (overrides AXCODE_CHANNEL)
-#   AXCODE_HOME              AXCode home directory (default: ~\.t3)
+#   AXCODE_HOME              AXCode home directory (default: ~\.axcode)
 #   AXCODE_INSTALL_BIN_DIR   where axcode.exe is linked (default: ~\.local\bin)
 #   AXCODE_RELEASE_BASE_URL  mirror for releases/download (default: GitHub)
 #
@@ -25,7 +25,7 @@ foreach ($name in "CHANNEL", "VERSION", "HOME", "INSTALL_BIN_DIR", "RELEASE_BASE
   }
 }
 $baseUrl = if ($env:AXCODE_RELEASE_BASE_URL) { $env:AXCODE_RELEASE_BASE_URL.TrimEnd("/") } else { "https://github.com/$repo/releases/download" }
-$t3Home = if ($env:AXCODE_HOME) { $env:AXCODE_HOME } else { Join-Path $HOME ".t3" }
+$t3Home = if ($env:AXCODE_HOME) { $env:AXCODE_HOME } else { Join-Path $HOME ".axcode" }
 $binDir = if ($env:AXCODE_INSTALL_BIN_DIR) { $env:AXCODE_INSTALL_BIN_DIR } else { Join-Path $HOME ".local\bin" }
 # Absolute, so PATH never gets a folder that changes with the working directory.
 $binDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($binDir)

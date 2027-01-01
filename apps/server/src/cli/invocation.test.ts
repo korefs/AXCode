@@ -102,14 +102,14 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
       // The POSIX install script execs the versioned runtime instead of symlinking it.
       const runtime = path.join(home, "data/runtime/versions/1.0.0/axcode");
       const otherRuntime = path.join(home, "data/runtime/versions/0.9.0/axcode");
-      const runtimeAlias = path.join(home, ".t3/runtime/versions/1.0.0/axcode");
+      const runtimeAlias = path.join(home, ".axcode/runtime/versions/1.0.0/axcode");
       const installBin = path.join(home, "install-bin");
       yield* fs.makeDirectory(path.dirname(runtime), { recursive: true });
       yield* fs.makeDirectory(path.dirname(otherRuntime), { recursive: true });
       yield* fs.makeDirectory(installBin, { recursive: true });
       yield* fs.writeFileString(runtime, "", { mode: 0o755 });
       yield* fs.writeFileString(otherRuntime, "", { mode: 0o755 });
-      yield* fs.symlink(path.join(home, "data"), path.join(home, ".t3"));
+      yield* fs.symlink(path.join(home, "data"), path.join(home, ".axcode"));
       const installLauncher = path.join(installBin, "axcode");
       const installed = { node: runtime, entry: runtime, executable: true, path: installBin };
       yield* fs.writeFileString(installLauncher, posixLauncherScript(runtimeAlias), {
@@ -142,8 +142,8 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
       yield* fs.symlink(npmLauncher, path.join(prefix, "bin/axcode"));
       expect(
         yield* rootCommand({
-          node: "/home/theo/.t3/runtime/versions/1.0.0/axcode",
-          entry: "/home/theo/.t3/runtime/versions/1.0.0/axcode",
+          node: "/home/theo/.axcode/runtime/versions/1.0.0/axcode",
+          entry: "/home/theo/.axcode/runtime/versions/1.0.0/axcode",
           executable: true,
           path: path.join(prefix, "bin"),
           env: { AXCODE_NPM_LAUNCHER_PATH: npmLauncher },
@@ -163,7 +163,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
-      const executable = path.join(root, ".t3/runtime/versions/1.0.0/axcode");
+      const executable = path.join(root, ".axcode/runtime/versions/1.0.0/axcode");
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.writeFileString(executable, "");
       for (const [relative, kind] of [
@@ -230,7 +230,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.realPath(yield* fs.makeTempDirectoryScoped());
-      // The install script's launcher names ~/.t3, which here links to a home elsewhere.
+      // The install script's launcher names ~/.axcode, which here links to a home elsewhere.
       const executable = path.join(root, "data/t3/runtime/versions/1.0.0/axcode");
       const launcher = path.join(root, "bin/axcode");
       const copy = path.join(root, "bin/t3-copy");
@@ -238,8 +238,8 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
       yield* fs.writeFileString(executable, "", { mode: 0o755 });
       yield* fs.writeFileString(copy, "", { mode: 0o755 });
-      yield* fs.symlink(path.join(root, "data/t3"), path.join(root, ".t3"));
-      yield* fs.symlink(path.join(root, ".t3/runtime/versions/1.0.0/axcode"), launcher);
+      yield* fs.symlink(path.join(root, "data/t3"), path.join(root, ".axcode"));
+      yield* fs.symlink(path.join(root, ".axcode/runtime/versions/1.0.0/axcode"), launcher);
       // Earlier PATH entries hold a directory and a non-executable file named axcode.
       yield* fs.makeDirectory(path.join(root, "shadow-dir/axcode"), { recursive: true });
       yield* fs.makeDirectory(path.join(root, "shadow-file"));
@@ -254,7 +254,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
           Effect.provideService(HostProcess.HomeDirectory, root),
           Effect.provideService(HostProcess.Platform, "linux"),
         );
-      const baseDir = path.join(root, ".t3");
+      const baseDir = path.join(root, ".axcode");
 
       expect(yield* resolve("axcode")).toEqual({ kind: "t3-launcher", launcher, baseDir });
       expect(yield* resolve(launcher)).toEqual({ kind: "t3-launcher", launcher, baseDir });
@@ -265,7 +265,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.remove(launcher);
       yield* fs.writeFileString(
         launcher,
-        posixLauncherScript(path.join(root, ".t3/runtime/versions/1.0.0/axcode")),
+        posixLauncherScript(path.join(root, ".axcode/runtime/versions/1.0.0/axcode")),
         { mode: 0o755 },
       );
       expect(yield* resolve(executable, path.join(root, "bin"))).toEqual({
@@ -281,7 +281,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.realPath(yield* fs.makeTempDirectoryScoped());
-      const baseDir = path.join(root, ".t3");
+      const baseDir = path.join(root, ".axcode");
       const executable = path.join(root, "data/t3/runtime/versions/1.0.0/axcode");
       const launcher = path.join(root, "real/bin/axcode");
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
@@ -291,7 +291,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.writeFileString(executable, "", { mode: 0o755 });
       yield* fs.symlink(path.join(root, "data/t3"), baseDir);
       // `..` in a relative target counts from the link's real directory, not the one PATH named.
-      yield* fs.symlink("../../.t3/runtime/versions/1.0.0/axcode", launcher);
+      yield* fs.symlink("../../.axcode/runtime/versions/1.0.0/axcode", launcher);
       yield* fs.symlink(path.dirname(launcher), path.join(root, "bin"));
       yield* fs.symlink("../bin/axcode", path.join(root, "alias/axcode"));
       yield* fs.symlink("b", path.join(root, "loop/a"));

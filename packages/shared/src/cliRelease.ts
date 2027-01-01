@@ -169,12 +169,12 @@ export function newestCliReleaseVersion(
 }
 
 const CliReleaseMigrationManifest = Schema.Struct({
-  t3code: Schema.Struct({ databaseMigration: Schema.Int }),
+  axcode: Schema.Struct({ databaseMigration: Schema.Int }),
 });
 const decodeCliReleaseMigrationManifest = Schema.decodeUnknownOption(CliReleaseMigrationManifest);
 
 /** Highest database migration a release's server knows, from its release manifest. */
 export function cliReleaseDatabaseMigration(manifest: unknown): number | undefined {
-  return Option.getOrUndefined(decodeCliReleaseMigrationManifest(manifest))?.t3code
+  return Option.getOrUndefined(decodeCliReleaseMigrationManifest(manifest))?.axcode
     .databaseMigration;
 }

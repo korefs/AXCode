@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>com.t3tools.t3code</id>
+  <id>co.axurion.axcode</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>AXCode</name>
@@ -18,15 +18,15 @@
       Connect from desktop, web, or mobile to continue working remotely.
     </p>
   </description>
-  <launchable type="desktop-id">t3code.desktop</launchable>
-  <icon type="stock">t3code</icon>
+  <launchable type="desktop-id">axcode.desktop</launchable>
+  <icon type="stock">axcode</icon>
   <provides>
-    <binary>t3code</binary>
+    <binary>axcode</binary>
   </provides>
   <categories>
     <category>Development</category>
   </categories>
-  <url type="homepage">https://github.com/korefs/axurion-code</url>
-  <url type="bugtracker">https://github.com/korefs/axurion-code/issues</url>
-  <url type="vcs-browser">https://github.com/korefs/axurion-code</url>
+  <url type="homepage">https://github.com/korefs/AXCode</url>
+  <url type="bugtracker">https://github.com/korefs/AXCode/issues</url>
+  <url type="vcs-browser">https://github.com/korefs/AXCode</url>
 </component>

@@ -1573,7 +1573,7 @@ describe("sidebar thread group collapse", () => {
     const previousSettings = getClientSettings();
     stack.defer(() => __setClientSettingsForTests(previousSettings));
     __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, boringSidebarEnabled: false });
-    for (const key of ["t3code:sidebar:collapsed-groups", "t3code:sidebar:snoozed-expanded"]) {
+    for (const key of ["axcode:sidebar:collapsed-groups", "axcode:sidebar:snoozed-expanded"]) {
       const previous = window.localStorage.getItem(key);
       stack.defer(() =>
         previous === null
@@ -1581,8 +1581,8 @@ describe("sidebar thread group collapse", () => {
           : window.localStorage.setItem(key, previous),
       );
     }
-    window.localStorage.removeItem("t3code:sidebar:collapsed-groups");
-    window.localStorage.setItem("t3code:sidebar:snoozed-expanded", "true");
+    window.localStorage.removeItem("axcode:sidebar:collapsed-groups");
+    window.localStorage.setItem("axcode:sidebar:snoozed-expanded", "true");
 
     const proj = project("t3code");
     const group = { id: "shared-group", name: "Shared Group" };

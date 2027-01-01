@@ -175,7 +175,7 @@ describe("axcode app", () => {
                 Effect.sync(() => setProcessEnv("TMPDIR", root)),
                 (restore) => Effect.sync(restore),
               );
-              const baseDir = NodePath.join(root, ".t3");
+              const baseDir = NodePath.join(root, ".axcode");
               const userId = yield* HostProcess.UserId;
               assert(userId !== undefined);
               const expectedUserId =

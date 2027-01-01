@@ -18,7 +18,7 @@ const decodeManifest = Schema.decodeUnknownOption(
   Schema.fromJsonString(
     Schema.Struct({
       version: Schema.String.check(Schema.isPattern(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)),
-      t3code: Schema.optionalKey(Schema.Unknown),
+      axcode: Schema.optionalKey(Schema.Unknown),
     }),
   ),
 );

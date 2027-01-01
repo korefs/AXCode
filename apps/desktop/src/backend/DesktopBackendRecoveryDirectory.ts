@@ -4,7 +4,7 @@ import * as NodePath from "node:path";
 import * as NodeProcess from "node:process";
 
 const RECOVERY_DIRECTORY_NAME =
-  NodeProcess.platform === "darwin" ? "axcode-backend-recovery" : "t3code-backend-recovery";
+  NodeProcess.platform === "darwin" ? "axcode-backend-recovery" : "axcode-backend-recovery";
 
 export function ownsPrivateFile(info: { readonly uid: number; readonly mode: number }): boolean {
   return info.uid === NodeProcess.getuid?.() && (info.mode & 0o077) === 0;
