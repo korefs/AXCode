@@ -7,12 +7,19 @@ import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspace
 import { useAtomValueWhileVisible, useHomeRouteVisible } from "./home-route-visibility";
 import { useHomeListOptions } from "./home-list-options";
 
-export function useInboxMenu(active = true): AppBarMenu {
+export function useInboxMenu(options: {
+  active?: boolean;
+  sidebarVisible?: boolean | undefined;
+}): AppBarMenu {
   const gt = useGT();
   const m = useMessages();
   const select = useSelectWorkspaceDetail();
-  const visible = useHomeRouteVisible();
-  const threads = useAtomValueWhileVisible(steadyNavigationThreadShellsAtom, visible && active);
+  const homeVisible = useHomeRouteVisible();
+  const visible = options.sidebarVisible ?? homeVisible;
+  const threads = useAtomValueWhileVisible(
+    steadyNavigationThreadShellsAtom,
+    visible && options.active !== false,
+  );
   const ids = useMemo(() => new Set(threads.map((t) => t.environmentId)), [threads]);
   const {
     options: { selectedEnvironmentId },

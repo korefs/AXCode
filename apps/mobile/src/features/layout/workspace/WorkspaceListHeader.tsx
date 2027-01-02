@@ -45,7 +45,7 @@ function SidebarColumnHeader(
     }
     return true;
   });
-  const inbox = useInboxMenu();
+  const inbox = useInboxMenu({ sidebarVisible: props.sidebar?.visible });
   const items = createWorkspaceListHeaderItems({
     inbox,
     filter: {

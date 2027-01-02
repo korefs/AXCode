@@ -22,7 +22,7 @@ import {
 } from "./WorkspaceListHeader.types";
 
 export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
-  const inbox = useInboxMenu();
+  const inbox = useInboxMenu({ sidebarVisible: props.sidebar?.visible });
   const gt = useGT();
   const navigation = useNavigation();
   const workspace = useWorkspaceTabControls();
