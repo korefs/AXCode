@@ -69,6 +69,19 @@ export function chiefMenu(
     },
   ].filter((group) => group.children.length > 0);
 }
+export function chiefMachineLabel(
+  chief: Shell,
+  labels: ReadonlyMap<EnvironmentId, string>,
+  target: Target | null,
+  m: M,
+) {
+  const destination =
+    target?.environmentId === chief.environmentId && target.threadId === chief.id
+      ? target.destination
+      : null;
+  if (destination && labels.has(destination)) return labels.get(destination)!;
+  return [labels.get(chief.environmentId), m(msg("Automatic"))].filter(Boolean).join(" · ");
+}
 export function chiefLabels(
   machines: readonly Shell[],
   labels: ReadonlyMap<EnvironmentId, string>,

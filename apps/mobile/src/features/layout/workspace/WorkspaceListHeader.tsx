@@ -1,3 +1,4 @@
+import { useInboxMenu } from "../../home/useInboxMenu";
 import { useGT, useMessages } from "gt-react-native";
 import { useEffect, useRef } from "react";
 import type { SearchBarCommands } from "react-native-screens";
@@ -44,7 +45,9 @@ function SidebarColumnHeader(
     }
     return true;
   });
+  const inbox = useInboxMenu({ sidebarVisible: props.sidebar?.visible });
   const items = createWorkspaceListHeaderItems({
+    inbox,
     filter: {
       accessibilityLabel: gt`Filter threads`,
       icon: workspaceListFilterIcon(props.filter.customized),

@@ -725,6 +725,17 @@ it("anchors a scrolled thread list only when new active chats are inserted", () 
   expect(isSimpleActiveInsertion(base, list([pinned, row("n1"), row("n2"), a1, a2, settled]))).toBe(
     true,
   );
+  const withFilters = (rows: typeof base) => [
+    ...rows.slice(0, 1),
+    { type: "list-filters" as const, key: "list-filters" },
+    ...rows.slice(1),
+  ];
+  expect(
+    isSimpleActiveInsertion(
+      withFilters(base),
+      withFilters(list([pinned, row("new"), a1, a2, settled])),
+    ),
+  ).toBe(true);
   // A removal, a new pin or a moved row changes rows the reader sees, so the list does not anchor.
   expect(isSimpleActiveInsertion(base, list([pinned, row("n1"), a2, settled]))).toBe(false);
   expect(

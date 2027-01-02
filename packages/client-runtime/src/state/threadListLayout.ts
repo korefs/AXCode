@@ -1097,6 +1097,21 @@ export function createThreadListTimeLabelResolver(resolve: M) {
   };
 }
 
+export function conversationHeaderIndex(rows: readonly ThreadListRowItem[]) {
+  let index = 0;
+  for (const row of rows) {
+    if (
+      row.type !== "list-thread" ||
+      !row.item.pinned ||
+      !row.item.thread.botAvatar ||
+      row.item.thread.group
+    )
+      break;
+    index++;
+  }
+  return index;
+}
+
 export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: {
   readonly items: ReadonlyArray<ThreadListItem>;
   readonly pendingTasks: ReadonlyArray<P>;
@@ -1192,7 +1207,6 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
   // Folders list only the active section, whose rows have no headings.
   const pinnedEnd = folders?.[0]?.startIndex ?? activeEnd;
   const result: ThreadListRowItem<P>[] = [
-    ...pendingItems,
     ...(folders != null
       ? [
           ...section(0, pinnedEnd, ["pinned"]),
@@ -1202,6 +1216,7 @@ export function buildThreadListRowItems<P extends ThreadListPendingTask>(input: 
         ]
       : section(0, activeEnd, ["pinned", "active"])),
   ];
+  if (pendingItems.length) result.splice(conversationHeaderIndex(result), 0, ...pendingItems);
   if (workingShelfHeaderIndex !== null && workingCount > 0) {
     result.push({
       type: "list-working-shelf",

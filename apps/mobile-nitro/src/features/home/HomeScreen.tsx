@@ -7,6 +7,9 @@ import type {
 } from "@t3tools/client-runtime/state/shell";
 import {
   botNavigation,
+  botInbox,
+  chiefMachineLabel,
+  conversationHeaderIndex,
   buildThreadListItems,
   buildThreadListRowItems,
   getThreadListOrderedSection,
@@ -159,13 +162,8 @@ import { BotFace } from "../../ui/BotFace.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { isThreadWorking } from "@t3tools/client-runtime/state/thread-inbox";
 import { Text } from "nitro-ui-renderer";
-import {
-  type ChipButton,
-  MenuChips,
-  ChipRow,
-  ButtonChip,
-  FilterMenuChip,
-} from "../../ui/MenuChips.tsx";
+import { MenuOverlay } from "../../ui/MenuButton.tsx";
+import { Icon } from "../../ui/Icon.tsx";
 import {
   type FilterGroup,
   filterGroup,
@@ -231,7 +229,14 @@ const NO_HARDWARE_COMMANDS: ReadonlyArray<HardwareKeyboardCommand> = [];
 // already holds the right one, so React updates it instead of rebuilding it mid-scroll.
 type Rows = {
   shelfGap: null;
-  chips: { readonly groups: ReadonlyArray<FilterGroup | ChipButton> };
+  conversationControls: {
+    readonly groups: readonly FilterGroup[];
+    readonly title: string;
+    readonly filterTitle: string;
+    readonly active: boolean;
+    readonly select: (() => void) | undefined;
+    readonly selecting: boolean;
+  };
   group: Parameters<typeof ThreadGroupHeader>[0] & { readonly sidebarPane: boolean };
   thread: ThreadRowData;
   threadGroup: ThreadRowData;
@@ -281,9 +286,43 @@ const SHELF_PREFERENCE = {
   settled: "threadListSettledShelfExpanded",
 } as const;
 
+function ConversationControls(props: Rows["conversationControls"]) {
+  const theme = useTheme();
+  return (
+    <View
+      layout={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16, height: 48 }}
+    >
+      <View layout={{ flex: 1 }}>
+        <Text fontSize={18} fontWeight="semibold" color={theme.foreground}>
+          {props.title}
+        </Text>
+      </View>
+      <View layout={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}>
+        <Icon
+          name="slider.horizontal.3"
+          size={20}
+          color={props.active ? theme.primary : theme.iconMuted}
+        />
+        <MenuOverlay {...filterMenu(props.groups)} accessibilityTitle={props.filterTitle} />
+      </View>
+      {props.select && (
+        <Pressable
+          onPress={props.select}
+          layout={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+        >
+          <Icon
+            name="checkmark.circle"
+            size={20}
+            color={props.selecting ? theme.primary : theme.iconMuted}
+          />
+        </Pressable>
+      )}
+    </View>
+  );
+}
 const chatRenderers: ListRenderers<Rows> = {
   shelfGap: ({ item }) => <View layout={{ height: item.height }} />,
-  chips: ({ item }) => <MenuChips groups={item.data.groups} inset={20} />,
+  conversationControls: ({ item }) => <ConversationControls {...item.data} />,
   group: ({ item }) => <ThreadGroupHeader {...item.data} />,
   thread: ({ item }) => <ThreadListRow {...item.data} />,
   threadGroup: ({ item }) => <ThreadListRow {...item.data} />,
@@ -368,7 +407,7 @@ function measureChatRows(
   }
   const renderers: ListRenderers<Rows> = {
     ...chatRenderers,
-    chips: measured("chips"),
+    conversationControls: measured("conversationControls"),
     group: measured("group"),
     thread: measured("thread"),
     threadGroup: measured("threadGroup"),
@@ -403,7 +442,7 @@ function threadRowCellType(
 
 const rowContent: NonNullable<ListDataSourceConfig<Rows>["isContentEqualByType"]> = {
   shelfGap: () => true,
-  chips: (left, right) => left.key === right.key,
+  conversationControls: (left, right) => left.key === right.key,
   group: (left, right) =>
     threadGroupHeadingsEqual(left.data.heading, right.data.heading) &&
     left.data.sharedWakeLabelText === right.data.sharedWakeLabelText &&
@@ -673,7 +712,7 @@ function ChatsContent() {
   const searchField = useSearchField();
   const [searchOpen, setSearchOpen] = useState(false);
 
-  // apps/mobile's list chips: one machine or all, one project group or all, saved across launches.
+  // Mobile list filters: one machine or all, one project group or all, saved across launches.
   const connectedEnvironments = environments.filter(
     (environment) => environment.connectionState === "connected",
   );
@@ -733,8 +772,8 @@ function ChatsContent() {
     [],
   );
   const machineByEnvironmentId = listEnvironments.machineByEnvironmentId;
-  const { chipGroups, chipsKey } = useMemo(() => {
-    const chipGroups = [
+  const { filterGroups, filtersKey } = useMemo(() => {
+    const filterGroups = [
       filterGroup(
         m(msg({ context: "filter menu heading" })`Environment`),
         [
@@ -761,7 +800,7 @@ function ChatsContent() {
         (value) => saveFilters({ projectKey: value === "all" ? null : value }),
       ),
     ];
-    return { chipGroups, chipsKey: JSON.stringify(chipGroups.map((group) => group.items)) };
+    return { filterGroups, filtersKey: JSON.stringify(filterGroups.map((group) => group.items)) };
   }, [
     environmentFilter,
     filterEnvironments,
@@ -771,7 +810,6 @@ function ChatsContent() {
     projectOptions,
     saveFilters,
   ]);
-  const listChips: ReadonlyArray<FilterGroup | ChipButton> = chipGroups;
 
   const searchEnvironmentIds =
     environmentFilter === "all"
@@ -944,23 +982,20 @@ function ChatsContent() {
   const [botFilter, setBotFilter] = useState("all");
   const chiefTarget = useAtomValue(chiefTargetAtom);
   const bots = useMemo(
-    () =>
-      botNavigation(
-        threads,
-        environmentFilter === "all" ? null : environmentFilter,
-        projectScopes,
-        botFilter,
-        botsCollapsed,
-        searching,
-        m,
-      ),
-    [threads, environmentFilter, projectScopes, botFilter, botsCollapsed, searching, m],
+    () => botNavigation(threads, projectScopes, botFilter, botsCollapsed, searching, m),
+    [threads, projectScopes, botFilter, botsCollapsed, searching, m],
   );
+  const inboxMenu = useMemo(
+    () => botInbox(threads, environmentFilter === "all" ? null : environmentFilter, m),
+    [threads, environmentFilter, m],
+  );
+
   const machineLabels = chiefLabels(
     bots.machines,
     labelByEnvironmentId,
     useChiefLinks(bots.chiefs[0]?.environmentId ?? null),
   );
+  const machineMenu = chiefMenu(bots.machines, machineLabels, chiefTarget, m);
   const layout = useMemo(
     () =>
       buildThreadListItems({
@@ -1172,25 +1207,32 @@ function ChatsContent() {
   }, [visibleKeys]);
 
   const hasVisibleThreads = visibleThreads.length > 0;
-  const { rowChips, rowChipsKey } = useMemo(() => {
-    const groups: ReadonlyArray<FilterGroup | ChipButton> = hasVisibleThreads
-      ? [
-          ...listChips,
-          {
-            id: "select-threads",
-            label: m(msg({ context: "verb, enters multi-select mode for threads" })`Select`),
-            icon: "checkmark.circle",
-            active: selectionMode,
-            onPress: selectionMode ? cancelSelection : () => startMultiSelect(),
-          },
-        ]
-      : listChips;
-    return {
-      rowChips: groups,
-      rowChipsKey: `${chipsKey}:select=${hasVisibleThreads ? (selectionMode ? "on" : "off") : "none"}`,
-    };
-  }, [listChips, chipsKey, hasVisibleThreads, m, selectionMode, cancelSelection, startMultiSelect]);
-
+  const controlsRow = useMemo(
+    () => ({
+      groups: filterGroups,
+      title: m(msg("Conversations")),
+      filterTitle: m(msg("Filter threads")),
+      active: environmentFilter !== "all" || projectFilter !== "all",
+      select: selectionMode
+        ? cancelSelection
+        : hasVisibleThreads
+          ? () => startMultiSelect()
+          : undefined,
+      selecting: selectionMode,
+    }),
+    [
+      filterGroups,
+      m,
+      environmentFilter,
+      projectFilter,
+      selectionMode,
+      cancelSelection,
+      hasVisibleThreads,
+      startMultiSelect,
+    ],
+  );
+  const controlsKey =
+    filtersKey + ":" + selectionMode + ":" + hasVisibleThreads + ":" + controlsRow.title;
   const projectIconFallbacksByKey = useMemo(
     () => homeProjectIconFallbacksByKey(projectScopes),
     [projectScopes],
@@ -1434,14 +1476,14 @@ function ChatsContent() {
   useLayoutEffect(() => {
     if (!focused || !hasAnyThreads) return;
     // Android keeps Environment/Project filters in the header's funnel menu like apps/mobile.
-    const shownChips = Platform.OS === "android" ? [] : rowChips;
-    const chips =
-      environmentCount > 0 && shownChips.length > 0
+
+    const conversationControls =
+      environmentCount > 0 && Platform.OS !== "android"
         ? [
             {
-              type: "chips" as const,
-              key: `chips:${rowChipsKey}`,
-              data: { groups: shownChips },
+              type: "conversationControls" as const,
+              key: `conversationControls:${controlsKey}`,
+              data: controlsRow,
             },
           ]
         : [];
@@ -1568,7 +1610,8 @@ function ChatsContent() {
         },
       });
     }
-    const next: ListItem<Rows>[] = [...chips, ...listRows];
+    const next = listRows;
+    next.splice(searching ? 0 : conversationHeaderIndex(items), 0, ...conversationControls);
     if (gap > 0) {
       const firstShelf = next.findIndex((row) => row.type === "shelf");
       if (firstShelf >= 0) {
@@ -1600,8 +1643,9 @@ function ChatsContent() {
     focused,
     hasAnyThreads,
     environmentCount,
-    rowChipsKey,
-    rowChips,
+    searching,
+    controlsKey,
+    controlsRow,
     gap,
     items,
     contextFor,
@@ -1636,8 +1680,8 @@ function ChatsContent() {
     }
     changeQuery(text);
   };
-  // Android keeps Environment and Project in this menu; iOS shows them as chips above the list.
-  const headerFilterGroups = Platform.OS === "android" && environmentCount > 0 ? chipGroups : [];
+  // Android keeps Environment and Project in this menu; iOS groups them beside the conversation heading.
+  const headerFilterGroups = Platform.OS === "android" && environmentCount > 0 ? filterGroups : [];
   const searchHistory = preferences.threadSearchHistory;
   const showSearchRecents = searchOpen && query === "" && searchHistory.length > 0;
   const openEnvironments = () =>
@@ -1816,6 +1860,23 @@ function ChatsContent() {
               },
             }
           : {})}
+        androidMenuButtons
+        menus={[
+          {
+            id: "inbox",
+            title: m(msg("Inbox")),
+            icon: inboxMenu.unread && Platform.OS === "ios" ? "tray.full.fill" : "tray",
+            items: inboxMenu.items.map(({ id, title, thread }) => ({
+              id,
+              title,
+              icon: "text.bubble",
+              disabled: !thread,
+              onPress: () => {
+                if (thread) openBotItem(thread);
+              },
+            })),
+          },
+        ]}
         railCompose
       />
       {hasAnyThreads && !searching && !selectionMode && (
@@ -1828,85 +1889,124 @@ function ChatsContent() {
                   onPress={() => openBotItem(t)}
                   layout={{ alignItems: "center", padding: 6 }}
                 >
-                  <BotFace avatar={t.botAvatar} working={isThreadWorking(t)} size={44} />
-                  <Text fontSize={14} color={theme.foreground} numberOfLines={1}>
-                    ♛ {t.title}
+                  <View>
+                    <BotFace avatar={t.botAvatar} working={isThreadWorking(t)} size={56} />
+                    <View
+                      layout={{
+                        position: "absolute",
+                        bottom: 0,
+                        right: 0,
+                        width: 20,
+                        height: 20,
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                      style={{ cornerRadius: 10, background: "#f59e0b" }}
+                    >
+                      <Text fontSize={12} color="#ffffff">
+                        ♛
+                      </Text>
+                    </View>
+                  </View>
+                  <Text
+                    fontSize={20}
+                    fontWeight="semibold"
+                    color={theme.foreground}
+                    numberOfLines={1}
+                  >
+                    {t.title}
                   </Text>
                 </Pressable>
               ),
           )}
-          {machineLabels.size > 1 && (
-            <ChipRow>
-              {chiefMenu(bots.machines, machineLabels, chiefTarget, m).map((group) => (
-                <FilterMenuChip
-                  key={group.id}
-                  accessibilityTitle={group.label}
-                  label={group.label}
-                  items={group.children.map((item) => ({
-                    id: item.id,
-                    title: item.label,
-                    group: group.id,
-                    on: "checked" in item && !!item.checked,
-                  }))}
-                  onSelect={(id) =>
-                    void chooseChiefMachine({
-                      newTransferId: randomUUID,
-                      id,
-                      machines: bots.machines,
-                      labels: machineLabels,
-                      m,
-                      registry: appAtomRegistry,
-                      access: orchestrationEnvironment.botMemory,
-                      update: threadEnvironment.updateMetadata,
-                      open: openBotItem,
-                      error: (message) => alert("AxBot", message),
-                      confirm: (message) =>
-                        confirm({ title: "AxBot", message, confirmText: m(msg("Move")) }),
-                    })
-                  }
-                />
-              ))}
-            </ChipRow>
-          )}
-          <ChipRow>
-            <ButtonChip
-              chip={{
-                id: "bots",
-                label: m(msg("Bots")),
-                icon: botsCollapsed ? "chevron.right" : "chevron.down",
-                onPress: () => setBotsCollapsed(!botsCollapsed),
+          {bots.chiefs[0] && (
+            <View
+              layout={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                height: 44,
+                gap: 5,
+                paddingHorizontal: 16,
               }}
-            />
-            <FilterMenuChip
-              accessibilityTitle={m(msg("Bot projects"))}
-              label={bots.project ?? m(msg("Projects"))}
-              active={!!bots.project}
-              icon
-              items={bots.projects.map((p) => ({
-                ...p,
-                group: "projects",
-                on: p.id === botFilter,
-              }))}
-              onSelect={setBotFilter}
-            />
-            <View>
-              <FilterMenuChip
-                accessibilityTitle={m(msg("Inbox"))}
-                label={m(msg("Inbox"))}
-                items={bots.inboxItems.map((item) => ({ ...item, group: "inbox", on: false }))}
-                onSelect={(id) => {
-                  const item = bots.inbox.find((e) => e.id === id);
-                  if (item) openBotItem(item.thread);
-                }}
-              />
-              {bots.unread && (
-                <View
-                  layout={{ position: "absolute", right: 0, top: 0, width: 8, height: 8 }}
-                  style={{ background: theme.primary, cornerRadius: 4 }}
-                />
+            >
+              <Text fontSize={13} color={theme.muted} numberOfLines={1}>
+                {chiefMachineLabel(bots.chiefs[0], machineLabels, chiefTarget, m)}
+              </Text>
+              {machineMenu.length > 0 && (
+                <>
+                  <Icon name="chevron.down" size={12} color={theme.iconMuted} />
+                  <MenuOverlay
+                    accessibilityTitle={bots.chiefs[0].title}
+                    items={machineMenu.flatMap((group) =>
+                      group.children.map((item) => ({
+                        id: item.id,
+                        title: item.label,
+                        group: group.label,
+                        on: "checked" in item && !!item.checked,
+                      })),
+                    )}
+                    onSelect={(id) =>
+                      void chooseChiefMachine({
+                        newTransferId: randomUUID,
+                        id,
+                        machines: bots.machines,
+                        labels: machineLabels,
+                        m,
+                        registry: appAtomRegistry,
+                        access: orchestrationEnvironment.botMemory,
+                        update: threadEnvironment.updateMetadata,
+                        open: openBotItem,
+                        error: (message) => alert("AxBot", message),
+                        confirm: (message) =>
+                          confirm({ title: "AxBot", message, confirmText: m(msg("Move")) }),
+                      })
+                    }
+                  />
+                </>
               )}
             </View>
-          </ChipRow>
+          )}
+          <View
+            layout={{
+              flexDirection: "row",
+              alignItems: "center",
+              paddingHorizontal: 16,
+              height: 44,
+            }}
+          >
+            <Pressable
+              layout={{ flex: 1, flexDirection: "row", alignItems: "center", height: 44, gap: 8 }}
+              onPress={() => setBotsCollapsed(!botsCollapsed)}
+            >
+              <Text fontSize={18} fontWeight="semibold" color={theme.foreground}>
+                {m(msg("Bots"))}
+              </Text>
+              <Icon
+                name={botsCollapsed ? "chevron.right" : "chevron.down"}
+                size={14}
+                color={theme.iconMuted}
+              />
+            </Pressable>
+            <View
+              layout={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+            >
+              <Icon
+                name="line.3.horizontal.decrease"
+                size={20}
+                color={bots.project ? theme.primary : theme.iconMuted}
+              />
+              <MenuOverlay
+                accessibilityTitle={m(msg("Bot projects"))}
+                items={bots.projects.map((p) => ({
+                  ...p,
+                  group: m(msg("Projects")),
+                  on: p.id === botFilter,
+                }))}
+                onSelect={setBotFilter}
+              />
+            </View>
+          </View>
         </>
       )}
       {hasAnyThreads ? (

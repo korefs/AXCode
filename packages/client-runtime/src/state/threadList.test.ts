@@ -12,6 +12,7 @@ import {
   resolveThreadProviderStack,
 } from "./models.ts";
 import {
+  botInbox,
   botNavigation,
   chiefMachines,
   partitionThreadList,
@@ -77,10 +78,26 @@ it("keeps cached system AxBots out of the regular bot list across machines", () 
   const mac = presentThreadShell(EnvironmentId.make("mac"), cached);
   const vps = presentThreadShell(EnvironmentId.make("vps"), cached);
   const custom = presentThreadShell(EnvironmentId.make("other"), { ...cached, createdBy: "user" });
-  const nav = botNavigation([desktop, mac, vps, custom], null, [], "all", false, false, mSource);
+  const nav = botNavigation([desktop, mac, vps, custom], [], "all", false, false, mSource);
   expect(nav.chiefs).toHaveLength(1);
   expect(nav.threads).toEqual([custom]);
   expect(nav.machines).toHaveLength(3);
+});
+
+it("keeps pending bot requests in the inbox while bots are collapsed and searchable", () => {
+  const bot = { ...shell("dev", null), botAvatar: "iris" as const, hasPendingApprovals: true };
+  const chat = shell("chat", null);
+  const threads = [bot, chat];
+  expect(botNavigation(threads, [], "all", true, false, mSource).threads).toEqual([chat]);
+  expect(botNavigation(threads, [], "all", true, true, mSource).threads).toEqual(threads);
+  expect(botInbox(threads, null, mSource)).toMatchObject({
+    unread: true,
+    items: [{ thread: bot }],
+  });
+  expect(botInbox(threads, EnvironmentId.make("elsewhere"), mSource)).toMatchObject({
+    unread: false,
+    items: [{ thread: null }],
+  });
 });
 
 it("picks one chief independent of connection order and never silently switches after a move", () => {
