@@ -1,3 +1,5 @@
+import type { HomeProjectScope } from "./homeProjectScopes.ts";
+import { msg, type M } from "gt-i18n";
 import { ProjectId, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
 import { foldSearchQuery, rankSearchItems, scoreThreadSearch } from "@t3tools/shared/paletteSearch";
 
@@ -6,6 +8,8 @@ import { threadKey as threadEntityKey } from "./entities.ts";
 import type { EnvironmentThreadShell } from "./models.ts";
 import type { OlderSettledScope } from "./olderSettledThreads.ts";
 import {
+  inboxEntries,
+  inboxLabels,
   isThreadWorking,
   sortInboxThreadsByReturn,
   sortWorkingThreadsBySend,
@@ -35,12 +39,16 @@ export type VisibleThreadListThread = Pick<
   "archivedAt" | "environmentId" | "id" | "lineage"
 > & {
   readonly projectId: string;
+  readonly botAvatar?: EnvironmentThreadShell["botAvatar"];
+  readonly botScope?: EnvironmentThreadShell["botScope"];
+  readonly group?: EnvironmentThreadShell["group"];
   readonly handoff?: EnvironmentThreadShell["handoff"];
 };
 
 export interface FilterVisibleThreadListOptions {
   readonly environmentId?: EnvironmentId | null | undefined;
   readonly scopedProjectKeys?: ReadonlySet<string> | null | undefined;
+  readonly botProjectKeys?: ReadonlySet<string> | null | undefined;
   readonly delegatedUnderParent?: ReadonlySet<string> | undefined;
 }
 
@@ -102,8 +110,7 @@ export function filterVisibleThreadListThreads<T extends VisibleThreadListThread
         delegatedUnderParent,
       ) &&
       (environmentId === null || thread.environmentId === environmentId) &&
-      (scopedProjectKeys === null ||
-        scopedProjectKeys.has(`${thread.environmentId}:${thread.projectId}`)),
+      matchesThreadProjects(thread, scopedProjectKeys, options.botProjectKeys),
   );
   // Only a continuation the list shows hides its source; otherwise both would vanish.
   const movedCopies = movedThreadCopyKeys(listed);
@@ -114,6 +121,64 @@ export function filterVisibleThreadListThreads<T extends VisibleThreadListThread
         threadEntityKey({ environmentId: thread.environmentId, threadId: thread.id }),
       ),
   );
+}
+
+function matchesThreadProjects(
+  thread: VisibleThreadListThread,
+  chats: ReadonlySet<string> | null,
+  bots?: ReadonlySet<string> | null,
+) {
+  if (thread.botScope?.chiefOfStaff) return true;
+  const keys = thread.botAvatar && !thread.group && bots !== undefined ? bots : chats;
+  return (
+    keys === null ||
+    keys.has(`${thread.environmentId}:${thread.projectId}`) ||
+    !!thread.botScope?.additionalProjectIds?.some((id) => keys.has(`${thread.environmentId}:${id}`))
+  );
+}
+
+export function botNavigation(
+  threads: readonly EnvironmentThreadShell[],
+  environmentId: EnvironmentId | null,
+  projects: readonly HomeProjectScope[],
+  filter: string,
+  collapsed: boolean,
+  searching: boolean,
+  m: M,
+) {
+  const visible = filterVisibleThreadListThreads(threads, { environmentId });
+  const chiefs = visible.filter((t) => t.botAvatar && t.botScope?.chiefOfStaff);
+  const options = projects.filter((p) => !p.archived);
+  const project = options.find((p) => p.key === filter);
+  const keys = project
+    ? new Set(project.projectRefs.map((ref) => `${ref.environmentId}:${ref.projectId}`))
+    : null;
+  const entries = inboxEntries(visible);
+  const inbox = entries.map(({ thread, status, unread }) => ({
+    id: scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
+    title: (unread ? "● " : "") + thread.title + " · " + m(inboxLabels[status]),
+    thread,
+  }));
+  return {
+    chiefs,
+    threads: searching
+      ? threads
+      : threads.filter(
+          (t) =>
+            !t.botScope?.chiefOfStaff &&
+            (!t.botAvatar || t.group || (!collapsed && matchesThreadProjects(t, null, keys))),
+        ),
+    projects: [
+      { id: "all", title: m(msg("All projects")) },
+      ...options.map((p) => ({ id: p.key, title: p.title })),
+    ],
+    project: project?.title,
+    inbox,
+    unread: entries.some((entry) => entry.unread),
+    inboxItems: inbox.length
+      ? inbox.map(({ id, title }) => ({ id, title }))
+      : [{ id: "empty", title: m(msg("Nothing here yet")) }],
+  };
 }
 
 export function resolveThreadListSection(input: {
@@ -170,6 +235,7 @@ export interface PartitionThreadListInput<T extends PartitionableThread> {
   readonly now: string;
   readonly environmentId?: EnvironmentId | null | undefined;
   readonly scopedProjectKeys?: ReadonlySet<string> | null | undefined;
+  readonly botProjectKeys?: ReadonlySet<string> | null | undefined;
   readonly delegatedUnderParent?: ReadonlySet<string> | undefined;
   /** Settled threads with queued offline outbox messages stay out of Settled. */
   readonly queuedThreadKeys?: ReadonlySet<string> | undefined;
@@ -223,6 +289,7 @@ export function partitionThreadList<T extends PartitionableThread>(
   const visibleThreads = filterVisibleThreadListThreads(input.threads, {
     environmentId: input.environmentId,
     scopedProjectKeys: input.scopedProjectKeys,
+    botProjectKeys: input.botProjectKeys,
     delegatedUnderParent: input.delegatedUnderParent,
   });
   const workingShelfEnabled = input.workingShelfEnabled === true;

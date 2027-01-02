@@ -23,6 +23,7 @@ export interface McpCredentialRequest {
   readonly subagent?: boolean;
   readonly botApps?: boolean;
   readonly botMemory?: boolean;
+  readonly botChief?: boolean;
 }
 
 export interface McpIssuedCredential {
@@ -142,6 +143,7 @@ const makeWithOptions = Effect.fn("McpSessionRegistry.make")(function* (
           providerInstanceId: ProviderInstanceId.make(request.providerInstanceId),
           subagent: request.subagent === true,
           ...(request.botApps ? { botApps: true } : {}),
+          ...(request.botChief ? { botChief: true } : {}),
           ...(request.botMemory ? { botMemory: true } : {}),
         },
         client: undefined,

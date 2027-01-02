@@ -521,6 +521,41 @@ const HIDEABLE_TOOL_CALL_ITEM_TYPES: ReadonlySet<WorkLogPresentationEntry["itemT
   "dynamic_tool",
 ]);
 
+export function conversationMessageText(
+  item: Extract<OrchestrationV2TurnItem, { type: "assistant_message" | "user_message" }>,
+  resolve: M = mSource,
+): string {
+  if (
+    item.type !== "assistant_message" ||
+    item.runId !== null ||
+    !item.messageId.startsWith("axbot:welcome:")
+  )
+    return item.text;
+  const prefix = "axbot:welcome:" + item.threadId + ":";
+  switch (item.messageId) {
+    case prefix + "0":
+      return resolve(
+        msg(
+          "Hi! I’m your Chief of Staff. I can keep track of the bots and projects in this environment and show you what needs your attention.",
+        ),
+      );
+    case prefix + "1":
+      return resolve(
+        msg(
+          "I can split a task among bots, ask for a second opinion, and bring the answers together. I can also change models and instructions when you ask.",
+        ),
+      );
+    case prefix + "2":
+      return resolve(
+        msg(
+          "To get started, try asking “What’s pending in my projects?” or “Who can review my latest change?”",
+        ),
+      );
+    default:
+      return item.text;
+  }
+}
+
 export function botConversationItem(item: OrchestrationV2TurnItem | undefined): boolean {
   switch (item?.type) {
     case "system_notice":

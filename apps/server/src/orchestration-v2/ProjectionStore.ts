@@ -120,6 +120,7 @@ import * as Layer from "effect/Layer";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
+import { makeBotTeamStore } from "./BotTeamStore.ts";
 import type * as Statement from "effect/sql/Statement";
 
 import { MCP_APP_OUTPUT_KEY } from "@t3tools/shared/mcpApp";
@@ -774,7 +775,7 @@ export interface ActiveShellIndexEntry extends Pick<
 }
 
 /** What thread listings filter and order an active thread by, without building its shell. */
-export type ActiveThreadListEntry = Pick<
+export type ActiveThreadListEntry = { readonly botRole?: "chief" | "bot" } & Pick<
   OrchestrationV2ThreadShell,
   | "id"
   | "projectId"
@@ -800,6 +801,7 @@ export interface OlderSettledThreadsListing {
 }
 
 export interface ProjectionStoreV2Shape {
+  readonly botTeam: ReturnType<typeof makeBotTeamStore>;
   readonly searchThreadStream: (
     input: OrchestrationV2SearchThreadInput,
   ) => Stream.Stream<OrchestrationV2SearchThreadResult, ProjectionStoreV2Error>;
@@ -2592,7 +2594,9 @@ export function threadShellFromProjection(
     pinOrderKey: projection.thread.pinOrderKey ?? null,
     ...(projection.thread.group ? { group: projection.thread.group } : {}),
     ...(projection.thread.tags?.length ? { tags: projection.thread.tags } : {}),
-    ...(projection.thread.bot ? { botAvatar: projection.thread.bot.avatar } : {}),
+    ...(projection.thread.bot
+      ? { botAvatar: projection.thread.bot.avatar, botScope: projection.thread.bot.scope ?? {} }
+      : {}),
     ...(projection.thread.toolOverrides === undefined
       ? {}
       : { toolOverrides: projection.thread.toolOverrides }),
@@ -2876,7 +2880,9 @@ function shellFromState(input: {
     pinOrderKey: input.state.thread.pinOrderKey ?? null,
     ...(input.state.thread.group ? { group: input.state.thread.group } : {}),
     ...(input.state.thread.tags?.length ? { tags: input.state.thread.tags } : {}),
-    ...(input.state.thread.bot ? { botAvatar: input.state.thread.bot.avatar } : {}),
+    ...(input.state.thread.bot
+      ? { botAvatar: input.state.thread.bot.avatar, botScope: input.state.thread.bot.scope ?? {} }
+      : {}),
     ...(input.state.thread.toolOverrides === undefined
       ? {}
       : { toolOverrides: input.state.thread.toolOverrides }),
@@ -7179,7 +7185,9 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
             archivedAt: thread.archivedAt,
             settledOverride: thread.settledOverride,
             pendingRuntimeRequest: null,
-            ...(thread.bot ? { botAvatar: thread.bot.avatar } : {}),
+            ...(thread.bot
+              ? { botAvatar: thread.bot.avatar, botScope: thread.bot.scope ?? {} }
+              : {}),
             limitRecovery: thread.limitRecovery ?? null,
             snoozedUntil: thread.snoozedUntil ?? null,
           });
@@ -13926,6 +13934,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           : sql``;
       const rows = yield* sql<{
         readonly thread_id: string;
+        readonly bot_role: "chief" | "bot" | null;
         readonly project_id: string;
         readonly title: string;
         readonly updated_at: string;
@@ -13943,6 +13952,8 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       }>`
         SELECT
           t.thread_id,
+          CASE WHEN json_extract(t.payload_json, '$.bot.scope.chiefOfStaff') THEN 'chief'
+               WHEN json_extract(t.payload_json, '$.bot') IS NOT NULL THEN 'bot' END AS bot_role,
           t.project_id,
           t.title,
           t.updated_at,
@@ -13966,6 +13977,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       `;
       return rows.map((row): ActiveThreadListEntry => ({
         id: ThreadId.make(row.thread_id),
+        ...(row.bot_role ? { botRole: row.bot_role } : {}),
         projectId: ProjectId.make(row.project_id),
         title: row.title,
         lineage: {
@@ -14166,6 +14178,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         method(...args).pipe(NodeSqliteClient.readOnly);
 
     return {
+      botTeam: makeBotTeamStore(sql),
       apply: (event) => apply(event),
       prepareProgress: Effect.fnUntraced(function* (event, payloadJson, ordinal) {
         const writes: Array<Statement.Statement<unknown>> = [];

@@ -172,10 +172,13 @@ export function useThreadActionMenu(input: {
         supports,
         snoozePresets,
         canShareWithGuest,
-        canMoveWorkspace: canMoveThreadWorkspace(thread),
+        chiefOfStaff: thread.botScope?.chiefOfStaff,
+        canMoveWorkspace: !thread.botScope?.chiefOfStaff && canMoveThreadWorkspace(thread),
         canContinueElsewhere:
-          threadCanStartHandoff(thread.handoff) && readCanMoveThreads(threadRef.environmentId),
-        canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+          !thread.botScope?.chiefOfStaff &&
+          threadCanStartHandoff(thread.handoff) &&
+          readCanMoveThreads(threadRef.environmentId),
+        canTurnIntoProject: !thread.botScope?.chiefOfStaff && canTurnThreadIntoProject(threadRef),
         ...(shortcutLabel ? { shortcutLabel } : {}),
       },
       m,

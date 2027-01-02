@@ -603,6 +603,7 @@ export const layerWithOptions = (
               mcpProject: undefined,
               botApps: false,
               botMemory: false,
+              botChief: false,
               browser: true,
               device: false,
               tools: EMPTY_MCP_PROVIDER_SESSION_TOOLS,
@@ -620,6 +621,7 @@ export const layerWithOptions = (
               !thread.delegatedFrom &&
               !thread.workflowRun &&
               !thread.lineage.sideChat;
+            const botChief = botApps && !!thread.bot?.scope?.chiefOfStaff;
             const botMemory = !!thread.bot && !thread.guestShare && effective.agentMemory !== "off";
             const mcpProject = {
               id: thread.projectId,
@@ -645,6 +647,7 @@ export const layerWithOptions = (
                   mcpProject,
                   botApps,
                   botMemory,
+                  botChief,
                   browser: browserOverridden ? false : settings.enableAgentBrowserAccess,
                   device:
                     settings.enableDeviceSupport &&
@@ -661,6 +664,7 @@ export const layerWithOptions = (
               mcpProject,
               botApps,
               botMemory,
+              botChief,
               browser: effective.enableAgentBrowserAccess,
               device: settings.enableDeviceSupport && effective.enableAgentDeviceAccess,
               tools: yield* withEnvironmentReferences(
@@ -698,6 +702,7 @@ export const layerWithOptions = (
                   mcpProject: undefined,
                   botApps: false,
                   botMemory: false,
+                  botChief: false,
                   tools: agentTools([], [...lastKnown, ...threadOff], serversOff),
                 };
               }),
@@ -870,6 +875,7 @@ export const layerWithOptions = (
               mcpProject,
               botApps,
               botMemory,
+              botChief,
               browser: browserToolsAvailable,
               device: deviceToolsAvailable,
               tools,
@@ -914,6 +920,7 @@ export const layerWithOptions = (
                 resolved.thread.threadId === threadId &&
                 resolved.thread.providerInstanceId === providerInstanceId &&
                 (resolved.thread.botApps === true) === botApps &&
+                (resolved.thread.botChief === true) === botChief &&
                 (resolved.thread.botMemory === true) === botMemory &&
                 resolved.capabilities.has("preview") === browserToolsAvailable &&
                 resolved.capabilities.has("device") === deviceToolsAvailable &&
@@ -968,6 +975,7 @@ export const layerWithOptions = (
               subagent,
               botApps,
               botMemory,
+              botChief,
             });
             yield* mcpSessions.set({
               ...credential.config,

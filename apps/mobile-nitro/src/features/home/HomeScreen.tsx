@@ -5,6 +5,7 @@ import type {
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
 import {
+  botNavigation,
   buildThreadListItems,
   buildThreadListRowItems,
   getThreadListOrderedSection,
@@ -142,7 +143,17 @@ import {
   useSidebarRowThreadKey,
   useThreadListOnScreen,
 } from "../../state/threads.ts";
-import { type ChipButton, MenuChips } from "../../ui/MenuChips.tsx";
+import { BotFace } from "../../ui/BotFace.tsx";
+import { Pressable } from "../../ui/Pressable.tsx";
+import { isThreadWorking } from "@t3tools/client-runtime/state/thread-inbox";
+import { Text } from "nitro-ui-renderer";
+import {
+  type ChipButton,
+  MenuChips,
+  ChipRow,
+  ButtonChip,
+  FilterMenuChip,
+} from "../../ui/MenuChips.tsx";
 import {
   type FilterGroup,
   filterGroup,
@@ -917,11 +928,26 @@ function ChatsContent() {
       ),
     [countUnloadedSettled, threads, olderSettledScopes],
   );
+  const [botsCollapsed, setBotsCollapsed] = useState(false);
+  const [botFilter, setBotFilter] = useState("all");
+  const bots = useMemo(
+    () =>
+      botNavigation(
+        threads,
+        environmentFilter === "all" ? null : environmentFilter,
+        projectScopes,
+        botFilter,
+        botsCollapsed,
+        searching,
+        m,
+      ),
+    [threads, environmentFilter, projectScopes, botFilter, botsCollapsed, searching, m],
+  );
   const layout = useMemo(
     () =>
       buildThreadListItems({
         pendingOrder,
-        threads,
+        threads: bots.threads,
         environmentId: environmentFilter === "all" ? null : environmentFilter,
         projectRefs,
         searchQuery: query,
@@ -946,7 +972,7 @@ function ChatsContent() {
       }),
     [
       pendingOrder,
-      threads,
+      bots.threads,
       environmentFilter,
       projectRefs,
       query,
@@ -1725,6 +1751,13 @@ function ChatsContent() {
     );
   };
 
+  const openBotItem = (t: EnvironmentThreadShell) =>
+    selectSplitDetail<DetailRoutes, "Thread">(stackNavigation, splitRole, "Thread", {
+      environmentId: t.environmentId,
+      threadId: t.id,
+      title: t.title,
+      subtitle: "",
+    });
   return (
     <View layout={{ flex: 1 }} style={{ background: inSidebar ? theme.drawer : theme.screen }}>
       {focused ? null : <HiddenInboxObserver searching={searching} />}
@@ -1767,6 +1800,64 @@ function ChatsContent() {
           : {})}
         railCompose
       />
+      {hasAnyThreads && !searching && !selectionMode && (
+        <>
+          {bots.chiefs.map(
+            (t) =>
+              t.botAvatar && (
+                <Pressable
+                  key={t.environmentId}
+                  onPress={() => openBotItem(t)}
+                  layout={{ alignItems: "center", padding: 6 }}
+                >
+                  <BotFace avatar={t.botAvatar} working={isThreadWorking(t)} size={44} />
+                  <Text fontSize={14} color={theme.foreground} numberOfLines={1}>
+                    ♛ {t.title}
+                  </Text>
+                </Pressable>
+              ),
+          )}
+          <ChipRow>
+            <ButtonChip
+              chip={{
+                id: "bots",
+                label: m(msg("Bots")),
+                icon: botsCollapsed ? "chevron.right" : "chevron.down",
+                onPress: () => setBotsCollapsed(!botsCollapsed),
+              }}
+            />
+            <FilterMenuChip
+              accessibilityTitle={m(msg("Bot projects"))}
+              label={bots.project ?? m(msg("Projects"))}
+              active={!!bots.project}
+              icon
+              items={bots.projects.map((p) => ({
+                ...p,
+                group: "projects",
+                on: p.id === botFilter,
+              }))}
+              onSelect={setBotFilter}
+            />
+            <View>
+              <FilterMenuChip
+                accessibilityTitle={m(msg("Inbox"))}
+                label={m(msg("Inbox"))}
+                items={bots.inboxItems.map((item) => ({ ...item, group: "inbox", on: false }))}
+                onSelect={(id) => {
+                  const item = bots.inbox.find((e) => e.id === id);
+                  if (item) openBotItem(item.thread);
+                }}
+              />
+              {bots.unread && (
+                <View
+                  layout={{ position: "absolute", right: 0, top: 0, width: 8, height: 8 }}
+                  style={{ background: theme.primary, cornerRadius: 4 }}
+                />
+              )}
+            </View>
+          </ChipRow>
+        </>
+      )}
       {hasAnyThreads ? (
         chatsList
       ) : (

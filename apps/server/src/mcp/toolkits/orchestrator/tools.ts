@@ -244,7 +244,7 @@ const CreateThreadsTool = Tool.make("create_threads", {
 
 const ThreadListTool = Tool.make("axcode_thread_list", {
   description:
-    "Newest first by project or `allProjects`. `clientRequestId` finds your active launch (a miss may be in flight).",
+    "Newest first by project or `allProjects`. Use `botsOnly` for the bot roster. `clientRequestId` finds your active launch (a miss may be in flight).",
   parameters: OrchestratorMcpThreadListInput,
   success: OrchestratorMcpThreadListResult,
   failure: OrchestratorMcpFailure,
@@ -273,7 +273,7 @@ const ThreadReadTool = Tool.make("axcode_thread_read", {
 
 const ThreadUpdateTool = Tool.make("axcode_thread_update", {
   description:
-    "Rename a thread (`action:'rename'` with `title`) or regenerate its title. Omit `threadId` for this thread. Workspace and branch cannot change here.",
+    "Rename a thread (`action:'rename'` with `title`) or regenerate its title. Omit `threadId` for this thread. For bots: update_bot with the full botProfile from axcode_thread_read, or as Chief of Staff set_bot_model with modelSelection {instanceId, model} for another bot.",
   // Keeps the input's action/field check, which rebuilding the struct would drop.
   parameters: ThreadMetadataMcpUpdateInput.mapFields(
     Struct.assign({ environmentId: OrchestratorMcpEnvironmentTarget }),

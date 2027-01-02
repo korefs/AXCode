@@ -138,7 +138,18 @@ const seedThreadsLayer = (shells: ReadonlyArray<OrchestrationV2ThreadShell>) =>
           type: "thread.created",
           threadId: shell.id,
           occurredAt: shell.createdAt,
-          payload: McpToolAccessTestkit.idleThreadProjection(shell).thread,
+          payload: {
+            ...McpToolAccessTestkit.idleThreadProjection(shell).thread,
+            ...(shell.botAvatar
+              ? {
+                  bot: {
+                    avatar: shell.botAvatar,
+                    scope: shell.botScope,
+                    initialReviewTime: "22:00",
+                  },
+                }
+              : {}),
+          },
         };
         if (shell.activeRunId === null) return [threadEvent];
         const runEvent: OrchestrationV2DomainEvent = {
@@ -167,13 +178,7 @@ const seedThreadsLayer = (shells: ReadonlyArray<OrchestrationV2ThreadShell>) =>
         };
         if (!shell.botAvatar) return [threadEvent, runEvent];
         return [
-          {
-            ...threadEvent,
-            payload: {
-              ...threadEvent.payload,
-              bot: { avatar: shell.botAvatar, initialReviewTime: "22:00" },
-            },
-          },
+          threadEvent,
           runEvent,
           {
             id: EventId.make(`seed:core:message:${index}`),
@@ -249,7 +254,7 @@ const layerThreadServer = (options: CoreSupportOptions = {}) =>
   );
 
 const layerOrchestratorServer = (options: CoreSupportOptions = {}) =>
-  McpHttpServer.layerOrchestratorToolkit.pipe(
+  Layer.merge(McpHttpServer.layerOrchestratorToolkit, McpHttpServer.layerThreadToolkit).pipe(
     Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
     Layer.provide(layerCoreSupport(options)),
   );
@@ -337,6 +342,12 @@ it.effect(
           .pipe(Effect.flip),
       ).toMatch(/changed/);
       expect((yield* store.botMemory(thread, undefined)).text).toBe(next);
+      const moved = {
+        ...thread,
+        botMemoryProjectId: thread.projectId,
+        projectId: ProjectId.make("other"),
+      };
+      expect((yield* store.botMemory(moved, undefined)).text).toBe(next);
 
       const prepare = yield* AgentMemory.make;
       const userMessage = (text: string) =>
@@ -1148,6 +1159,127 @@ it.effect(
       ),
     ),
 );
+
+it.effect("lists only bots and lets the chief change a teammate’s model", () => {
+  const teammate = ThreadId.make("teammate");
+  return Effect.gen(function* () {
+    const server = yield* McpServer.McpServer;
+    const call = (name: string, args: Record<string, unknown>, caller = threadId) =>
+      server.callTool({ name, arguments: args }).pipe(
+        Effect.provideService(McpInvocationContext.McpInvocationContext, {
+          ...scope,
+          thread: { ...scope.thread!, threadId: caller, botChief: true, botMemory: true },
+        }),
+        Effect.provideService(McpSchema.McpServerClient, client),
+      );
+    expect(
+      declaredFailure(yield* call("axcode_team", { action: "status" }, fullAccessThreadId)),
+    ).toMatchObject({ code: "capability_denied" });
+    const status = yield* call("axcode_team", { action: "status" });
+    expect(status.structuredContent).toMatchObject({ result: expect.stringContaining("teammate") });
+    expect(
+      declaredFailure(
+        yield* call(
+          "axcode_thread_configure",
+          { threadId: teammate, modelSelection: { instanceId: "codex", model: "gpt-5.4" } },
+          fullAccessThreadId,
+        ),
+      ),
+    ).toMatchObject({ code: "capability_denied" });
+    const roster = yield* call("axcode_thread_list", { allProjects: true, botsOnly: true });
+    expect(roster.structuredContent).toMatchObject({ total: 2 });
+    const args = {
+      threadId: teammate,
+      action: "set_bot_model",
+      modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+    };
+    expect(
+      declaredFailure(yield* call("axcode_thread_update", args, fullAccessThreadId)),
+    ).toMatchObject({ code: "capability_denied" });
+    const result = yield* call("axcode_thread_update", args);
+    expect(declaredFailure(result)).toBeUndefined();
+    const after = yield* call("axcode_thread_read", { threadId: teammate });
+    expect(after.structuredContent).toMatchObject({
+      thread: { model: "gpt-5.4", botProfile: { avatar: "rose" } },
+    });
+    const team = (args: Record<string, unknown>) =>
+      call("axcode_team", args).pipe(
+        Effect.map((result) => {
+          expect(declaredFailure(result)).toBeUndefined();
+          return JSON.parse(
+            String((result.structuredContent as { result: string }).result),
+          ) as Record<string, unknown>;
+        }),
+      );
+    expect(yield* team({ action: "status", threadIds: [teammate] })).toMatchObject({
+      roster: [{ availableSkills: expect.any(Array) }],
+    });
+    expect(yield* team({ action: "inbox" })).toMatchObject({ items: [] });
+    expect(
+      declaredFailure(yield* call("axcode_team", { action: "mark_read", threadIds: [teammate] })),
+    ).toMatchObject({ code: "capability_denied" });
+    yield* team({ action: "configure", threadIds: [teammate], skills: { review: true } });
+    const changes = yield* team({ action: "history" });
+    expect(changes).toEqual(
+      expect.arrayContaining([expect.objectContaining({ kind: "thread.tool-overrides-updated" })]),
+    );
+    yield* team({ action: "undo", changeId: (changes[0] as { id: number }).id });
+    expect(yield* team({ action: "status" })).toMatchObject({ roster: [{ skills: {} }] });
+    yield* team({ action: "remember", key: "testing", note: "Always run the focused tests" });
+    expect(yield* team({ action: "memory" })).toMatchObject([{ name: "testing" }]);
+    expect(
+      declaredFailure(
+        yield* call("axcode_team", {
+          action: "remember",
+          audience: "personal",
+          key: "user",
+          note: "Made up preference",
+        }),
+      ),
+    ).toMatchObject({ code: "invalid_request" });
+    yield* team({ action: "forget", key: "testing" });
+    expect(yield* team({ action: "memory" })).toEqual([]);
+    const round = {
+      action: "review",
+      threadIds: [teammate],
+      topic: "quality",
+      message: "Check the patch",
+      doneWhen: "List findings",
+    };
+    const sent = yield* team(round);
+    expect(sent.receipts).toMatchObject([{ id: teammate, runId: expect.any(String) }]);
+    expect((yield* team(round)).batch).toEqual(sent.batch);
+  }).pipe(
+    Effect.provide(
+      layerOrchestratorServer({
+        adapterRegistry: ProviderAdapterRegistry.layerSingle(
+          McpToolkitSupport.makeScriptedProviderAdapter({
+            instanceId: ProviderInstanceId.make("codex"),
+            driver: ProviderDriverKind.make("codex"),
+            model: "gpt-5.4",
+            cwd: process.cwd(),
+            capabilities: CodexProviderCapabilities,
+            turns: [],
+          }),
+        ),
+        seedThreads: [
+          {
+            ...McpToolAccessTestkit.liveThreadShell(threadId),
+            botAvatar: "iris",
+            botScope: { chiefOfStaff: true },
+          },
+          {
+            ...McpToolAccessTestkit.liveThreadShell(teammate, { activeRunId: null }),
+            botAvatar: "rose",
+          },
+          McpToolAccessTestkit.liveThreadShell(fullAccessThreadId, {
+            activeRunId: RunId.make("other"),
+          }),
+        ],
+      }),
+    ),
+  );
+});
 
 it.effect("discovers workflow stop targets and requires orchestration capability", () => {
   const workflowThreadId = ThreadId.make("workflow-parent");

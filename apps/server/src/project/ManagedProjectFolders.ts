@@ -1,4 +1,6 @@
+import * as NodeOS from "node:os";
 import {
+  canonicalJsonDigest,
   CommandId,
   GitCommandError,
   type GitManagerServiceError,
@@ -278,7 +280,27 @@ const make = Effect.gen(function* () {
             baseDir: config.baseDir,
             repositoryRoot,
           });
-          return Effect.logWarning(unavailable.message).pipe(Effect.as(Result.fail(unavailable)));
+          // A worktree-local server must keep its projectless bots outside the checkout.
+          const fallback = path.join(
+            NodeOS.homedir(),
+            ".axcode",
+            "workspaces",
+            canonicalJsonDigest(config.baseDir),
+            "scratch",
+          );
+          return fileSystem.makeDirectory(fallback, { recursive: true, mode: 0o700 }).pipe(
+            Effect.andThen(fileSystem.realPath(fallback)),
+            Effect.flatMap((root) =>
+              gitWorkflow
+                .repositoryRoot(root)
+                .pipe(
+                  Effect.map((repo) =>
+                    repo === null ? Result.succeed(root) : Result.fail(unavailable),
+                  ),
+                ),
+            ),
+            Effect.orElseSucceed(() => Result.fail(unavailable)),
+          );
         },
       ),
     ),

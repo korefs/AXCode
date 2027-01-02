@@ -563,7 +563,8 @@ function OpenCommandPaletteDialog(props: {
   const updateProject = useOrchestrationCommand(projectEnvironment.update, {
     label: "project unarchive",
   });
-  const { scratchEnvironmentId, scratchWorkspaceRootFor, startScratchThread } = useScratchProject();
+  const { scratchEnvironmentId, scratchWorkspaceRootFor, openScratchProject, startScratchThread } =
+    useScratchProject();
   const startTriage = useStartTriage();
   const lookupRepository = useAtomQueryRunner(sourceControlEnvironment.repository, {
     reportFailure: false,
@@ -1643,7 +1644,15 @@ function OpenCommandPaletteDialog(props: {
       searchTerms: ["bot", "agent", "routine", "automate"],
       title: gt`Create bot`,
       icon: <BotIcon className={ITEM_ICON_CLASS} />,
-      run: async () => openBotDialog(),
+      run: async () => {
+        if (
+          !projects.some((p) => !p.archivedAt) &&
+          scratchTargetEnvironmentId &&
+          !(await openScratchProject(scratchTargetEnvironmentId))
+        )
+          return;
+        openBotDialog();
+      },
     });
 
     actionItems.push({

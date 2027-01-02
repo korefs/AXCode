@@ -1504,6 +1504,8 @@ function ThreadListRowView(props: ThreadRowData) {
       threadGroups,
       resolve: m,
     });
+    if (thread.botScope?.chiefOfStaff)
+      return filterMenu(menu, (id) => id === "copy-thread" || id === "rename");
     return triageOnly ? filterMenu(menu, (id) => TRIAGE_ACTION_IDS.has(id)) : menu;
   };
 
@@ -1517,6 +1519,7 @@ function ThreadListRowView(props: ThreadRowData) {
         context.pinningSupported,
       );
   const canSwipe =
+    !thread.botScope?.chiefOfStaff &&
     (customButtons?.primary !== null || customButtons.secondary !== null) &&
     (canOperate || (triageOnly && TRIAGE_ACTION_IDS.has(resolveSwipeActions().actions.primary)));
   const swipeActionSpecs = (): SwipeActionSpec[] => {

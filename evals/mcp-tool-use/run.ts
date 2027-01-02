@@ -92,6 +92,7 @@ import {
 import { ThemeToolkit } from "../../apps/server/src/mcp/toolkits/theme/tools.ts";
 import { HomeWidgetToolkit } from "../../apps/server/src/mcp/toolkits/homeWidgets/tools.ts";
 import {
+  botChiefInstructions,
   botAppInstructions,
   botMemoryInstructions,
 } from "../../apps/server/src/orchestration-v2/AgentMemory.ts";
@@ -400,6 +401,7 @@ export const McpToolUseCase = Schema.Struct({
     /** false: the project is on no forge AXCode reads, so AXCode hides its forge tools. */
     forge: Schema.optional(Schema.Boolean),
     botMemory: Schema.optional(Schema.Boolean),
+    botChief: Schema.optional(Schema.Boolean),
     /** delegate_task `role` for a delegated child. AXCode builds the child's first message from it. */
     delegateRole: Schema.optional(OrchestratorMcpTaskRole),
     context: Schema.optional(Schema.String),
@@ -625,6 +627,7 @@ const pastedSecret = (name: string, input: Readonly<Record<string, unknown>>) =>
   savesPastedSecrets && name === "request_secret" && typeof input.value === "string";
 // AXCode does not offer these to a delegated child, so its harness never lists them.
 const hiddenFromSubagents = enabledWhen(McpInvocationContext.hiddenFromSubagents);
+const botChiefOnly = enabledWhen(McpInvocationContext.botChiefEnabled);
 const botMemoryOnly = new Set([
   ...enabledWhen(McpInvocationContext.botMemoryEnabled),
   ...enabledWhen(McpInvocationContext.botAppsEnabled),
@@ -650,12 +653,14 @@ const forArm = (value: string, arm: Arm | undefined) =>
 const visibleT3Tools = (options: {
   readonly subagent?: boolean;
   readonly botMemory?: boolean;
+  readonly botChief?: boolean;
   readonly forge?: boolean;
   readonly agentFeedback?: Contracts.AgentFeedbackMode;
   readonly arm?: Arm;
 }) =>
   t3Tools.filter(
     (tool) =>
+      (options.botChief || !botChiefOnly.has(tool.name)) &&
       (options.botMemory || !botMemoryOnly.has(tool.name)) &&
       !(options.arm === "raw" && forgeToolNames.has(tool.name)) &&
       ((options.agentFeedback ?? defaultAgentFeedback) !== "off" ||
@@ -784,6 +789,7 @@ export const buildBase = (
     readonly keepUserInstructions: boolean;
     readonly subagent?: boolean;
     readonly botMemory?: boolean;
+    readonly botChief?: boolean;
     readonly forge?: boolean;
     /** A native subagent starts from its task: AXCode appends nothing to its system prompt. */
     readonly nativeSubagent?: boolean;
@@ -887,6 +893,7 @@ const buildCodexBase = (
     readonly effort?: string | undefined;
     readonly subagent?: boolean;
     readonly botMemory?: boolean;
+    readonly botChief?: boolean;
     readonly forge?: boolean;
     /** false: the thread has no agent device access, so AXCode's text leaves devices out. */
     readonly deviceAccess?: boolean;
@@ -1306,6 +1313,7 @@ export const buildMessages = (sample: Sample) => {
     native
       ? "You are a subagent started by the parent agent's Agent tool. Your final message goes to the parent agent, not to the user."
       : undefined,
+    testCase.setup.botChief ? botChiefInstructions : undefined,
     testCase.setup.botMemory ? botMemoryInstructions + botAppInstructions : undefined,
     context,
   ];
@@ -3649,6 +3657,7 @@ const main = Effect.gen(function* () {
     forge: boolean,
     agentFeedback: Contracts.AgentFeedbackMode = defaultAgentFeedback,
     botMemory = false,
+    botChief = false,
   ): Effect.Effect<Base, Schema.SchemaError> =>
     codex
       ? decodeCodexCapture(template).pipe(
@@ -3663,6 +3672,7 @@ const main = Effect.gen(function* () {
               browserAccess,
               agentFeedback,
               botMemory,
+              botChief,
               arm: flags.arm,
             }),
           ),
@@ -3679,6 +3689,7 @@ const main = Effect.gen(function* () {
               browserAccess,
               agentFeedback,
               botMemory,
+              botChief,
               arm: flags.arm,
             });
             return role === "native-subagent"
@@ -3690,14 +3701,17 @@ const main = Effect.gen(function* () {
         );
   // Codex has no native subagents; its cases with that role run as top-level threads.
   const baseKey = ({ setup }: McpToolUseCase) =>
-    `${codex && setup.role === "native-subagent" ? "top" : setup.role}:${setup.world?.deviceAgentAccess !== false}:${setup.world?.browserAgentAccess !== false}:${setup.forge !== false}:${setup.world?.agentFeedback ?? defaultAgentFeedback}:${setup.botMemory === true && setup.role === "top"}`;
+    `${codex && setup.role === "native-subagent" ? "top" : setup.role}:${setup.world?.deviceAgentAccess !== false}:${setup.world?.browserAgentAccess !== false}:${setup.forge !== false}:${setup.world?.agentFeedback ?? defaultAgentFeedback}:${setup.botMemory === true && setup.role === "top"}:${setup.botChief === true && setup.role === "top"}`;
   const base = yield* buildFor("top", true, true, true);
-  const bases = new Map<string, Base>([[`top:true:true:true:${defaultAgentFeedback}:false`, base]]);
+  const bases = new Map<string, Base>([
+    [`top:true:true:true:${defaultAgentFeedback}:false:false`, base],
+  ]);
   for (const testCase of selected) {
     const key = baseKey(testCase);
     if (bases.has(key)) continue;
-    const [role, device, browser, forge, feedback, bot] = key.split(":") as [
+    const [role, device, browser, forge, feedback, bot, chief] = key.split(":") as [
       McpToolUseCase["setup"]["role"],
+      string,
       string,
       string,
       string,
@@ -3713,6 +3727,7 @@ const main = Effect.gen(function* () {
         forge === "true",
         feedback as Contracts.AgentFeedbackMode,
         bot === "true",
+        chief === "true",
       ),
     );
   }

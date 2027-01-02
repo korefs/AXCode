@@ -31,6 +31,7 @@ import {
 } from "@t3tools/shared/toolOutput";
 import {
   contextCompactionLabel,
+  conversationMessageText,
   providerErrorPresentation,
   workEntryIndicatesToolFailure,
 } from "@t3tools/client-runtime/work-log/presentation";
@@ -637,7 +638,7 @@ export function deriveTimelineEntriesFromVisibleTurnItems(
       const message: ChatMessage = {
         id: item.messageId,
         role: item.type === "user_message" ? "user" : "assistant",
-        text: item.text,
+        text: conversationMessageText(item, input.resolve),
         ...(item.type === "user_message" && item.context ? { context: item.context } : {}),
         ...((item.attachments?.length ?? 0) > 0
           ? {
@@ -1088,7 +1089,7 @@ function reuseTimelineEntries(
       projectedItem: row,
       message: {
         ...entry.message,
-        text: row.item.text,
+        text: conversationMessageText(row.item, input.resolve),
         updatedAt: DateTime.formatIso(row.item.updatedAt),
       },
     };

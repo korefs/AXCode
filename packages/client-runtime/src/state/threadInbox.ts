@@ -1,4 +1,6 @@
 // oxlint-disable effecttsgo/global-timers -- Shelf placement timers run in web and native clients, outside an Effect runtime.
+import { msg } from "gt-i18n";
+import { hasUnseenCompletion, resolveThreadRequest } from "./threadStatus.ts";
 import { threadRuntimeIsActive, type EnvironmentThreadShell } from "./models.ts";
 import {
   activeOrderKeyAt,
@@ -7,6 +9,62 @@ import {
   toSortableTimestamp,
 } from "./threadSort.ts";
 import { effectiveSnoozed } from "./threadSettled.ts";
+
+export const inboxLabels = {
+  approval: msg("Waiting for approval"),
+  input: msg("Waiting for your reply"),
+  action: msg("Needs attention"),
+  request: msg("Guest request"),
+  failed: msg("Failed"),
+  completed: msg("Completed"),
+};
+
+export function inboxEntry(thread: EnvironmentThreadShell, localVisit?: string) {
+  if (thread.archivedAt != null || thread.settledOverride === "settled") return null;
+  const request: keyof typeof inboxLabels | null =
+    resolveThreadRequest(thread) ?? (thread.hasActionableProposedPlan ? "action" : null);
+  const run = thread.latestRun;
+  if (request)
+    return {
+      thread,
+      status: request,
+      pending: true,
+      unread: true,
+      at: thread.pendingUserInputAt ?? thread.updatedAt,
+    };
+  if (
+    !run?.completedAt ||
+    (run.status !== "completed" && run.status !== "failed") ||
+    thread.source.latestRunQuiet ||
+    isThreadWorking(thread)
+  )
+    return null;
+  const lastVisitedAt = thread.lastVisitedAt === undefined ? localVisit : thread.lastVisitedAt;
+  return {
+    thread,
+    status: run.status as "completed" | "failed",
+    pending: false,
+    unread: hasUnseenCompletion({
+      latestRun: run,
+      lastVisitedAt: lastVisitedAt ?? thread.createdAt,
+    }),
+    at: run.completedAt,
+  };
+}
+
+export function inboxEntries(
+  threads: readonly EnvironmentThreadShell[],
+  visit?: (thread: EnvironmentThreadShell) => string | undefined,
+) {
+  return threads
+    .flatMap((thread) => inboxEntry(thread, visit?.(thread)) ?? [])
+    .sort(
+      (a, b) =>
+        Number(b.pending) - Number(a.pending) ||
+        Number(b.unread) - Number(a.unread) ||
+        b.at.localeCompare(a.at),
+    );
+}
 
 type WorkingThreadInput = Pick<
   EnvironmentThreadShell,

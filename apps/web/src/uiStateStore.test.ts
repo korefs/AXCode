@@ -17,6 +17,7 @@ function makeUiState(overrides: Partial<UiState> = {}): UiState {
     projectExpandedById: {},
     projectOrder: [],
     sidebarProjectScopeKeys: [],
+    sidebarBotProjectScopeKeys: [],
     sidebarExcludedEnvironmentIds: [],
     threadLastVisitedAtById: {},
     defaultAdvertisedEndpointKey: null,
@@ -91,6 +92,7 @@ describe("parsePersistedState", () => {
       },
       defaultAdvertisedEndpointKey: "desktop-core:lan:http",
       sidebarProjectScopeKeys: [],
+      sidebarBotProjectScopeKeys: [],
       sidebarExcludedEnvironmentIds: ["studio", "offline-host"],
       pullRequestMergeMethod: "merge",
     });
@@ -167,6 +169,7 @@ describe("uiStateStore persistence", () => {
   it("persists raw UI preferences including thread visit markers", () => {
     const state = makeUiState({
       sidebarExcludedEnvironmentIds: [EnvironmentId.make("studio")],
+      sidebarBotProjectScopeKeys: ["api"],
       projectExpandedById: {
         logical: false,
       },
@@ -192,6 +195,7 @@ describe("uiStateStore persistence", () => {
       },
       defaultAdvertisedEndpointKey: "desktop-core:lan:http",
       sidebarProjectScopeKeys: [],
+      sidebarBotProjectScopeKeys: ["api"],
       sidebarProjectScopeKey: null,
       sidebarExcludedEnvironmentIds: ["studio"],
       pullRequestMergeMethod: "merge",

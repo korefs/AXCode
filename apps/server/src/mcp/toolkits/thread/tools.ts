@@ -1,3 +1,7 @@
+import { ProjectService } from "../../../project/ProjectService.ts";
+import { ServerSettingsService } from "../../../serverSettings.ts";
+import { BotTeamInput } from "../../BotTeam.ts";
+import { ProjectionStoreV2 } from "../../../orchestration-v2/ProjectionStore.ts";
 import {
   OrchestratorMcpEnvironmentTarget,
   ScheduledTaskId,
@@ -317,7 +321,22 @@ const ReadAppTool = Tool.make("bot_apps_read", {
 
 export const BotMemoryToolkit = Toolkit.make(RememberTool, ReadAppTool);
 
+const BotTeamTool = Tool.make("axcode_team", {
+  ...commandTool,
+  description:
+    "Chief of Staff only, current environment. status lists bots and round results (filter by topic or pass threadIds for available skills). inbox shows attention items, mark_read takes one finished thread. For assign, consult, discuss, review, rework or retry pass 1-4 bot threadIds, topic, message, doneWhen and optional workspace files. Same topic shares previous replies. End your turn after dispatch. Results return automatically. configure applies modelSelection, skills, instructions or additionalProjectIds to named bots. memory reads audience personal/team/project (projectId), remember and forget take key and note. history lists changes, undo takes changeId. Only act on direct user requests.",
+  parameters: BotTeamInput,
+  success: Schema.Struct({ result: Schema.String }),
+  dependencies: [
+    ...commandTool.dependencies,
+    ProviderRegistry.ProviderRegistry,
+    ProjectionStoreV2,
+    ProjectService,
+    ServerSettingsService,
+  ],
+}).annotate(McpSchema.EnabledWhen, McpInvocationContext.botChiefEnabled);
 export const ThreadToolkit = Toolkit.make(
+  BotTeamTool,
   ScheduledTaskRunTool,
   ThreadSearchTool,
   ThreadConfigureTool,

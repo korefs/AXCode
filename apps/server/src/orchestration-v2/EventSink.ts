@@ -16,7 +16,8 @@ import {
   ThreadId,
   ThreadTokenUsageSnapshot,
 } from "@t3tools/contracts";
-import { insertBotReview } from "../scheduledTasks/botReview.ts";
+import { teamActor, teamSnapshot } from "./BotTeamStore.ts";
+import { insertBotReview, syncBotBrief } from "../scheduledTasks/botReview.ts";
 import * as ProviderCommitBatch from "./ProviderCommitBatch.ts";
 import * as ThreadViewers from "./ThreadViewers.ts";
 import * as Context from "effect/Context";
@@ -1245,6 +1246,34 @@ const layerBase: Layer.Layer<
             return yield* Effect.die(
               new Error(`Command ${input.commandId} produced no orchestration events.`),
             );
+          }
+          const actor = yield* teamActor;
+          for (const event of input.events) {
+            if (
+              event.type !== "thread.created" &&
+              event.type !== "thread.metadata-updated" &&
+              event.type !== "thread.archived" &&
+              event.type !== "thread.unarchived" &&
+              event.type !== "thread.tool-overrides-updated" &&
+              event.type !== "thread.model-selection-updated" &&
+              event.type !== "thread.provider-switched" &&
+              event.type !== "thread.deleted"
+            )
+              continue;
+            if (!event.payload.bot) continue;
+            const previous =
+              event.type === "thread.created"
+                ? null
+                : yield* projectionStore.findThread(event.threadId);
+            if (actor && event.threadId !== actor)
+              yield* projectionStore.botTeam.record(
+                actor,
+                event.threadId,
+                event.type,
+                previous ? teamSnapshot(previous) : "",
+                teamSnapshot(event.payload),
+              );
+            yield* syncBotBrief(sql, event.payload, previous);
           }
           const outcomes = yield* applyStoredEvents(storedEvents);
           if (input.commandType === "thread.create") {

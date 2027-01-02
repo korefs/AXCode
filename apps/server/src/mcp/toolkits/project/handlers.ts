@@ -1,3 +1,5 @@
+import { requireChief, deniedBotChange } from "../../botAuthority.ts";
+import { teamActor } from "../../../orchestration-v2/BotTeamStore.ts";
 import {
   CommandId,
   type EnvironmentId,
@@ -323,6 +325,8 @@ const launchesThread = McpToolAccess.startsThreads(
       const scope = yield* McpInvocationContext.McpInvocationContext;
       const context = yield* readCaller();
       const { caller } = context;
+      if (input.bot?.scope?.chiefOfStaff) return yield* deniedBotChange();
+      const actor = input.bot && caller?.botAvatar ? yield* requireChief() : undefined;
       if (input.reviewPullRequest !== undefined && !scope.capabilities.has("pull-requests")) {
         return yield* new OrchestratorMcpFailure({
           code: "capability_denied",
@@ -668,6 +672,7 @@ const launchesThread = McpToolAccess.startsThreads(
           ? {}
           : { workflowRun: input.workflowRun }),
       }).pipe(
+        Effect.provideService(teamActor, actor),
         Effect.mapError((error) => {
           if (error._tag === "AttachmentClaimError") {
             return new OrchestratorMcpFailure({

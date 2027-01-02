@@ -38,6 +38,7 @@ import {
   isThreadWorking,
 } from "@t3tools/client-runtime/state/thread-inbox";
 import {
+  filterVisibleThreadListThreads,
   createMemoizedSettledThreadSorter,
   deriveThreadListShelves,
   partitionThreadList,
@@ -272,6 +273,7 @@ import {
   SidebarThreadGroup,
   useSidebarOutlines,
 } from "./sidebar/SidebarThreadGroup";
+import { SidebarInbox, ChiefCard } from "./sidebar/SidebarInbox";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
@@ -439,6 +441,7 @@ type SidebarOptimisticDrop = {
 interface SidebarThreadPartitionInput {
   readonly threads: readonly EnvironmentThreadShell[];
   readonly scopedProjectKeys: ReadonlySet<string> | null;
+  readonly botProjectKeys: ReadonlySet<string> | null;
   /** Tasks linked environments run for a listed thread; they show under it. */
   readonly delegatedUnderParent: ReadonlySet<string>;
   readonly serverConfigs: ReadonlySet<EnvironmentId>;
@@ -532,6 +535,7 @@ function routeThreadOnly(
 function useSidebarThreads(input: {
   readonly projectScopeKey: string | null;
   readonly scopedProjectKeys: ReadonlySet<string> | null;
+  readonly botProjectKeys: ReadonlySet<string> | null;
   readonly serverConfigs: ReadonlySet<EnvironmentId>;
   readonly connectedEnvironmentIds: readonly EnvironmentId[];
   readonly optimisticDrop: SidebarOptimisticDrop | null;
@@ -599,6 +603,7 @@ function useSidebarThreads(input: {
       : THREAD_LIST_SETTLED_INITIAL_COUNT;
 
   const partition = partitionSidebarThreads({
+    botProjectKeys: input.botProjectKeys,
     threads,
     scopedProjectKeys,
     delegatedUnderParent,
@@ -762,6 +767,7 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
   // Availability gates dragging only; sorting stays consistent across clients.
   const partition = separateSidebarBots(
     partitionThreadList({
+      botProjectKeys: input.botProjectKeys,
       threads,
       now: preciseNow,
       scopedProjectKeys,
@@ -1258,6 +1264,29 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       ? allThreads
       : allThreads.filter((thread) => !excludedEnvironmentIds.has(thread.environmentId));
   const [botsOnly, setBotsOnly] = useState(false);
+  const [botsCollapsed, setBotsCollapsed] = useState(false);
+  const botKeys = useUiStateStore((s) => s.sidebarBotProjectScopeKeys);
+  const setBotKeys = useStableCallback((keys: readonly string[]) => {
+    clearSelection();
+    useUiStateStore.setState({ sidebarBotProjectScopeKeys: [...keys] });
+    scrollSidebarToTop(sidebarContentRef.current);
+  });
+  const botScope = resolveSidebarProjectScope({
+    groups: projectGroups,
+    keys: botKeys,
+    settings: projectGroupingSettings,
+    canClearMissingScope: allProjectSnapshotsReady && allProjectConfigsReady,
+  });
+  const inboxThreads = filterVisibleThreadListThreads(threads, { delegatedUnderParent });
+  const chiefs = inboxThreads.filter((t) => t.botAvatar && t.botScope?.chiefOfStaff);
+  const hasChief = chiefs.length > 0;
+  const openSearch = () => {
+    flushSync(() => {
+      setOpen(true);
+      setSearchFocused(true);
+    });
+    threadSearchInputRef.current?.focus();
+  };
   const promotingDraftThreadKeys = usePromotingDraftThreadKeys();
   const listedThreads =
     promotingDraftThreadKeys.length === 0
@@ -1299,7 +1328,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     // An unsent draft's key names no thread, so it never scans the list.
     findThread: (key) =>
       key === routeRowThreadKey
-        ? threads.find((candidate) => threadShellKey(candidate) === key)
+        ? threads.find((candidate) => !candidate.botAvatar && threadShellKey(candidate) === key)
         : undefined,
   });
   const projectScopeKeys = revealWidensScope ? [] : chosenProjectScopeKeys;
@@ -1318,6 +1347,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     useUiStateStore.setState({
       sidebarExcludedEnvironmentIds: [...next],
       sidebarProjectScopeKeys: [...keys],
+      sidebarBotProjectScopeKeys: [
+        ...filterSidebarProjectScopeKeysByEnvironment({
+          groups: projectGroups,
+          environmentIds: environments.map((environment) => environment.environmentId),
+          keys: botKeys,
+          settings: projectGroupingSettings,
+          excludedEnvironmentIds: next,
+        }),
+      ],
     });
   });
   const toggleProjectScopeKey = useStableCallback((key: string) =>
@@ -1472,9 +1510,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   );
 
   const sidebarThreads =
-    botsOnly && !compact && showThreadList
-      ? listedThreads.filter((thread) => thread.botAvatar)
-      : listedThreads;
+    compact || !showThreadList || (!hasChief && !botsCollapsed && !botsOnly)
+      ? listedThreads
+      : listedThreads.filter((thread) =>
+          thread.botScope?.chiefOfStaff
+            ? false
+            : thread.botAvatar && !thread.group
+              ? !botsCollapsed
+              : !botsOnly,
+        );
   const folderGroups =
     scopedProjectGroups.length === 0
       ? // An archived project keeps a folder for its active threads, below the rest.
@@ -1519,6 +1563,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     pinnedKeys,
     activeKeys,
   } = useSidebarThreads({
+    botProjectKeys: botScope.scopedProjectKeys,
     projectScopeKey,
     scopedProjectKeys,
     serverConfigs,
@@ -1770,12 +1815,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       threadSearchMatchKey({ environmentId: thread.environmentId, threadId: thread.id }),
     );
     const query = threadSearch.query;
+    if (hasChief) {
+      changeThreadSearch("");
+      setSearchFocused(false);
+    }
     navigateToThread(ref);
     if (match) openThreadFindOnQuery(scopedThreadKey(ref), findForMessageMatch(match, query));
   };
   const handleThreadSearchKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-    if (event.key === "Escape" && !showThreadList) {
+    if (event.key === "Escape" && (!showThreadList || hasChief)) {
       event.preventDefault();
       event.stopPropagation();
       if (isSearchingThreads) clearThreadSearch();
@@ -3436,11 +3485,14 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 canShareWithGuest: appAtomRegistry.get(
                   canShareWithGuestAtom(threadRef.environmentId),
                 ),
-                canMoveWorkspace: canMoveThreadWorkspace(thread),
+                chiefOfStaff: thread.botScope?.chiefOfStaff,
+                canMoveWorkspace: !thread.botScope?.chiefOfStaff && canMoveThreadWorkspace(thread),
                 canContinueElsewhere:
+                  !thread.botScope?.chiefOfStaff &&
                   threadCanStartHandoff(thread.handoff) &&
                   readCanMoveThreads(threadRef.environmentId),
-                canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+                canTurnIntoProject:
+                  !thread.botScope?.chiefOfStaff && canTurnThreadIntoProject(threadRef),
                 canRename: !fromSearch,
                 // With Labs off, an open window still offers its way back.
                 canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
@@ -3779,25 +3831,34 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       labels={environmentLabelById}
     />
   );
-  const projectScope =
+  const projectScopeMenu = (bots: boolean) =>
     projects.length || excludedIds.length ? (
       <SidebarProjectScopeMenu
+        bots={bots}
         environments={environments}
         excludedEnvironmentIds={excludedEnvironmentIds}
         onChangeEnvironmentFilter={changeEnvironmentFilter}
         scopeGroups={scopeGroups}
-        scopedProjectGroups={scopedProjectGroups}
-        projectScopeKeys={projectScopeKeys}
+        scopedProjectGroups={bots ? botScope.projectGroups : scopedProjectGroups}
+        projectScopeKeys={bots ? botScope.projectScopeKeys : projectScopeKeys}
         showProjectEnvironments={showProjectEnvironments}
         primaryEnvironmentId={primaryEnvironmentId}
         environmentMachineById={environmentMachineById}
         keybindings={keybindings}
-        onSetProjectScopeKeys={setProjectScopeKeys}
-        onToggleProjectScopeKey={toggleProjectScopeKey}
+        onSetProjectScopeKeys={bots ? setBotKeys : setProjectScopeKeys}
+        onToggleProjectScopeKey={
+          bots
+            ? (key) =>
+                setBotKeys(
+                  botKeys.includes(key) ? botKeys.filter((k) => k !== key) : [...botKeys, key],
+                )
+            : toggleProjectScopeKey
+        }
         onOpenProjectSettings={openProjectSettings}
         onOpenAddProject={openAddProjectCommandPalette}
       />
     ) : null;
+  const projectScope = projectScopeMenu(false);
   const newThread = (
     <SidebarNewThreadButton
       onNewThread={handleNewThreadClick}
@@ -3824,6 +3885,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     viewed?.environmentId ?? connectedEnvironmentIds[0] ?? primaryEnvironmentId;
   const footer = (
     <SidebarChromeFooter
+      inbox={
+        <SidebarInbox
+          threads={inboxThreads}
+          projectName={(t) => getRowDetails(t).projectDisplayName}
+          onSelect={(t) => {
+            clearThreadSearch();
+            void navigateToThread(scopeThreadRef(t.environmentId, t.id));
+          }}
+        />
+      }
       isElectron={isElectron}
       compact={compact}
       environmentLabel={selectedEnvironment && environmentLabelById.get(selectedEnvironment)}
@@ -3854,11 +3925,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           projectScope={projectScope}
           onNavigate={navigateToThread}
           onSearch={() => {
-            flushSync(() => {
-              setBotsOnly(false);
-              setOpen(true);
-            });
-            threadSearchInputRef.current?.focus();
+            setBotsOnly(false);
+            openSearch();
           }}
           onShowChats={() => {
             clearThreadSearch();
@@ -3924,32 +3992,45 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       </div>
     </li>
   ) : null;
-  const chatsHeader = (
+  const sectionHeader = (
+    label: string,
+    collapsed: boolean,
+    toggle: () => void,
+    actions: ReactNode,
+  ) => (
     <div className="isolate z-[1] flex h-9 items-center gap-0.5 ps-2 pe-1 pointer-coarse:h-12">
       <button
         type="button"
-        aria-expanded={!botsOnly}
+        aria-expanded={!collapsed}
         className="group/chats flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-md py-1 text-sm font-medium text-sidebar-foreground/85 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-        onClick={() => setBotsOnly(!botsOnly)}
+        onClick={toggle}
       >
-        <span className="truncate">{gt`Chats`}</span>
+        <span className="truncate">{label}</span>
         <ChevronDownIcon
           aria-hidden
           className={cn(
             "size-3.5",
-            botsOnly
+            collapsed
               ? "-rotate-90"
               : "opacity-0 group-hover/chats:opacity-100 group-focus-visible/chats:opacity-100",
           )}
         />
       </button>
+      {actions}
+    </div>
+  );
+  const chatsHeader = sectionHeader(
+    gt`Chats`,
+    botsOnly,
+    () => setBotsOnly(!botsOnly),
+    <>
       {projectScope}
       {newThread}
-    </div>
+    </>,
   );
   return (
     <SidebarFolderDrop>
-      <SidebarChromeHeader isElectron={isElectron} />
+      <SidebarChromeHeader isElectron={isElectron} onSearch={hasChief ? openSearch : undefined} />
       <SidebarContent
         ref={sidebarContentRef}
         className={cn(
@@ -3977,26 +4058,47 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               if (showRecentSearches) setSearchHighlightKey(null);
             }}
           >
-            <div className="flex items-center gap-1">
-              <SidebarThreadHeader
-                commandShortcut={shortcutLabelForCommand(keybindings, "commandPalette.toggle")}
-                searchInputRef={threadSearchInputRef}
-                searchQuery={threadSearchQuery}
-                onSearchQueryChange={changeThreadSearch}
-                onSearchFocus={() => setSearchFocused(true)}
-                onSearchKeyDown={handleThreadSearchKeyDown}
-                isSearching={isSearchingThreads}
-                searchResultCount={searchResultKeys.length}
-                activeSearchResultIndex={activeSearchResultIndex}
-                onClearSearch={clearThreadSearch}
-              />
-              {!showThreadList && (
-                <>
-                  {projectScope}
-                  {newThread}
-                </>
-              )}
-            </div>
+            {hasChief && !searchFocused && !isSearchingThreads ? (
+              <div className="flex justify-center gap-2 overflow-x-auto">
+                {chiefs.map((t) => (
+                  <ChiefCard
+                    key={threadShellKey(t)}
+                    thread={t}
+                    active={routeRowThreadKey === threadShellKey(t)}
+                    onOpen={() => void navigateToThread(scopeThreadRef(t.environmentId, t.id))}
+                    onMenu={(position) =>
+                      handleThreadContextMenu(
+                        scopeThreadRef(t.environmentId, t.id),
+                        position,
+                        "mouse",
+                        true,
+                      )
+                    }
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="flex items-center gap-1">
+                <SidebarThreadHeader
+                  commandShortcut={shortcutLabelForCommand(keybindings, "commandPalette.toggle")}
+                  searchInputRef={threadSearchInputRef}
+                  searchQuery={threadSearchQuery}
+                  onSearchQueryChange={changeThreadSearch}
+                  onSearchFocus={() => setSearchFocused(true)}
+                  onSearchKeyDown={handleThreadSearchKeyDown}
+                  isSearching={isSearchingThreads}
+                  searchResultCount={searchResultKeys.length}
+                  activeSearchResultIndex={activeSearchResultIndex}
+                  onClearSearch={clearThreadSearch}
+                />
+                {!showThreadList && (
+                  <>
+                    {projectScope}
+                    {newThread}
+                  </>
+                )}
+              </div>
+            )}
           </SidebarGroup>
         }
       >
@@ -4143,12 +4245,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               </p>
             )
           ) : null}
-          <div
-            hidden={!showThreadList}
-            className="flex items-center justify-between ps-2 pe-1 py-1"
-          >
-            <h2 className="text-sm font-medium text-sidebar-foreground/85">{gt`Bots`}</h2>
-            {createBot}
+          <div hidden={!showThreadList}>
+            {sectionHeader(
+              gt`Bots`,
+              botsCollapsed,
+              () => setBotsCollapsed(!botsCollapsed),
+              <>
+                {projectScopeMenu(true)}
+                {createBot}
+              </>,
+            )}
           </div>
           {showThreadList ? (
             <DndContext

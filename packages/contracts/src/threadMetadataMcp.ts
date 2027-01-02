@@ -7,6 +7,7 @@ import {
   ThreadId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
+import { ModelSelection } from "./modelSelection.ts";
 import { BotProfile } from "./orchestrationV2.ts";
 import { ThreadLinkedPullRequest } from "./threadPullRequest.ts";
 import { ThreadTitleRegeneration } from "./threadTitle.ts";
@@ -45,6 +46,7 @@ export const ThreadMetadataMcpAction = Schema.Literals([
   "rename",
   "regenerate_title",
   "update_bot",
+  "set_bot_model",
 ]);
 export type ThreadMetadataMcpAction = typeof ThreadMetadataMcpAction.Type;
 
@@ -53,8 +55,14 @@ export const ThreadMetadataMcpUpdateInput = Schema.Struct({
   action: ThreadMetadataMcpAction,
   title: Schema.optional(ThreadMetadataTitle),
   botProfile: Schema.optional(BotProfile),
+  modelSelection: Schema.optional(ModelSelection),
   clientRequestId: Schema.optional(ThreadMetadataClientRequestId),
 }).check(
+  Schema.makeFilter(
+    (input) =>
+      (input.action === "set_bot_model") === (input.modelSelection !== undefined) ||
+      "set_bot_model requires modelSelection.",
+  ),
   Schema.makeFilter(
     (input) =>
       (input.action === "update_bot") === (input.botProfile !== undefined) ||

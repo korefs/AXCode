@@ -249,6 +249,7 @@ export interface EnvironmentThreadShell {
   readonly pinOrderKey: string | null;
   readonly activeOrderKey: string | null;
   readonly activeOrderAt?: string | null;
+  readonly botScope?: OrchestrationV2ThreadShell["botScope"];
   readonly botAvatar?: OrchestrationV2ThreadShell["botAvatar"];
   readonly group?: OrchestrationV2ThreadShell["group"];
   readonly pullRequests: ReadonlyArray<import("@t3tools/contracts").ThreadPullRequestLink>;
@@ -442,7 +443,7 @@ export function presentThreadShell(
     ...(thread.activeOrderAt === undefined
       ? {}
       : { activeOrderAt: nullableIso(thread.activeOrderAt) }),
-    ...(thread.botAvatar ? { botAvatar: thread.botAvatar } : {}),
+    ...(thread.botAvatar ? { botAvatar: thread.botAvatar, botScope: thread.botScope } : {}),
     ...(thread.group ? { group: thread.group } : {}),
     ...(thread.lastVisitedAt === undefined
       ? {}

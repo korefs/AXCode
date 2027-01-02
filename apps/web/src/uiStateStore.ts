@@ -29,6 +29,7 @@ export interface PersistedUiState {
   defaultAdvertisedEndpointKey?: string | null;
   sidebarProjectScopeKey?: string | null;
   sidebarProjectScopeKeys?: string[];
+  sidebarBotProjectScopeKeys?: string[];
   sidebarExcludedEnvironmentIds?: string[];
   pullRequestMergeMethod?: string;
 }
@@ -37,6 +38,7 @@ export interface UiProjectState {
   projectExpandedById: Record<string, boolean>;
   projectOrder: string[];
   sidebarProjectScopeKeys: string[];
+  sidebarBotProjectScopeKeys: string[];
   sidebarExcludedEnvironmentIds: EnvironmentId[];
 }
 
@@ -59,6 +61,7 @@ const initialState: UiState = {
   projectExpandedById: {},
   projectOrder: [],
   sidebarProjectScopeKeys: [],
+  sidebarBotProjectScopeKeys: [],
   sidebarExcludedEnvironmentIds: [],
   threadLastVisitedAtById: {},
   defaultAdvertisedEndpointKey: null,
@@ -148,6 +151,7 @@ export function parsePersistedState(parsed: PersistedUiState): UiState {
     sidebarExcludedEnvironmentIds: sanitizeStringArray(parsed.sidebarExcludedEnvironmentIds).filter(
       isEnvironmentId,
     ),
+    sidebarBotProjectScopeKeys: sanitizeStringArray(parsed.sidebarBotProjectScopeKeys),
     sidebarProjectScopeKeys: sanitizeStringArray(
       parsed.sidebarProjectScopeKeys ?? [parsed.sidebarProjectScopeKey],
     ),
@@ -200,6 +204,7 @@ export function persistState(state: UiState): boolean {
         threadLastVisitedAtById: state.threadLastVisitedAtById,
         defaultAdvertisedEndpointKey: state.defaultAdvertisedEndpointKey,
         sidebarProjectScopeKeys: state.sidebarProjectScopeKeys,
+        sidebarBotProjectScopeKeys: state.sidebarBotProjectScopeKeys,
         sidebarExcludedEnvironmentIds: state.sidebarExcludedEnvironmentIds,
         // Older clients read only this field.
         sidebarProjectScopeKey:
@@ -444,6 +449,9 @@ useUiStateStore.subscribe((state, previous) => {
   }
   if (state.sidebarExcludedEnvironmentIds !== previous.sidebarExcludedEnvironmentIds) {
     pendingPreferences.sidebarExcludedEnvironmentIds = state.sidebarExcludedEnvironmentIds;
+  }
+  if (state.sidebarBotProjectScopeKeys !== previous.sidebarBotProjectScopeKeys) {
+    pendingPreferences.sidebarBotProjectScopeKeys = state.sidebarBotProjectScopeKeys;
   }
   if (state.sidebarProjectScopeKeys !== previous.sidebarProjectScopeKeys) {
     pendingPreferences.sidebarProjectScopeKeys = state.sidebarProjectScopeKeys;

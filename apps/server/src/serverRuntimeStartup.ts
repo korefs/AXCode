@@ -9,6 +9,7 @@ import {
   ProjectId,
   ProviderInstanceId,
   ThreadId,
+  TurnItemId,
 } from "@t3tools/contracts";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Cause from "effect/Cause";
@@ -42,6 +43,9 @@ import * as ProviderRuntimeRecovery from "./orchestration-v2/ProviderRuntimeReco
 import * as ProviderSessionManager from "./orchestration-v2/ProviderSessionManager.ts";
 import * as ThreadLaunch from "./orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadManagement from "./orchestration-v2/ThreadManagementService.ts";
+import { ManagedProjectFolders } from "./project/ManagedProjectFolders.ts";
+import { provisioningChief } from "./orchestration-v2/BotTeamStore.ts";
+import { ProjectionStoreV2 } from "./orchestration-v2/ProjectionStore.ts";
 import * as ProjectService from "./project/ProjectService.ts";
 import * as GitVcsDriver from "./vcs/GitVcsDriver.ts";
 import * as GitWorkflowService from "./git/GitWorkflowService.ts";
@@ -180,6 +184,67 @@ const recordStartupHeartbeat = Effect.gen(function* () {
     projectCount,
   });
   yield* analytics.recordOwners(yield* getServerOwners, "server");
+});
+
+const ensureAxBot = Effect.fn("ServerRuntimeStartup.ensureAxBot")(function* () {
+  const store = yield* ProjectionStoreV2;
+  const current = (yield* store.botTeam.bots()).find((t) => t.chief);
+  const avatar = { shape: "hex", color: "white", finish: "matte", ink: "black" } as const;
+  if (current) {
+    const intro = yield* store.getTurnItem({
+      threadId: current.id,
+      itemId: TurnItemId.make("axbot:welcome:" + current.id + ":0"),
+    });
+    if (intro) return current.id;
+    const thread = yield* store.getThread(current.id);
+    const old = thread.bot?.avatar;
+    const useDefault =
+      thread.createdBy === "system" &&
+      typeof old === "object" &&
+      old.shape === "star" &&
+      old.color === "blue" &&
+      old.finish === "matte" &&
+      !old.tint &&
+      !old.ink;
+    yield* (yield* Orchestrator.OrchestratorV2)
+      .dispatch({
+        type: "thread.metadata.update",
+        threadId: current.id,
+        commandId: CommandId.make("axbot:welcome:" + current.id),
+        ...(useDefault ? { botProfile: { ...thread.bot, avatar } } : {}),
+      })
+      .pipe(Effect.provideService(provisioningChief, true));
+    return current.id;
+  }
+  const { projectId } = yield* (yield* ManagedProjectFolders).ensureScratchProject;
+  const settings = yield* (yield* ServerSettings.ServerSettingsService).getSettings;
+  const selected = settings.defaultModelSelection;
+  const threadId = ThreadId.make(yield* (yield* SecureRandom.SecureRandom).uuidV4());
+  const orchestrator = yield* Orchestrator.OrchestratorV2;
+  yield* orchestrator
+    .dispatch({
+      type: "thread.create",
+      threadId,
+      commandId: CommandId.make("axbot:provision:" + threadId),
+      projectId,
+      title: "AxBot",
+      createdBy: "system",
+      creationSource: "server",
+      modelSelection: selected
+        ? { instanceId: selected.instanceId, model: selected.model }
+        : getAutoBootstrapThreadModelSelection(),
+      interactionMode: DEFAULT_PROVIDER_INTERACTION_MODE,
+      runtimeMode: settings.defaultRuntimeMode,
+      branch: null,
+      worktreePath: null,
+      bot: {
+        avatar,
+        initialReviewTime: "22:00",
+        scope: { chiefOfStaff: true },
+      },
+    })
+    .pipe(Effect.provideService(provisioningChief, true));
+  return threadId;
 });
 
 const getAutoBootstrapThreadModelSelection = (): ModelSelection => ({
@@ -634,6 +699,15 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
         : Effect.succeed({})
       ).pipe(Effect.map((targets): AutoBootstrapWelcomeTargets => targets)),
     });
+    yield* runStartupPhase(
+      "axcode.chief",
+      ensureAxBot().pipe(
+        Effect.provideService(SecureRandom.SecureRandom, random),
+        Effect.catchCause((cause) =>
+          Effect.logWarning("Could not prepare AxBot", { cause: Cause.pretty(cause) }),
+        ),
+      ),
+    );
     yield* Effect.logInfo("V2 orchestration recovery completed", recovery);
     // Runs after activation: the status check fetches every enabled project's
     // remote, and awaiting it here held command readiness for that long.

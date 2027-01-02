@@ -97,6 +97,8 @@ import * as ProviderRuntimeRecoveryService from "./ProviderRuntimeRecoveryServic
 import * as EventStore from "./EventStore.ts";
 import * as ProjectionReplay from "../../testkit/ProjectionReplay.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
+import { provisioningChief } from "./BotTeamStore.ts";
+import { makeBotSupervisor } from "./BotSupervisor.ts";
 import { resolveAutoSettlementAt } from "./ThreadSettlementService.ts";
 import * as ProjectStore from "./ProjectStore.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
@@ -410,7 +412,7 @@ const layerTest = Layer.mergeAll(
   Layer.provide(layerProjectServiceTest),
   Layer.provide(McpSessionRegistryTestkit.layer),
   Layer.provide(McpProviderSessions.layer),
-  Layer.provide(SqlitePersistence.layerMemory),
+  Layer.provideMerge(SqlitePersistence.layerMemory),
   Layer.provide(layerCheckpointStoreTest),
   Layer.provide(layerServerConfig),
   Layer.provideMerge(ServerSettings.layerTest()),
@@ -5766,6 +5768,284 @@ it.layer(layerSharedApplicationDataPlaneTest)("shared application data plane", (
       `;
       assert.equal(retiredWrites[0]?.count, 0);
     }),
+  );
+});
+
+it.layer(layerTest)("project bots", (it) => {
+  it.effect(
+    "recovers a Chief of Staff round and sends one result only after both bots finish",
+    () =>
+      Effect.gen(function* () {
+        const orchestrator = yield* Orchestrator.OrchestratorV2;
+        const store = yield* ProjectionStore.ProjectionStoreV2;
+        const sink = yield* EventSink.EventSinkV2;
+        const now = yield* DateTime.now;
+        const projectId = ProjectId.make("round-project");
+        yield* seedProject({
+          projectId,
+          title: "Round",
+          workspaceRoot: process.cwd(),
+          defaultModelSelection: modelSelection,
+          createdAt: DateTime.formatIso(now),
+        });
+        const owner = ThreadId.make("round-chief");
+        const workers = [ThreadId.make("round-a"), ThreadId.make("round-b")];
+        for (const threadId of [owner, ...workers])
+          yield* orchestrator
+            .dispatch({
+              type: "thread.create",
+              threadId,
+              projectId,
+              commandId: CommandId.make("create:" + threadId),
+              title: threadId,
+              bot: {
+                avatar: "iris",
+                initialReviewTime: "22:00",
+                scope: { chiefOfStaff: threadId === owner },
+              },
+              modelSelection,
+              runtimeMode: "full-access",
+              interactionMode: "default",
+              branch: null,
+              worktreePath: null,
+              createdBy: "user",
+              creationSource: "web",
+            })
+            .pipe(Effect.provideService(provisioningChief, true));
+        const jobs = workers.map((worker) => ({
+          owner,
+          worker,
+          id: "axteam:round:" + worker,
+          batch: "round",
+          topic: "Release",
+          criteria: "Verify the builds",
+          kind: "review",
+          created: DateTime.toEpochMillis(now),
+          run_id: null,
+          delivered: 0,
+          outcome: null,
+        }));
+        yield* store.botTeam.reserve(jobs);
+        for (const job of jobs)
+          yield* orchestrator.dispatch({
+            type: "message.dispatch",
+            commandId: CommandId.make(job.id),
+            messageId: MessageId.make(job.id),
+            threadId: job.worker,
+            text: "Review",
+            attachments: [],
+            dispatchMode: { type: "defer_start" },
+            createdBy: "agent",
+            creationSource: "mcp",
+            senderThreadId: owner,
+          });
+        const baseline = (yield* orchestrator.getThreadProjection(owner)).messages.length;
+        assert.equal(baseline, 3);
+        const flush = () =>
+          makeBotSupervisor(store, (command) => orchestrator.dispatch(command)).flush;
+        for (const [i, threadId] of workers.entries()) {
+          const run = (yield* orchestrator.getThreadProjection(threadId)).runs[0]!;
+          yield* sink.write({
+            commandId: CommandId.make("end:" + threadId),
+            events: [
+              {
+                id: EventId.make("end:" + threadId),
+                type: "run.updated",
+                threadId,
+                occurredAt: now,
+                payload: { ...run, completedAt: now, status: i === 0 ? "completed" : "failed" },
+              },
+            ],
+          });
+          yield* flush();
+          assert.lengthOf((yield* orchestrator.getThreadProjection(owner)).messages, baseline + i);
+        }
+        yield* flush();
+        const result = yield* orchestrator.getThreadProjection(owner);
+        assert.lengthOf(result.messages, baseline + 1);
+        const report = result.messages.find((message) => message.notification)?.text ?? "";
+        assert.include(report, "Verify the builds");
+        assert.include(report, "round-a · completed");
+        assert.include(report, "round-b · failed");
+        assert.lengthOf(yield* store.botTeam.open(), 0);
+        const worker = workers[0]!;
+        yield* orchestrator.dispatch({
+          type: "message.dispatch",
+          threadId: worker,
+          commandId: CommandId.make("unrelated-work"),
+          messageId: MessageId.make("unrelated-work"),
+          text: "Another change",
+          attachments: [],
+          createdBy: "user",
+          creationSource: "web",
+          dispatchMode: { type: "defer_start" },
+        });
+        const run = (yield* orchestrator.getThreadProjection(worker)).runs.find(
+          (r) => r.userMessageId === "unrelated-work",
+        )!;
+        yield* sink.write({
+          commandId: CommandId.make("broke"),
+          events: [
+            {
+              id: EventId.make("broke"),
+              type: "run.updated",
+              threadId: worker,
+              occurredAt: now,
+              payload: { ...run, completedAt: now, status: "failed" },
+            },
+          ],
+        });
+        const notices: string[] = [];
+        const sweep = makeBotSupervisor(store, (command) =>
+          Effect.sync(() => notices.push(command.text)),
+        ).sweep;
+        yield* sweep;
+        assert.isEmpty(notices);
+        yield* orchestrator.dispatch({
+          type: "thread.metadata.update",
+          threadId: owner,
+          commandId: CommandId.make("monitor"),
+          botProfile: { avatar: "iris", scope: { chiefOfStaff: true, monitorTeam: true } },
+        });
+        yield* sweep;
+        yield* sweep;
+        assert.lengthOf(notices, 1);
+        assert.include(notices[0]!, worker);
+        assert.notInclude(notices[0]!, workers[1]!);
+      }),
+  );
+});
+it.layer(layerTest)("project bot settings", (it) => {
+  it.effect("provisions a single permanent Chief of Staff and preserves editable settings", () =>
+    Effect.gen(function* () {
+      const orchestrator = yield* Orchestrator.OrchestratorV2;
+      const fs = yield* FileSystem.FileSystem;
+      const ids = [ProjectId.make("team-a"), ProjectId.make("team-b")];
+      for (const projectId of ids)
+        yield* seedProject({
+          projectId,
+          title: projectId,
+          workspaceRoot: yield* fs.makeTempDirectoryScoped({ prefix: "axcode-bot-" }),
+          defaultModelSelection: modelSelection,
+          createdAt: DateTime.formatIso(yield* DateTime.now),
+        });
+      const manual = {
+        type: "thread.create" as const,
+        commandId: CommandId.make("manual-chief"),
+        threadId: ThreadId.make("manual-chief"),
+        projectId: ids[0]!,
+        title: "Manual",
+        modelSelection,
+        runtimeMode: "full-access" as const,
+        interactionMode: "default" as const,
+        branch: null,
+        worktreePath: null,
+        createdBy: "user" as const,
+        creationSource: "web" as const,
+        bot: { avatar: "iris" as const, initialReviewTime: "22:00", scope: { chiefOfStaff: true } },
+      };
+      assert.isTrue(yield* Effect.isFailure(orchestrator.dispatch(manual)));
+      yield* orchestrator.dispatch({
+        ...manual,
+        commandId: CommandId.make("normal"),
+        bot: { ...manual.bot, scope: { additionalProjectIds: [ids[1]!] } },
+      });
+      assert.isTrue(
+        yield* Effect.isFailure(
+          orchestrator.dispatch({
+            type: "thread.metadata.update",
+            threadId: manual.threadId,
+            commandId: CommandId.make("promote"),
+            botProfile: manual.bot,
+          }),
+        ),
+      );
+      yield* orchestrator.dispatch({
+        type: "thread.workspace.move",
+        commandId: CommandId.make("move-bot"),
+        threadId: manual.threadId,
+        expectedProjectId: ids[0]!,
+        expectedWorktreePath: null,
+        projectId: ids[1]!,
+        worktreePath: null,
+      });
+      const moved = (yield* orchestrator.getThreadProjection(manual.threadId)).thread;
+      assert.equal(moved.botMemoryProjectId, ids[0]);
+      assert.deepEqual(moved.bot?.scope?.additionalProjectIds, []);
+      const claims = yield* Effect.forEach(
+        ids,
+        (projectId) =>
+          Effect.exit(
+            orchestrator
+              .dispatch({
+                type: "thread.create",
+                commandId: CommandId.make("create:" + projectId),
+                threadId: ThreadId.make("bot:" + projectId),
+                projectId,
+                bot: {
+                  avatar: "iris",
+                  initialReviewTime: "22:00",
+                  scope: { chiefOfStaff: true, briefTime: "08:30" },
+                },
+                title: "Axbot",
+                modelSelection,
+                runtimeMode: "full-access",
+                interactionMode: "default",
+                branch: null,
+                worktreePath: null,
+                createdBy: "user",
+                creationSource: "web",
+              })
+              .pipe(Effect.provideService(provisioningChief, true)),
+          ),
+        { concurrency: "unbounded" },
+      );
+      assert.equal(claims.filter((c) => c._tag === "Success").length, 1);
+      const team = yield* orchestrator.listActiveThreads();
+      const chief = team.find((t) => t.botRole === "chief")!;
+      assert.isTrue((yield* orchestrator.getThreadShell(chief.id))?.botScope?.chiefOfStaff);
+      const sql = yield* SqlClient.SqlClient;
+      const briefs = sql<{
+        schedule_json: string;
+      }>`SELECT schedule_json FROM scheduled_tasks WHERE task_id=${"axcode:brief:" + chief.id}`;
+      assert.include((yield* briefs)[0]!.schedule_json, "08:30");
+      const intro = yield* orchestrator.getThreadProjection(chief.id);
+      assert.lengthOf(intro.messages, 3);
+      assert.deepEqual(
+        intro.visibleTurnItems.map(({ item }) => item.type === "assistant_message" && item.text),
+        intro.messages.map((m) => m.text),
+      );
+      assert.lengthOf(intro.runs, 0);
+      for (const type of ["thread.delete", "thread.archive"] as const) {
+        assert.isTrue(
+          yield* Effect.isFailure(
+            orchestrator.dispatch({ type, threadId: chief.id, commandId: CommandId.make(type) }),
+          ),
+        );
+      }
+      assert.isTrue(
+        yield* Effect.isFailure(
+          orchestrator.dispatch({
+            type: "thread.metadata.update",
+            commandId: CommandId.make("demote"),
+            threadId: chief.id,
+            botProfile: { avatar: "iris", scope: {} },
+          }),
+        ),
+      );
+      yield* orchestrator.dispatch({
+        type: "thread.metadata.update",
+        commandId: CommandId.make("rename"),
+        threadId: chief.id,
+        title: "Nova",
+        botProfile: { avatar: "rose", scope: { chiefOfStaff: true } },
+      });
+      assert.lengthOf(yield* briefs, 0);
+      const updated = yield* orchestrator.getThreadProjection(chief.id);
+      assert.equal(updated.thread.title, "Nova");
+      assert.isTrue(updated.thread.bot?.scope?.chiefOfStaff);
+      assert.lengthOf(updated.messages, 3);
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 });
 

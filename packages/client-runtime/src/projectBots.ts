@@ -1,5 +1,5 @@
 import { msg } from "gt-i18n";
-import { botShapes } from "./botShapes.ts";
+import { botShapes, botObjects } from "./botShapes.ts";
 import {
   BOT_EYES,
   BOT_LIDS,
@@ -7,9 +7,16 @@ import {
   createExpressionClock,
   restingFace,
 } from "./botExpressions.ts";
-import { BotShape, BotColor, RuntimeMode, clampManagedRuntimeMode } from "@t3tools/contracts";
+import {
+  BotFinish,
+  BotShape,
+  BotColor,
+  RuntimeMode,
+  clampManagedRuntimeMode,
+} from "@t3tools/contracts";
 import type {
   BotAppearance,
+  BotScope,
   ManagedPolicySummary,
   BotAvatar,
   ModelSelection,
@@ -165,7 +172,42 @@ export const BOT_SHAPES = BotShape.literals;
 export const BOT_COLORS = BotColor.literals;
 export const DEFAULT_BOT_APPEARANCE: BotAppearance = { shape: "cloud", color: "violet" };
 
+export const BOT_INKS = ["black", "white"] as const;
+export const BOT_INK_LABELS = { black: msg("Black"), white: msg("White") };
+export const BOT_FINISHES = BotFinish.literals;
+export const BOT_FINISH_LABELS = {
+  smooth: msg("Smooth"),
+  matte: msg("Matte"),
+  metallic: msg("Metallic"),
+  fluffy: msg("Fluffy"),
+};
 export const BOT_SHAPE_LABELS = {
+  capsule: msg("Upright capsule"),
+  shield: msg("Shield"),
+  diamond: msg("Diamond"),
+  star: msg("Star"),
+  controller: msg("Controller"),
+  barbell: msg("Barbell"),
+  mug: msg("Mug"),
+  lightbulb: msg("Lightbulb"),
+  chat: msg("Chat"),
+  sprout: msg("Sprout"),
+  "watering-can": msg("Watering Can"),
+  book: msg("Book"),
+  brain: msg("Brain"),
+  bull: msg("Bull"),
+  bunny: msg("Bunny"),
+  camera: msg("Camera"),
+  cat: msg("Cat"),
+  "soft-cloud": msg("Puffy cloud"),
+  egg: msg("Egg"),
+  ghost: msg("Ghost"),
+  magnifier: msg("Magnifier"),
+  "paint-brush": msg("Paint Brush"),
+  palette: msg("Palette"),
+  rocket: msg("Rocket"),
+  "witch-hat": msg("Witch Hat"),
+
   cloud: msg("Cloud"),
   wedge: msg("Wedge"),
   hex: msg("Hexagon"),
@@ -220,9 +262,35 @@ export function botBubbleWidth(width: number) {
   return Math.floor(Math.min(width * 0.9, Math.max(width * 0.585, 368)));
 }
 
+export function toggleBotProject(scope: BotScope, projectId: ProjectId): BotScope {
+  const ids = scope.additionalProjectIds ?? [];
+  return {
+    ...scope,
+    additionalProjectIds: ids.includes(projectId)
+      ? ids.filter((id) => id !== projectId)
+      : [...ids, projectId],
+  };
+}
+
+export function setBotBrief(scope: BotScope, enabled: boolean): BotScope {
+  if (enabled) return { ...scope, briefTime: scope.briefTime ?? "09:00" };
+  const { briefTime: _time, ...next } = scope;
+  return next;
+}
+function validBrief(scope: BotScope | undefined) {
+  return scope?.briefTime === undefined || /^([01]\d|2[0-3]):[0-5]\d$/.test(scope.briefTime);
+}
+export function botScopeForProject(scope: BotScope, primary: ProjectId): BotScope {
+  return {
+    ...scope,
+    additionalProjectIds: scope.additionalProjectIds?.filter((id) => id !== primary),
+  };
+}
+
 export function botProfileDraft(bot: ProjectBot, title: string, model: ModelSelection) {
   return {
     title,
+    scope: bot.scope ?? {},
     avatar: botAppearance(bot.avatar),
     instructions: bot.instructions ?? "",
     models: [model, ...(bot.fallbackModels ?? [])],
@@ -240,6 +308,8 @@ export function botProfileUpdate(
     !title ||
     !primary ||
     title.length > 80 ||
+    (draft.avatar.tint !== undefined && !/^#[a-fA-F0-9]{6}$/.test(draft.avatar.tint)) ||
+    !validBrief(draft.scope) ||
     draft.instructions.length > 2000 ||
     draft.models.some(
       (item, index) =>
@@ -252,8 +322,8 @@ export function botProfileUpdate(
     return null;
   const instructions = draft.instructions.trim();
   const changedProfile =
-    draft.avatar.shape !== current.avatar.shape ||
-    draft.avatar.color !== current.avatar.color ||
+    JSON.stringify(draft.scope) !== JSON.stringify(current.scope) ||
+    JSON.stringify(draft.avatar) !== JSON.stringify(current.avatar) ||
     instructions !== current.instructions ||
     JSON.stringify(fallbackModels) !== JSON.stringify(current.models.slice(1));
   const changedModel =
@@ -263,7 +333,7 @@ export function botProfileUpdate(
     ...(title === current.title ? {} : { title }),
     ...(changedModel ? { modelSelection: primary } : {}),
     ...(changedProfile
-      ? { botProfile: { avatar: draft.avatar, instructions, fallbackModels } }
+      ? { botProfile: { scope: draft.scope, avatar: draft.avatar, instructions, fallbackModels } }
       : {}),
   };
 }
@@ -291,8 +361,60 @@ export function botModelChoices<
 }
 
 export function botArt(avatar: BotAvatar) {
-  const { shape, color } = botAppearance(avatar);
-  return { path: botShapes[shape], fill: BOT_PALETTE[color] };
+  const { shape, color, finish = "smooth", ink, tint } = botAppearance(avatar);
+  const object = Object.hasOwn(botObjects, shape)
+    ? botObjects[shape as keyof typeof botObjects]
+    : undefined;
+  const fill = tint && /^#[a-fA-F0-9]{6}$/.test(tint) ? tint : BOT_PALETTE[color];
+  const tone = (factor: number) =>
+    "#" +
+    [1, 3, 5]
+      .map((i) => {
+        const v = Number.parseInt(fill.slice(i, i + 2), 16);
+        return Math.round(v + (factor > 0 ? 255 - v : v) * factor)
+          .toString(16)
+          .padStart(2, "0");
+      })
+      .join("");
+  const stops =
+    finish === "smooth"
+      ? []
+      : finish === "metallic"
+        ? [
+            [0, 0.95],
+            [0.18, 0.36],
+            [0.36, -0.18],
+            [0.47, -0.49],
+            [0.51, 0.68],
+            [0.65, 0.08],
+            [0.87, -0.38],
+            [1, 0.54],
+          ]
+        : [
+            [0, 0.38],
+            [0.43, 0.03],
+            [0.78, -0.09],
+            [1, -0.36],
+          ];
+  return {
+    path: object?.path ?? botShapes[shape as keyof typeof botShapes],
+    fill,
+    finish,
+    ink: ink === "white" ? "#fff" : "#15151a",
+    stops: stops.map(([offset, amount]) => ({ offset: offset!, color: tone(amount!) })),
+    body: object ? "translate(-21 -21) scale(2.7)" : undefined,
+    face: object
+      ? "translate(" +
+        (object.x * 2.7 - 21) +
+        " " +
+        (object.y * 2.7 - 21) +
+        ") scale(" +
+        object.spacing / 21 +
+        " " +
+        object.spacing / 26 +
+        ") translate(-114 -107)"
+      : undefined,
+  };
 }
 
 export { BOT_EYES, BOT_LIDS, BOT_SMILE };
@@ -317,12 +439,22 @@ export function botExpressionClock(avatar: BotAvatar, active: boolean) {
 }
 
 export function botIconXml(avatar: BotAvatar, expression = restingFace.getSnapshot()) {
-  const { path, fill } = botArt(avatar);
+  const { path, fill, finish, body, face, ink, stops } = botArt(avatar);
+  const gradient = finish === "metallic" ? "linearGradient" : "radialGradient";
+  const attrs =
+    finish === "metallic" ? 'x1="30%" y1="0%" x2="65%" y2="100%"' : 'cx="32%" cy="22%" r="82%"';
+  const defs = stops.length
+    ? `<defs><${gradient} id="coat" ${attrs}>${stops.map((s) => `<stop offset="${s.offset}" stop-color="${s.color}"/>`).join("")}</${gradient}></defs>`
+    : "";
+  const fur =
+    finish === "fluffy"
+      ? `<path d="${path}" fill="none" stroke="${fill}" stroke-dasharray="1 1.5 0.8 2" stroke-width="${body ? 3 : 8}"/>`
+      : "";
   const { x, y, eyes, smile, tilt, lift } = expression;
   const lids = eyes !== "open" && eyes !== "focus";
   const eyePath = lids ? BOT_LIDS[eyes] : eyes === "focus" ? "M92 98v20m45-20v20" : BOT_EYES;
   const mouth = smile ? `<path d="${BOT_SMILE}" stroke-width="10"/>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="${BOT_VIEWBOX}"><g transform="translate(0 ${-lift}) rotate(${tilt} 114 141)"><path fill="${fill}" d="${path}" stroke="#111" stroke-opacity=".16" stroke-width="4"/><g transform="translate(${x} ${y})" fill="none" stroke="#15151a" stroke-linecap="round"><path d="${eyePath}" stroke-width="${lids ? 12 : 15}"/>${mouth}</g></g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="${BOT_VIEWBOX}"><g transform="translate(0 ${-lift}) rotate(${tilt} 114 141)">${defs}<g transform="${body ?? "translate(0 0)"}">${fur}<path fill="${defs ? "url(#coat)" : fill}" d="${path}" stroke="#111" stroke-opacity=".16" stroke-width="${body ? 1 : 4}"/></g><g transform="${face ?? ""} translate(${x} ${y})" fill="none" stroke="${ink}" stroke-linecap="round"><path d="${eyePath}" stroke-width="${lids ? 12 : 15}"/>${mouth}</g></g></svg>`;
 }
 
 export function botRuntimeModes(
@@ -354,6 +486,10 @@ export function projectBotInput(input: {
     !title ||
     title.length > 80 ||
     instructions.length > 2000 ||
+    (typeof input.bot.avatar !== "string" &&
+      input.bot.avatar.tint !== undefined &&
+      !/^#[a-fA-F0-9]{6}$/.test(input.bot.avatar.tint)) ||
+    !validBrief(input.bot.scope) ||
     !selection?.model.trim() ||
     selection.orchestration ||
     !/^([01]\d|2[0-3]):[0-5]\d$/.test(input.bot.initialReviewTime)
@@ -363,6 +499,7 @@ export function projectBotInput(input: {
     ...input,
     title,
     bot: {
+      ...(input.bot.scope ? { scope: botScopeForProject(input.bot.scope, input.projectId) } : {}),
       avatar: input.bot.avatar,
       initialReviewTime: input.bot.initialReviewTime,
       ...(instructions ? { instructions } : {}),

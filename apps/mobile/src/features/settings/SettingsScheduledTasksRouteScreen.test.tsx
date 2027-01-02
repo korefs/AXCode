@@ -50,6 +50,7 @@ vi.mock("./appearance/AppearancePreferencesProvider", () => ({
   }),
 }));
 vi.mock("../../components/ui/Sheet", () => ({ Sheet: Children }));
+vi.mock("../../state/projects", () => ({ projectEnvironment: {} }));
 vi.mock("../../state/orchestration", () => ({ orchestrationEnvironment: {} }));
 vi.mock("../../components/ui/Dialog", () => ({ alert: mocks.alert }));
 vi.mock("../../components/ui/AppText", () => ({ AppText: Children }));

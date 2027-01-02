@@ -1,3 +1,4 @@
+import { projectEnvironment } from "../../state/projects";
 import { ConnectedApps } from "./ConnectedApps";
 import {
   botWidthOptions,
@@ -9,6 +10,7 @@ import { useAppearancePreferences } from "./appearance/AppearancePreferencesProv
 import type {
   ScopedThreadRef,
   ProjectBot,
+  BotScope,
   ModelSelection,
   AgentMemory,
   OrchestrationV2AppThread,
@@ -16,8 +18,12 @@ import type {
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { Sheet } from "../../components/ui/Sheet";
 import { SvgXml } from "react-native-svg";
-import { ThreadId, DEFAULT_RUNTIME_MODE } from "@t3tools/contracts";
+import { ThreadId, ProjectId, DEFAULT_RUNTIME_MODE } from "@t3tools/contracts";
 import {
+  BOT_INKS,
+  BOT_INK_LABELS,
+  BOT_FINISHES,
+  BOT_FINISH_LABELS,
   BOT_COLORS,
   BOT_COLOR_LABELS,
   BOT_SHAPES,
@@ -28,6 +34,9 @@ import {
   DEFAULT_REVIEW_TIME,
   projectBotInput,
   randomBotName,
+  setBotBrief,
+  toggleBotProject,
+  botScopeForProject,
   botProfileDraft,
   botWorkspaceLines,
   botProfileUpdate,
@@ -55,7 +64,6 @@ import {
 import { readEnvironmentScope } from "../../state/session";
 import type {
   EnvironmentId,
-  ProjectId,
   ScheduledTask,
   ScheduledTaskThreadMode,
   ScheduledTaskUpsertInput,
@@ -893,6 +901,7 @@ function TaskForm({
   };
 
   const asBot = draft.createBot === true;
+  const [scope, setScope] = useState<BotScope>({});
   const [reviewTime, setReviewTime] = useState(DEFAULT_REVIEW_TIME);
   const [avatar, setAvatar] = useState(DEFAULT_BOT_APPEARANCE);
   const offersBots = draft.task === null && config?.environment.capabilities.projectBots === true;
@@ -927,15 +936,16 @@ function TaskForm({
     )
       return;
     if (asBot) {
+      const primary = draft.projectId;
       const input =
         botMode &&
-        draft.projectId &&
+        primary &&
         projectBotInput({
           threadId: ThreadId.make(uuidv4()),
-          projectId: draft.projectId,
+          projectId: primary,
           title: draft.title,
           modelSelection: draft.modelSelection,
-          bot: { avatar, instructions: draft.prompt, initialReviewTime: reviewTime },
+          bot: { avatar, scope, instructions: draft.prompt, initialReviewTime: reviewTime },
           creationSource: "mobile",
           runtimeMode: botMode.mode,
         });
@@ -1137,6 +1147,17 @@ function TaskForm({
           )}
         </SettingsSection>
 
+        {asBot && config?.environment.capabilities.botScopes && (
+          <SettingsSection title={m(msg("Additional projects"))}>
+            <BotAssignments
+              primary={draft.projectId}
+              disabled={saving}
+              projects={projects.filter((p) => !p.archivedAt && !p.isScratch)}
+              scope={scope}
+              onChange={setScope}
+            />
+          </SettingsSection>
+        )}
         <SettingsSection title={gt({ context: "section heading: project and model" })`Context`}>
           <SelectRow
             label={gt`Project`}
@@ -1245,8 +1266,39 @@ function TaskForm({
                 }))}
                 onSelect={(id) => {
                   const color = BOT_COLORS.find((x) => id === x);
-                  if (color) setAvatar({ ...avatar, color });
+                  if (color) setAvatar({ ...avatar, tint: undefined, color });
                 }}
+              />
+              <SelectRow
+                label={gt`Surface finish`}
+                value={m(BOT_FINISH_LABELS[avatar.finish ?? "smooth"])}
+                actions={BOT_FINISHES.map((id) => ({
+                  id,
+                  title: m(BOT_FINISH_LABELS[id]),
+                  state: (avatar.finish ?? "smooth") === id ? "on" : undefined,
+                }))}
+                onSelect={(id) => {
+                  const finish = BOT_FINISHES.find((x) => id === x);
+                  if (finish) setAvatar({ ...avatar, finish });
+                }}
+              />
+              <SelectRow
+                label={gt`Face`}
+                value={m(BOT_INK_LABELS[avatar.ink ?? "black"])}
+                actions={BOT_INKS.map((id) => ({
+                  id,
+                  title: m(BOT_INK_LABELS[id]),
+                  state: (avatar.ink ?? "black") === id ? "on" : undefined,
+                }))}
+                onSelect={(id) => {
+                  const ink = BOT_INKS.find((x) => id === x);
+                  if (ink) setAvatar({ ...avatar, ink });
+                }}
+              />
+              <FormField
+                label={m(msg("Custom color (#RRGGBB)"))}
+                value={avatar.tint ?? ""}
+                onChange={(text) => setAvatar({ ...avatar, tint: text || undefined })}
               />
             </SettingsSection>
             <SettingsSection title={gt`Daily memory review`} footer={runAtZone}>
@@ -2136,6 +2188,75 @@ export function BotPanel(props: BotPanelProps) {
   ) : null;
 }
 
+function BotAssignments({
+  scope,
+  onChange,
+  primary,
+  projects,
+  disabled,
+}: {
+  scope: BotScope;
+  onChange: (scope: BotScope) => void;
+  primary: string | null;
+  projects: readonly { id: ProjectId; title: string }[];
+  disabled: boolean;
+}) {
+  const m = useMessages();
+
+  const control = (label: string, checked: boolean, change: (value: boolean) => void) => (
+    <View className="min-h-14 flex-row items-center gap-3 px-4 py-3">
+      <Text className="flex-1 text-foreground">{label}</Text>
+      <ThemedSwitch
+        accessibilityLabel={label}
+        value={checked}
+        disabled={disabled}
+        onValueChange={change}
+      />
+    </View>
+  );
+  return (
+    <>
+      {scope.chiefOfStaff && (
+        <>
+          {control(
+            m(msg("Monitor failures and stalled bots")),
+            !!scope.monitorTeam,
+            (monitorTeam) => onChange({ ...scope, monitorTeam }),
+          )}
+          {control(m(msg("Daily team brief")), scope.briefTime !== undefined, (enabled) =>
+            onChange(setBotBrief(scope, enabled)),
+          )}
+          {scope.briefTime !== undefined && (
+            <FormField
+              label={m(msg("Time (HH:mm)"))}
+              value={scope.briefTime}
+              disabled={disabled}
+              onChange={(briefTime) => onChange({ ...scope, briefTime })}
+            />
+          )}
+          <Text className="px-4 pb-3 text-xs text-muted-foreground">
+            {m(
+              msg(
+                "Automatic check-ins use your provider quota. Times follow the environment’s time zone.",
+              ),
+            )}
+          </Text>
+        </>
+      )}
+      {!scope.chiefOfStaff &&
+        projects
+          .filter((p) => p.id !== primary)
+          .map((p) => (
+            <View key={p.id}>
+              {control(p.title, scope.additionalProjectIds?.includes(p.id) ?? false, () =>
+                onChange(toggleBotProject(scope, p.id)),
+              )}
+            </View>
+          ))}
+    </>
+  );
+}
+
 function BotPanelForm(
   props: BotPanelProps & {
     thread: OrchestrationV2AppThread;
@@ -2176,7 +2297,16 @@ function BotPanelForm(
     thread.projectId,
   ).filter((o) => !o.isUnavailable && !o.isHidden && !o.isRetired);
   const fail = (label: string) => Dialog.alert(label);
-  const update = botProfileUpdate(threadId, draft, initial);
+  const [primary, setPrimary] = useState(thread.projectId);
+  const canMove = useAtomValue(
+    projectEnvironment.moveThreadWorkspace.permissionAtom(environmentId),
+  );
+  const projects = useProjects().filter((p) => p.environmentId === environmentId && !p.archivedAt);
+  const update = botProfileUpdate(
+    threadId,
+    { ...draft, scope: botScopeForProject(draft.scope, primary) },
+    initial,
+  );
   const note = async (save: boolean) => {
     if (busy || !canEditMemory) return;
     setBusy(true);
@@ -2197,6 +2327,16 @@ function BotPanelForm(
   const saveProfile = async () => {
     if (!update || busy) return;
     setBusy(true);
+    if (primary !== thread.projectId) {
+      const moved = await runAtomCommand(appAtomRegistry, projectEnvironment.moveThreadWorkspace, {
+        environmentId,
+        input: { threadId, target: { type: "project", projectId: primary } },
+      });
+      if (moved._tag === "Failure") {
+        setBusy(false);
+        return fail(atomCommandFailureMessage(moved, m));
+      }
+    }
     if (update.botProfile || update.title || update.modelSelection) {
       const result = await runAtomCommand(appAtomRegistry, threadEnvironment.updateMetadata, {
         environmentId,
@@ -2331,6 +2471,29 @@ function BotPanelForm(
             ))}
           </SettingsSection>
         )}
+        {config?.environment.capabilities.botScopes && (
+          <SettingsSection
+            title={
+              draft.scope.chiefOfStaff ? m(msg("Chief of Staff")) : m(msg("Additional projects"))
+            }
+          >
+            {!draft.scope.chiefOfStaff &&
+              canMove &&
+              menu(
+                m(msg("Starting project")),
+                projects.find((p) => p.id === primary)?.title ?? m(msg("No project")),
+                projects.map((p) => ({ id: p.id, title: p.title, selected: p.id === primary })),
+                (id) => setPrimary(ProjectId.make(id)),
+              )}
+            <BotAssignments
+              primary={primary}
+              disabled={busy}
+              projects={projects.filter((p) => !p.isScratch)}
+              scope={draft.scope}
+              onChange={(scope) => setDraft({ ...draft, scope })}
+            />
+          </SettingsSection>
+        )}
         <SettingsSection title={m(msg("Edit profile"))}>
           <FormField
             label={m(msg("Name"))}
@@ -2361,9 +2524,43 @@ function BotPanelForm(
             })),
             (id) => {
               const color = BOT_COLORS.find((x) => x === id);
-              if (color) setDraft({ ...draft, avatar: { ...draft.avatar, color } });
+              if (color)
+                setDraft({ ...draft, avatar: { ...draft.avatar, tint: undefined, color } });
             },
           )}
+          {menu(
+            m(msg("Surface finish")),
+            m(BOT_FINISH_LABELS[draft.avatar.finish ?? "smooth"]),
+            BOT_FINISHES.map((id) => ({
+              id,
+              title: m(BOT_FINISH_LABELS[id]),
+              selected: id === (draft.avatar.finish ?? "smooth"),
+            })),
+            (id) => {
+              const finish = BOT_FINISHES.find((x) => x === id);
+              if (finish) setDraft({ ...draft, avatar: { ...draft.avatar, finish } });
+            },
+          )}
+          {menu(
+            m(msg("Face")),
+            m(BOT_INK_LABELS[draft.avatar.ink ?? "black"]),
+            BOT_INKS.map((id) => ({
+              id,
+              title: m(BOT_INK_LABELS[id]),
+              selected: id === (draft.avatar.ink ?? "black"),
+            })),
+            (id) => {
+              const ink = BOT_INKS.find((x) => x === id);
+              if (ink) setDraft({ ...draft, avatar: { ...draft.avatar, ink } });
+            },
+          )}
+          <FormField
+            label={m(msg("Custom color (#RRGGBB)"))}
+            value={draft.avatar.tint ?? ""}
+            onChange={(text) =>
+              setDraft({ ...draft, avatar: { ...draft.avatar, tint: text || undefined } })
+            }
+          />
           {menu(m(msg("Chat width")), widthOptions.title, widthOptions.choices, (id) => {
             const choice = widthOptions.choices.find((item) => item.id === id);
             if (choice) setWidth(choice.width);

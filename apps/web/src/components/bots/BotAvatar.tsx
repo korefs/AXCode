@@ -7,7 +7,7 @@ import {
   botGaze,
   botExpressionClock,
 } from "@t3tools/client-runtime/project-bots";
-import { useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useId, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { BotAvatar as Avatar } from "@t3tools/contracts";
 
 // One pointer subscription per window, including thread pop-outs. Only visible avatars participate.
@@ -120,7 +120,12 @@ export function BotAvatar({
   size?: number;
   working?: boolean;
 }) {
-  const { path, fill } = botArt(avatar);
+  const { path, fill, face, body, stops, finish, ink } = botArt(avatar);
+  const id = useId();
+  const fluff = finish === "fluffy";
+  const colors = stops.map((stop) => (
+    <stop key={stop.offset} offset={stop.offset} stopColor={stop.color} />
+  ));
   const [visible, setVisible] = useState(false);
   const follow = (node: SVGSVGElement | null) =>
     followPointer(node, working ? setVisible : undefined);
@@ -148,26 +153,72 @@ export function BotAvatar({
       }
     >
       <g className="ax-bot-body">
+        {stops.length > 0 && (
+          <defs>
+            {finish === "metallic" ? (
+              <linearGradient id={id} x1="30%" y1="0%" x2="65%" y2="100%">
+                {colors}
+              </linearGradient>
+            ) : (
+              <radialGradient id={id} cx="32%" cy="22%" r="82%">
+                {colors}
+              </radialGradient>
+            )}
+            {fluff && (
+              <filter
+                id={id + "fur"}
+                x="-12%"
+                y="-12%"
+                width="124%"
+                height="124%"
+                colorInterpolationFilters="sRGB"
+              >
+                <feTurbulence
+                  type="fractalNoise"
+                  baseFrequency={body ? ".42" : ".17"}
+                  numOctaves="3"
+                  seed="7"
+                  result="noise"
+                />
+                <feDisplacementMap
+                  in="SourceGraphic"
+                  in2="noise"
+                  scale={body ? 7 : 18}
+                  xChannelSelector="R"
+                  yChannelSelector="G"
+                  result="edge"
+                />
+                <feColorMatrix in="noise" type="saturate" values="0" result="grain" />
+                <feComposite in="grain" in2="edge" operator="in" result="fibers" />
+                <feBlend in="fibers" in2="edge" mode="overlay" />
+              </filter>
+            )}
+          </defs>
+        )}
         <path
+          transform={body}
           d={path}
-          fill={fill}
-          stroke="var(--color-black)"
-          strokeOpacity=".16"
-          strokeWidth="4"
+          fill={stops.length ? "url(#" + id + ")" : fill}
+          filter={fluff ? "url(#" + id + "fur)" : undefined}
+          stroke={fluff ? fill : "#111"}
+          strokeOpacity={fluff ? 1 : 0.13}
+          strokeWidth={body ? 1.2 : 3}
         />
-        <g
-          className="ax-bot-gaze"
-          fill="none"
-          stroke="var(--color-neutral-900)"
-          strokeLinecap="round"
-        >
-          <path className="ax-bot-eyes" d={BOT_EYES} strokeWidth="15" />
-          <path
-            className="ax-bot-lids"
-            d={closed ? BOT_LIDS[pose.eyes] : BOT_LIDS.blink}
-            strokeWidth="12"
-          />
-          <path className="ax-bot-smile" d={BOT_SMILE} strokeWidth="10" />
+        <g transform={face}>
+          <g className="ax-bot-gaze" fill="none" stroke={ink} strokeLinecap="round">
+            <path className="ax-bot-eyes" d={BOT_EYES} strokeWidth="15" />
+            <path
+              className="ax-bot-lids"
+              d={closed ? BOT_LIDS[pose.eyes] : BOT_LIDS.blink}
+              strokeWidth="12"
+            />
+            <path
+              className="ax-bot-smile"
+              style={face ? { opacity: 1 } : undefined}
+              d={BOT_SMILE}
+              strokeWidth="10"
+            />
+          </g>
         </g>
       </g>
     </svg>

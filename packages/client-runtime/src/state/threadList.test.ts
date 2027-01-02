@@ -49,6 +49,24 @@ it("shows only a bot's selected provider when idle and the serving provider duri
 });
 
 describe("partitionThreadList", () => {
+  it("scopes bots independently by secondary project and environment", () => {
+    const bot = {
+      ...shell("bot", null),
+      botAvatar: "iris" as const,
+      botScope: { additionalProjectIds: [ProjectId.make("b")] },
+    };
+    const chat = shell("chat", null);
+    const result = separateSidebarBots(
+      partitionThreadList({
+        threads: [bot, { ...bot, environmentId: EnvironmentId.make("other") }, chat],
+        now: "2026-04-10T00:00:00.000Z",
+        scopedProjectKeys: new Set(["env-a:project-a"]),
+        botProjectKeys: new Set(["env-a:b"]),
+      }),
+    );
+    expect(result.botThreads).toEqual([bot]);
+    expect(result.activeThreads).toEqual([chat]);
+  });
   it("keeps bots above chats in the same order through send, work and completion", () => {
     const now = "2026-04-10T12:00:00.000Z";
     const first = {

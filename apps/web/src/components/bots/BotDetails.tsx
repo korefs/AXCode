@@ -1,6 +1,12 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { botProfileDraft, botProfileUpdate } from "@t3tools/client-runtime/project-bots";
+import { BotScopeFields } from "./BotScopeFields";
+import { projectEnvironment } from "~/state/projects";
+import {
+  botScopeForProject,
+  botProfileDraft,
+  botProfileUpdate,
+} from "@t3tools/client-runtime/project-bots";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import {
@@ -72,6 +78,12 @@ export default function BotDetails({
   const { environmentId, projectId, id: threadId } = thread;
   const [panel, setPanel] = useState<"details" | "skills" | "apps" | "memory">("details");
   const [initial] = useState(() => botProfileDraft(profile, thread.title, thread.modelSelection));
+  const [scope, setScope] = useState(initial.scope);
+  const [primary, setPrimary] = useState(projectId);
+  const canMove = useAtomValue(
+    projectEnvironment.moveThreadWorkspace.permissionAtom(environmentId),
+  );
+  const move = useAtomCommand(projectEnvironment.moveThreadWorkspace, { reportFailure: false });
   const [avatar, setAvatar] = useState(initial.avatar);
   const [editIdentity, setEditIdentity] = useState(false);
   const [title, setTitle] = useState(thread.title);
@@ -93,7 +105,7 @@ export default function BotDetails({
   const [initialWidth] = useState(() => getBotChatWidth(settings, botRef));
   const [width, setWidth] = useState<ChatWidth | null>(initialWidth);
   const providers = useAtomValue(providersIgnoringCheckedAtAtom(environmentId));
-  const entries = providerInstanceEntriesFor(providers, settings, projectId);
+  const entries = providerInstanceEntriesFor(providers, settings, primary);
   const provider = entries.find((e) => e.instanceId === model.instanceId);
   const tasks = useEnvironmentQuery(
     allowed ? serverEnvironment.scheduledTasksLive({ environmentId, input: {} }) : null,
@@ -129,12 +141,23 @@ export default function BotDetails({
   const changedMemory = memory && memory.text !== memory.previous;
   const profileUpdate = botProfileUpdate(
     threadId,
-    { title, avatar, instructions, models: [model, ...backups] },
+    {
+      title,
+      avatar,
+      scope: botScopeForProject(scope, primary),
+      instructions,
+      models: [model, ...backups],
+    },
     initial,
   );
   const changedModel = !!profileUpdate?.modelSelection;
   const changedProfile = !!(profileUpdate?.botProfile || profileUpdate?.title);
-  const changed = changedProfile || changedModel || changedMemory || width !== initialWidth;
+  const changed =
+    primary !== projectId ||
+    changedProfile ||
+    changedModel ||
+    changedMemory ||
+    width !== initialWidth;
   const persist = async () => {
     if (changedMemory) {
       const result = await access({ environmentId, input: { threadId, update: memory } });
@@ -151,6 +174,18 @@ export default function BotDetails({
       });
       if (result.value.synced === false) {
         setError(gt`Saved on this server. The memory provider did not sync.`);
+        return;
+      }
+    }
+    if (primary !== projectId) {
+      const result = await move({
+        environmentId,
+        input: { threadId, target: { type: "project", projectId: primary } },
+      });
+      if (result._tag === "Failure") {
+        setError(
+          thrownErrorMessage(squashAtomCommandFailure(result), m) ?? gt`Could not save changes`,
+        );
         return;
       }
     }
@@ -204,7 +239,7 @@ export default function BotDetails({
         .toLowerCase()
         .includes(filter.trim().toLowerCase()),
   );
-  const pickProps = { environmentId, projectId, saving: !allowed || saving || working };
+  const pickProps = { environmentId, projectId: primary, saving: !allowed || saving || working };
   return (
     <Dialog
       open
@@ -370,6 +405,14 @@ export default function BotDetails({
                   </p>
                 )}
               </div>
+              <BotScopeFields
+                environmentId={environmentId}
+                primary={primary}
+                onPrimary={canMove && !working ? setPrimary : undefined}
+                scope={scope}
+                onChange={setScope}
+                disabled={!allowed || saving}
+              />
               <div className="grid gap-1.5">
                 <Label htmlFor="edit-bot-role">
                   <T>Instructions (optional)</T>

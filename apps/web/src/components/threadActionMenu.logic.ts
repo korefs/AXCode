@@ -123,6 +123,7 @@ export interface ThreadActionMenuState {
   readonly isRegeneratingTitle: boolean;
   /** Archive rejects attached providers, so disable it while running. */
   readonly isRunning: boolean;
+  readonly chiefOfStaff?: boolean | undefined;
   /** The server marks unread against the latest run's completion, so in-flight runs cannot be. */
   readonly hasCompletedRun: boolean;
   readonly supports: {
@@ -514,20 +515,22 @@ export function buildSidebarThreadMenuItems(
         children: copyChildren(state.branch, resolve).map(({ icon: _icon, ...child }) => child),
       },
     ],
-    [
-      {
-        id: "archive",
-        label: resolve(msg({ context: "verb, archive the thread" })`Archive`),
-        disabled: state.isRunning,
-      },
-      {
-        id: "delete",
-        label: state.confirmsDelete
-          ? resolve(msg({ context: "verb, delete the thread" })`Delete…`)
-          : resolve(msg({ context: "verb, delete the thread" })`Delete`),
-        destructive: true,
-      },
-    ],
+    state.chiefOfStaff
+      ? []
+      : [
+          {
+            id: "archive",
+            label: resolve(msg({ context: "verb, archive the thread" })`Archive`),
+            disabled: state.isRunning,
+          },
+          {
+            id: "delete",
+            label: state.confirmsDelete
+              ? resolve(msg({ context: "verb, delete the thread" })`Delete…`)
+              : resolve(msg({ context: "verb, delete the thread" })`Delete`),
+            destructive: true,
+          },
+        ],
   ]);
   const items = withShortcutDetails(groupedItems, state.shortcutLabel);
   return state.canOperate ? items : lockForReadOnly(items, state.canTriage === true);
@@ -707,6 +710,13 @@ export function buildThreadActionMenuItems(
       icon: "trash",
     },
   ];
-  const items = withShortcutDetails(menuItems, state.shortcutLabel);
+  const items = withShortcutDetails(
+    state.chiefOfStaff
+      ? menuItems.filter(
+          (item) => item.id !== "archive" && item.id !== "delete" && item.id !== "project-settings",
+        )
+      : menuItems,
+    state.shortcutLabel,
+  );
   return state.canOperate ? items : lockForReadOnly(items, state.canTriage === true);
 }

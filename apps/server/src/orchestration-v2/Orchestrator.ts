@@ -1,3 +1,5 @@
+import { provisioningChief } from "./BotTeamStore.ts";
+import { makeBotSupervisor } from "./BotSupervisor.ts";
 import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
 
 import type {
@@ -1938,6 +1940,21 @@ const hasRunningDelegatedTasks = (subagents: ReadonlyArray<OrchestrationV2Subage
       isOrchestrationV2WorkActive(task.status),
   );
 
+function movedBotFields(thread: OrchestrationV2AppThread, projectId: ProjectId) {
+  if (!thread.bot || thread.projectId === projectId) return {};
+  const { scope } = thread.bot;
+  return {
+    botMemoryProjectId: thread.botMemoryProjectId ?? thread.projectId,
+    bot: {
+      ...thread.bot,
+      scope: {
+        ...scope,
+        additionalProjectIds: scope?.additionalProjectIds?.filter((id) => id !== projectId),
+      },
+    },
+  };
+}
+
 const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(function* () {
   const checkpointService = yield* CheckpointServiceV2;
   const commandPolicy = yield* CommandPolicyV2;
@@ -1989,6 +2006,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     NonNullable<OrchestrationV2ProviderTurn["runAttemptId"]>
   >();
   const messageIntake = yield* KeyedLock.make<ThreadId>();
+  const chiefLock = yield* KeyedLock.make<string>();
   const nativeImportLocks = yield* KeyedLock.make<ProviderThreadId>();
   // Read once: the policy is fixed for the server's life, and dispatch takes it as an input.
   const { managedPolicy } = serverSettings;
@@ -4877,6 +4895,92 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       nativeThreadId: ref.nativeId,
     });
 
+  const checkBotScope = Effect.fn("Orchestrator.checkBotScope")(function* (
+    command: Pick<OrchestrationV2Command, "commandId" | "type"> & { readonly threadId: ThreadId },
+    scope: import("@t3tools/contracts").BotScope,
+    previous: readonly ProjectId[] = [],
+  ) {
+    const reject = (cause: string) =>
+      new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause,
+      });
+    if (scope.chiefOfStaff) {
+      const active = yield* projectionStore.listActiveThreads().pipe(mapDispatchError(command));
+      if (active.some((row) => row.botRole === "chief" && row.id !== command.threadId))
+        return yield* reject("This environment already has a Chief of Staff.");
+    }
+    const ids = scope.additionalProjectIds?.filter((id) => !previous.includes(id));
+    if (ids?.length) {
+      const rows = yield* projects.list({ projectIds: ids }).pipe(mapDispatchError(command));
+      if (rows.length !== ids.length || rows.some((row) => row.archivedAt != null))
+        return yield* reject("Choose distinct active projects from this environment.");
+    }
+  });
+
+  const emitChiefWelcome = Effect.fn("Orchestrator.emitChiefWelcome")(function* (
+    emitEvent: ReturnType<typeof emit>,
+    thread: OrchestrationV2AppThread,
+    now: DateTime.Utc,
+  ) {
+    const welcome = [
+      "Oi! Sou o " +
+        thread.title +
+        ", seu chefe de gabinete. Posso acompanhar os bots e projetos deste ambiente e mostrar o que precisa da sua atenção.",
+      "Posso dividir uma tarefa entre os bots, pedir uma segunda opinião e trazer as respostas em um só lugar. Também posso ajustar modelos e instruções quando você pedir.",
+      "Para começar, experimente perguntar “O que está pendente nos meus projetos?” ou “Quem pode revisar minha última alteração?”",
+    ];
+    for (const [i, text] of welcome.entries()) {
+      const at = DateTime.subtract(thread.createdAt, { milliseconds: welcome.length - i });
+      const messageId = MessageId.make("axbot:welcome:" + thread.id + ":" + i);
+      yield* emitEvent({
+        type: "message.updated",
+        threadId: thread.id,
+        occurredAt: now,
+        payload: {
+          id: messageId,
+          threadId: thread.id,
+          runId: null,
+          nodeId: null,
+          createdBy: "system",
+          creationSource: "server",
+          role: "assistant",
+          text,
+          attachments: [],
+          streaming: false,
+          createdAt: at,
+          updatedAt: at,
+        },
+      });
+      yield* emitEvent({
+        type: "turn-item.updated",
+        threadId: thread.id,
+        occurredAt: now,
+        payload: {
+          id: TurnItemId.make(messageId),
+          threadId: thread.id,
+          runId: null,
+          nodeId: null,
+          providerThreadId: null,
+          providerTurnId: null,
+          nativeItemRef: null,
+          parentItemId: null,
+          ordinal: i,
+          status: "completed",
+          title: null,
+          startedAt: at,
+          completedAt: at,
+          updatedAt: at,
+          type: "assistant_message",
+          messageId,
+          text,
+          streaming: false,
+        },
+      });
+    }
+  });
+
   const dispatchThreadCreate = Effect.fn("orchestrationV2.dispatch.threadCreate")(function* (
     command: Extract<OrchestrationV2Command, { readonly type: "thread.create" }>,
     events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
@@ -4888,7 +4992,14 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       "orchestration_v2.driver": command.modelSelection.instanceId,
     });
 
+    if (command.bot?.scope?.chiefOfStaff && !(yield* provisioningChief))
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: "AXCode manages the Chief of Staff automatically.",
+      });
     if (command.bot) yield* ensureSingleBotModel(command);
+    if (command.bot?.scope) yield* checkBotScope(command, command.bot.scope);
     // Tombstones reserve their ids too; recreating one would overwrite its history.
     const existing = yield* findThread(command.threadId);
     if (existing !== null) {
@@ -4967,6 +5078,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       occurredAt: now,
       payload: thread,
     });
+    if (thread.bot?.scope?.chiefOfStaff) yield* emitChiefWelcome(emitEvent, thread, now);
     if (command.importedNativeThread !== undefined) {
       const providerThreadId = nativeImportProviderThreadId(
         command.modelSelection.instanceId,
@@ -5472,12 +5584,39 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         cause: "Project bots cannot be settled or snoozed.",
       });
     }
+    const isChief = !!thread.bot?.scope?.chiefOfStaff;
+    if (
+      (isChief &&
+        (command.type === "thread.archive" || command.type === "thread.workspace.move")) ||
+      (command.type === "thread.metadata.update" &&
+        command.botProfile?.scope &&
+        !!command.botProfile.scope.chiefOfStaff !== isChief)
+    ) {
+      return yield* new OrchestratorDispatchError({
+        commandId: command.commandId,
+        commandType: command.type,
+        cause: "The Chief of Staff is managed by AXCode and cannot be removed or reassigned.",
+      });
+    }
     if (command.type === "thread.metadata.update" && command.botProfile && !thread.bot) {
       return yield* new OrchestratorDispatchError({
         commandId: command.commandId,
         commandType: command.type,
         cause: "Only a project bot can have a bot profile.",
       });
+    }
+    if (command.type === "thread.metadata.update" && command.botProfile?.scope) {
+      if (thread.archivedAt && command.botProfile.scope.chiefOfStaff)
+        return yield* new OrchestratorDispatchError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: "Restore this bot before making it Chief of Staff.",
+        });
+      yield* checkBotScope(
+        command,
+        command.botProfile.scope,
+        thread.bot?.scope?.additionalProjectIds,
+      );
     }
     if (command.type === "thread.metadata.update" && command.expectedEmpty === true) {
       const records = yield* projectionStore
@@ -5909,6 +6048,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     }
 
     const now = yield* DateTime.now;
+    if (isChief && command.type === "thread.metadata.update" && (yield* provisioningChief)) {
+      yield* emitChiefWelcome(emit(events, command), thread, now);
+    }
     if (toolOverridesChanged) {
       const projection = yield* loadProjectionForCommand(command, ["runs", "runtimeRequests"], {
         turnItemTypes: [],
@@ -6240,6 +6382,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           return {
             ...thread,
             projectId: command.projectId,
+            ...movedBotFields(thread, command.projectId),
             worktreePath: command.worktreePath,
             ...(workspaceChanged ? { branch: null, branchPullRequest: null, updatedAt: now } : {}),
           };
@@ -6265,7 +6408,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             ...thread,
             ...(command.title === undefined ? {} : { title: command.title, titleRenamed: true }),
             ...(command.botProfile && thread.bot
-              ? { bot: { ...command.botProfile, initialReviewTime: thread.bot.initialReviewTime } }
+              ? {
+                  bot: {
+                    ...command.botProfile,
+                    scope: command.botProfile.scope ?? thread.bot.scope,
+                    initialReviewTime: thread.bot.initialReviewTime,
+                  },
+                }
               : {}),
             ...(command.limitRecovery === undefined ? {} : { limitRecovery }),
             ...(command.limitRecovery !== undefined &&
@@ -7181,7 +7330,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       threadId: command.threadId,
       providerInstanceId: thread.providerInstanceId,
       occurredAt: now,
-      payload: { ...thread, projectId: command.projectId, worktreePath: null, updatedAt: now },
+      payload: {
+        ...thread,
+        ...movedBotFields(thread, command.projectId),
+        projectId: command.projectId,
+        worktreePath: null,
+        updatedAt: now,
+      },
     });
   });
 
@@ -18877,6 +19032,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                 (cause) => new OrchestratorProjectionError({ threadId: deletion.threadId, cause }),
               ),
             );
+          if (projection.thread.bot?.scope?.chiefOfStaff)
+            return yield* new OrchestratorDispatchError({
+              commandId: command.commandId,
+              commandType: command.type,
+              cause: "The Chief of Staff cannot be deleted.",
+            });
           return yield* mapDispatchError(command)(
             planThreadDeletion({
               command: deletion,
@@ -19866,6 +20027,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       commandThreadId(command),
       dispatchWithReceiptEffect(command),
     );
+    // Dispatch normally serializes per thread. Two different bots can claim the same role.
+    if (
+      (command.type === "thread.create" && command.bot?.scope?.chiefOfStaff) ||
+      (command.type === "thread.metadata.update" && command.botProfile?.scope?.chiefOfStaff)
+    ) {
+      return yield* chiefLock.withLock("chief", dispatch);
+    }
     if (command.type === "thread.create" && command.importedNativeThread !== undefined) {
       // Separate app thread locks cannot serialize the check and write of a shared provider ID.
       return yield* nativeImportLocks.withLock(
@@ -20165,6 +20333,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     });
   });
 
+  const supervisor = makeBotSupervisor(projectionStore, dispatchWithReceipt);
   const handleRunUpdate = Effect.fn("Orchestrator.handleRunUpdate")(
     function* (stored: OrchestrationV2StoredEvent, afterCaptureFailure = false) {
       if (stored.event.type !== "run.updated") return;
@@ -20266,6 +20435,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               Effect.logWarning("Failed to start the next queued V2 run", { threadId, cause }),
             ),
           );
+        if (run.userMessageId.startsWith("axteam:")) yield* supervisor.flush;
         // Outside this thread's lock: the notice takes the sender's.
         yield* notifyDroppedSteerSenders(threadId, run.id).pipe(
           Effect.catchCause((cause) =>
@@ -20456,6 +20626,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     Effect.forkScoped,
   );
 
+  yield* supervisor.sweep.pipe(Effect.repeat(Schedule.spaced("1 minute")), Effect.forkScoped);
   const recoverDelegatedTasks = Effect.gen(function* () {
     // Settle unread steers first. Stop can discard one without another run update to notify the parent.
     yield* projectionStore.getRecoveryThreadIds("unread-steers").pipe(

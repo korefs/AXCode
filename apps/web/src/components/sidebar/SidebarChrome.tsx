@@ -3,6 +3,7 @@ import {
   ArrowRightIcon,
   ChartNoAxesColumnIcon,
   SettingsIcon,
+  SearchIcon,
   ChevronUpIcon,
   ServerIcon,
 } from "lucide-react";
@@ -60,8 +61,10 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   isElectron,
+  onSearch,
 }: {
   isElectron: boolean;
+  onSearch?: (() => void) | undefined;
 }) {
   const stageLabel = useEnvironmentStageLabel();
   const environmentIdentificationMode = useEnvironmentIdentificationMode();
@@ -108,6 +111,26 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           </div>
         ) : null}
       </div>
+      {onSearch && (
+        <SharedTooltipTrigger
+          label={gt`Search threads`}
+          side="bottom"
+          render={
+            <Button
+              aria-label={gt`Search threads`}
+              onClick={onSearch}
+              size="icon-sm"
+              variant={backdropVariant ? "media-navigation" : "ghost"}
+              className={cn(
+                "absolute end-3 z-10 [-webkit-app-region:no-drag]",
+                isElectron && "md:end-11",
+              )}
+            />
+          }
+        >
+          <SearchIcon className="size-4" />
+        </SharedTooltipTrigger>
+      )}
     </div>
   );
 });
@@ -246,6 +269,7 @@ function SidebarUtilityItem({
 }
 
 interface SidebarFooterProps {
+  inbox?: ReactNode;
   compact: boolean;
   environmentLabel: string | null | undefined;
   machine: EnvironmentMachineKind | null | undefined;
@@ -257,6 +281,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu({
   environmentLabel,
   machine,
   connected,
+  inbox,
 }: SidebarFooterProps) {
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
@@ -381,6 +406,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu({
               </MenuPopup>
             </Menu>
           </SidebarMenuItem>
+          {inbox}
           <SidebarUtilityItem
             icon={
               <>

@@ -8,6 +8,10 @@ import {
   type ThreadMetadataMcpUpdateResult,
   ThreadId,
 } from "@t3tools/contracts";
+import { requireChief, deniedBotChange } from "./botAuthority.ts";
+import { teamActor } from "../orchestration-v2/BotTeamStore.ts";
+import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
+import { checkAgentSelectionModes } from "./delegatedTaskModes.ts";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
@@ -16,6 +20,7 @@ import * as Layer from "effect/Layer";
 
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import { firstLineTitle } from "./firstLineTitle.ts";
+import * as McpInvocationContext from "./McpInvocationContext.ts";
 import type { McpInvocationScope } from "./McpInvocationContext.ts";
 import { threadNotFound } from "./threadAccess.ts";
 
@@ -64,7 +69,10 @@ function metadataCommand(input: {
   readonly commandId: CommandId;
   readonly threadId: ThreadId;
   readonly update: ThreadMetadataMcpUpdateInput;
-}): Extract<OrchestrationV2Command, { readonly type: "thread.metadata.update" }> {
+}): Extract<
+  OrchestrationV2Command,
+  { readonly type: "thread.metadata.update" | "thread.model-selection.set" }
+> {
   switch (input.update.action) {
     case "rename":
       return {
@@ -72,6 +80,13 @@ function metadataCommand(input: {
         commandId: input.commandId,
         threadId: input.threadId,
         title: firstLineTitle(input.update.title) ?? input.update.title!,
+      };
+    case "set_bot_model":
+      return {
+        type: "thread.model-selection.set",
+        commandId: input.commandId,
+        threadId: input.threadId,
+        modelSelection: input.update.modelSelection!,
       };
     case "update_bot":
       return {
@@ -118,6 +133,7 @@ function resultFromThread(input: {
 }
 
 const make = Effect.gen(function* () {
+  const providers = yield* ProviderRegistry.ProviderRegistry;
   const random = yield* SecureRandom.SecureRandom;
   const threadManagement = yield* ThreadManagementService.ThreadManagementService;
 
@@ -157,6 +173,36 @@ const make = Effect.gen(function* () {
         `Thread ${threadId} was not found.`,
       );
     }
+    const editsBot = input.action === "set_bot_model" || input.action === "update_bot";
+    if (
+      editsBot &&
+      (!shell.botAvatar ||
+        shell.archivedAt ||
+        shell.botScope?.chiefOfStaff ||
+        input.botProfile?.scope?.chiefOfStaff)
+    )
+      return yield* deniedBotChange();
+    const actor =
+      editsBot || (shell.botAvatar && scope.thread?.threadId !== threadId)
+        ? yield* requireChief(threadId).pipe(
+            Effect.provideService(
+              ThreadManagementService.ThreadManagementService,
+              threadManagement,
+            ),
+            Effect.provideService(McpInvocationContext.McpInvocationContext, scope),
+          )
+        : undefined;
+    if (actor && (input.modelSelection || input.botProfile?.fallbackModels?.length)) {
+      const chief = yield* threadManagement
+        .getThreadShell(actor)
+        .pipe(Effect.mapError(() => deniedBotChange()));
+      if (!chief) return yield* deniedBotChange();
+      const catalog = yield* providers.getProviders;
+      for (const model of input.modelSelection
+        ? [input.modelSelection]
+        : (input.botProfile?.fallbackModels ?? []))
+        yield* checkAgentSelectionModes(chief.runtimeMode, model, catalog, shell.modelSelection);
+    }
     const requestKey =
       input.clientRequestId === undefined ? yield* random.uuidV4() : input.clientRequestId;
     const updateCommandId = commandId({
@@ -174,6 +220,7 @@ const make = Effect.gen(function* () {
         }),
       )
       .pipe(
+        Effect.provideService(teamActor, actor),
         Effect.mapError((error) =>
           failure(
             "orchestration_error",
@@ -211,5 +258,7 @@ const make = Effect.gen(function* () {
 export const layer: Layer.Layer<
   ThreadMetadataMcpService,
   never,
-  SecureRandom.SecureRandom | ThreadManagementService.ThreadManagementService
+  | ProviderRegistry.ProviderRegistry
+  | SecureRandom.SecureRandom
+  | ThreadManagementService.ThreadManagementService
 > = Layer.effect(ThreadMetadataMcpService, make);

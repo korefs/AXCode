@@ -1130,6 +1130,12 @@ function listItemFromShell(
 ): OrchestratorMcpThreadListItem {
   return {
     threadId: shell.id,
+    ...(shell.botAvatar
+      ? {
+          botRole: shell.botScope?.chiefOfStaff ? ("chief" as const) : ("bot" as const),
+          additionalProjectIds: shell.botScope?.additionalProjectIds,
+        }
+      : {}),
     projectId: shell.projectId,
     title: shell.title,
     link: threadLinkFor(scope, shell.id, shell.title),
@@ -1203,6 +1209,7 @@ function threadDetail(
   const pendingBackgroundTasks = backgroundWork.pendingBackgroundTasks ?? [];
   return {
     threadId: projection.thread.id,
+    ...(firstPage && projection.thread.bot ? { botProfile: projection.thread.bot } : {}),
     projectId: projection.thread.projectId,
     title: projection.thread.title,
     link: threadLinkFor(scope, projection.thread.id, projection.thread.title),
@@ -4049,6 +4056,7 @@ const make = Effect.gen(function* () {
       const nowMs = yield* Clock.currentTimeMillis;
       const titleContains = input.titleContains?.normalize("NFC").toLocaleLowerCase();
       const candidates = projectThreads
+        .filter((thread) => !input.botsOnly || thread.botRole !== undefined)
         .filter(
           (thread) =>
             input.settled === undefined || threadSettlement(thread).settled === input.settled,
@@ -4270,6 +4278,33 @@ const make = Effect.gen(function* () {
       yield* assertTargetWithinLimits(limits, target.thread, scope.client);
       yield* assertSendableThread(target.thread, parent?.thread.id);
 
+      if (parent?.thread.bot && target.thread.id !== parent.thread.id && scope.thread) {
+        const active = yield* threadManagement
+          .getThreadShell(parent.thread.id)
+          .pipe(Effect.mapError(threadManagementFailure));
+        if (!active?.activeRunId)
+          return yield* failure("capability_denied", "Bot sends require an active conversation.");
+        const { messages } = yield* threadManagement
+          .getThreadRecords(parent.thread.id, ["messages"], {
+            messageRunIds: [active.activeRunId],
+            messageRoles: ["user"],
+          })
+          .pipe(Effect.mapError(threadManagementFailure));
+        const source = messages[0];
+        if (
+          !source ||
+          source.senderThreadId ||
+          source.linkedSender ||
+          source.notification ||
+          source.context?.guest ||
+          source.scheduledTaskId ||
+          source.createdBy !== "user"
+        )
+          return yield* failure(
+            "capability_denied",
+            "Only direct user turns can send work from a bot to another thread. Return your findings here.",
+          );
+      }
       const mode = input.mode ?? "auto";
       const key = yield* requestKey(input.clientRequestId);
       const messageId = stableOperationMessageId({

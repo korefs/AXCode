@@ -14,12 +14,15 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import {
   AuthOrchestrationOperateScope,
   DEFAULT_RUNTIME_MODE,
+  type EnvironmentId,
   type ModelSelection,
+  type BotScope,
   type RuntimeMode,
 } from "@t3tools/contracts";
 import { useGT, useMessages, T } from "gt-react";
 import { AlarmClockIcon, DicesIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
+import { useScratchProject } from "~/hooks/useScratchProject";
 import { useEnvironmentSettings } from "~/hooks/useSettings";
 import { newThreadId } from "~/lib/utils";
 import { providerInstanceEntriesFor } from "~/providerInstances";
@@ -47,6 +50,7 @@ import { Label } from "../ui/label";
 import { Select, SelectTrigger, SelectPopup, SelectItem, SelectValue } from "../ui/select";
 import { useSidebarMobile } from "../ui/sidebar";
 import { Textarea } from "../ui/textarea";
+import { BotScopeFields } from "./BotScopeFields";
 import { botDialogTarget } from "./botDialog";
 import { BotAvatarPicker, BotModelPicker } from "./BotPickers";
 
@@ -61,19 +65,22 @@ export function BotLauncher({
 }: {
   compact?: boolean;
   selectedProject: string | null;
-  connected: readonly string[];
+  connected: readonly EnvironmentId[];
   labels: ReadonlyMap<string, string>;
 }) {
   const gt = useGT();
+  const { scratchEnvironmentId, openScratchProject, scratchWorkspaceRootFor } = useScratchProject();
+  const fallback = scratchEnvironmentId(connected[0] ?? null);
   const projects = useProjects().filter(
-    (project) =>
-      !project.archivedAt && !project.isScratch && connected.includes(project.environmentId),
+    (project) => !project.archivedAt && connected.includes(project.environmentId),
   );
   const [target, setTarget] = useAtom(botDialogTarget);
+  const preferred =
+    projects.find((p) => projectKey(p) === selectedProject) ??
+    projects.find((p) => !p.isScratch) ??
+    projects[0];
   const current =
-    target === ""
-      ? (projects.find((project) => projectKey(project) === selectedProject) ?? projects[0])
-      : projects.find((project) => projectKey(project) === target);
+    target === "" ? preferred : projects.find((project) => projectKey(project) === target);
   return (
     <>
       <Button
@@ -81,9 +88,9 @@ export function BotLauncher({
         size={compact ? "icon" : "icon-sm"}
         aria-label={gt`Create bot`}
         title={gt`Create bot`}
-        disabled={!projects.length}
-        onClick={() => {
-          const project = projects.find((p) => projectKey(p) === selectedProject) ?? projects[0];
+        disabled={!preferred && (!fallback || !connected.includes(fallback))}
+        onClick={async () => {
+          const project = preferred ?? (fallback && (await openScratchProject(fallback)));
           if (project) setTarget(projectKey(project));
         }}
       >
@@ -99,27 +106,35 @@ export function BotLauncher({
         >
           <DialogPopup className="max-w-md">
             <BotForm
+              key={current.environmentId}
               project={current}
               onCreated={() => setTarget(null)}
               onCancel={() => setTarget(null)}
               picker={
                 <Select
                   value={projectKey(current)}
-                  onValueChange={(value) => {
-                    if (value) setTarget(value);
+                  onValueChange={async (value) => {
+                    if (value === "scratch") {
+                      const project = await openScratchProject(current.environmentId);
+                      if (project) setTarget(projectKey(project));
+                    } else if (value) setTarget(value);
                   }}
                 >
                   <SelectTrigger aria-label={gt`Project`} className="w-full">
-                    <SelectValue>{current.title}</SelectValue>
+                    <SelectValue>{current.isScratch ? gt`No project` : current.title}</SelectValue>
                   </SelectTrigger>
                   <SelectPopup>
                     {projects.map((project) => (
                       <SelectItem key={projectKey(project)} value={projectKey(project)}>
-                        {project.title}
+                        {project.isScratch ? gt`No project` : project.title}
                         {connected.length > 1 &&
                           ` · ${labels.get(project.environmentId) ?? project.environmentId}`}
                       </SelectItem>
                     ))}
+                    {scratchWorkspaceRootFor(current.environmentId) &&
+                      !projects.some(
+                        (p) => p.environmentId === current.environmentId && p.isScratch,
+                      ) && <SelectItem value="scratch">{gt`No project`}</SelectItem>}
                   </SelectPopup>
                 </Select>
               }
@@ -161,6 +176,7 @@ function BotForm({
   const create = useOrchestrationCommand(threadEnvironment.create, { reportFailure: false });
   const threads = useVisibleThreadShells();
   const [title, setTitle] = useState(() => randomBotName(threads));
+  const [scope, setScope] = useState<BotScope>({});
   const [avatar, setAvatar] = useState(DEFAULT_BOT_APPEARANCE);
   const [instructions, setInstructions] = useState("");
   const [review, setReview] = useState(DEFAULT_REVIEW_TIME);
@@ -187,7 +203,7 @@ function BotForm({
           projectId: project.id,
           threadId,
           title,
-          bot: { avatar, instructions, initialReviewTime: review },
+          bot: { avatar, scope, instructions, initialReviewTime: review },
           modelSelection: active,
           runtimeMode,
           creationSource: "web",
@@ -245,12 +261,17 @@ function BotForm({
               </div>
             </div>
             <div className="grid min-w-0 gap-1.5">
-              <Label>
-                <T>Project</T>
-              </Label>
+              <Label>{gt`Project`}</Label>
               {picker}
             </div>
           </div>
+          <BotScopeFields
+            environmentId={environmentId}
+            primary={project.id}
+            scope={scope}
+            disabled={!allowed || saving}
+            onChange={setScope}
+          />
           <div className="grid gap-1.5">
             <Label htmlFor="bot-role">
               <T>Instructions (optional)</T>

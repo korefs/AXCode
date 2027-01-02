@@ -2254,7 +2254,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const primaryAction = swipeButton(buttons.primary ?? buttons.secondary);
   const secondaryAction = buttons.primary === null ? null : swipeButton(buttons.secondary);
   const canUseMenu =
-    canOperateThread || (triageOnly && TRIAGE_MENU_ACTION_IDS.has(swipeActions.primary));
+    !thread.botScope?.chiefOfStaff &&
+    (canOperateThread || (triageOnly && TRIAGE_MENU_ACTION_IDS.has(swipeActions.primary)));
   const swipeAccessibilityHint =
     !canUseMenu || !primaryAction
       ? gt`Opens the thread`

@@ -94,11 +94,6 @@ vi.mock("../commandPaletteBus", () => ({
   openCommandPalette: vi.fn(),
   isCommandPaletteOpen: () => false,
 }));
-vi.mock("./sidebar/SidebarChrome", () => ({
-  SidebarBrand: () => null,
-  SidebarChromeHeader: () => null,
-  SidebarChromeFooter: () => null,
-}));
 
 function project(id: string): Project {
   return {
@@ -317,6 +312,80 @@ function threadShell(projectId: ProjectId, index: number): EnvironmentThreadShel
     title: `Thread ${index}`,
   });
 }
+
+it("keeps the chief reachable when bots are collapsed and opens requests from the inbox", async () => {
+  await using _viewport = await useDesktopViewport();
+  using stack = new DisposableStack();
+  const web = project("web");
+  const style = document.createElement("style");
+  style.textContent = appCss;
+  document.head.append(style);
+  stack.defer(() => style.remove());
+  const chief = {
+    ...threadShell(web.id, 0),
+    botAvatar: "mint" as const,
+    title: "Axbot",
+    botScope: { chiefOfStaff: true },
+  };
+  const bot = {
+    ...threadShell(web.id, 1),
+    botAvatar: "rose" as const,
+    title: "Radar",
+    hasPendingApprovals: true,
+  };
+  const ui = useUiStateStore.getState();
+  stack.defer(() => useUiStateStore.setState(ui, true));
+  const api = project("api");
+  vi.mocked(useProjects).mockReturnValue([web, api]);
+  vi.mocked(useQuietThreadShells).mockReturnValue([
+    chief,
+    bot,
+    threadShell(web.id, 2),
+    { ...threadShell(api.id, 3), title: "Ada", botAvatar: "iris" },
+    {
+      ...threadShell(web.id, 4),
+      title: "Milo",
+      botAvatar: "mint",
+      botScope: { additionalProjectIds: [api.id] },
+    },
+  ]);
+  stack.defer(() => vi.mocked(useProjects).mockRestore());
+  stack.defer(() => vi.mocked(useQuietThreadShells).mockRestore());
+  await using screen = await render(
+    <SidebarProvider>
+      <div className="flex h-screen w-64 min-w-0 flex-col overflow-hidden">
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </div>
+    </SidebarProvider>,
+  );
+  await expect.element(screen.getByText("Radar").first()).toBeVisible();
+  await screen.getByRole("combobox", { name: "Bot projects" }).click();
+  await page.getByRole("option", { name: /api/ }).click();
+  await expect.element(screen.getByText("Radar")).not.toBeInTheDocument();
+  await expect.element(screen.getByText("Milo").first()).toBeVisible();
+  await expect.element(screen.getByText("Thread 2").first()).toBeVisible();
+  await screen.getByRole("button", { name: "Bots", exact: true }).click();
+  await expect.element(screen.getByText("Milo")).not.toBeInTheDocument();
+  await expect.element(screen.getByText("Radar")).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Axbot · Chief of Staff" }))
+    .toBeVisible();
+  await screen.getByRole("button", { name: "Search threads" }).click();
+  await expect.element(screen.getByRole("combobox", { name: "Search threads" })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .element(screen.getByRole("combobox", { name: "Search threads" }))
+    .not.toBeInTheDocument();
+  await screen.getByRole("button", { name: "Inbox · Unread" }).click();
+  await expect.element(page.getByText(/Waiting for approval/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Expand" }).click();
+  await page.getByRole("button", { name: "Collapse", exact: true }).click();
+  await page
+    .getByText(/Waiting for approval/)
+    .first()
+    .click();
+  await vi.waitFor(() => expect(screen.router!.state.location.pathname).toBe("/local/thread-1"));
+});
 
 it("opens bots and project chats from the collapsed sidebar without mixing their lists", async () => {
   await using _viewport = await useDesktopViewport();

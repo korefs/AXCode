@@ -1,3 +1,4 @@
+import { projectEnvironment } from "../../state/projects.ts";
 import { ConnectedApps } from "./ConnectedApps.tsx";
 import {
   botWidthOptions,
@@ -9,6 +10,7 @@ import { preferencesAtom, savePreferences } from "../../state/preferences.ts";
 import type {
   ScopedThreadRef,
   ProjectBot,
+  BotScope,
   ModelSelection,
   AgentMemory,
   OrchestrationV2AppThread,
@@ -17,6 +19,10 @@ import { orchestrationEnvironment } from "../../state/orchestration.ts";
 import { svgImageLoaderFor } from "../../ui/RemoteImage.tsx";
 import { ThreadId, DEFAULT_RUNTIME_MODE } from "@t3tools/contracts";
 import {
+  BOT_INKS,
+  BOT_INK_LABELS,
+  BOT_FINISHES,
+  BOT_FINISH_LABELS,
   BOT_COLORS,
   BOT_COLOR_LABELS,
   BOT_SHAPES,
@@ -27,6 +33,9 @@ import {
   DEFAULT_REVIEW_TIME,
   projectBotInput,
   randomBotName,
+  setBotBrief,
+  toggleBotProject,
+  botScopeForProject,
   botProfileDraft,
   botWorkspaceLines,
   botProfileUpdate,
@@ -712,6 +721,7 @@ function ScheduledTaskEditor(props: {
 
   const disabled = !canOperate || saving || environmentUnavailable;
   const webhookDenial = managedCapabilityDenial(config?.managedPolicy, "webhookTasks", m);
+  const [scope, setScope] = useState<BotScope>({});
   const [reviewTime, setReviewTime] = useState(DEFAULT_REVIEW_TIME);
   const [avatar, setAvatar] = useState(DEFAULT_BOT_APPEARANCE);
   const offersBots = task === null && config?.environment.capabilities.projectBots === true;
@@ -766,14 +776,15 @@ function ScheduledTaskEditor(props: {
     )
       return;
     if (asBot) {
+      const primary = currentDraft.projectId;
       const input =
-        currentDraft.projectId &&
+        primary &&
         projectBotInput({
           threadId: ThreadId.make(randomUUID()),
-          projectId: currentDraft.projectId,
+          projectId: primary,
           title: currentDraft.title,
           modelSelection: currentDraft.modelSelection,
-          bot: { avatar, instructions: currentDraft.prompt, initialReviewTime: reviewTime },
+          bot: { avatar, scope, instructions: currentDraft.prompt, initialReviewTime: reviewTime },
           creationSource: "mobile",
           runtimeMode: effectiveRuntimeMode,
         });
@@ -1014,7 +1025,7 @@ function ScheduledTaskEditor(props: {
         }
       >
         <FormField
-          key={`title:${base.title}`}
+          key={`title:${base.title}:${!!scope.chiefOfStaff}`}
           label={m(msg("Name"))}
           placeholder={asBot ? m(msg("Bot name")) : m(msg("Check for issues"))}
           defaultValue={draft.title}
@@ -1035,6 +1046,17 @@ function ScheduledTaskEditor(props: {
           onChange={(prompt) => updateDraft((current) => ({ ...current, prompt }))}
         />
       </GroupedSection>
+      {asBot && config?.environment.capabilities.botScopes && (
+        <GroupedSection title={m(msg("Additional projects"))}>
+          <BotAssignments
+            primary={draft.projectId}
+            disabled={saving}
+            projects={projects.filter((p) => !p.archivedAt && !p.isScratch)}
+            scope={scope}
+            onChange={setScope}
+          />
+        </GroupedSection>
+      )}
       <GroupedSection title={m(msg({ context: "section heading: project and model" })`Context`)}>
         <ValueRow
           label={m(msg("Project"))}
@@ -1179,10 +1201,53 @@ function ScheduledTaskEditor(props: {
                   }))}
                   onSelect={(id) => {
                     const color = BOT_COLORS.find((x) => id === x);
-                    if (color) setAvatar({ ...avatar, color });
+                    if (color) setAvatar({ ...avatar, tint: undefined, color });
                   }}
                 />
               }
+            />
+            <ValueRow
+              label={m(msg("Surface finish"))}
+              value={m(BOT_FINISH_LABELS[avatar.finish ?? "smooth"])}
+              chevron="down"
+              menu={
+                <MenuOverlay
+                  items={BOT_FINISHES.map((id) => ({
+                    id,
+                    title: m(BOT_FINISH_LABELS[id]),
+                    group: "finish",
+                    on: id === (avatar.finish ?? "smooth"),
+                  }))}
+                  onSelect={(id) => {
+                    const finish = BOT_FINISHES.find((x) => id === x);
+                    if (finish) setAvatar({ ...avatar, finish });
+                  }}
+                />
+              }
+            />
+            <ValueRow
+              label={m(msg("Face"))}
+              value={m(BOT_INK_LABELS[avatar.ink ?? "black"])}
+              chevron="down"
+              menu={
+                <MenuOverlay
+                  items={BOT_INKS.map((id) => ({
+                    id,
+                    title: m(BOT_INK_LABELS[id]),
+                    group: "ink",
+                    on: id === (avatar.ink ?? "black"),
+                  }))}
+                  onSelect={(id) => {
+                    const ink = BOT_INKS.find((x) => id === x);
+                    if (ink) setAvatar({ ...avatar, ink });
+                  }}
+                />
+              }
+            />
+            <FormField
+              label={m(msg("Custom color (#RRGGBB)"))}
+              defaultValue={avatar.tint ?? ""}
+              onChange={(text) => setAvatar({ ...avatar, tint: text || undefined })}
             />
           </GroupedSection>
           <GroupedSection
@@ -1852,6 +1917,74 @@ export function BotPanel(props: BotPanelProps) {
   ) : null;
 }
 
+function BotAssignments({
+  scope,
+  onChange,
+  primary,
+  projects,
+  disabled,
+}: {
+  scope: BotScope;
+  onChange: (scope: BotScope) => void;
+  primary: string | null;
+  projects: readonly { id: ProjectId; title: string }[];
+  disabled: boolean;
+}) {
+  const m = useMessages();
+  const theme = useTheme();
+  const control = (label: string, checked: boolean, change: (value: boolean) => void) => (
+    <View layout={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14 }}>
+      <View layout={{ flex: 1 }}>
+        <Text fontSize={16} color={theme.foreground}>
+          {label}
+        </Text>
+      </View>
+      <Switch value={checked} disabled={disabled} onChange={change} />
+    </View>
+  );
+  return (
+    <>
+      {scope.chiefOfStaff && (
+        <>
+          {control(
+            m(msg("Monitor failures and stalled bots")),
+            !!scope.monitorTeam,
+            (monitorTeam) => onChange({ ...scope, monitorTeam }),
+          )}
+          {control(m(msg("Daily team brief")), scope.briefTime !== undefined, (enabled) =>
+            onChange(setBotBrief(scope, enabled)),
+          )}
+          {scope.briefTime !== undefined && (
+            <FormField
+              label={m(msg("Time (HH:mm)"))}
+              defaultValue={scope.briefTime}
+              disabled={disabled}
+              onChange={(briefTime) => onChange({ ...scope, briefTime })}
+            />
+          )}
+          <Text fontSize={13} color={theme.secondary}>
+            {m(
+              msg(
+                "Automatic check-ins use your provider quota. Times follow the environment’s time zone.",
+              ),
+            )}
+          </Text>
+        </>
+      )}
+      {!scope.chiefOfStaff &&
+        projects
+          .filter((p) => p.id !== primary)
+          .map((p) => (
+            <View key={p.id}>
+              {control(p.title, scope.additionalProjectIds?.includes(p.id) ?? false, () =>
+                onChange(toggleBotProject(scope, p.id)),
+              )}
+            </View>
+          ))}
+    </>
+  );
+}
+
 function BotPanelForm(
   props: BotPanelProps & {
     thread: OrchestrationV2AppThread;
@@ -1885,7 +2018,18 @@ function BotPanelForm(
   const tasks = AsyncResult.getOrElse(useAtomValue(tasksAtom(environmentId)), () => null);
   const available = buildModelOptions(config, thread.modelSelection, thread.projectId);
   const fail = (label: string) => void showAlert(m(msg("Details and conversations")), label);
-  const update = botProfileUpdate(threadId, draft, initial);
+  const [primary, setPrimary] = useState(thread.projectId);
+  const canMove = useAtomValue(
+    projectEnvironment.moveThreadWorkspace.permissionAtom(environmentId),
+  );
+  const projects = useAtomValue(environmentProjects.projectsAtom).filter(
+    (p) => p.environmentId === environmentId && !p.archivedAt,
+  );
+  const update = botProfileUpdate(
+    threadId,
+    { ...draft, scope: botScopeForProject(draft.scope, primary) },
+    initial,
+  );
   const note = async (save: boolean) => {
     if (busy || !canEditMemory) return;
     setBusy(true);
@@ -1906,6 +2050,16 @@ function BotPanelForm(
   const saveProfile = async () => {
     if (!update || busy) return;
     setBusy(true);
+    if (primary !== thread.projectId) {
+      const moved = await runAtomCommand(appAtomRegistry, projectEnvironment.moveThreadWorkspace, {
+        environmentId,
+        input: { threadId, target: { type: "project", projectId: primary } },
+      });
+      if (moved._tag === "Failure") {
+        setBusy(false);
+        return fail(atomCommandFailureMessage(moved, m));
+      }
+    }
     if (update.botProfile || update.title || update.modelSelection) {
       const result = await runAtomCommand(appAtomRegistry, threadEnvironment.updateMetadata, {
         environmentId,
@@ -2059,6 +2213,29 @@ function BotPanelForm(
           ))}
         </GroupedSection>
       )}
+      {config?.environment.capabilities.botScopes && (
+        <GroupedSection
+          title={
+            draft.scope.chiefOfStaff ? m(msg("Chief of Staff")) : m(msg("Additional projects"))
+          }
+        >
+          {!draft.scope.chiefOfStaff &&
+            canMove &&
+            menu(
+              m(msg("Starting project")),
+              projects.find((p) => p.id === primary)?.title ?? m(msg("No project")),
+              projects.map((p) => ({ id: p.id, title: p.title, selected: p.id === primary })),
+              (id) => setPrimary(ProjectId.make(id)),
+            )}
+          <BotAssignments
+            primary={primary}
+            disabled={busy}
+            projects={projects.filter((p) => !p.isScratch)}
+            scope={draft.scope}
+            onChange={(scope) => setDraft({ ...draft, scope })}
+          />
+        </GroupedSection>
+      )}
       <GroupedSection title={m(msg("Edit profile"))}>
         <FormField
           label={m(msg("Name"))}
@@ -2089,9 +2266,42 @@ function BotPanelForm(
           })),
           (id) => {
             const color = BOT_COLORS.find((x) => x === id);
-            if (color) setDraft({ ...draft, avatar: { ...draft.avatar, color } });
+            if (color) setDraft({ ...draft, avatar: { ...draft.avatar, tint: undefined, color } });
           },
         )}
+        {menu(
+          m(msg("Surface finish")),
+          m(BOT_FINISH_LABELS[draft.avatar.finish ?? "smooth"]),
+          BOT_FINISHES.map((id) => ({
+            id,
+            title: m(BOT_FINISH_LABELS[id]),
+            selected: id === (draft.avatar.finish ?? "smooth"),
+          })),
+          (id) => {
+            const finish = BOT_FINISHES.find((x) => x === id);
+            if (finish) setDraft({ ...draft, avatar: { ...draft.avatar, finish } });
+          },
+        )}
+        {menu(
+          m(msg("Face")),
+          m(BOT_INK_LABELS[draft.avatar.ink ?? "black"]),
+          BOT_INKS.map((id) => ({
+            id,
+            title: m(BOT_INK_LABELS[id]),
+            selected: id === (draft.avatar.ink ?? "black"),
+          })),
+          (id) => {
+            const ink = BOT_INKS.find((x) => x === id);
+            if (ink) setDraft({ ...draft, avatar: { ...draft.avatar, ink } });
+          },
+        )}
+        <FormField
+          label={m(msg("Custom color (#RRGGBB)"))}
+          defaultValue={draft.avatar.tint ?? ""}
+          onChange={(text) =>
+            setDraft({ ...draft, avatar: { ...draft.avatar, tint: text || undefined } })
+          }
+        />
         {menu(m(msg("Chat width")), widthOptions.title, widthOptions.choices, (id) => {
           const choice = widthOptions.choices.find((item) => item.id === id);
           if (choice) setWidth(choice.width);

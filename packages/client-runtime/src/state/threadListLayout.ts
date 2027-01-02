@@ -32,6 +32,7 @@ import {
   createMemoizedSettledThreadSorter,
   deriveThreadListShelves,
   filterVisibleThreadListThreads,
+  separateSidebarBots,
   partitionThreadList,
   resolveThreadListSection,
   searchThreadList,
@@ -1300,19 +1301,22 @@ export function buildThreadListItems(input: {
   const projectFolders = input.projectFolders ?? null;
   const workingShelfEnabled = input.workingShelfEnabled === true && projectFolders === null;
   sortSettledThreadsReusingLast ??= createMemoizedSettledThreadSorter<EnvironmentThreadShell>();
-  const partition = partitionThreadList({
-    threads: input.threads,
-    now,
-    environmentId: input.environmentId,
-    scopedProjectKeys,
-    delegatedUnderParent: input.delegatedUnderParent,
-    queuedThreadKeys: input.queuedThreadKeys?.size ? input.queuedThreadKeys : undefined,
-    workingShelfEnabled,
-    sortActiveBySend: projectFolders !== null,
-    isWorking: input.isWorking,
-    inboxReturnAt: input.inboxReturnAt,
-    sortSettled: sortSettledThreadsReusingLast,
-  });
+  const partition = separateSidebarBots(
+    partitionThreadList({
+      botProjectKeys: null,
+      threads: input.threads,
+      now,
+      environmentId: input.environmentId,
+      scopedProjectKeys,
+      delegatedUnderParent: input.delegatedUnderParent,
+      queuedThreadKeys: input.queuedThreadKeys?.size ? input.queuedThreadKeys : undefined,
+      workingShelfEnabled,
+      sortActiveBySend: projectFolders !== null,
+      isWorking: input.isWorking,
+      inboxReturnAt: input.inboxReturnAt,
+      sortSettled: sortSettledThreadsReusingLast,
+    }),
+  );
 
   if (foldSearchQuery(input.searchQuery).length > 0) {
     // Searching lists every match by rank across shelves, as the palette and
@@ -1433,6 +1437,7 @@ export function buildThreadListItems(input: {
       });
     }
   };
+  push("pinned", partition.botThreads, { variant: "card", snoozed: false, pinned: true });
   push("pinned", orderedPinned, { variant: "card", snoozed: false, pinned: true });
   let folders: ThreadListProjectFolder[] | null = null;
   if (projectFolders !== null) {

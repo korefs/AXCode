@@ -609,6 +609,31 @@ export const BotShape = Schema.Literals([
   "squircle",
   "pebble",
   "blob",
+  "capsule",
+  "shield",
+  "diamond",
+  "star",
+  "controller",
+  "barbell",
+  "mug",
+  "lightbulb",
+  "chat",
+  "sprout",
+  "watering-can",
+  "book",
+  "brain",
+  "bull",
+  "bunny",
+  "camera",
+  "cat",
+  "soft-cloud",
+  "egg",
+  "ghost",
+  "magnifier",
+  "paint-brush",
+  "palette",
+  "rocket",
+  "witch-hat",
 ]);
 export const BotColor = Schema.Literals([
   "violet",
@@ -623,14 +648,30 @@ export const BotColor = Schema.Literals([
   "gray",
   "white",
 ]);
-export const BotAppearance = Schema.Struct({ shape: BotShape, color: BotColor });
+export const BotFinish = Schema.Literals(["smooth", "matte", "metallic", "fluffy"]);
+export const BotAppearance = Schema.Struct({
+  shape: BotShape,
+  color: BotColor,
+  finish: Schema.optional(BotFinish),
+  ink: Schema.optional(Schema.Literals(["black", "white"])),
+  tint: Schema.optional(Schema.String.check(Schema.isPattern(/^#[a-fA-F0-9]{6}$/))),
+});
 export type BotAppearance = typeof BotAppearance.Type;
 export const BotAvatar = Schema.Union([
   BotAppearance,
   Schema.Literals(["iris", "rose", "sky", "mint", "amber"]),
 ]);
 export type BotAvatar = typeof BotAvatar.Type;
+export const BotScope = Schema.Struct({
+  chiefOfStaff: Schema.optional(Schema.Boolean),
+  monitorTeam: Schema.optional(Schema.Boolean),
+  briefTime: Schema.optional(Schema.String.check(Schema.isPattern(/^([01]\d|2[0-3]):[0-5]\d$/))),
+  additionalProjectIds: Schema.optional(Schema.Array(ProjectId).check(Schema.isMaxLength(100))),
+});
+export type BotScope = typeof BotScope.Type;
+
 export const BotProfile = Schema.Struct({
+  scope: Schema.optional(BotScope),
   avatar: BotAvatar,
   instructions: Schema.optional(Schema.String.check(Schema.isMaxLength(2000))),
   fallbackModels: Schema.optional(
@@ -658,6 +699,7 @@ export type ProjectBot = typeof ProjectBot.Type;
 
 export const OrchestrationV2AppThread = Schema.Struct({
   bot: Schema.optional(ProjectBot),
+  botMemoryProjectId: Schema.optional(ProjectId),
   ...OrchestrationV2CreationFields,
   id: ThreadId,
   projectId: ProjectId,
@@ -2817,6 +2859,7 @@ export type OrchestrationV2LatestVisibleMessageSummary =
 
 export const OrchestrationV2ThreadShell = Schema.Struct({
   botAvatar: Schema.optional(BotAvatar),
+  botScope: Schema.optional(BotScope),
   ...OrchestrationV2CreationFields,
   id: ThreadId,
   projectId: ProjectId,
@@ -2990,6 +3033,7 @@ export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   tags: OrchestrationV2ThreadShell.fields.tags,
   group: OrchestrationV2ThreadShell.fields.group,
   botAvatar: OrchestrationV2ThreadShell.fields.botAvatar,
+  botScope: OrchestrationV2ThreadShell.fields.botScope,
   toolOverrides: OrchestrationV2ThreadShell.fields.toolOverrides,
   lastVisitedAt: OrchestrationV2ThreadShell.fields.lastVisitedAt,
   opens: OrchestrationV2ThreadShell.fields.opens,

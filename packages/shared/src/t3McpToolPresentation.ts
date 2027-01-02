@@ -426,6 +426,7 @@ const T3_MCP_TOOL_DEFINITIONS = {
     ["Read", "Reading", "Read", "thread configuration"],
     "thread-configuration",
   ),
+  axcode_team: tool(["Coordinate", "Coordinating", "Coordinated", "bots"], "thread-configure"),
   axcode_thread_configure: tool(
     ["Use", "Using", "Used", "thread model settings"],
     "thread-configure",
