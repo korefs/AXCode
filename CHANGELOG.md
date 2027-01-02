@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.5.0](https://github.com/korefs/AXCode/compare/v0.4.0...v0.5.0) (2027-01-02)
+
+
+### Features
+
+* accept AXCode names on the wire and rename the session cookie ([aa9060e](https://github.com/korefs/AXCode/commit/aa9060e6ae9686cd5250901c6f11bc302480670b))
+* add AxBot, multi-project bots, avatar finishes and a shared inbox ([f28979c](https://github.com/korefs/AXCode/commit/f28979cff37c225467f9a9b6a9b160ff4afa6c63))
+* finish the AXCode rebrand ([983ca9c](https://github.com/korefs/AXCode/commit/983ca9cd99e9ec299c31e88ecb9366dfc62eb1c7))
+* finish the AXCode rebrand in everything users see ([4644784](https://github.com/korefs/AXCode/commit/4644784f529751c4cc53fed0283ae1e3fa2e9d21))
+* give AXCode its own home folder, service and system names ([680e317](https://github.com/korefs/AXCode/commit/680e317b570c25addce0b76036f3b36f4264dd87))
+* rename the project file, MCP tools and branch prefix to AXCode ([b95f176](https://github.com/korefs/AXCode/commit/b95f176a0912308f63dc1d1fb0f71e09c4de29f8))
+* rename the t3 command to axcode ([d5582cc](https://github.com/korefs/AXCode/commit/d5582cca46b299f414bc5b6a0a71cb870be174ef))
+* rename the T3CODE_ environment variables to AXCODE_ ([30ce92d](https://github.com/korefs/AXCode/commit/30ce92da764154236bbd71afc9276ecf8cbf40e1))
+
+
+### Bug Fixes
+
+* accept old tool names on every MCP endpoint and align tests with the rename ([77c2e61](https://github.com/korefs/AXCode/commit/77c2e615df6e3975b8332852a9ad59dc57d58f80))
+
 ## [0.4.0](https://github.com/korefs/AXCode/compare/v0.3.0...v0.4.0) (2026-12-31)
 
 
