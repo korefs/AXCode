@@ -1,4 +1,11 @@
-import { botBubbleWidth } from "@t3tools/client-runtime/project-bots";
+import { BotFace } from "../../components/BotFace";
+import type { BotExchange } from "@t3tools/contracts";
+import {
+  botBubbleWidth,
+  botExchangeLabel,
+  incomingBotExchange,
+  DEFAULT_BOT_APPEARANCE,
+} from "@t3tools/client-runtime/project-bots";
 import { useAtomValue } from "@effect/atom-react";
 import {
   linkPastedSecretReferences,
@@ -1862,6 +1869,91 @@ function AgentMessageFoldHeader(props: {
   );
 }
 
+function BotMessageChip({
+  exchange,
+  environmentId,
+  text,
+}: {
+  exchange: BotExchange;
+  environmentId: EnvironmentId;
+  text: string;
+}) {
+  const m = useMessages();
+  const [expanded, setExpanded] = useState(false);
+  const target = scopeThreadRef(exchange.environmentId ?? environmentId, exchange.threadId);
+  const name =
+    useQuietThreadShellSelector(target, selectShellTitle) || exchange.title || m(msg("Bot"));
+  const avatar =
+    useQuietThreadShellSelector(target, (shell) => shell?.botAvatar) ??
+    exchange.avatar ??
+    DEFAULT_BOT_APPEARANCE;
+  const open = useOpenLinkedThread();
+  const linked = useEnvironmentPresentation(exchange.environmentId ?? null);
+  const reachable = !exchange.environmentId || !!linked.presentation;
+  const toggle = () => setExpanded((value) => !value);
+  const label = m(botExchangeLabel(exchange.direction));
+  return (
+    <View className="w-full items-center gap-2 py-1">
+      <View className="max-w-full flex-row items-center rounded-full border border-border bg-card-alt">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+          className="min-h-10 justify-center pl-3 pr-1.5"
+          onPress={toggle}
+        >
+          <Text className="text-xs text-foreground-secondary">{label}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole={reachable ? "link" : "button"}
+          className="min-h-10 min-w-0 shrink flex-row items-center gap-1.5"
+          onPress={
+            reachable
+              ? () =>
+                  open({
+                    environmentId: String(target.environmentId),
+                    threadId: String(target.threadId),
+                  })
+              : toggle
+          }
+        >
+          <BotFace avatar={avatar} size={18} working={false} />
+          <Text numberOfLines={1} className="shrink font-t3-medium text-xs text-foreground">
+            {name}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityLabel={label + " " + name}
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+          className="min-h-10 justify-center pl-2 pr-3"
+          onPress={toggle}
+        >
+          <SymbolView
+            name={expanded ? "chevron.up" : "chevron.down"}
+            size={11}
+            tintColorClassName="accent-foreground-secondary"
+            type="monochrome"
+          />
+        </Pressable>
+      </View>
+      {expanded ? (
+        <View className="max-w-[95%] gap-2 rounded-2xl border border-border bg-card-alt px-4 py-3">
+          <Text selectable className="text-sm text-foreground">
+            {text}
+          </Text>
+          {reachable ? (
+            <OpenSenderThreadButton
+              environmentId={target.environmentId}
+              senderThreadId={target.threadId}
+              linked={!!exchange.environmentId}
+            />
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 function OpenSenderThreadButton(props: {
   readonly environmentId: EnvironmentId;
   readonly senderThreadId: ThreadId;
@@ -2615,6 +2707,16 @@ function renderFeedEntry(
     );
   }
 
+  const notice = entry.type === "activity-group" ? entry.activities[0]?.projectedItem.item : null;
+  if (notice?.type === "system_notice" && notice.botExchange)
+    return (
+      <BotMessageChip
+        key={notice.id}
+        exchange={notice.botExchange}
+        environmentId={props.environmentId}
+        text={notice.message}
+      />
+    );
   if (entry.type === "activity-group" && isContextHandoffActivityGroup(entry)) {
     return (
       <ThreadHandoffRow
@@ -2738,6 +2840,7 @@ function renderFeedEntry(
       return (
         <>
           <ThreadMovedDivider
+            threadId={props.threadId}
             fromEnvironmentId={message.linkedSender?.environmentId}
             toEnvironmentId={props.environmentId}
             iconColor={iconSubtleColor}
@@ -2800,6 +2903,17 @@ function renderFeedEntry(
         (message.senderThreadId
           ? scopeThreadRef(props.environmentId, message.senderThreadId)
           : null);
+      const exchange =
+        props.botWidth !== undefined && foldRowId ? incomingBotExchange(message) : null;
+      if (exchange)
+        return (
+          <BotMessageChip
+            key={message.id}
+            exchange={exchange}
+            environmentId={props.environmentId}
+            text={presentation.text}
+          />
+        );
       const foldExpanded = foldRowId !== null && (props.expandedWorkRows[foldRowId] ?? false);
       const bubbleBodyVisible = foldRowId === null || foldExpanded;
       const intentBadge = entry.userMessageGrouping.continuesSteer

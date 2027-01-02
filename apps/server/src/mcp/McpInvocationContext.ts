@@ -81,6 +81,7 @@ export const LINK_EXPIRES_AT_HEADER = "t3-link-expires-at";
  * thread another environment makes a request for, so what it sends here can name
  * it. Read only from a linked client.
  */
+export const SENDER_AVATAR_HEADER = "axcode-sender-avatar";
 export const SENDER_THREAD_HEADER = "t3-sender-thread";
 
 /** A header because older peers reject unknown tool arguments. */

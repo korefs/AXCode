@@ -1,3 +1,4 @@
+import { botMove } from "@t3tools/client-runtime/project-bots";
 import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
 import { useAtomValue } from "@effect/atom-react";
 import { uuidv4 } from "../../lib/uuid";
@@ -247,6 +248,7 @@ export function CommandPalette(props: {
 }) {
   const navigation = useNavigation();
   const gt = useGT();
+  const m = useMessages();
   const selectTab = useSelectWorkspaceTab();
   const { themeVariables } = useAppearancePreferences();
   const selectDetail = useSelectWorkspaceDetail();
@@ -513,13 +515,14 @@ export function CommandPalette(props: {
       if (
         canMoveThreads &&
         activeThread != null &&
+        !activeThread.botScope?.chiefOfStaff &&
         threadCanStartHandoff(activeThread.handoff) &&
         threadRuntimeCanArchive(activeThread.runtime)
       ) {
         actions.push({
           key: "continueElsewhere",
           kind: "action",
-          title: gt`Continue on another machine`,
+          title: activeThread.botAvatar ? m(botMove.title) : gt`Continue on another machine`,
           searchTerms: ["continue", "move", "hand off", "handoff", "machine", "environment"],
           run: () => navigation.navigate("ThreadHandoff", activeThreadRef),
         });
@@ -608,6 +611,7 @@ export function CommandPalette(props: {
     threads,
     triageEnvironmentId,
     gt,
+    m,
   ]);
   const rankedMessageKeys = useMemo(() => {
     const subjectByKey = new Map(

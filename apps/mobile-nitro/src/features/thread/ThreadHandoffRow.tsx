@@ -1,3 +1,5 @@
+import { BotFace } from "../../ui/BotFace.tsx";
+import { botMove } from "@t3tools/client-runtime/project-bots";
 import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
@@ -28,7 +30,7 @@ import { Image, Text, View } from "nitro-ui-renderer";
 import { useMessages } from "../../i18n/messages.ts";
 import { environmentPresentations } from "../../state/environments.ts";
 import { serverEnvironment } from "../../state/server.ts";
-import { environmentThreadDetails } from "../../state/threads.ts";
+import { environmentThreadShells, environmentThreadDetails } from "../../state/threads.ts";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { svgImageLoaderFor } from "../../ui/RemoteImage.tsx";
@@ -119,11 +121,18 @@ export function ThreadContextDivider(props: {
 
 /** Where a thread that moved from another machine picks up; what is above it happened there. */
 export function ThreadMovedDivider(props: {
+  readonly threadId: import("@t3tools/contracts").ThreadId;
   readonly fromEnvironmentId: EnvironmentId | undefined;
   readonly toEnvironmentId: EnvironmentId;
 }) {
   const theme = useTheme();
   const m = useMessages();
+  const bot = useAtomValue(
+    environmentThreadShells.quietThreadShellAtom(
+      scopeThreadRef(props.toEnvironmentId, props.threadId),
+    ),
+    (shell) => (shell?.botAvatar ? shell : null),
+  );
   const presentations = useAtomValue(environmentPresentations.presentationsAtom);
   const from =
     props.fromEnvironmentId === undefined ? undefined : presentations.get(props.fromEnvironmentId);
@@ -152,9 +161,11 @@ export function ThreadMovedDivider(props: {
       <ThreadContextDivider
         icon="arrow.up.right"
         label={
-          from !== undefined && arrives === null
-            ? m(msg("Thread moved from"))
-            : m(msg("Thread moved"))
+          bot
+            ? m(from && !arrives ? botMove.from : botMove.moved)
+            : from !== undefined && arrives === null
+              ? m(msg("Thread moved from"))
+              : m(msg("Thread moved"))
         }
       >
         <View
@@ -166,6 +177,14 @@ export function ThreadMovedDivider(props: {
             gap: 6,
           }}
         >
+          {bot?.botAvatar ? (
+            <>
+              <BotFace avatar={bot.botAvatar} working={false} size={18} />
+              <Text fontSize={12} color={theme.muted} numberOfLines={1}>
+                {bot.title}
+              </Text>
+            </>
+          ) : null}
           {from === undefined ? (
             <Text fontSize={12} color={theme.muted}>
               {m(msg("from another machine"))}

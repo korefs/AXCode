@@ -1,3 +1,4 @@
+import { BotMessageChip } from "./BotMessageChip";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import { resolveAgentStageNotice } from "@t3tools/client-runtime/agent-orchestration";
 import { workEntryIconName } from "@t3tools/client-runtime/work-log/entry-icon";
@@ -485,6 +486,9 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
   const pendingApproval =
     item?.type === "approval_request" ? ctx.pendingApprovals.get(item.requestId) : undefined;
   if (pendingApproval) return <TimelinePendingApprovalRow approval={pendingApproval} />;
+  if (item?.type === "system_notice" && item.botExchange) {
+    return <BotMessageChip key={item.id} exchange={item.botExchange} text={item.message} />;
+  }
   const notice = workEntry.structuredPayload;
   const stage = resolveAgentStageNotice(notice);
   if (stage) {

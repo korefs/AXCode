@@ -4905,6 +4905,25 @@
   "c3ebf54d06929c29": [["label"], " desativado"],
   "b1b6544a2908aef6": "Issues",
   "883cb1fd1467ce6f": "Uso",
+  "143628ae0734f21e": [
+    "Primeiro, adicione o repositório ",
+    ["repository"],
+    " a um projeto na máquina de destino."
+  ],
+  "8e97d30dcc072cba": "Mover bot para outra máquina",
+  "1e4eac5273bcedaa": "O bot leva seu perfil, a conversa e o código, incluindo commits que você ainda não enviou e alterações não commitadas. Esta cópia fica disponível apenas para leitura.",
+  "66ff7f3696d053b0": "Mover bot",
+  "bc935fd231ff63ec": "Adicionar projeto e mover bot",
+  "924ec315f5b3d27d": "Bot movido",
+  "db79d20424901199": "Bot movido de",
+  "ef472e8756920258": "Não foi possível mover o bot.",
+  "a345169bf8243c56": ["Este bot continua em ", ["machine"]],
+  "b934c9425df90d41": "Este bot chegou por uma conexão com acesso limitado",
+  "cda9bae83aae51a0": "Assumir bot",
+  "e7ced627cfb517a3": "Não foi possível assumir o bot.",
+  "01c22b83eb662fe5": "Até você assumir o bot, ele só pode alterar o trabalho iniciado pela conexão original e não pode usar as conexões desta máquina.",
+  "3f743399e8d9a3a5": "Mensagem de",
+  "6a3ddcbc67e71100": "Mensagem para",
   "95ab0142e916cff9": "Pensando no assunto",
   "7dd1e63a9c68380c": "Refletindo",
   "8d1b980fb4314aeb": "Trabalhando nisso",
@@ -7856,6 +7875,16 @@
   "a1ebe663f55465b5": "Executar em",
   "77d12fae2f8170f2": "Mudar máquina principal",
   "9fec6989aa9b1bd5": "Não foi possível transferir o AxBot. Confira as conexões e permissões das duas máquinas.",
+  "e2717263c9e3b6b2": [
+    "Antes de transferir, aguarde o AxBot terminar ou resolva as solicitações pendentes em ",
+    ["machine"],
+    "."
+  ],
+  "32a9c03b04eafdde": [
+    "Para transferir o AxBot, atualize o servidor do AXCode em ",
+    ["machines"],
+    " para a versão 0.7.0 ou superior."
+  ],
   "302f3a39e1aba8f1": "Ative a memória no destino e limite as notas combinadas a 2.800 caracteres.",
   "2586d0e0afbc8e95": ["Mover o AxBot para ", ["name"], "?"],
   "0807891883d1730a": [

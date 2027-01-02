@@ -73,6 +73,7 @@ import {
   type OrchestrationV2StoredEvent,
   type OrchestrationV2Subagent,
   type OrchestrationV2ThreadProjection,
+  type BotExchange,
   type OrchestrationV2TurnItem,
   latestProviderTurnForAttempt,
   liveQuestionRequestIds,
@@ -509,6 +510,13 @@ export interface OrchestratorV2DispatchResult {
 }
 
 export interface OrchestratorV2Shape {
+  readonly recordBotExchange: (
+    threadId: ThreadId,
+    key: string,
+    exchange: BotExchange,
+    message: string,
+    runId?: RunId | null,
+  ) => Effect.Effect<void>;
   readonly resumeQueuedRuns: Effect.Effect<number, OrchestratorV2Error>;
   readonly recoverDelegatedTasks: Effect.Effect<void>;
   readonly recoverDelegatedTask: (
@@ -20371,7 +20379,51 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     });
   });
 
-  const supervisor = makeBotSupervisor(projectionStore, dispatchWithReceipt);
+  const recordBotExchange: OrchestratorV2Shape["recordBotExchange"] = Effect.fn(
+    "Orchestrator.recordBotExchange",
+  )(function* (threadId, key, exchange, message, runId = null) {
+    yield* threadDispatch
+      .withLock(
+        threadId,
+        Effect.gen(function* () {
+          const itemId = TurnItemId.make("bot-exchange:" + key);
+          if (yield* projectionStore.getTurnItem({ threadId, itemId })) return;
+          const thread = yield* projectionStore.findThread(threadId);
+          if (!thread?.bot || thread.deletedAt || thread.guestShare) return;
+          const now = yield* DateTime.now;
+          yield* writeSystemEvents([
+            {
+              type: "turn-item.updated",
+              threadId,
+              ...(runId ? { runId } : {}),
+              providerInstanceId: thread.providerInstanceId,
+              occurredAt: now,
+              payload: {
+                id: itemId,
+                threadId,
+                runId,
+                nodeId: null,
+                providerThreadId: null,
+                providerTurnId: null,
+                nativeItemRef: null,
+                parentItemId: null,
+                ordinal: yield* nextTurnItemOrdinal({ thread }),
+                type: "system_notice" as const,
+                status: "completed" as const,
+                title: exchange.title,
+                message,
+                botExchange: exchange,
+                startedAt: now,
+                completedAt: now,
+                updatedAt: now,
+              },
+            },
+          ]);
+        }),
+      )
+      .pipe(Effect.ignoreCause({ log: true }));
+  });
+  const supervisor = makeBotSupervisor(projectionStore, dispatchWithReceipt, recordBotExchange);
   const handleRunUpdate = Effect.fn("Orchestrator.handleRunUpdate")(
     function* (stored: OrchestrationV2StoredEvent, afterCaptureFailure = false) {
       if (stored.event.type !== "run.updated") return;
@@ -20473,7 +20525,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               Effect.logWarning("Failed to start the next queued V2 run", { threadId, cause }),
             ),
           );
-        if (run.userMessageId.startsWith("axteam:")) yield* supervisor.flush;
+        if (run.userMessageId.startsWith("axteam:linked:")) {
+          if (run.status === "completed") yield* supervisor.linkedReply(threadId, run);
+        } else if (run.userMessageId.startsWith("axteam:")) yield* supervisor.flush;
         // Outside this thread's lock: the notice takes the sender's.
         yield* notifyDroppedSteerSenders(threadId, run.id).pipe(
           Effect.catchCause((cause) =>
@@ -20972,6 +21026,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     );
 
   return OrchestratorV2.of({
+    recordBotExchange,
     resumeQueuedRuns,
     recoverDelegatedTasks,
     recoverDelegatedTask,

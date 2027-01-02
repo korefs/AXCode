@@ -1,3 +1,4 @@
+import { botMove } from "@t3tools/client-runtime/project-bots";
 import { BotFace } from "../../ui/BotFace.tsx";
 import { botIconXml } from "@t3tools/client-runtime/project-bots";
 import { svgImageLoaderFor } from "../../ui/RemoteImage.tsx";
@@ -1473,6 +1474,7 @@ function ThreadListRowView(props: ThreadRowData) {
       threadCanChangeProject(thread) &&
       thread.archivedAt === null;
     const canContinueElsewhere =
+      !thread?.botScope?.chiefOfStaff &&
       handoffPermitted &&
       offersLinkedEnvironments(config) &&
       thread.handoff?.state !== "departed" &&
@@ -2229,7 +2231,7 @@ function threadRowMenu(input: {
       ? [
           {
             id: "continue-elsewhere",
-            title: m(msg("Continue on another machine")),
+            title: m(thread?.botAvatar ? botMove.title : msg("Continue on another machine")),
             image: "arrow.up.right",
             disabled: !threadRuntimeCanArchive(thread.runtime),
           },

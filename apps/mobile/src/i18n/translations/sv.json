@@ -4867,6 +4867,25 @@
   "c3ebf54d06929c29": [["label"], " av"],
   "b1b6544a2908aef6": "Ärenden",
   "883cb1fd1467ce6f": "Användning",
+  "143628ae0734f21e": [
+    "Lägg först till kodförrådet ",
+    ["repository"],
+    " i ett projekt på måldatorn."
+  ],
+  "8e97d30dcc072cba": "Flytta botten till en annan dator",
+  "1e4eac5273bcedaa": "Bottens profil, konversation och kod följer med, även lokala commits och ändringar som inte har checkats in. Den här kopian blir skrivskyddad.",
+  "66ff7f3696d053b0": "Flytta botten",
+  "bc935fd231ff63ec": "Lägg till projekt och flytta botten",
+  "924ec315f5b3d27d": "Botten flyttades",
+  "db79d20424901199": "Botten flyttades från",
+  "ef472e8756920258": "Det gick inte att flytta botten.",
+  "a345169bf8243c56": ["Botten fortsätter på ", ["machine"]],
+  "b934c9425df90d41": "Botten flyttades hit via en begränsad anslutning",
+  "cda9bae83aae51a0": "Ta över botten",
+  "e7ced627cfb517a3": "Det gick inte att ta över botten.",
+  "01c22b83eb662fe5": "Tills du tar över botten kan den bara ändra arbete som startats via den ursprungliga anslutningen. Den kan inte använda datorns anslutningar.",
+  "3f743399e8d9a3a5": "Meddelande från",
+  "6a3ddcbc67e71100": "Meddelande till",
   "95ab0142e916cff9": "Tänker på saken",
   "7dd1e63a9c68380c": "Funderar",
   "8d1b980fb4314aeb": "Jobbar på det",
@@ -7809,6 +7828,16 @@
   "a1ebe663f55465b5": "Kör på",
   "77d12fae2f8170f2": "Byt huvuddator",
   "9fec6989aa9b1bd5": "Det gick inte att flytta AxBot. Kontrollera båda anslutningarna och behörigheterna.",
+  "e2717263c9e3b6b2": [
+    "Vänta tills AxBot är klar eller hantera väntande förfrågningar på ",
+    ["machine"],
+    " före flytten."
+  ],
+  "32a9c03b04eafdde": [
+    "Uppdatera AXCode-servern på ",
+    ["machines"],
+    " till version 0.7.0 eller senare för att flytta AxBot."
+  ],
   "302f3a39e1aba8f1": "Aktivera minnet på måldatorn och begränsa anteckningarna till totalt 2 800 tecken.",
   "2586d0e0afbc8e95": ["Flytta AxBot till ", ["name"], "?"],
   "0807891883d1730a": [

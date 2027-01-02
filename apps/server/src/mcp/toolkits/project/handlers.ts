@@ -779,6 +779,11 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
             code: "capability_denied",
             message: "Only a linked environment moving a thread here can import one.",
           });
+        if (input.bot && input.modelSelection.orchestration)
+          return yield* new OrchestratorMcpFailure({
+            code: "invalid_request",
+            message: "Choose a single model for a bot.",
+          });
         if (input.messages.some((message) => Option.isNone(DateTime.make(message.createdAt))))
           return yield* new OrchestratorMcpFailure({
             code: "invalid_request",

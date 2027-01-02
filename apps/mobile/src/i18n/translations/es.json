@@ -4911,6 +4911,25 @@
   "c3ebf54d06929c29": [["label"], " desactivado"],
   "b1b6544a2908aef6": "Incidencias",
   "883cb1fd1467ce6f": "Uso",
+  "143628ae0734f21e": [
+    "Primero añade el repositorio ",
+    ["repository"],
+    " a un proyecto en la máquina de destino."
+  ],
+  "8e97d30dcc072cba": "Mover bot a otra máquina",
+  "1e4eac5273bcedaa": "El bot se mueve con su perfil, la conversación y el código, incluidos los commits sin enviar y los cambios sin confirmar. Esta copia será de solo lectura.",
+  "66ff7f3696d053b0": "Mover bot",
+  "bc935fd231ff63ec": "Añadir proyecto y mover bot",
+  "924ec315f5b3d27d": "Bot movido",
+  "db79d20424901199": "Bot movido desde",
+  "ef472e8756920258": "No se pudo mover el bot.",
+  "a345169bf8243c56": ["Este bot continúa en ", ["machine"]],
+  "b934c9425df90d41": "Este bot se movió mediante una conexión limitada",
+  "cda9bae83aae51a0": "Adoptar bot",
+  "e7ced627cfb517a3": "No se pudo adoptar el bot.",
+  "01c22b83eb662fe5": "Hasta que adoptes este bot, solo podrá modificar el trabajo iniciado por la conexión original y no podrá usar las conexiones de esta máquina.",
+  "3f743399e8d9a3a5": "Mensaje de",
+  "6a3ddcbc67e71100": "Mensaje para",
   "95ab0142e916cff9": "Pensando en ello",
   "7dd1e63a9c68380c": "Reflexionando",
   "8d1b980fb4314aeb": "Trabajando en ello",
@@ -7872,6 +7891,16 @@
   "a1ebe663f55465b5": "Ejecutar en",
   "77d12fae2f8170f2": "Cambiar máquina principal",
   "9fec6989aa9b1bd5": "No se pudo transferir AxBot. Comprueba ambas conexiones y permisos.",
+  "e2717263c9e3b6b2": [
+    "Antes de transferir, espera a que AxBot termine o resuelve las solicitudes pendientes en ",
+    ["machine"],
+    "."
+  ],
+  "32a9c03b04eafdde": [
+    "Para transferir AxBot, actualiza el servidor de AXCode en ",
+    ["machines"],
+    " a la versión 0.7.0 o posterior."
+  ],
   "302f3a39e1aba8f1": "Activa la memoria en el destino y limita las notas combinadas a 2800 caracteres.",
   "2586d0e0afbc8e95": ["¿Mover AxBot a ", ["name"], "?"],
   "0807891883d1730a": [

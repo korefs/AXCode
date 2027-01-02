@@ -111,28 +111,43 @@ export async function chooseChiefMachine(input: {
   }
   if (!dest || dest === source) return;
   const failed = m(msg("Could not transfer AxBot. Check both connections and permissions."));
-  if (
-    [source, dest].some(
-      (t) =>
-        isThreadWorking(t) ||
-        t.hasPendingUserInput ||
-        t.pendingSubagentRequest != null ||
-        !!t.runtime?.activeRunId ||
-        t.hasPendingApprovals ||
-        !registry.get(access.permissionAtom(t.environmentId)),
-    )
-  )
-    return error(failed);
+  const machineName = (t: Shell) => labels.get(t.environmentId) ?? t.environmentId;
+  for (const t of [source, dest]) {
+    if (!registry.get(access.permissionAtom(t.environmentId))) return error(failed);
+    if (
+      isThreadWorking(t) ||
+      t.hasPendingUserInput ||
+      t.pendingSubagentRequest != null ||
+      t.runtime?.activeRunId ||
+      t.hasPendingApprovals
+    ) {
+      return error(
+        m(
+          msg`Wait for AxBot to finish or resolve pending requests on ${{ machine: machineName(t) }} before transferring.`,
+        ),
+      );
+    }
+  }
   const read = (t: Shell) =>
     runAtomCommand(registry, access, {
       environmentId: t.environmentId,
       input: { threadId: t.id, exportChief: true },
     });
   const [from, to] = await Promise.all([read(source), read(dest)]);
-  if (from._tag === "Failure" || to._tag === "Failure" || !from.value.chief || !to.value.chief)
-    return error(failed);
-  const a = from.value.chief,
-    b = to.value.chief;
+  if (from._tag === "Failure" || to._tag === "Failure") return error(failed);
+  const a = from.value.chief;
+  const b = to.value.chief;
+  // Servers before 0.7.0 accept botMemory but silently ignore exportChief.
+  if (!a || !b) {
+    const machines = [!a && machineName(source), !b && machineName(dest)]
+      .filter(Boolean)
+      .join(", ");
+    return error(
+      m(
+        msg`To transfer AxBot, update the AXCode server on ${{ machines }} to version 0.7.0 or later.`,
+      ),
+    );
+  }
   const merged = [
     to.value.text,
     ...from.value.text.split("\n").filter((line) => !to.value.text.split("\n").includes(line)),
@@ -144,7 +159,7 @@ export async function chooseChiefMachine(input: {
     return error(
       m(msg("Enable memory on the destination and keep combined notes under 2,800 characters.")),
     );
-  const name = labels.get(dest.environmentId) ?? dest.environmentId;
+  const name = machineName(dest);
   if (
     !(await confirm(
       m(msg`Move AxBot to ${{ name }}?`) +

@@ -1,3 +1,5 @@
+import { BotFace } from "../../components/BotFace";
+import type { ComposerThreadItem } from "@t3tools/client-runtime/composerThreadItems";
 import {
   resolveProviderSkillSourceKind,
   type ProviderSkillSourceKind,
@@ -6,7 +8,6 @@ import type {
   EnvironmentId,
   EnvironmentMachineKind,
   PullRequestContextMetadata,
-  ScopedThreadRef,
   ServerProviderSkill,
   ServerProviderSlashCommand,
 } from "@t3tools/contracts";
@@ -43,13 +44,7 @@ export type ComposerCommandItem =
       readonly label: string;
       readonly description: string;
     }
-  | {
-      readonly id: string;
-      readonly type: "thread";
-      readonly thread: ScopedThreadRef;
-      readonly label: string;
-      readonly description: string;
-    }
+  | ComposerThreadItem
   | {
       readonly id: string;
       readonly type: "environment";
@@ -209,6 +204,8 @@ const CommandRow = memo(function CommandRow(props: {
           provider={props.item.option.providerDriver}
           size={16}
         />
+      ) : props.item.type === "thread" && props.item.botAvatar ? (
+        <BotFace avatar={props.item.botAvatar} working={false} size={18} />
       ) : iconName ? (
         <SymbolView
           name={iconName}

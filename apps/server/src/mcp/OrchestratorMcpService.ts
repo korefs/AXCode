@@ -1,3 +1,5 @@
+import { outsideBotTeam } from "../orchestration-v2/BotTeamStore.ts";
+import { teamAttention } from "./botAuthority.ts";
 import { graphemePrefix, graphemeSegmenter } from "../utils/graphemePrefix.ts";
 
 import {
@@ -1132,8 +1134,11 @@ function listItemFromShell(
     threadId: shell.id,
     ...(shell.botAvatar
       ? {
+          botAvatar: shell.botAvatar,
           botRole: shell.botScope?.chiefOfStaff ? ("chief" as const) : ("bot" as const),
-          additionalProjectIds: shell.botScope?.additionalProjectIds,
+          ...(shell.botScope?.additionalProjectIds
+            ? { additionalProjectIds: shell.botScope.additionalProjectIds }
+            : {}),
         }
       : {}),
     projectId: shell.projectId,
@@ -4095,13 +4100,20 @@ const make = Effect.gen(function* () {
       // What `cursor` counts. A thread with no shell is in here and not in `page`.
       let counted: ReadonlyArray<{ readonly id: ThreadId }>;
       let total: number;
-      if (statuses === null && input.snoozed === undefined) {
+      if (
+        statuses === null &&
+        input.snoozed === undefined &&
+        !input.attentionOnly &&
+        !input.botsOnly
+      ) {
         total = candidates.length;
         counted = candidates.slice(cursor, cursor + limit);
         page = yield* shellsOf(counted);
       } else {
         // Status and snooze state are derived from the shell.
         const filtered = (yield* shellsOf(candidates))
+          .filter((thread) => !input.botsOnly || !outsideBotTeam(thread))
+          .filter((thread) => !input.attentionOnly || !!teamAttention(thread))
           .filter((thread) => statuses === null || statuses.has(threadStatus(thread)))
           .filter(
             (thread) => input.snoozed === undefined || isSnoozed(thread, nowMs) === input.snoozed,
@@ -4111,7 +4123,10 @@ const make = Effect.gen(function* () {
         counted = page;
       }
       const currentThreadId = parent?.thread.id ?? null;
-      const rows = page.map((shell) => listItemFromShell(scope, shell, nowMs));
+      const rows = page.map((shell) => ({
+        ...listItemFromShell(scope, shell, nowMs),
+        ...(input.attentionOnly ? { attention: teamAttention(shell) } : {}),
+      }));
       const kept = threadListRowsWithinBudget({ projectId, currentThreadId, total }, rows);
       // A page cut short for size resumes at the first thread left out.
       const leftOut = page.at(kept);
@@ -4278,6 +4293,20 @@ const make = Effect.gen(function* () {
       yield* assertTargetWithinLimits(limits, target.thread, scope.client);
       yield* assertSendableThread(target.thread, parent?.thread.id);
 
+      if (input.requireTeamBot) {
+        const t = target.thread;
+        if (
+          !t.bot ||
+          t.bot.scope?.chiefOfStaff ||
+          t.archivedAt ||
+          t.deletedAt ||
+          outsideBotTeam(t) ||
+          t.guestShare ||
+          t.delegatedFrom ||
+          t.workflowRun
+        )
+          return yield* failure("thread_not_sendable", "Choose an active team bot.");
+      }
       if (parent?.thread.bot && target.thread.id !== parent.thread.id && scope.thread) {
         const active = yield* threadManagement
           .getThreadShell(parent.thread.id)
@@ -4307,11 +4336,19 @@ const make = Effect.gen(function* () {
       }
       const mode = input.mode ?? "auto";
       const key = yield* requestKey(input.clientRequestId);
-      const messageId = stableOperationMessageId({
+      const stableId = stableOperationMessageId({
         scope,
         requestKey: key,
         operation: "thread-send",
       });
+      const messageId =
+        input.requireTeamBot && scope.client?.senderThread?.avatar
+          ? MessageId.make("axteam:linked:" + stableId)
+          : target.thread.bot &&
+              (scope.client?.senderThread?.avatar ||
+                (parent?.thread.bot && parent.thread.id !== target.thread.id))
+            ? MessageId.make("axbot:" + stableId)
+            : stableId;
       const result = yield* threadManagement
         .sendToThread({
           projectId: target.thread.projectId,
@@ -4364,8 +4401,24 @@ const make = Effect.gen(function* () {
           `clientRequestId ${input.clientRequestId} was already used for a different message, so this message was not sent. Use a new clientRequestId.`,
         );
       }
+      if (parent?.thread.bot && target.thread.bot && parent.thread.id !== target.thread.id) {
+        yield* threadManagement.recordBotExchange(
+          parent.thread.id,
+          messageId,
+          {
+            direction: "to",
+            threadId: input.threadId,
+            title: target.thread.title,
+            avatar: target.thread.bot.avatar,
+          },
+          input.message,
+        );
+      }
       return {
         threadId: input.threadId,
+        ...(scope.client?.senderThread?.avatar && target.thread.bot
+          ? { botRecipient: { title: target.thread.title, avatar: target.thread.bot.avatar } }
+          : {}),
         link: threadLinkFor(scope, input.threadId, target.thread.title),
         messageId,
         runId: result.run.id,
@@ -4524,6 +4577,11 @@ const make = Effect.gen(function* () {
           }),
           threadId: input.threadId,
           ...(input.runId === undefined ? {} : { runId: input.runId }),
+          // A linked assignment owns its restart chain, never the bot's next independent turn.
+          followRestart:
+            scope.client?.linked === true &&
+            target.thread.bot !== undefined &&
+            input.runId !== undefined,
           reason: agentStopReason(input.reason),
         })
         .pipe(

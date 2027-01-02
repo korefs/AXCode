@@ -1,3 +1,4 @@
+import { botMove } from "@t3tools/client-runtime/project-bots";
 import { SvgXml } from "react-native-svg";
 import { BotFace } from "../../components/BotFace";
 import { botIconXml } from "@t3tools/client-runtime/project-bots";
@@ -1666,7 +1667,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const handleDelete = useCallback(() => onDeleteThread(thread), [onDeleteThread, thread]);
   const handleRename = useCallback(() => onRenameThread(thread), [onRenameThread, thread]);
   const { canOperateThread, triageOnly, canShareWithGuest } = props;
-  const canContinueElsewhere = props.canMoveThreads && threadCanStartHandoff(thread.handoff);
+  const canContinueElsewhere =
+    !thread.botScope?.chiefOfStaff && props.canMoveThreads && threadCanStartHandoff(thread.handoff);
   const canMoveWorkspace =
     useCanMoveThreadWorkspace(thread.environmentId) &&
     threadCanChangeProject(thread) &&
@@ -1934,7 +1936,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         ? [
             {
               id: "continue-elsewhere",
-              title: gt`Continue on another machine`,
+              title: thread.botAvatar ? m(botMove.title) : gt`Continue on another machine`,
               image: "arrow.up.right",
               // The server refuses a move while a turn runs.
               attributes: { disabled: !threadCanArchive(thread.runtime) },

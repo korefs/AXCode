@@ -10,6 +10,7 @@ import type {
   ThreadId,
 } from "@t3tools/contracts";
 import {
+  isMovedThreadId,
   isListedThreadLineage,
   isProviderNativeSubagentThread,
   type OrchestrationV2ThreadShell,
@@ -572,6 +573,32 @@ export function createEnvironmentThreadShellAtoms(input: {
     return phased;
   };
 
+  // Older imports dropped the bot profile. The read-only source names the exact
+  // destination, so recover just its appearance without guessing from a title.
+  type MovedBotAvatars = Map<string, NonNullable<OrchestrationV2ThreadShell["botAvatar"]>>;
+  const movedBotAvatars = Atom.make((get) => {
+    const avatars = new Map<string, NonNullable<OrchestrationV2ThreadShell["botAvatar"]>>();
+    for (const id of enabledEnvironmentIds(get(input.catalogValueAtom))) {
+      for (const thread of get(input.snapshotAtom(id))?.threads ?? EMPTY_THREADS) {
+        if (
+          thread.botAvatar &&
+          !thread.botScope?.chiefOfStaff &&
+          thread.handoff?.state === "departed"
+        ) {
+          avatars.set(threadKey(thread.handoff), thread.botAvatar);
+        }
+      }
+    }
+    return avatars;
+  }).pipe(
+    Atom.withEquality<MovedBotAvatars>(
+      (a, b) => a.size === b.size && [...a].every(([key, avatar]) => b.get(key) === avatar),
+    ),
+  );
+  const restored = new WeakMap<OrchestrationV2ThreadShell, OrchestrationV2ThreadShell>();
+  const needsAvatar = (thread: OrchestrationV2ThreadShell) =>
+    !thread.botAvatar && !!thread.linkOrigin && isMovedThreadId(thread.id);
+
   // One copy for each thread, so rows keep their identity between snapshots.
   const ungrouped = new WeakMap<OrchestrationV2ThreadShell, OrchestrationV2ThreadShell>();
   const environmentThreadsAtom = Atom.family((environmentId: EnvironmentId) =>
@@ -587,6 +614,20 @@ export function createEnvironmentThreadShellAtoms(input: {
           if (!copy) ungrouped.set(thread, (copy = { ...thread, group: null }));
           return copy;
         });
+      }
+      if (threads.some(needsAvatar)) {
+        const avatars = get(movedBotAvatars);
+        if (avatars.size)
+          threads = threads.map((thread) => {
+            if (!needsAvatar(thread)) return thread;
+            const avatar = avatars.get(threadKey({ environmentId, threadId: thread.id }));
+            if (!avatar) return thread;
+            const previous = restored.get(thread);
+            if (previous?.botAvatar === avatar) return previous;
+            const copy = { ...thread, botAvatar: avatar };
+            restored.set(thread, copy);
+            return copy;
+          });
       }
       // A family changes the list and its visibility filter together. Publish inside
       // the batch so subscribers never see new children with the old hidden keys.

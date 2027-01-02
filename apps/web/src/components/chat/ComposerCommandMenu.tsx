@@ -1,3 +1,5 @@
+import { BotAvatar } from "../bots/BotAvatar";
+import type { ComposerThreadItem } from "@t3tools/client-runtime/composerThreadItems";
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
 import type { ComposerPathSearchTarget } from "@t3tools/client-runtime/state/threads";
 import {
@@ -11,7 +13,6 @@ import {
   type ProviderDriverKind,
   type ProviderInstanceId,
   type PullRequestContextMetadata,
-  type ScopedThreadRef,
   type ServerProviderSkill,
   type ServerProviderSlashCommand,
 } from "@t3tools/contracts";
@@ -87,13 +88,7 @@ export type ComposerCommandItem =
       label: string;
       description: string;
     }
-  | {
-      id: string;
-      type: "thread";
-      thread: ScopedThreadRef;
-      label: string;
-      description: string;
-    }
+  | ComposerThreadItem
   | {
       id: string;
       type: "environment";
@@ -369,7 +364,11 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
         />
       ) : null}
       {props.item.type === "thread" ? (
-        <MessagesSquareIcon aria-hidden="true" className="size-4 shrink-0 text-secondary-label" />
+        props.item.botAvatar ? (
+          <BotAvatar avatar={props.item.botAvatar} size={18} />
+        ) : (
+          <MessagesSquareIcon aria-hidden="true" className="size-4 shrink-0 text-secondary-label" />
+        )
       ) : null}
       {props.item.type === "environment" ? (
         <EnvironmentMachineIcon

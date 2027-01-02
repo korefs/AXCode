@@ -199,6 +199,9 @@ const make = Effect.gen(function* () {
             environmentId: scope.environmentId,
             threadId: caller.id,
             title: caller.title,
+            ...(toolName === "axcode_thread_send" && caller.botAvatar
+              ? { avatar: caller.botAvatar }
+              : {}),
           };
     return yield* peers.call({
       environmentId,

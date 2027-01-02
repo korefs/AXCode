@@ -1,3 +1,5 @@
+import { ensureLocalApi } from "../localApi";
+import { readEnvironmentScope } from "../state/session";
 import appCss from "../index.css?inline";
 import {
   createMemoryHistory,
@@ -366,7 +368,16 @@ it("keeps the chief reachable when bots are collapsed and opens requests from th
     </SidebarProvider>,
   );
   await expect.element(screen.getByText("Remote Chief")).not.toBeInTheDocument();
-  await expect.element(screen.getByRole("button", { name: /Automatic/ })).toBeVisible();
+  await expect.element(screen.getByRole("button", { name: /Automatic/ })).not.toBeInTheDocument();
+  vi.mocked(readEnvironmentScope).mockReturnValue(true);
+  stack.defer(() => vi.mocked(readEnvironmentScope).mockRestore());
+  const menu = vi.spyOn(ensureLocalApi().contextMenu, "show").mockResolvedValue(null);
+  stack.defer(() => menu.mockRestore());
+  await screen.getByRole("button", { name: "Axbot · Chief of Staff" }).click({ button: "right" });
+  await vi.waitFor(() => expect(menu).toHaveBeenCalled());
+  expect(menu.mock.calls[0]?.[0].map((item) => item.id)).toEqual(
+    expect.arrayContaining(["chief:run", "chief:move"]),
+  );
   await expect.element(screen.getByText("Radar").first()).toBeVisible();
   await screen.getByRole("combobox", { name: "Bot projects" }).click();
   await page.getByRole("option", { name: /api/ }).click();

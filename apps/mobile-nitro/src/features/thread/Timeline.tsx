@@ -70,8 +70,12 @@ import { hostedThreadLink } from "@t3tools/shared/threadLinks";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { msg, plural, part } from "gt-i18n";
 import { createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react";
+import type { BotExchange } from "@t3tools/contracts";
 import { BotFace } from "../../ui/BotFace.tsx";
 import {
+  botExchangeLabel,
+  incomingBotExchange,
+  DEFAULT_BOT_APPEARANCE,
   BOT_THOUGHT_INTERVAL_MS,
   botThinkingPhrase,
   botBubbleWidth,
@@ -720,6 +724,83 @@ const AutomationMessage = memo(function AutomationMessage(props: {
   );
 });
 
+function BotMessageChip({ exchange, text }: { exchange: BotExchange; text: string }) {
+  const { threadRef } = useActions();
+  const theme = useTheme();
+  const m = useMessages();
+  const [expanded, setExpanded] = useState(false);
+  const target = {
+    environmentId: exchange.environmentId ?? threadRef.environmentId,
+    threadId: exchange.threadId,
+  };
+  const shell = useAtomValue(environmentThreadShells.quietThreadShellAtom(target));
+  const name = shell?.title || exchange.title || m(msg("Bot"));
+  const avatar = shell?.botAvatar ?? exchange.avatar ?? DEFAULT_BOT_APPEARANCE;
+  const open = useOpenAgentThread();
+  const reachable = !exchange.environmentId || !!shell;
+  const toggle = () => setExpanded((prev) => !prev);
+  return (
+    <View layout={{ alignItems: "center", gap: 8, paddingVertical: 4 }}>
+      <View
+        layout={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12 }}
+        style={{ background: theme.cardAlt, cornerRadius: 24 }}
+      >
+        <Pressable layout={{ minHeight: 40, justifyContent: "center" }} onPress={toggle}>
+          <Text fontSize={12} color={theme.secondary}>
+            {m(botExchangeLabel(exchange.direction))}
+          </Text>
+        </Pressable>
+        <Pressable
+          layout={{
+            minHeight: 40,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 6,
+            flexShrink: 1,
+          }}
+          onPress={reachable ? () => open(target, name) : toggle}
+        >
+          <BotFace avatar={avatar} working={false} size={18} />
+          <Text
+            fontSize={12}
+            fontWeight="medium"
+            color={theme.foreground}
+            numberOfLines={1}
+            layout={{ flexShrink: 1 }}
+          >
+            {name}
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={toggle}
+          layout={{ minHeight: 40, justifyContent: "center", paddingHorizontal: 4 }}
+        >
+          <Text fontSize={12} color={theme.secondary}>
+            {expanded ? "⌃" : "⌄"}
+          </Text>
+        </Pressable>
+      </View>
+      {expanded ? (
+        <View
+          layout={{ padding: 12, gap: 8 }}
+          style={{ background: theme.cardAlt, cornerRadius: 16 }}
+        >
+          <Text fontSize={14} color={theme.foreground}>
+            {text}
+          </Text>
+          {reachable ? (
+            <Pressable onPress={() => open(target, name)}>
+              <Text fontSize={12} color={theme.secondary}>
+                {m(msg("Open thread"))}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 const UserMessage = memo(function UserMessage(props: {
   readonly entry: Extract<TimelineRow["entry"], { type: "message" }>;
   readonly botConversation: boolean;
@@ -743,6 +824,7 @@ const UserMessage = memo(function UserMessage(props: {
     return (
       <View>
         <ThreadMovedDivider
+          threadId={threadRef.threadId}
           fromEnvironmentId={message.linkedSender?.environmentId}
           toEnvironmentId={threadRef.environmentId}
         />
@@ -758,6 +840,12 @@ const UserMessage = memo(function UserMessage(props: {
     );
   }
   const presentation = resolveUserMessagePresentation(message);
+  const exchange =
+    props.botConversation && presentation.attribution === "agent"
+      ? incomingBotExchange(message)
+      : null;
+  if (exchange)
+    return <BotMessageChip key={message.id} exchange={exchange} text={presentation.text} />;
   const body = splitUserMessageFileQuotes(
     withSecretNames(
       withoutVoiceReferences(presentation.text, message.context, message.attachments ?? []),
@@ -1618,6 +1706,8 @@ const WorkRow = memo(function WorkRow(props: {
   const mcpSignIn = useMcpSignIn(threadRef.environmentId, item);
   const agentStage = resolveAgentStageNotice(item);
   const openAgentThread = useOpenAgentThread();
+  if (item.type === "system_notice" && item.botExchange)
+    return <BotMessageChip key={item.id} exchange={item.botExchange} text={item.message} />;
   if (item.type === "error" && item.status === "failed") return <ErrorRow row={row} />;
   const workEntry =
     liveReasoningText !== null && liveReasoningText !== row.workEntry.detail

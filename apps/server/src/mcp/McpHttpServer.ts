@@ -30,6 +30,7 @@ import {
   ProviderInteractionMode,
   type RunId,
   RuntimeMode,
+  BotAvatar,
   OrchestrationV2LinkedSender,
   ThreadId,
 } from "@t3tools/contracts";
@@ -275,6 +276,7 @@ const withModeLimit = (
     : { ...invocation, client: { ...invocation.client, narrowedTo: limit.value } };
 };
 
+const decodeSenderAvatar = Schema.decodeUnknownOption(Schema.fromJsonString(BotAvatar));
 const decodeSenderThread = Schema.decodeUnknownOption(OrchestrationV2LinkedSender);
 
 /** Records the thread a linked environment calls for; a malformed header only loses the name. */
@@ -290,7 +292,9 @@ const withSenderThread = (
   if (rest.length > 0) return invocation;
   let decoded: Option.Option<OrchestrationV2LinkedSender>;
   try {
+    const avatar = decodeSenderAvatar(request.headers[McpInvocationContext.SENDER_AVATAR_HEADER]);
     decoded = decodeSenderThread({
+      ...(Option.isSome(avatar) ? { avatar: avatar.value } : {}),
       environmentId: decodeURIComponent(environmentId),
       threadId: decodeURIComponent(threadId),
       title: decodeURIComponent(title),

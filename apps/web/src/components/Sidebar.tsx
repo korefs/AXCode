@@ -3508,6 +3508,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   canShareWithGuest: appAtomRegistry.get(
                     canShareWithGuestAtom(threadRef.environmentId),
                   ),
+                  isBot: !!thread.botAvatar,
                   chiefOfStaff: thread.botScope?.chiefOfStaff,
                   canMoveWorkspace:
                     !thread.botScope?.chiefOfStaff && canMoveThreadWorkspace(thread),
@@ -4116,28 +4117,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     }
                   />
                 ))}
-                {machineLabels.size > 1 &&
-                  chiefs.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      className="max-w-full truncate text-xs text-muted-foreground hover:text-foreground"
-                      onClick={(e) =>
-                        handleThreadContextMenu(
-                          scopeThreadRef(t.environmentId, t.id),
-                          { x: e.clientX, y: e.clientY },
-                          "mouse",
-                          true,
-                        )
-                      }
-                    >
-                      {machineLabels.get(t.environmentId)} ·{" "}
-                      {chiefTarget?.threadId === t.id
-                        ? machineLabels.get(chiefTarget.destination)
-                        : gt`Automatic`}{" "}
-                      ⌄
-                    </button>
-                  ))}
               </div>
             ) : (
               <div className="flex items-center gap-1">

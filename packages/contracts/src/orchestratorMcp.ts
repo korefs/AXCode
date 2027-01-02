@@ -38,6 +38,8 @@ import { secretRequestPageUrl } from "./secretRequest.ts";
 import { hasOnlyPairedSurrogates } from "./threadMetadataMcp.ts";
 import { LastThreadTitleRegeneration, ThreadTitleRegeneration } from "./threadTitle.ts";
 import {
+  BotAvatar,
+  ProjectBot,
   McpBotProfile,
   ThreadGroup,
   OrchestrationV2Actor,
@@ -416,6 +418,7 @@ export const clampedPositiveInt = (maximum: number) =>
 
 export const OrchestratorMcpThreadListInput = Schema.Struct({
   botsOnly: Schema.optional(Schema.Boolean),
+  attentionOnly: Schema.optional(Schema.Boolean),
   environmentId: OrchestratorMcpEnvironmentTarget,
   projectId: OrchestratorMcpProjectTarget,
   allProjects: Schema.optional(Schema.Boolean),
@@ -458,8 +461,11 @@ export const OrchestratorMcpThreadBackgroundTask = Schema.Struct({
 export type OrchestratorMcpThreadBackgroundTask = typeof OrchestratorMcpThreadBackgroundTask.Type;
 
 export const OrchestratorMcpThreadListItem = Schema.Struct({
+  attention: Schema.optional(Schema.Struct({ needs: Schema.String, unread: Schema.Boolean })),
   botRole: Schema.optional(Schema.Literals(["bot", "chief"])),
-  additionalProjectIds: Schema.optional(Schema.Array(ProjectId)),
+  botAvatar: Schema.optional(BotAvatar),
+  // Older peers encode an absent optional field as null.
+  additionalProjectIds: Schema.optional(Schema.NullOr(Schema.Array(ProjectId))),
   threadId: ThreadId,
   projectId: ProjectId,
   title: Schema.String,
@@ -637,6 +643,7 @@ export const OrchestratorMcpThreadReadResult = Schema.Struct({
 export type OrchestratorMcpThreadReadResult = typeof OrchestratorMcpThreadReadResult.Type;
 
 export const OrchestratorMcpThreadSendInput = Schema.Struct({
+  requireTeamBot: Schema.optional(Schema.Boolean),
   environmentId: OrchestratorMcpEnvironmentTarget,
   threadId: ThreadId,
   message: OrchestratorMcpPrompt,
@@ -658,6 +665,7 @@ export const OrchestratorMcpThreadSendInput = Schema.Struct({
 export type OrchestratorMcpThreadSendInput = typeof OrchestratorMcpThreadSendInput.Type;
 
 export const OrchestratorMcpThreadSendResult = Schema.Struct({
+  botRecipient: Schema.optional(Schema.Struct({ title: Schema.String, avatar: BotAvatar })),
   threadId: ThreadId,
   link: Schema.optional(Schema.String),
   messageId: MessageId,
@@ -797,6 +805,14 @@ export type OrchestratorMcpImportedMessage = typeof OrchestratorMcpImportedMessa
 export const MAX_HANDOFF_SUBAGENT_BRANCHES = 500;
 
 export const OrchestratorMcpThreadImportInput = Schema.Struct({
+  // Project IDs, provider fallbacks and chief privileges belong to the source machine.
+  bot: Schema.optional(
+    Schema.Struct({
+      avatar: ProjectBot.fields.avatar,
+      instructions: ProjectBot.fields.instructions,
+      initialReviewTime: ProjectBot.fields.initialReviewTime,
+    }),
+  ),
   group: Schema.optional(ThreadGroup),
   /** Where the conversation comes from; with `handoffId`, this names the import. */
   source: Schema.Struct({

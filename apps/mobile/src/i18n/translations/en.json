@@ -4821,6 +4821,25 @@
   "c3ebf54d06929c29": [["label"], " Off"],
   "b1b6544a2908aef6": "Issues",
   "883cb1fd1467ce6f": "Usage",
+  "143628ae0734f21e": [
+    "Add the repository ",
+    ["repository"],
+    " to a project on the destination machine first."
+  ],
+  "8e97d30dcc072cba": "Move bot to another machine",
+  "1e4eac5273bcedaa": "The bot moves with its profile, conversation and code, including unpushed commits and uncommitted changes. This copy becomes read-only.",
+  "66ff7f3696d053b0": "Move bot",
+  "bc935fd231ff63ec": "Add project and move bot",
+  "924ec315f5b3d27d": "Bot moved",
+  "db79d20424901199": "Bot moved from",
+  "ef472e8756920258": "Could not move the bot.",
+  "a345169bf8243c56": ["This bot continues on ", ["machine"]],
+  "b934c9425df90d41": "This bot was moved here over a limited link",
+  "cda9bae83aae51a0": "Adopt bot",
+  "e7ced627cfb517a3": "Could not adopt the bot.",
+  "01c22b83eb662fe5": "Until you adopt this bot, it can only change work started by the original link and cannot use this machine’s links.",
+  "3f743399e8d9a3a5": "Message from",
+  "6a3ddcbc67e71100": "Message to",
   "95ab0142e916cff9": "Thinking it over",
   "7dd1e63a9c68380c": "Reflecting",
   "8d1b980fb4314aeb": "Working on it",
@@ -7735,6 +7754,16 @@
   "a1ebe663f55465b5": "Run on",
   "77d12fae2f8170f2": "Change primary machine",
   "9fec6989aa9b1bd5": "Could not transfer AxBot. Check both connections and permissions.",
+  "e2717263c9e3b6b2": [
+    "Wait for AxBot to finish or resolve pending requests on ",
+    ["machine"],
+    " before transferring."
+  ],
+  "32a9c03b04eafdde": [
+    "To transfer AxBot, update the AXCode server on ",
+    ["machines"],
+    " to version 0.7.0 or later."
+  ],
   "302f3a39e1aba8f1": "Enable memory on the destination and keep combined notes under 2,800 characters.",
   "2586d0e0afbc8e95": ["Move AxBot to ", ["name"], "?"],
   "0807891883d1730a": [

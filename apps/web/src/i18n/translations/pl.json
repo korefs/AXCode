@@ -343,6 +343,25 @@
   "b6bcd5a674924f68": "Pull requesty",
   "b1b6544a2908aef6": "Zgłoszenia",
   "883cb1fd1467ce6f": "Użycie",
+  "143628ae0734f21e": [
+    "Najpierw dodaj repozytorium ",
+    ["repository"],
+    " do projektu na komputerze docelowym."
+  ],
+  "8e97d30dcc072cba": "Przenieś bota na inny komputer",
+  "1e4eac5273bcedaa": "Bot zostanie przeniesiony wraz z profilem, rozmową i kodem, w tym niewysłanymi commitami i niezatwierdzonymi zmianami. Ta kopia będzie tylko do odczytu.",
+  "66ff7f3696d053b0": "Przenieś bota",
+  "bc935fd231ff63ec": "Dodaj projekt i przenieś bota",
+  "924ec315f5b3d27d": "Przeniesiono bota",
+  "db79d20424901199": "Przeniesiono bota z",
+  "ef472e8756920258": "Nie udało się przenieść bota.",
+  "a345169bf8243c56": ["Bot kontynuuje pracę na ", ["machine"]],
+  "b934c9425df90d41": "Bota przeniesiono przez połączenie z ograniczeniami",
+  "cda9bae83aae51a0": "Przejmij bota",
+  "e7ced627cfb517a3": "Nie udało się przejąć bota.",
+  "01c22b83eb662fe5": "Do przejęcia bot może zmieniać tylko pracę rozpoczętą przez pierwotne połączenie i nie może korzystać z połączeń tego komputera.",
+  "3f743399e8d9a3a5": "Wiadomość od",
+  "6a3ddcbc67e71100": "Wiadomość do",
   "95ab0142e916cff9": "Myślę nad tym",
   "7dd1e63a9c68380c": "Zastanawiam się",
   "8d1b980fb4314aeb": "Pracuję nad tym",
@@ -19156,6 +19175,16 @@
   "7649181bd2173f19": "Automatyczne",
   "77d12fae2f8170f2": "Zmień główny komputer",
   "9fec6989aa9b1bd5": "Nie można przenieść AxBot. Sprawdź oba połączenia i uprawnienia.",
+  "e2717263c9e3b6b2": [
+    "Przed przeniesieniem poczekaj na zakończenie pracy AxBot lub obsłuż oczekujące żądania na ",
+    ["machine"],
+    "."
+  ],
+  "32a9c03b04eafdde": [
+    "Aby przenieść AxBot, zaktualizuj serwer AXCode na ",
+    ["machines"],
+    " do wersji 0.7.0 lub nowszej."
+  ],
   "302f3a39e1aba8f1": "Włącz pamięć na komputerze docelowym i ogranicz sumę notatek do 2800 znaków.",
   "2586d0e0afbc8e95": ["Przenieść AxBot na ", ["name"], "?"],
   "0807891883d1730a": [
@@ -19624,6 +19653,7 @@
   "0aed6e958d5fffcd": "Nie udało się zapisać reguły grupowania",
   "15acc9e2fc4d0919": ["Reguła grupowania dla ", ["path"], " na ", ["environment"]],
   "078a838cc1bfe7d2": ["Domyślnie (", ["mode"], ")"],
+  "fdb07d6509f37d90": "Bot",
   "c2f0a1ca6aa41d1e": "Dodaj projekt z panelu bocznego, aby tu go skonfigurować.",
   "fcb3e06b291f007b": "Tytuł projektu nie może być pusty",
   "beb08f0a87c17a7a": "Nie udało się zmienić nazwy projektu",

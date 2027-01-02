@@ -5842,12 +5842,37 @@ it.layer(layerTest)("project bots", (it) => {
         const baseline = (yield* orchestrator.getThreadProjection(owner)).messages.length;
         assert.equal(baseline, 3);
         const flush = () =>
-          makeBotSupervisor(store, (command) => orchestrator.dispatch(command)).flush;
+          makeBotSupervisor(
+            store,
+            (command) => orchestrator.dispatch(command),
+            orchestrator.recordBotExchange,
+          ).flush;
         for (const [i, threadId] of workers.entries()) {
           const run = (yield* orchestrator.getThreadProjection(threadId)).runs[0]!;
           yield* sink.write({
             commandId: CommandId.make("end:" + threadId),
             events: [
+              {
+                id: EventId.make("answer:" + threadId),
+                type: "message.updated",
+                threadId,
+                runId: run.id,
+                occurredAt: now,
+                payload: {
+                  id: MessageId.make("answer:" + threadId),
+                  threadId,
+                  runId: run.id,
+                  nodeId: null,
+                  role: "assistant",
+                  text: "Build checked",
+                  attachments: [],
+                  streaming: false,
+                  createdBy: "agent",
+                  creationSource: "provider",
+                  createdAt: now,
+                  updatedAt: now,
+                },
+              },
               {
                 id: EventId.make("end:" + threadId),
                 type: "run.updated",
@@ -5863,6 +5888,17 @@ it.layer(layerTest)("project bots", (it) => {
         yield* flush();
         const result = yield* orchestrator.getThreadProjection(owner);
         assert.lengthOf(result.messages, baseline + 1);
+        const exchanges = (items: typeof result.turnItems) =>
+          items.flatMap((item) =>
+            item.type === "system_notice" && item.botExchange
+              ? [[item.botExchange.direction, item.botExchange.threadId, item.message]]
+              : [],
+          );
+        assert.deepEqual(exchanges(result.turnItems), [["from", workers[0], "Build checked"]]);
+        assert.deepEqual(
+          exchanges((yield* orchestrator.getThreadProjection(workers[0]!)).turnItems),
+          [["to", owner, "Build checked"]],
+        );
         const report = result.messages.find((message) => message.notification)?.text ?? "";
         assert.include(report, "Verify the builds");
         assert.include(report, "round-a · completed");
@@ -5896,8 +5932,10 @@ it.layer(layerTest)("project bots", (it) => {
           ],
         });
         const notices: string[] = [];
-        const sweep = makeBotSupervisor(store, (command) =>
-          Effect.sync(() => notices.push(command.text)),
+        const sweep = makeBotSupervisor(
+          store,
+          (command) => Effect.sync(() => notices.push(command.text)),
+          orchestrator.recordBotExchange,
         ).sweep;
         yield* sweep;
         assert.isEmpty(notices);

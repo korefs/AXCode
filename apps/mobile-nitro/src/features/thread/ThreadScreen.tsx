@@ -1,3 +1,4 @@
+import { botMove } from "@t3tools/client-runtime/project-bots";
 import { BotPanel } from "../settings/ScheduledTasksScreen.tsx";
 import { botActivityLabel } from "@t3tools/client-runtime/project-bots";
 import { Pressable } from "../../ui/Pressable.tsx";
@@ -709,6 +710,7 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
   };
 
   const canContinueElsewhere =
+    !shell?.botScope?.chiefOfStaff &&
     canMoveThreads &&
     shell !== null &&
     !isProviderSubagent &&
@@ -841,7 +843,7 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
       ? [
           {
             id: "thread-handoff",
-            title: m(msg("Continue on another machine")),
+            title: m(shell?.botAvatar ? botMove.title : msg("Continue on another machine")),
             icon: "arrow.up.right",
             disabled: !threadRuntimeCanArchive(shell.runtime),
             onPress: () => navigation.push("ThreadHandoff", threadRef),

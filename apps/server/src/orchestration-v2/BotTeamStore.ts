@@ -1,4 +1,7 @@
 import {
+  isMovedThreadId,
+  linkOriginIsFenced,
+  type OrchestrationV2ThreadShell,
   ModelSelection,
   ProjectBot,
   ThreadId,
@@ -10,6 +13,19 @@ import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import type * as SqlClient from "effect/sql/SqlClient";
+
+export function outsideBotTeam(
+  t: Pick<OrchestrationV2ThreadShell, "id" | "linkOrigin" | "handoff"> & {
+    readonly botAvatar?: OrchestrationV2ThreadShell["botAvatar"];
+    readonly bot?: OrchestrationV2AppThread["bot"];
+  },
+) {
+  if (t.handoff?.state === "departed") return true;
+  return (
+    !!t.linkOrigin &&
+    (!(t.bot || t.botAvatar) || !isMovedThreadId(t.id) || linkOriginIsFenced(t.linkOrigin))
+  );
+}
 
 export const provisioningChief = Context.Reference<boolean>("axcode/provisioningChief", {
   defaultValue: () => false,
@@ -116,12 +132,14 @@ export function makeBotTeamStore(sql: SqlClient.SqlClient) {
       title: string;
     }>`SELECT thread_id AS id,json_extract(payload_json,'$.title') AS title FROM orchestration_v2_projection_threads
        WHERE archived_at IS NULL AND deleted_at IS NULL AND json_valid(payload_json) AND json_extract(payload_json,'$.bot') IS NOT NULL
+       AND json_extract(payload_json,'$.handoff.state') IS NOT 'departed'
        AND json_extract(payload_json,'$.guestShare') IS NULL AND json_extract(payload_json,'$.linkOrigin') IS NULL
        ORDER BY thread_id LIMIT 24`,
     bots: () => sql<{ id: ThreadId; chief: number | null; monitor: number | null }>`
       SELECT thread_id AS id,json_extract(payload_json,'$.bot.scope.chiefOfStaff') AS chief,
         json_extract(payload_json,'$.bot.scope.monitorTeam') AS monitor FROM orchestration_v2_projection_threads
-      WHERE archived_at IS NULL AND deleted_at IS NULL AND json_valid(payload_json) AND json_extract(payload_json,'$.bot') IS NOT NULL`,
+      WHERE archived_at IS NULL AND deleted_at IS NULL AND json_valid(payload_json) AND json_extract(payload_json,'$.bot') IS NOT NULL
+       AND json_extract(payload_json,'$.handoff.state') IS NOT 'departed'`,
     recent: (owner: ThreadId, since: number) =>
       sql<
         Pick<Job, "kind" | "worker" | "batch" | "run_id">

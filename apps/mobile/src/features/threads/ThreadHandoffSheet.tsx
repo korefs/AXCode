@@ -1,3 +1,6 @@
+import { botMove, handoffProjectReason } from "@t3tools/client-runtime/project-bots";
+import { BotFace } from "../../components/BotFace";
+import { useQuietThreadShellSelector } from "../../state/entities";
 import { useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import {
   isAtomCommandInterrupted,
@@ -34,6 +37,9 @@ type HandoffTarget = { readonly environmentId: EnvironmentId; readonly threadId:
 export function ThreadHandoffSheet({ route }: StaticScreenProps<HandoffTarget>) {
   const { environmentId, threadId } = route.params;
   const gt = useGT();
+  const bot = useQuietThreadShellSelector(route.params, (shell) =>
+    shell?.botAvatar ? shell : null,
+  );
   const m = useMessages();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -64,7 +70,13 @@ export function ThreadHandoffSheet({ route }: StaticScreenProps<HandoffTarget>) 
     }
     if (isAtomCommandInterrupted(result)) return;
     const failure = squashAtomCommandFailure(result);
-    setError(failure instanceof Error ? failure.message : gt`Could not move the thread.`);
+    setError(
+      failure instanceof Error
+        ? failure.message
+        : bot
+          ? m(botMove.failed)
+          : gt`Could not move the thread.`,
+    );
   };
 
   const options = targets.data?.options ?? [];
@@ -84,11 +96,23 @@ export function ThreadHandoffSheet({ route }: StaticScreenProps<HandoffTarget>) 
       contentContainerClassName="px-5 pt-4"
       contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}
     >
+      {bot?.botAvatar ? (
+        <View className="mb-3 flex-row items-center gap-2">
+          <BotFace avatar={bot.botAvatar} size={24} working={false} />
+          <Text numberOfLines={1} className="shrink font-t3-medium text-foreground">
+            {bot.title}
+          </Text>
+        </View>
+      ) : null}
       <Text className="pb-2 text-sm leading-normal text-foreground-secondary">
-        <T>
-          The thread moves with its conversation and its code, including commits you have not pushed
-          and uncommitted changes. This copy becomes read-only.
-        </T>
+        {bot ? (
+          m(botMove.description)
+        ) : (
+          <T>
+            The thread moves with its conversation and its code, including commits you have not
+            pushed and uncommitted changes. This copy becomes read-only.
+          </T>
+        )}
       </Text>
       {outboxWaiting ? (
         <Text accessibilityRole="alert" className="pt-2 text-sm text-danger-foreground">
@@ -127,7 +151,9 @@ export function ThreadHandoffSheet({ route }: StaticScreenProps<HandoffTarget>) 
                   : option.label}
               </Text>
               {option.reason === null ? null : (
-                <Text className="text-xs text-foreground-muted">{option.reason}</Text>
+                <Text className="text-xs text-foreground-muted">
+                  {handoffProjectReason(option.reason, m)}
+                </Text>
               )}
             </Pressable>
           );
@@ -136,7 +162,13 @@ export function ThreadHandoffSheet({ route }: StaticScreenProps<HandoffTarget>) 
       {project.picker}
       {needsProject && picked !== undefined && (project.clone || project.projectId) ? (
         <Button
-          label={project.clone ? gt`Add project and move` : gt`Move`}
+          label={
+            bot
+              ? m(project.clone ? botMove.add : botMove.move)
+              : project.clone
+                ? gt`Add project and move`
+                : gt`Move`
+          }
           tone="primary"
           disabled={starting !== null || outboxWaiting}
           onPress={() => {
@@ -156,7 +188,7 @@ export function ThreadHandoffSheet({ route }: StaticScreenProps<HandoffTarget>) 
   if (Platform.OS === "ios") {
     return (
       <View collapsable={false} className="flex-1 bg-sheet">
-        <SheetHeader presentation="native" title={m(TITLE)} onClose={close} />
+        <SheetHeader presentation="native" title={m(bot ? botMove.title : TITLE)} onClose={close} />
         {content}
       </View>
     );
@@ -165,7 +197,7 @@ export function ThreadHandoffSheet({ route }: StaticScreenProps<HandoffTarget>) 
   return (
     <View collapsable={false} className="flex-1 bg-header">
       <NativeStackScreenOptions options={{ sheetCornerRadius: 28 }} />
-      <AppBar sheet title={m(TITLE)} hideBottomBorder onBack={close} />
+      <AppBar sheet title={m(bot ? botMove.title : TITLE)} hideBottomBorder onBack={close} />
       <ScreenContent>{content}</ScreenContent>
     </View>
   );

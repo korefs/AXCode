@@ -1,3 +1,5 @@
+import { BotAvatar } from "../bots/BotAvatar";
+import { botMove } from "@t3tools/client-runtime/project-bots";
 import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { environmentTurnedOff } from "@t3tools/client-runtime/state/connections";
@@ -11,7 +13,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { Navigate, useNavigate } from "@tanstack/react-router";
-import { mSource, msg, useGT } from "gt-react";
+import { mSource, msg, useMessages, useGT } from "gt-react";
 import { ArrowUpRightIcon, MonitorUpIcon, TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -33,6 +35,8 @@ import { stackedThreadToast, toastManager } from "../ui/toast";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 
 type HandoffShell = Pick<EnvironmentThreadShell, "environmentId" | "id" | "handoff"> & {
+  readonly title?: string;
+  readonly botAvatar?: EnvironmentThreadShell["botAvatar"];
   readonly linkOrigin?: EnvironmentThreadShell["linkOrigin"];
 };
 
@@ -84,6 +88,10 @@ export function useThreadHandoffBannerItem(
   shell: HandoffShell | null | undefined,
 ): ComposerBannerStackItem | null {
   const gt = useGT();
+  const m = useMessages();
+  const bot = shell?.botAvatar;
+  const withName = (title: string) => (bot ? [shell?.title, title].join(" · ") : title);
+  const icon = bot ? <BotAvatar avatar={bot} size={18} /> : <MonitorUpIcon />;
   const navigate = useNavigate();
   const cancel = useAtomCommand(threadHandoffEnvironment.cancel, { reportFailure: false });
   const adopt = useAtomCommand(threadHandoffEnvironment.adopt, { reportFailure: false });
@@ -104,9 +112,13 @@ export function useThreadHandoffBannerItem(
     return {
       id: `thread-handoff:${shell.id}:adopt`,
       variant: "info",
-      icon: <MonitorUpIcon />,
-      title: gt`This thread was moved here over a limited link`,
-      description: gt`Its agent can change only what ${{ origin }} started here and cannot use this machine's links, until you make it a normal thread.`,
+      icon,
+      title: bot
+        ? withName(m(botMove.limited))
+        : gt`This thread was moved here over a limited link`,
+      description: bot
+        ? m(botMove.limit)
+        : gt`Its agent can change only what ${{ origin }} started here and cannot use this machine's links, until you make it a normal thread.`,
       ...(canAdopt
         ? {
             actions: (
@@ -126,14 +138,14 @@ export function useThreadHandoffBannerItem(
                     toastManager.add(
                       stackedThreadToast({
                         type: "error",
-                        title: gt`Could not make it a normal thread`,
+                        title: bot ? m(botMove.adoptFailed) : gt`Could not make it a normal thread`,
                         ...(error instanceof Error ? { description: error.message } : {}),
                       }),
                     );
                   });
                 }}
               >
-                {gt`Make it a normal thread`}
+                {bot ? m(botMove.adopt) : gt`Make it a normal thread`}
               </Button>
             ),
           }
@@ -142,7 +154,7 @@ export function useThreadHandoffBannerItem(
   }
   if (shell == null || handoff === null) return null;
   const id = `thread-handoff:${shell.id}:${handoff.handoffId}:${handoff.state}`;
-  const icon = <MonitorUpIcon />;
+
   const machine = handoff.label;
   switch (handoff.state) {
     case "pending":
@@ -150,7 +162,7 @@ export function useThreadHandoffBannerItem(
         id,
         variant: "info",
         icon,
-        title: gt`Moving to ${{ machine }} when this turn ends`,
+        title: withName(gt`Moving to ${{ machine }} when this turn ends`),
         description: gt`Sending a message keeps it here instead.`,
         actions: (
           <Button
@@ -181,14 +193,16 @@ export function useThreadHandoffBannerItem(
         ),
       };
     case "departing":
-      return { id, variant: "info", icon, title: gt`Moving to ${{ machine }}…` };
+      return { id, variant: "info", icon, title: withName(gt`Moving to ${{ machine }}…`) };
     case "departed": {
       const there = scopeThreadRef(handoff.environmentId, handoff.threadId);
       return {
         id,
         variant: "info",
         icon,
-        title: gt`This thread continues on ${{ machine }}`,
+        title: bot
+          ? withName(m(botMove.continues(machine)))
+          : gt`This thread continues on ${{ machine }}`,
         description: gt`This copy is read-only.`,
         actions: (
           <Button
@@ -221,8 +235,8 @@ export function useThreadHandoffBannerItem(
       return {
         id,
         variant: "error",
-        icon: <TriangleAlertIcon />,
-        title: gt`Could not move to ${{ machine }}`,
+        icon: bot ? icon : <TriangleAlertIcon />,
+        title: withName(gt`Could not move to ${{ machine }}`),
         description: handoff.lastError,
         ...(canMove
           ? {

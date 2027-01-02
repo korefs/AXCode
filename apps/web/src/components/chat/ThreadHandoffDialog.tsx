@@ -1,3 +1,6 @@
+import { botMove, handoffProjectReason } from "@t3tools/client-runtime/project-bots";
+import { useQuietThreadShellSelector } from "../../state/entities";
+import { BotAvatar } from "../bots/BotAvatar";
 import { useAtomValue } from "@effect/atom-react";
 import { defaultHandoffTarget } from "@t3tools/client-runtime/state/peerLinks";
 import {
@@ -6,7 +9,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
 import { Link } from "@tanstack/react-router";
-import { T, useGT, Var } from "gt-react";
+import { T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 
 import { useOwnerWindow } from "~/lib/ownerWindow";
@@ -50,6 +53,8 @@ function ThreadHandoffDialog({
   readonly onClose: () => void;
 }) {
   const gt = useGT();
+  const m = useMessages();
+  const bot = useQuietThreadShellSelector(threadRef, (shell) => (shell?.botAvatar ? shell : null));
   const view = useOwnerWindow();
   const machines = useEnvironmentMachines();
   const targets = useEnvironmentQuery(
@@ -88,7 +93,9 @@ function ThreadHandoffDialog({
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: gt`Could not move the thread to ${{ machine: chosen.label }}`,
+          title: bot
+            ? m(botMove.failed)
+            : gt`Could not move the thread to ${{ machine: chosen.label }}`,
           ...(error instanceof Error ? { description: error.message } : {}),
         }),
       );
@@ -104,14 +111,24 @@ function ThreadHandoffDialog({
     >
       <DialogPopup className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>
-            <T>Continue on another machine</T>
-          </DialogTitle>
+          <DialogTitle>{bot ? m(botMove.title) : <T>Continue on another machine</T>}</DialogTitle>
+          {bot?.botAvatar ? (
+            <div className="flex min-w-0 items-center gap-2 text-sm font-medium">
+              <BotAvatar avatar={bot.botAvatar} size={24} />
+              <span className="truncate">
+                <Var>{bot.title}</Var>
+              </span>
+            </div>
+          ) : null}
           <DialogDescription>
-            <T>
-              The thread moves with its conversation and its code, including commits you have not
-              pushed and uncommitted changes. This copy becomes read-only.
-            </T>
+            {bot ? (
+              m(botMove.description)
+            ) : (
+              <T>
+                The thread moves with its conversation and its code, including commits you have not
+                pushed and uncommitted changes. This copy becomes read-only.
+              </T>
+            )}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
@@ -165,7 +182,9 @@ function ThreadHandoffDialog({
                       </span>
                     </span>
                     {option.reason === null ? null : (
-                      <span className="text-muted-foreground text-xs">{option.reason}</span>
+                      <span className="text-muted-foreground text-xs">
+                        {handoffProjectReason(option.reason, m)}
+                      </span>
                     )}
                   </span>
                 </label>
@@ -188,11 +207,13 @@ function ThreadHandoffDialog({
               chosen === undefined || (needsProject && !project.projectId && !project.clone)
             }
           >
-            {project.clone
-              ? gt`Add project and move`
-              : chosen === undefined
-                ? gt`Move thread`
-                : gt`Move to ${{ machine: chosen.label }}`}
+            {bot
+              ? m(project.clone ? botMove.add : botMove.move)
+              : project.clone
+                ? gt`Add project and move`
+                : chosen === undefined
+                  ? gt`Move thread`
+                  : gt`Move to ${{ machine: chosen.label }}`}
           </Button>
         </DialogFooter>
       </DialogPopup>
