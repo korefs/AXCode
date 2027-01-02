@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/korefs/AXCode/compare/v0.6.1...v0.7.0) (2027-01-02)
+
+
+### Features
+
+* coordinate AxBot across machines and transfer its primary conversation ([39b860a](https://github.com/korefs/AXCode/commit/39b860aedd17ade73456d0c5e0b9df6a8d210a6d))
+
 ## [0.6.1](https://github.com/korefs/AXCode/compare/v0.6.0...v0.6.1) (2027-01-02)
 
 
