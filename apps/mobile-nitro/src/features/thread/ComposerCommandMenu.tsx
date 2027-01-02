@@ -1,3 +1,4 @@
+import { withNativeSkills, nativeSkillSettings } from "@t3tools/client-runtime/tools-settings";
 import { useAtomValue } from "@effect/atom-react";
 import { appThreadOpens } from "@t3tools/client-runtime/state/thread-search";
 import {
@@ -274,6 +275,7 @@ const PULL_REQUEST_STATE_LABELS = {
 
 /** `/`: apps/mobile's AXCode and provider commands, then skills. */
 function slashItems(input: {
+  readonly skills: readonly ServerProviderSkill[];
   readonly trigger: ComposerTrigger;
   readonly atPromptStart: boolean;
   readonly provider: ServerProvider | null;
@@ -296,7 +298,7 @@ function slashItems(input: {
         },
       ]
     : [];
-  const skills = input.provider ? resolveProviderSkillsForCwd(input.provider, input.cwd) : [];
+  const skills = input.skills;
   const visibleSkills = getProviderSkillsForSlashMenu(skills, true);
   const local = (
     command: "side" | "btw" | "clear" | "fork" | "usage" | "secret",
@@ -367,15 +369,12 @@ function slashItems(input: {
 /** `$`: apps/mobile's skill ranking, 20 at most. */
 function skillItems(
   trigger: ComposerTrigger,
-  provider: ServerProvider | null,
-  cwd: string | null,
+  available: readonly ServerProviderSkill[],
   expandsSkillText: boolean,
 ) {
-  const skills = dedupeProviderSkillsByName(
-    (provider ? resolveProviderSkillsForCwd(provider, cwd) : []).filter(
-      isProviderSkillUserInvocable,
-    ),
-  ).filter((skill) => !expandsSkillText || providerSkillHasFile(skill));
+  const skills = dedupeProviderSkillsByName(available.filter(isProviderSkillUserInvocable)).filter(
+    (skill) => !expandsSkillText || providerSkillHasFile(skill),
+  );
   const query = providerSkillSearchText(
     normalizeSearchQuery(trigger.query, { trimLeadingPattern: /^\p{Sc}+/u }),
   );
@@ -730,6 +729,7 @@ function Row(props: {
 }
 
 function MenuPopover(props: {
+  readonly skillSettings: ReturnType<typeof nativeSkillSettings>;
   readonly threadRef: ScopedThreadRef;
   readonly draftKey: string;
   readonly trigger: ComposerTrigger;
@@ -758,7 +758,7 @@ function MenuPopover(props: {
     trigger.kind === "path" ? trigger.query : null,
   );
   const threadShell = useAtomValue(
-    trigger.kind === "pull-request"
+    trigger.kind === "pull-request" || trigger.kind === "skill" || trigger.kind === "slash-command"
       ? environmentThreadShells.threadShellAtom(props.threadRef)
       : NO_SHELL,
   );
@@ -804,9 +804,17 @@ function MenuPopover(props: {
       link.label,
     ]),
   );
+  const available = withNativeSkills(
+    props.provider ? resolveProviderSkillsForCwd(props.provider, props.cwd) : [],
+    props.skillSettings,
+    props.projectId,
+    m,
+    threadShell?.source.toolOverrides,
+  );
   const items: CommandItem[] =
     trigger.kind === "slash-command"
       ? slashItems({
+          skills: available,
           trigger,
           atPromptStart: props.atPromptStart,
           provider: props.provider,
@@ -817,7 +825,7 @@ function MenuPopover(props: {
           resolve: m,
         })
       : trigger.kind === "skill"
-        ? skillItems(trigger, props.provider, props.cwd, props.expandsSkillText)
+        ? skillItems(trigger, available, props.expandsSkillText)
         : trigger.kind === "pull-request"
           ? pullRequestSearch.entries.map((entry): CommandItem => ({
               id: `pr:${entry.projectId}:${threadPullRequestKeyOf(entry)}`,
@@ -1095,6 +1103,7 @@ export const ComposerCommandMenu = memo(
     if (props.trigger === null) return null;
     return (
       <MenuPopover
+        skillSettings={nativeSkillSettings(picks.config)}
         threadRef={props.threadRef}
         draftKey={props.draftKey}
         trigger={props.trigger}

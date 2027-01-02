@@ -91,7 +91,20 @@ export const ServerSelfUpdateCapability = Schema.Literals([
 ]);
 export type ServerSelfUpdateCapability = typeof ServerSelfUpdateCapability.Type;
 
+export const NativeSkillName = Schema.Literals([
+  "axcode-theme",
+  "axcode-wallpaper",
+  "axcode-pet",
+  "axcode-bot",
+  "axcode-automation",
+  "axcode-memory",
+  "axcode-showcase",
+  "axcode-skill-creator",
+]);
+export type NativeSkillName = typeof NativeSkillName.Type;
+
 export const ExecutionEnvironmentCapabilities = Schema.Struct({
+  nativeSkills: Schema.optionalKey(Schema.Boolean),
   repositoryIdentity: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   connectionProbe: Schema.optionalKey(Schema.Boolean),
   /** A DPoP session from a pairing link renews at /oauth/token; pair with a bearer where absent. */

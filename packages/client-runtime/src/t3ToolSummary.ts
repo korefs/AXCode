@@ -1574,6 +1574,9 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "skill-read":
+      label = resolve(done ? msg("Loaded skills") : msg("Tried to load skills"));
+      break;
     case "theme-read": {
       const count = selected.length;
       label = done

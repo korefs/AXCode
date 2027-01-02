@@ -1,7 +1,10 @@
+import { ThemedSwitch } from "../../components/ui/ThemedSwitch";
 import { ConnectedApps } from "./ConnectedApps";
 import { appLabels } from "@t3tools/client-runtime/bot-apps";
 import { useAtomValue } from "@effect/atom-react";
 import {
+  nativeSkillsTitle,
+  nativeSkillCatalog,
   classifyMcpServerGroup,
   formatAgentSourcesCompact,
   GATEWAY_OFF_MESSAGES,
@@ -20,7 +23,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { writeAgentMcpServerOff } from "@t3tools/client-runtime/state/server";
+import { writeAgentMcpServerOff, writeNativeSkill } from "@t3tools/client-runtime/state/server";
 import {
   AuthSettingsWriteScope,
   isManagedSettingPath,
@@ -94,6 +97,8 @@ function EnvironmentTools(props: {
   const gt = useGT();
   const m = useMessages();
   const environmentId = props.target.environmentId;
+  const save = useAtomCommand(serverEnvironment.updateSettings);
+  const alertFailure = useFailureAlert();
   const settings = props.target.serverConfig.settings;
   const policy = props.target.serverConfig.managedPolicy;
   // Changing servers and reading other agents' configs both need the providers permission.
@@ -120,6 +125,40 @@ function EnvironmentTools(props: {
 
   return (
     <>
+      {props.target.serverConfig.environment.capabilities.nativeSkills && !props.projectScoped
+        ? nativeSkillCatalog(settings.disabledSkills).groups.map((group) => (
+            <SettingsSection
+              key={group.id}
+              title={titled(m(nativeSkillsTitle) + " · " + m(group.label))}
+            >
+              {group.items.map((skill) => (
+                <View key={skill.name} className="flex-row items-center gap-3 px-4 py-3">
+                  <Text className="text-lg">{skill.icon}</Text>
+                  <View className="flex-1 gap-1">
+                    <Text className="text-base text-foreground">{m(skill.title)}</Text>
+                    <Text className="text-xs text-foreground-muted">${skill.name}</Text>
+                    <Text className="text-sm text-foreground-muted">“{m(skill.example)}”</Text>
+                  </View>
+                  <ThemedSwitch
+                    accessibilityLabel={m(skill.title)}
+                    value={skill.enabled}
+                    disabled={!canWriteSettings || isManagedSettingPath(policy, "disabledSkills")}
+                    onValueChange={(on) =>
+                      void writeNativeSkill(
+                        environmentId,
+                        settings.disabledSkills,
+                        skill.name,
+                        on,
+                        (disabledSkills) =>
+                          save({ environmentId, input: { patch: { disabledSkills } } }),
+                      ).then(alertFailure)
+                    }
+                  />
+                </View>
+              ))}
+            </SettingsSection>
+          ))
+        : null}
       {!props.projectScoped ? (
         <ConnectedApps environmentId={environmentId} title={titled(m(appLabels.title))} />
       ) : null}

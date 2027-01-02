@@ -1,4 +1,5 @@
 import { currentT3McpToolName } from "@t3tools/shared/t3McpToolPresentation";
+import { Switch } from "../ui/switch";
 import { ConnectedApps } from "../bots/ConnectedApps";
 import {
   AuthSettingsWriteScope,
@@ -18,11 +19,25 @@ import { useAtomValue } from "@effect/atom-react";
 import { T3_TOOLS_TITLE, alwaysAllowedCount } from "@t3tools/client-runtime/state/shared-settings";
 import { FoldedSettingsSection } from "./FoldedSettingsSection";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { writeAgentMcpServerOff } from "@t3tools/client-runtime/state/server";
+import { writeAgentMcpServerOff, writeNativeSkill } from "@t3tools/client-runtime/state/server";
 import { isAgentMcpServerOff, isT3McpServer } from "@t3tools/shared/agentTools";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
-import { BuildingIcon, CheckIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import {
+  PaletteIcon,
+  ImageIcon,
+  PawPrintIcon,
+  BotIcon,
+  ZapIcon,
+  BrainIcon,
+  ClapperboardIcon,
+  FilePlus2Icon,
+  BuildingIcon,
+  CheckIcon,
+  PencilIcon,
+  PlusIcon,
+  Trash2Icon,
+} from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { resolveThreadOpenRoute } from "../../lib/sideChatPane";
@@ -58,6 +73,8 @@ import { useMcpServerDialog } from "./McpServerDialog";
 import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
 import {
+  nativeSkillsTitle,
+  nativeSkillCatalog,
   classifyMcpServerGroup,
   configOf,
   formatAgentSourcesCompact,
@@ -74,6 +91,17 @@ import {
   type McpServerNote,
   type McpServerNoteTone,
 } from "@t3tools/client-runtime/tools-settings";
+
+const skillIcons = {
+  "axcode-theme": PaletteIcon,
+  "axcode-wallpaper": ImageIcon,
+  "axcode-pet": PawPrintIcon,
+  "axcode-bot": BotIcon,
+  "axcode-automation": ZapIcon,
+  "axcode-memory": BrainIcon,
+  "axcode-showcase": ClapperboardIcon,
+  "axcode-skill-creator": FilePlus2Icon,
+};
 
 const TOOLS_GRID_ACTIONS =
   "@min-[42rem]/tools-table:grid @min-[42rem]/tools-table:grid-cols-[13rem_minmax(0,1fr)_max-content_max-content]";
@@ -111,8 +139,9 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
   const m = useMessages();
   const { scope, groups } = useSettingsScope();
   const navigate = useNavigate();
-  const appsAvailable = useAtomValue(serverEnvironment.configValueAtom(environmentId))?.environment
-    .capabilities.botApps;
+  const capabilities = useAtomValue(serverEnvironment.configValueAtom(environmentId))?.environment
+    .capabilities;
+  const appsAvailable = capabilities?.botApps;
   const settings = useAtomValue(serverEnvironment.settingsValueAtom(environmentId));
   // Changing servers and reading other agents' configs both need the providers permission.
   const canManage = useAtomValue(
@@ -150,6 +179,7 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
       }
     }
   }
+  const catalog = nativeSkillCatalog(settings?.disabledSkills ?? []);
   const configs = settings?.mcpServers ?? {};
   const names = new Set(Object.keys(configs));
   // A server just added at an address signs in as soon as its row shows it offers one.
@@ -191,6 +221,77 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
 
   return (
     <SettingsPageContainer>
+      {capabilities?.nativeSkills && settings && !projectScoped ? (
+        <FoldedSettingsSection
+          id="native-skills"
+          title={m(nativeSkillsTitle)}
+          summary={catalog.groups.map((group) => m(group.label)).join(" · ")}
+          control={
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {catalog.enabled} / {catalog.total}
+            </span>
+          }
+        >
+          {catalog.groups.map((group) => (
+            <div key={group.id} className="space-y-2 px-4 py-3">
+              <h3 className="text-xs font-medium text-muted-foreground">{m(group.label)}</h3>
+              <div className="@container">
+                <div
+                  className={cn(
+                    "grid gap-2 @min-[31rem]:grid-cols-2",
+                    group.items.length === 3 && "@min-[44rem]:grid-cols-3",
+                  )}
+                >
+                  {group.items.map((skill) => {
+                    const Icon = skillIcons[skill.name];
+                    return (
+                      <label
+                        key={skill.name}
+                        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 rounded-xl border border-border/60 bg-background/40 p-3 has-enabled:cursor-pointer hover:bg-muted/40"
+                      >
+                        <Icon
+                          aria-hidden="true"
+                          className={cn(
+                            "size-4",
+                            skill.enabled ? "text-foreground" : "text-muted-foreground",
+                          )}
+                        />
+                        <span className="text-sm font-medium">{m(skill.title)}</span>
+                        <Switch
+                          aria-label={m(skill.title)}
+                          checked={skill.enabled}
+                          disabled={
+                            !canWriteSettings || isManagedSettingPath(policy, "disabledSkills")
+                          }
+                          onCheckedChange={(on) =>
+                            void writeNativeSkill(
+                              environmentId,
+                              settings.disabledSkills,
+                              skill.name,
+                              on,
+                              (disabledSkills) =>
+                                updateSettings({
+                                  environmentId,
+                                  input: { patch: { disabledSkills } },
+                                }),
+                            )
+                          }
+                        />
+                        <span className="col-span-full font-mono text-xs text-muted-foreground">
+                          ${skill.name}
+                        </span>
+                        <span className="col-span-full self-start text-xs leading-relaxed text-muted-foreground">
+                          “{m(skill.example)}”
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          ))}
+        </FoldedSettingsSection>
+      ) : null}
       {appsAvailable && canManage && !projectScoped ? (
         <SettingsSection id="connected-apps" title={gt`Connected apps`}>
           <ConnectedApps environmentId={environmentId} />

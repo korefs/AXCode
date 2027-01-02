@@ -55,6 +55,7 @@ export type T3McpToolSummaryAction =
   | "environment-link"
   | "environment-unlink"
   | "environment-update"
+  | "skill-read"
   | "theme-read"
   | "theme-set"
   | "widget-set"
@@ -484,6 +485,7 @@ const T3_MCP_TOOL_DEFINITIONS = {
     ["Update", "Updating", "Updated", "environment preferences"],
     "environment-update",
   ),
+  axcode_skill: tool(["Read", "Reading", "Read", "a skill"], "skill-read"),
   axcode_theme_read: tool(["Read", "Reading", "Read", "themes"], "theme-read"),
   axcode_theme_set: tool(["Set", "Setting", "Set", "the theme"], "theme-set"),
   axcode_widget_set: tool(["Set", "Setting", "Set", "a Home Screen widget"], "widget-set"),

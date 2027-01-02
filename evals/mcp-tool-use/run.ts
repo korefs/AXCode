@@ -89,6 +89,7 @@ import {
   CHILD_PULL_REQUEST_REPORT_NEXT,
   PullRequestsToolkit,
 } from "../../apps/server/src/mcp/toolkits/pullRequests/tools.ts";
+import { rawAsset } from "../../apps/server/src/rawAsset.ts";
 import { ThemeToolkit } from "../../apps/server/src/mcp/toolkits/theme/tools.ts";
 import { HomeWidgetToolkit } from "../../apps/server/src/mcp/toolkits/homeWidgets/tools.ts";
 import {
@@ -1122,6 +1123,7 @@ type Sample = {
   sidebarRowLayout?: StoredSidebarRowLayout;
 };
 
+const isNativeSkill = Schema.is(Contracts.NativeSkillName);
 const SHELL_TOOLS = new Set(["Bash", "Read", "Edit", "Write", "WebFetch"]);
 
 export const makeSample = (testCase: McpToolUseCase, base: Base): Sample => {
@@ -2572,6 +2574,9 @@ export const answerToolCall = Effect.fn("evaluateMcpToolUse.answerToolCall")(fun
     (input.theme !== undefined || input.appearance === undefined)
   ) {
     return failed("Give `themeId`, `appearance`, or both. `theme` needs a `themeId`.");
+  }
+  if (isT3Name(call.name) && name === "axcode_skill" && isNativeSkill(input.name)) {
+    return toolResult(call.id, { instructions: rawAsset(`skills/${input.name}/SKILL.md`) });
   }
   const mock = nextMock(sample, name, testCase.setup.mocks?.[name], input);
   if (isT3Name(call.name) && PREVIEW_TOOLS.has(name)) {

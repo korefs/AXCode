@@ -1,6 +1,9 @@
+import { withNativeSkills, nativeSkillSettings } from "@t3tools/client-runtime/tools-settings";
 import { threadPullRequestKeyOf } from "@t3tools/client-runtime/thread-pull-requests";
 import * as Dialog from "../../components/ui/Dialog";
 import type {
+  ServerConfig,
+  ThreadToolOverrides,
   EnvironmentId,
   ProjectId,
   ServerProvider,
@@ -302,6 +305,8 @@ export function resolveComposerCommandSelection(input: {
 }
 
 export function useComposerCommandMenu({
+  skillConfig,
+  skillOverrides,
   draftMessage,
   ownerKey,
   environmentId,
@@ -332,6 +337,8 @@ export function useComposerCommandMenu({
   readonly draftMessage: string;
   readonly ownerKey: string | null;
   readonly environmentId: EnvironmentId | null;
+  readonly skillConfig?: ServerConfig | null;
+  readonly skillOverrides?: ThreadToolOverrides | undefined;
   readonly threadShells?: ReadonlyArray<EnvironmentThreadShell>;
   readonly projects?: ReadonlyArray<ComposerProjectCandidate>;
   readonly environments?: ReadonlyArray<ComposerEnvironmentCandidate>;
@@ -378,9 +385,13 @@ export function useComposerCommandMenu({
   const setSelection = (next: ComposerEditorSelection) =>
     setLocalSelection({ ownerKey, start: next.start, end: next.end });
 
-  const skills = selectedProviderStatus
-    ? resolveProviderSkillsForCwd(selectedProviderStatus, projectCwd)
-    : [];
+  const skills = withNativeSkills(
+    selectedProviderStatus ? resolveProviderSkillsForCwd(selectedProviderStatus, projectCwd) : [],
+    nativeSkillSettings(skillConfig),
+    pullRequestProjectId,
+    messages,
+    skillOverrides,
+  );
   const selectedProviderInstanceId = selectedProviderStatus?.instanceId;
   const refreshWorkspaceSnapshot = useAtomRefresh(
     environmentId && projectCwd && selectedProviderInstanceId

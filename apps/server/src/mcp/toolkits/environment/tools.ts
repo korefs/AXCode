@@ -3,6 +3,7 @@ import {
   BackgroundActivityProfileSelection,
   ExecutionEnvironmentDescriptor,
   HostPressureLevel,
+  NativeSkillName,
   McpServerName,
   OrchestratorMcpEnvironmentTarget,
   OrchestratorMcpFailure,
@@ -152,7 +153,18 @@ const McpServerUpdateTool = Tool.make("axcode_mcp_server_update", {
     servers: Schema.Record(McpServerName, mcpServerFields(McpValueRead)),
   }),
 }).annotate(Tool.Destructive, true);
+const SkillTool = Tool.make("axcode_skill", {
+  ...shared,
+  description:
+    "Load one built-in AXCode skill before carrying out its task. Returns instructions only. Respect disabled skills.",
+  parameters: Schema.Struct({ name: NativeSkillName }),
+  success: Schema.Struct({ instructions: Schema.String }),
+})
+  .annotate(Tool.Readonly, true)
+  .annotate(Tool.Destructive, false);
+
 export const EnvironmentToolkit = Toolkit.make(
+  SkillTool,
   EnvironmentReadTool,
   EnvironmentPreferencesTool,
   McpServersReadTool,

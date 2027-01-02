@@ -1,3 +1,4 @@
+import { nativeSkillsTitle, nativeSkills } from "@t3tools/client-runtime/tools-settings";
 import { HOSTED_APP_CHANNEL } from "~/branding";
 import { isElectron } from "~/env";
 import { isMacPlatform, isWindowsPlatform, normalizeSearchText } from "~/lib/utils";
@@ -1342,6 +1343,14 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "scheduled-tasks",
     title: msg("Scheduled tasks"),
     to: "/settings/scheduled-tasks",
+  },
+  {
+    id: "native-skills",
+    title: nativeSkillsTitle,
+    to: "/settings/tools",
+    scope: "environment",
+    mcpGatewayOnly: true,
+    searchTerms: Object.values(nativeSkills).map((skill) => skill.title),
   },
   {
     id: "connected-apps",

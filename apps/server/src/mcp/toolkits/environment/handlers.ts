@@ -1,3 +1,4 @@
+import { readNativeSkill } from "../../../skills/nativeSkills.ts";
 import { graphemeSegmenter } from "../../../utils/graphemePrefix.ts";
 
 import {
@@ -305,6 +306,13 @@ const access = Effect.gen(function* () {
   return { ...context, descriptor, settings: yield* Settings.ServerSettingsService };
 });
 export const layer = McpToolAccess.toLayer(EnvironmentToolkit, {
+  axcode_skill: McpToolAccess.reads(({ name }) =>
+    Effect.gen(function* () {
+      const { caller, settings } = yield* access;
+      const current = yield* settings.getSettings.pipe(Effect.mapError(unavailable));
+      return yield* readNativeSkill(name, current, caller);
+    }),
+  ),
   axcode_environment_read: McpToolAccess.reads(() =>
     Effect.gen(function* () {
       const { descriptor, settings } = yield* access;

@@ -7,8 +7,10 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { writeAgentMcpServerOff } from "@t3tools/client-runtime/state/server";
+import { writeAgentMcpServerOff, writeNativeSkill } from "@t3tools/client-runtime/state/server";
 import {
+  nativeSkillsTitle,
+  nativeSkillCatalog,
   classifyMcpServerGroup,
   configOf,
   formatAgentSourcesCompact,
@@ -46,7 +48,7 @@ import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { confirmAlert } from "../../ui/uikit.ts";
 import { openMcpSignInSheet } from "../thread/McpSignInSheet.tsx";
-import { Note, SETTINGS_SECTION_GAP, SettingsPage } from "./controls.tsx";
+import { ToggleRow, Note, SETTINGS_SECTION_GAP, SettingsPage } from "./controls.tsx";
 import {
   type SettingsTarget,
   useSettingsEnvironmentMenu,
@@ -157,6 +159,41 @@ function EnvironmentTools(props: {
   return (
     <View layout={{ gap: SETTINGS_SECTION_GAP }}>
       {error === null ? null : <Note tone="danger">{error}</Note>}
+      {props.target.serverConfig.environment.capabilities.nativeSkills && !props.projectScoped
+        ? nativeSkillCatalog(settings.disabledSkills).groups.map((group) => (
+            <GroupedSection
+              key={group.id}
+              title={titled(m(nativeSkillsTitle) + " · " + m(group.label))}
+            >
+              {group.items.map((skill) => (
+                <ToggleRow
+                  key={skill.name}
+                  title={skill.icon + "  " + m(skill.title)}
+                  description={"$" + skill.name + "\n“" + m(skill.example) + "”"}
+                  value={skill.enabled}
+                  disabled={!canWriteSettings || isManagedSettingPath(policy, "disabledSkills")}
+                  onChange={(on) =>
+                    void writeNativeSkill(
+                      environmentId,
+                      settings.disabledSkills,
+                      skill.name,
+                      on,
+                      (disabledSkills) =>
+                        run(
+                          runAtomCommand(
+                            appAtomRegistry,
+                            serverEnvironment.updateSettings,
+                            { environmentId, input: { patch: { disabledSkills } } },
+                            quiet,
+                          ),
+                        ),
+                    )
+                  }
+                />
+              ))}
+            </GroupedSection>
+          ))
+        : null}
       {!props.projectScoped ? (
         <ConnectedApps environmentId={environmentId} title={titled(m(appLabels.title))} />
       ) : null}

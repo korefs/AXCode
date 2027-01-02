@@ -7,7 +7,9 @@ declare const __AXCODE_SERVER_ASSETS__: Record<string, string> | undefined;
 const assets =
   typeof __AXCODE_SERVER_ASSETS__ === "undefined" ? undefined : __AXCODE_SERVER_ASSETS__;
 
-export function rawAsset(path: `${string}.raw.${"html" | "js" | "mjs" | "cjs"}`) {
+export function rawAsset(
+  path: `skills/${string}/SKILL.md` | `${string}.raw.${"html" | "js" | "mjs" | "cjs"}`,
+) {
   if (!assets) return NodeFS.readFileSync(new URL(path, import.meta.url), "utf8");
   const text = assets[path];
   if (text === undefined) throw new Error(`Missing bundled server asset: ${path}`);

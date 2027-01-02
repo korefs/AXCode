@@ -981,6 +981,7 @@ const usageSummaryPersistence: QueryPersistence<UsageSummary> = {
       : baseUsageSummaryPersistence.save(environmentId, key, value),
 };
 
+const skillsOffWriting = new Map<EnvironmentId, ReadonlyArray<string>>();
 const agentMcpServersOffWriting = new Map<EnvironmentId, ReadonlyArray<string>>();
 
 /**
@@ -993,15 +994,42 @@ export async function writeAgentMcpServerOff<A>(
   change: { readonly server: string; readonly off: boolean },
   write: (disabledAgentMcpServers: ReadonlyArray<string>) => Promise<A>,
 ): Promise<A> {
-  const base = agentMcpServersOffWriting.get(environmentId) ?? current;
-  const others = base.filter((name) => name !== change.server);
-  const next = change.off ? [...others, change.server] : others;
-  agentMcpServersOffWriting.set(environmentId, next);
+  return writeDisabledNames(
+    agentMcpServersOffWriting,
+    environmentId,
+    current,
+    change.server,
+    change.off,
+    write,
+  );
+}
+export function writeNativeSkill<A>(
+  environmentId: EnvironmentId,
+  current: readonly string[],
+  name: string,
+  enabled: boolean,
+  write: (disabledSkills: readonly string[]) => Promise<A>,
+) {
+  return writeDisabledNames(skillsOffWriting, environmentId, current, name, !enabled, write, true);
+}
+async function writeDisabledNames<A>(
+  pending: Map<EnvironmentId, readonly string[]>,
+  environmentId: EnvironmentId,
+  current: readonly string[],
+  key: string,
+  off: boolean,
+  write: (disabled: readonly string[]) => Promise<A>,
+  ignoreCase = false,
+) {
+  const base = pending.get(environmentId) ?? current;
+  const others = base.filter((name) => (ignoreCase ? name.toLowerCase() !== key : name !== key));
+  const next = off ? [...others, key] : others;
+  pending.set(environmentId, next);
   try {
     return await write(next);
   } finally {
-    if (agentMcpServersOffWriting.get(environmentId) === next) {
-      agentMcpServersOffWriting.delete(environmentId);
+    if (pending.get(environmentId) === next) {
+      pending.delete(environmentId);
     }
   }
 }

@@ -504,6 +504,8 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     insertComposerDraftText(composerDraftKey, `${prefix}${reference} `, target);
   };
   const composerMenu = useComposerCommandMenu({
+    skillConfig: props.serverConfig,
+    skillOverrides: props.selectedThread.source.toolOverrides,
     projects,
     draftMessage: draftMessage,
     ownerKey: composerDraftKey,

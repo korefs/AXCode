@@ -9,6 +9,7 @@ import * as Path from "effect/Path";
 import { Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
+import { vitePlusCommand } from "../../../scripts/check-changed-command.ts";
 import { DEVELOPMENT_ICON_OVERRIDES } from "../../../scripts/lib/brand-assets.ts";
 import { cliAssets } from "../../../scripts/lib/cli-assets.ts";
 import { findEsmImportsOfExternalPackages } from "../../../scripts/lib/cli-executable-imports.ts";
@@ -121,11 +122,11 @@ const buildExeCmd = Command.make(
 
       yield* Effect.log("[cli] Building single-executable...");
       const target = Option.getOrUndefined(config.target);
-      const spawnCommand = yield* resolveSpawnCommand("vp", ["pack"]);
+      const [packCommand, packArgs] = vitePlusCommand(["pack"]);
       const cliAssetDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-cli-asset-" });
       const pack = (packMode: "bundle" | "1") =>
         runCommand(
-          ChildProcess.make(spawnCommand.command, spawnCommand.args, {
+          ChildProcess.make(packCommand, packArgs, {
             cwd: serverDir,
             env: {
               ...process.env,
@@ -135,7 +136,6 @@ const buildExeCmd = Command.make(
             },
             stdout: config.verbose ? "inherit" : "ignore",
             stderr: "inherit",
-            shell: spawnCommand.shell,
           }),
         );
 

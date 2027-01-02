@@ -1,4 +1,12 @@
 import {
+  NativeSkillName,
+  type ServerConfig,
+  type ServerProviderSkill,
+  type ThreadToolOverrides,
+} from "@t3tools/contracts";
+import { applyThreadToolOverrides, isSkillDisabled } from "@t3tools/shared/agentTools";
+import { mergeProjectDisabledSkills } from "@t3tools/shared/projectSettings";
+import {
   isSuggestedMcpServerName,
   type AgentMcpServer,
   type AgentMcpServerSource,
@@ -377,4 +385,117 @@ export function mcpServerNoteCopy(
         detail: msg("Turned off in settings."),
       };
   }
+}
+
+export const nativeSkillsTitle = msg("Built-in skills");
+const nativeSkillGroups = [
+  { id: "personal", label: msg("Personalization") },
+  { id: "productivity", label: msg("Productivity") },
+  { id: "creation", label: msg("Creation") },
+] as const;
+export const nativeSkills = {
+  "axcode-theme": {
+    icon: "🎨",
+    group: "personal",
+    title: msg("Color themes"),
+    example: msg("Give AXCode a midnight blue theme"),
+  },
+  "axcode-wallpaper": {
+    icon: "🌌",
+    group: "personal",
+    title: msg("Chat wallpapers"),
+    example: msg("Create an animated forest with fireflies"),
+  },
+  "axcode-pet": {
+    icon: "🐾",
+    group: "personal",
+    title: msg("Pixel pets"),
+    example: msg("Animate a kitten typing"),
+  },
+  "axcode-bot": {
+    icon: "🤖",
+    group: "productivity",
+    title: msg("Project bots"),
+    example: msg("Create a bot that reviews my code"),
+  },
+  "axcode-automation": {
+    icon: "⚡",
+    group: "productivity",
+    title: msg("Automations"),
+    example: msg("Summarize changes every Friday"),
+  },
+  "axcode-memory": {
+    icon: "🧠",
+    group: "productivity",
+    title: msg("Memory"),
+    example: msg("Remember how we name branches"),
+  },
+  "axcode-showcase": {
+    icon: "🎬",
+    group: "creation",
+    title: msg("Product demos"),
+    example: msg("Record a demo of the new dashboard"),
+  },
+  "axcode-skill-creator": {
+    icon: "🛠️",
+    group: "creation",
+    title: msg("Skill creator"),
+    example: msg("Make a skill for writing release notes"),
+  },
+} satisfies Record<
+  NativeSkillName,
+  { icon: string; group: (typeof nativeSkillGroups)[number]["id"]; title: string; example: string }
+>;
+
+function nativeSkillRows(disabled: readonly string[]) {
+  return NativeSkillName.literals.map((name) => ({
+    ...nativeSkills[name],
+    name,
+    enabled: !isSkillDisabled(disabled, name),
+  }));
+}
+
+export function nativeSkillCatalog(disabled: readonly string[]) {
+  const rows = nativeSkillRows(disabled);
+  return {
+    enabled: rows.filter((row) => row.enabled).length,
+    total: rows.length,
+    groups: nativeSkillGroups.map((group) => ({
+      ...group,
+      items: rows.filter((row) => row.group === group.id),
+    })),
+  };
+}
+
+export function nativeSkillSettings(config: ServerConfig | null | undefined) {
+  return config?.environment.capabilities.nativeSkills ? config.settings : null;
+}
+
+export function withNativeSkills(
+  skills: readonly ServerProviderSkill[],
+  settings: ServerSettings | null,
+  projectId: ProjectId | null | undefined,
+  resolve: (message: string) => string,
+  overrides?: ThreadToolOverrides,
+) {
+  if (!settings) return skills;
+  const disabledSkills = mergeProjectDisabledSkills(
+    settings.disabledSkills,
+    projectId ? settings.projectSettingsOverrides[projectId]?.disabledSkills : undefined,
+  );
+  const effective = applyThreadToolOverrides(
+    { disabledSkills, mcpServers: settings.mcpServers },
+    overrides,
+  );
+  const builtins = nativeSkillRows(effective.disabledSkills)
+    .filter((row) => row.enabled)
+    .map(({ name, title, example }) => ({
+      name,
+      enabled: true,
+      scope: "system",
+      path: "axcode://skills/" + name,
+      shortDescription: resolve(title),
+      description: resolve(example),
+    }));
+  return [...skills, ...builtins];
 }

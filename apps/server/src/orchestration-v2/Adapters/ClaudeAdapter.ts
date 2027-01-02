@@ -3002,6 +3002,7 @@ export const CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
   "mcp__axcode__html_render",
   "mcp__axcode__send_to_user",
   "mcp__axcode__axcode_submit_output",
+  "mcp__axcode__axcode_skill",
 ];
 
 // The name this adapter registers AXCode's MCP server under, and so the one Claude gives for it.

@@ -24,7 +24,7 @@ export { shouldBundleCliDependency };
 
 const sourceDir = NodePath.join(import.meta.dirname, "src");
 const serverAssets = Object.fromEntries(
-  NodeFS.globSync("**/*.raw.{html,js,mjs,cjs}", { cwd: sourceDir })
+  NodeFS.globSync(["**/*.raw.{html,js,mjs,cjs}", "skills/*/SKILL.md"], { cwd: sourceDir })
     .sort()
     .map((file) => [
       file.replaceAll("\\", "/"),
