@@ -5,8 +5,18 @@ import { chooseChiefMachine } from "./chiefMachines.ts";
 import { EnvironmentId, ProjectId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { type EnvironmentThreadShell, resolveThreadProviderStack } from "./models.ts";
-import { chiefMachines, partitionThreadList, separateSidebarBots } from "./threadList.ts";
+import { v2ThreadShell } from "./orchestrationV2TestFixtures.ts";
+import {
+  type EnvironmentThreadShell,
+  presentThreadShell,
+  resolveThreadProviderStack,
+} from "./models.ts";
+import {
+  botNavigation,
+  chiefMachines,
+  partitionThreadList,
+  separateSidebarBots,
+} from "./threadList.ts";
 
 function shell(id: string, snoozedUntil: string | null): EnvironmentThreadShell {
   const thread: Partial<EnvironmentThreadShell> = {
@@ -50,6 +60,27 @@ it("shows only a bot's selected provider when idle and the serving provider duri
     first,
     second,
   ]);
+});
+
+it("keeps cached system AxBots out of the regular bot list across machines", () => {
+  const cached = {
+    ...v2ThreadShell,
+    title: "AxBot",
+    createdBy: "system" as const,
+    creationSource: "server" as const,
+    botAvatar: { shape: "hex", color: "white" } as const,
+  };
+  const desktop = presentThreadShell(EnvironmentId.make("desktop"), {
+    ...cached,
+    botScope: { chiefOfStaff: true },
+  });
+  const mac = presentThreadShell(EnvironmentId.make("mac"), cached);
+  const vps = presentThreadShell(EnvironmentId.make("vps"), cached);
+  const custom = presentThreadShell(EnvironmentId.make("other"), { ...cached, createdBy: "user" });
+  const nav = botNavigation([desktop, mac, vps, custom], null, [], "all", false, false, mSource);
+  expect(nav.chiefs).toHaveLength(1);
+  expect(nav.threads).toEqual([custom]);
+  expect(nav.machines).toHaveLength(3);
 });
 
 it("picks one chief independent of connection order and never silently switches after a move", () => {
