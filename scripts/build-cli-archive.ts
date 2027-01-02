@@ -17,7 +17,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { fromYaml } from "@t3tools/shared/schemaYaml";
-import { resolveSpawnCommand } from "@t3tools/shared/shell";
+import { vitePlusCommand } from "./check-changed-command.ts";
 import rootPackageJson from "../package.json" with { type: "json" };
 import serverPackageJson from "../apps/server/package.json" with { type: "json" };
 
@@ -196,11 +196,10 @@ const stageRuntimeExternals = Effect.fn("stageRuntimeExternals")(function* (inpu
     yield* fs.copy(path.join(input.repoRoot, "patches"), path.join(input.stageDir, "patches"));
   }
 
-  const install = yield* resolveSpawnCommand("vp", [...STAGE_INSTALL_ARGS]);
+  const [installCommand, installArgs] = vitePlusCommand(STAGE_INSTALL_ARGS);
   yield* runCommand(
-    ChildProcess.make(install.command, install.args, {
+    ChildProcess.make(installCommand, installArgs, {
       cwd: input.stageDir,
-      shell: install.shell,
       stdout: "inherit",
       stderr: "inherit",
     }),
