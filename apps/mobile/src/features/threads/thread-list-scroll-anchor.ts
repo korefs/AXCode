@@ -4,6 +4,7 @@ import type { ThreadListShelfSpacerItem } from "./thread-list-shelf-anchor";
 
 type ScrollAnchorItem =
   | ThreadListRowItem
+  | { readonly type: "list-filters"; readonly key: string }
   | ThreadListShelfSpacerItem
   | { readonly type: "list-show-more"; readonly key: string };
 

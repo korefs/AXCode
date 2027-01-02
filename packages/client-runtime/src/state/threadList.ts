@@ -139,28 +139,41 @@ function matchesThreadProjects(
   );
 }
 
-export function botNavigation(
+export function botInbox(
   threads: readonly EnvironmentThreadShell[],
   environmentId: EnvironmentId | null,
-  projects: readonly HomeProjectScope[],
-  filter: string,
-  collapsed: boolean,
-  searching: boolean,
   m: M,
 ) {
   const visible = filterVisibleThreadListThreads(threads, { environmentId });
-  const { chiefs, machines } = chiefMachines(threads);
-  const options = projects.filter((p) => !p.archived);
-  const project = options.find((p) => p.key === filter);
-  const keys = project
-    ? new Set(project.projectRefs.map((ref) => `${ref.environmentId}:${ref.projectId}`))
-    : null;
+  const { chiefs } = chiefMachines(threads);
   const entries = inboxEntries(visible.filter((t) => !t.botScope?.chiefOfStaff || t === chiefs[0]));
   const inbox = entries.map(({ thread, status, unread }) => ({
     id: scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
     title: (unread ? "● " : "") + thread.title + " · " + m(inboxLabels[status]),
     thread,
   }));
+  return {
+    unread: entries.some((entry) => entry.unread),
+    items: inbox.length
+      ? inbox
+      : [{ id: "empty", title: m(msg("Nothing here yet")), thread: null }],
+  };
+}
+
+export function botNavigation(
+  threads: readonly EnvironmentThreadShell[],
+  projects: readonly HomeProjectScope[],
+  filter: string,
+  collapsed: boolean,
+  searching: boolean,
+  m: M,
+) {
+  const { chiefs, machines } = chiefMachines(threads);
+  const options = projects.filter((p) => !p.archived);
+  const project = options.find((p) => p.key === filter);
+  const keys = project
+    ? new Set(project.projectRefs.map((ref) => `${ref.environmentId}:${ref.projectId}`))
+    : null;
   return {
     chiefs,
     machines,
@@ -176,11 +189,6 @@ export function botNavigation(
       ...options.map((p) => ({ id: p.key, title: p.title })),
     ],
     project: project?.title,
-    inbox,
-    unread: entries.some((entry) => entry.unread),
-    inboxItems: inbox.length
-      ? inbox.map(({ id, title }) => ({ id, title }))
-      : [{ id: "empty", title: m(msg("Nothing here yet")) }],
   };
 }
 
@@ -615,6 +623,7 @@ export {
   chiefLabels,
   chiefMachines,
   chiefMenu,
+  chiefMachineLabel,
   chooseChiefMachine,
   chiefTargetAtom,
 } from "./chiefMachines.ts";

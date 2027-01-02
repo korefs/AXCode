@@ -371,13 +371,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     useThreadListSnoozePresets(snoozePresetsByEnvironmentId, now);
   const resolveProviderInstance = useThreadRowProviderInstanceResolver(providersByEnvironmentId);
   const pendingOrder = usePendingThreadOrder();
-  const bots = useBotNavigation(
-    launchingThreads,
-    options.selectedEnvironmentId,
-    projectScopes,
-    searching,
-    props.onSelectThread,
-  );
+  const bots = useBotNavigation(launchingThreads, projectScopes, searching, props.onSelectThread);
   const {
     layout: threadListLayout,
     items: threadListItems,
