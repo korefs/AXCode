@@ -1,5 +1,8 @@
 import type { EnvironmentSpeechModel, SpeechBenchmarkTier } from "@t3tools/contracts";
-import { speechModelMatchesSearch } from "@t3tools/client-runtime/speech-model-search";
+import {
+  matchesSpeechModelLanguages,
+  speechModelMatchesSearch,
+} from "@t3tools/client-runtime/speech-model-search";
 import { recommendSpeechModels } from "@t3tools/shared/speech";
 
 export type SpeechModelSort = "recommended" | "size" | "accuracy" | "speed";
@@ -17,6 +20,7 @@ export function filterSpeechModels(
     readonly search: string;
     readonly locale: string;
     readonly languages: readonly string[];
+    readonly defaultLanguage?: string | undefined;
     readonly downloadedOnly: boolean;
     readonly sort: SpeechModelSort;
     readonly accuracyLanguage: string;
@@ -42,7 +46,11 @@ export function filterSpeechModels(
   return models
     .filter(
       (model) =>
-        options.languages.every((language) => model.languages.includes(language)) &&
+        matchesSpeechModelLanguages(
+          model,
+          options.languages,
+          options.defaultLanguage ?? options.locale,
+        ) &&
         (!options.downloadedOnly || model.state === "installed") &&
         speechModelMatchesSearch(model, options.search, options.locale),
     )

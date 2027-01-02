@@ -185,6 +185,7 @@ export interface Preferences {
   readonly resizeImageAttachments?: boolean;
   /** The client `language` setting: a locale code or "system". Unset means English. */
   readonly language?: string;
+  readonly speechPackLanguage?: string;
   readonly microphones?: ReadonlyArray<MicrophoneEntry>;
   readonly dictationEnabled?: boolean;
   readonly rawAudioEnabled?: boolean;
@@ -310,6 +311,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     streamingHapticsEnabled?: boolean;
     resizeImageAttachments?: boolean;
     language?: string;
+    speechPackLanguage?: string;
     microphones?: ReadonlyArray<MicrophoneEntry>;
     dictationEnabled?: boolean;
     rawAudioEnabled?: boolean;
@@ -495,6 +497,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   if (typeof parsed.rawAudioEnabled === "boolean") {
     preferences.rawAudioEnabled = parsed.rawAudioEnabled;
   }
+  if (typeof parsed.speechPackLanguage === "string")
+    preferences.speechPackLanguage = parsed.speechPackLanguage;
   if (Array.isArray(parsed.microphones)) {
     preferences.microphones = parsed.microphones.flatMap((entry): MicrophoneEntry[] => {
       if (typeof entry !== "object" || entry === null || !isMicrophoneKind(entry.kind)) return [];

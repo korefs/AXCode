@@ -1,4 +1,8 @@
-import { speechLanguageLabel } from "@t3tools/client-runtime/speech-model-search";
+import {
+  preferredPackLanguage,
+  selectedPackLanguage,
+  speechLanguageLabel,
+} from "@t3tools/client-runtime/speech-model-search";
 import { ReadAloudSettingsSection } from "./ReadAloudSettingsSection";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
@@ -26,6 +30,7 @@ import {
   DEFAULT_SPEECH_POST_PROCESSING_PROMPT,
   type EnvironmentId,
   type EnvironmentSpeechModel,
+  type EnvironmentSpeechModels,
   type EnvironmentSpeechStatus,
   type ProjectId,
   type SpeechAcceleration,
@@ -1143,7 +1148,8 @@ function SpeechModelBrowser(props: {
   const [selection, setSelection] = useState<string[] | null>(null);
   const [preferred] = useState(preferredSpeechLanguages);
   const supportedLanguages = [...new Set(models.flatMap((model) => model.languages))];
-  const defaultLanguage = preferred.find((code) => supportedLanguages.includes(code));
+  const intent = useClientSettings((settings) => settings.speechLanguage);
+  const defaultLanguage = preferredPackLanguage(supportedLanguages, [intent, ...preferred, locale]);
   const selectedLanguages = selection ?? (defaultLanguage ? [defaultLanguage] : []);
   const languages = orderSpeechLanguages(supportedLanguages, preferred, locale);
   const accuracyLanguage = selectedLanguages[0] ?? "en";
@@ -1161,6 +1167,7 @@ function SpeechModelBrowser(props: {
       search,
       locale,
       languages: selectedLanguages,
+      defaultLanguage,
       downloadedOnly,
       sort,
       accuracyLanguage,
@@ -1220,6 +1227,17 @@ function SpeechModelBrowser(props: {
           </p>
         )}
         {renderedModels.map((model) => {
+          const rememberSelection = async (result: EnvironmentSpeechModels) => {
+            if (!selection?.length) return;
+            const language = preferredPackLanguage(model.languages, selection.toReversed());
+            if (
+              language &&
+              language !== intent &&
+              selectedPackLanguage(result, model.id, language)
+            ) {
+              await updateClientSettings({ speechLanguage: language });
+            }
+          };
           const card: ModelCardProps = {
             model:
               model.id === requestedDownload && model.state === "downloadable"
@@ -1233,12 +1251,17 @@ function SpeechModelBrowser(props: {
             onDownload: () =>
               void run(
                 gt`Could not download the model`,
-                () => runEnvironmentSpeech(downloadEnvironmentSpeechModel(prepared, model.id)),
+                () =>
+                  runEnvironmentSpeech(downloadEnvironmentSpeechModel(prepared, model.id)).then(
+                    rememberSelection,
+                  ),
                 model.id,
               ),
             onSelect: () =>
               void run(gt`Could not select the model`, () =>
-                runEnvironmentSpeech(selectEnvironmentSpeechModel(prepared, model.id)),
+                runEnvironmentSpeech(selectEnvironmentSpeechModel(prepared, model.id)).then(
+                  rememberSelection,
+                ),
               ),
             onCancel: () =>
               void run(gt`Could not cancel the download`, () =>
@@ -1536,6 +1559,7 @@ export function VoiceSettingsPanel() {
     (environment) => environment.environmentId === destination.localDefaultEnvironmentId,
   );
   const model = prepared && modelStatus?.supported ? modelStatus : null;
+  const locale = useLocale();
   const advancedTargetIds = [
     "voice-input",
     "voice-microphone",
@@ -1794,11 +1818,16 @@ export function VoiceSettingsPanel() {
                 ? gt`Automatic uses your Mac’s language. The first use of a language downloads it.`
                 : destination.cloudProvider
                   ? gt`The provider detects your language automatically.`
-                  : model?.supportsLanguageDetection
-                    ? gt`${{ model: model.model }} detects the language automatically.`
-                    : model
-                      ? gt`${{ model: model.model }} uses one fixed language.`
-                      : gt`This model uses one fixed language.`
+                  : model?.modelId.startsWith("tinyasr/") &&
+                      model.languages &&
+                      model.languages.length > 1 &&
+                      !model.supportsLanguageDetection
+                    ? model.languages.map((code) => speechLanguageLabel(code, locale)).join(", ")
+                    : model?.supportsLanguageDetection
+                      ? gt`${{ model: model.model }} detects the language automatically.`
+                      : model
+                        ? gt`${{ model: model.model }} uses one fixed language.`
+                        : gt`This model uses one fixed language.`
             }
             control={
               <SpeechLanguageSelect

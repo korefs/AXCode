@@ -26,7 +26,11 @@ import {
   type SettingsSecretValue,
   type VoiceTranscriptionDestination,
 } from "@t3tools/contracts";
-import { voiceM4aMode, effectiveSpeechLanguage } from "@t3tools/shared/speech";
+import {
+  deviceSpeechLanguage,
+  mobileRecognitionLanguage,
+} from "@t3tools/client-runtime/speech-model-search";
+import { voiceM4aMode } from "@t3tools/shared/speech";
 import { T3Voice } from "app-t3voice";
 import * as Effect from "effect/Effect";
 import { FetchHttpClient, type HttpClient } from "effect/http";
@@ -236,21 +240,16 @@ function makeEnvironmentTranscriber(
           ),
         });
       }
-      return status.languages
-        ? effectiveSpeechLanguage(
-            {
-              languages: status.languages,
-              supportsLanguageDetection: status.supportsLanguageDetection ?? false,
-            },
-            "auto",
-          )
-        : "auto";
+      return mobileRecognitionLanguage(
+        status,
+        deviceSpeechLanguage(appAtomRegistry.get(preferencesAtom)),
+      );
     },
     readM4a: useM4a
       ? async (path) => new Uint8Array(await getNativeVoice().readRecording(path))
       : undefined,
     decode: async (path) => new Uint8Array(await getNativeVoice().decodeRecording(path)),
-    upload: async (pcm, signal) =>
+    upload: async (pcm, signal, speechLanguage) =>
       (
         await runSpeech(
           provider
@@ -265,7 +264,7 @@ function makeEnvironmentTranscriber(
             : transcribeEnvironmentPcm(
                 prepared,
                 pcm,
-                DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+                { ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS, speechLanguage },
                 canSend,
               ),
           signal,

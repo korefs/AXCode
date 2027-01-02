@@ -9,6 +9,7 @@ const CLI_RUNTIME_EXTERNAL_PREFIXES = [
   "ffi-rs",
   "@yuuang/",
   "@ff-labs/",
+  "tinyasr-node",
   "transcribe-cpp",
   "@transcribe-cpp/",
   "koffi",

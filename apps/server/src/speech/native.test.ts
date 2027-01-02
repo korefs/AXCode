@@ -1,4 +1,8 @@
+// oxlint-disable effecttsgo/node-builtin-import -- Worker fixtures write gzipped model files and inspect cleanup on real paths.
+import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
+import * as NodePath from "node:path";
+import * as NodeZlib from "node:zlib";
 import { expect, it } from "vite-plus/test";
 
 import { loadNativeSpeechModel } from "./native.ts";
@@ -236,6 +240,110 @@ it("decodes complete stable chunks before Stop and returns the ordered final tai
     expect(await model.finish()).toBe("32000:0.10:0.20 16002:0.30:0.50");
   } finally {
     await model.dispose();
+  }
+});
+
+const tinyAsrFixture = `
+  import { existsSync, readFileSync } from "node:fs";
+  import { dirname } from "node:path";
+  let files;
+  export async function loadModel(source, options) {
+    files = source;
+    if (readFileSync(source.model, "utf8") !== "MODEL" || readFileSync(source.vad, "utf8") !== "VAD")
+      throw new Error("TinyASR files were not decompressed");
+    if (options.offline !== true) throw new Error("TinyASR load may use the network");
+    const checkCleanup = () => {
+      if (existsSync(files.model) || existsSync(files.vad) || existsSync(dirname(files.model)))
+        throw new Error("TinyASR temporary files were not cleaned up");
+    };
+    return {
+      languages: ["en", "es"],
+      async transcribe(pcm, opts) {
+        checkCleanup();
+        return { text: (opts.language ?? "none") + ":" + pcm.length + ":" + options.threads };
+      },
+      stream(opts) {
+        checkCleanup();
+        const handlers = {};
+        let total = 0;
+        const stream = {
+          on(event, listener) {
+            handlers[event] = listener;
+            return stream;
+          },
+          async push(samples) {
+            total += samples.length;
+            handlers.partial({ text: "d" + total });
+            handlers.commit({
+              words: [{ text: opts.language + ":w" + total, join: false }],
+            });
+          },
+          async finish() {
+            return { text: "f:" + opts.language + ":" + total };
+          },
+          close() {},
+        };
+        return stream;
+      },
+      close() {},
+    };
+  }
+`;
+
+it("loads TinyASR from decompressed private copies and supports language fallback and live previews", async () => {
+  const directory = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "tinyasr-test-"));
+  try {
+    const modelPath = NodePath.join(directory, "model.tzf.gz");
+    const vadPath = NodePath.join(directory, "silero_vad.onnx.gz");
+    NodeFS.writeFileSync(modelPath, NodeZlib.gzipSync("MODEL"));
+    NodeFS.writeFileSync(vadPath, NodeZlib.gzipSync("VAD"));
+    const moduleUrl = `data:text/javascript,${encodeURIComponent(tinyAsrFixture)}`;
+    const cores = NodeOS.availableParallelism();
+    const threads = Math.min(cores, Math.max(2, Math.floor(cores / 2)));
+    const model = await loadNativeSpeechModel(
+      modelPath,
+      new AbortController().signal,
+      moduleUrl,
+      "cpu",
+      vadPath,
+      "en",
+    );
+    try {
+      expect(model.backend).toBe("CPU");
+      expect(model.languages).toEqual(["en", "es"]);
+      expect(
+        await model.transcribe(new Float32Array([0.5]), { timestamps: "none" }, false, vadPath),
+      ).toEqual({ text: `en:1:${threads}` });
+      expect(
+        await model.transcribe(
+          new Float32Array([0.25, 0.5]),
+          { timestamps: "none", language: "es" },
+          false,
+        ),
+      ).toEqual({ text: `es:2:${threads}` });
+      await model.begin({ timestamps: "none" }, false);
+      expect(await model.feed(new Float32Array(10))).toEqual({
+        revision: 1,
+        text: { committed: "en:w10", tentative: "d10" },
+      });
+      expect(await model.finish()).toBe("f:en:10");
+      await model.begin({ timestamps: "none", language: "es" }, false);
+      expect(await model.feed(new Float32Array(5))).toEqual({
+        revision: 1,
+        text: { committed: "es:w5", tentative: "d5" },
+      });
+      await model.reset();
+      await model.begin({ timestamps: "none" }, false);
+      expect(await model.feed(new Float32Array(2))).toEqual({
+        revision: 1,
+        text: { committed: "en:w2", tentative: "d2" },
+      });
+      expect(await model.finish()).toBe("f:en:2");
+    } finally {
+      await model.dispose();
+    }
+  } finally {
+    NodeFS.rmSync(directory, { recursive: true, force: true });
   }
 });
 

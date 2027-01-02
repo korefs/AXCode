@@ -22,7 +22,11 @@ import {
 } from "@t3tools/client-runtime/voice-input";
 import { FetchHttpClient, type HttpClient } from "effect/http";
 import type { PreparedConnection } from "@t3tools/client-runtime/connection";
-import { voiceM4aMode, effectiveSpeechLanguage } from "@t3tools/shared/speech";
+import {
+  deviceSpeechLanguage,
+  mobileRecognitionLanguage,
+} from "@t3tools/client-runtime/speech-model-search";
+import { voiceM4aMode } from "@t3tools/shared/speech";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { Atom, AsyncResult, AtomRegistry } from "effect/reactivity";
@@ -30,6 +34,7 @@ import { requireOptionalNativeModule } from "expo";
 import { File } from "expo-file-system";
 import { fetch as expoFetch } from "expo/fetch";
 
+import { mobilePreferencesAtom } from "../../state/preferences";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { environmentPresentations } from "../../state/presentation";
 import { environmentSession, sessionHasScope } from "../../state/session";
@@ -195,19 +200,15 @@ function environmentTranscriber(
             ),
           ),
         });
-      return status.languages
-        ? effectiveSpeechLanguage(
-            {
-              languages: status.languages,
-              supportsLanguageDetection: status.supportsLanguageDetection ?? false,
-            },
-            "auto",
-          )
-        : "auto";
+      const preferences = appAtomRegistry.get(mobilePreferencesAtom);
+      return mobileRecognitionLanguage(
+        status,
+        deviceSpeechLanguage(AsyncResult.isSuccess(preferences) ? preferences.value : undefined),
+      );
     },
     readM4a: useM4a ? (uri) => new File(uri).bytes() : undefined,
     decode: decodeRecording,
-    upload: async (pcm, signal) =>
+    upload: async (pcm, signal, speechLanguage) =>
       (
         await runSpeech(
           provider
@@ -222,7 +223,7 @@ function environmentTranscriber(
             : transcribeEnvironmentPcm(
                 prepared,
                 pcm,
-                DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+                { ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS, speechLanguage },
                 canSend,
               ),
           signal,

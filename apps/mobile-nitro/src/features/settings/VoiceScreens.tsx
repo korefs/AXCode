@@ -11,7 +11,12 @@ import {
   squashAtomCommandFailure,
   type AtomCommand,
 } from "@t3tools/client-runtime/state/runtime";
-import { speechLanguageLabel } from "@t3tools/client-runtime/speech-model-search";
+import {
+  deviceSpeechLanguage,
+  searchSpeechModels,
+  selectedPackLanguage,
+  speechLanguageLabel,
+} from "@t3tools/client-runtime/speech-model-search";
 import { hasFeatureFlag } from "@t3tools/client-runtime/state/server";
 import {
   AuthFilesystemReadScope,
@@ -26,6 +31,7 @@ import {
   type CloudSpeechModel,
   type EnvironmentId,
   type EnvironmentSpeechModel,
+  type EnvironmentSpeechModels,
   type SecretProviderId,
   type SettingsSecretValue,
   type SpeechBenchmarkTier,
@@ -417,10 +423,6 @@ function MicrophoneOrderRow(props: {
   );
 }
 
-/** The device's language, which the recommended model must transcribe. */
-const deviceSpeechLanguage = () =>
-  new Intl.DateTimeFormat().resolvedOptions().locale.split("-")[0]!.toLowerCase();
-
 /** What the environment's local model will do now, with the one step it needs next. */
 function EnvironmentVoiceStatus(props: {
   readonly environmentId: EnvironmentId;
@@ -579,7 +581,7 @@ function RecommendedModelRows(props: {
     useAtomValue(voiceBenchmarksAtom(props.environmentId)),
     () => null,
   );
-  const language = deviceSpeechLanguage();
+  const language = deviceSpeechLanguage(useAtomValue(preferencesAtom));
   const choice = catalog
     ? chooseSetupSpeechModel(catalog.models, {
         selectedModelId: props.selectedModelId,
@@ -1507,6 +1509,9 @@ export function CloudVoiceScreen() {
 
 export function VoiceModelsScreen() {
   const m = useMessages();
+  const locale = useLocale();
+  const [query, setQuery] = useState("");
+  const saved = deviceSpeechLanguage(useAtomValue(preferencesAtom));
   const theme = useTheme();
   const { environmentId } = useRoute().params as SettingsRoutes["VoiceModels"];
   const presentation = useAtomValue(environmentPresentations.presentationAtom(environmentId));
@@ -1522,6 +1527,7 @@ export function VoiceModelsScreen() {
   const [error, setError] = useState<string | null>(null);
   const models = AsyncResult.getOrElse(modelsResult, () => null)?.models ?? [];
   const downloading = requested || models.some(isDownloading);
+  const visible = searchSpeechModels(models, query, locale, saved);
 
   // The environment reports download progress only when asked, so poll while one runs.
   useEffect(() => {
@@ -1532,7 +1538,7 @@ export function VoiceModelsScreen() {
 
   const ready = connection !== null && status?.supported === true && canManage;
   const disabled = !ready || busy !== null || downloading;
-  const run = async <A, E>(
+  const run = async <A extends EnvironmentSpeechModels, E>(
     action: "download" | "cancel" | "select" | "remove",
     command: AtomCommand<
       { readonly prepared: NonNullable<typeof connection>; readonly modelId: string },
@@ -1558,6 +1564,10 @@ export function VoiceModelsScreen() {
           ? (errorDisplayMessage(failure) ?? failure.message)
           : String(failure),
       );
+    }
+    if (result._tag === "Success" && (action === "select" || action === "download")) {
+      const speechPackLanguage = selectedPackLanguage(result.value, modelId, visible.language);
+      if (speechPackLanguage) void savePreferences({ speechPackLanguage });
     }
     refreshModels();
     refreshStatus();
@@ -1628,7 +1638,20 @@ export function VoiceModelsScreen() {
             onPress={refreshModels}
           />
         ) : null}
-        {models.map((model) => {
+        {models.length > 0 ? (
+          <View layout={{ paddingLeft: 16, paddingRight: 16, paddingTop: 6, paddingBottom: 6 }}>
+            <TextInput
+              defaultValue={query}
+              placeholder={m(msg("Search transcription models"))}
+              onTextChanged={(change) => setQuery(change.text)}
+              layout={{ height: 40 }}
+            />
+          </View>
+        ) : null}
+        {models.length > 0 && !visible.models.length ? (
+          <TextBlock lines={[m(msg("No transcription model matches."))]} />
+        ) : null}
+        {visible.models.map((model) => {
           const percent =
             model.state === "downloading" || model.state === "verifying"
               ? speechModelDownloadPercent(model.downloaded ?? 0, model.size)
@@ -1677,7 +1700,11 @@ export function VoiceModelsScreen() {
                   onPress={() => void run("cancel", cancelVoiceModelDownload, model.id)}
                 />
               ) : null}
-              {model.state === "installed" && !model.active ? (
+              {model.state === "installed" &&
+              (!model.active ||
+                (query.trim() &&
+                  visible.language !== saved &&
+                  selectedPackLanguage({ models: [model] }, model.id, visible.language))) ? (
                 <ActionRow
                   icon="checkmark.circle"
                   title={m(msg("Use this model"))}

@@ -152,6 +152,7 @@ const feed = async (pcm, final = false) => {
 };
 process.on("message", async (message) => {
   try {
+    if (await handleTinyAsrMessage(message)) return;
     if (message.kind === "load") {
       speech = await loadSpeechModule(message.moduleUrl);
       const { TranscribeModel, getAvailableBackends } = speech;

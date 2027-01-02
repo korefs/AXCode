@@ -24,10 +24,12 @@ import type {
 import type { CloudSpeechModelId, CloudSpeechProvider } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 
+import { speechPackLanguage } from "@t3tools/client-runtime/speech-model-search";
+import { preferredSpeechLanguages } from "./preferredSpeechLanguages";
 import { readAppleSpeechLocales, resolveAppleSpeechLocale } from "./appleSpeech";
 import { createBrowserPcmCapture } from "./browserPcmCapture";
 import { runEnvironmentSpeech } from "./runEnvironmentSpeech";
-import { msg } from "gt-react";
+import { getLocale, msg } from "gt-react";
 import { messageFromError, translatableMessage } from "@t3tools/client-runtime/errors";
 
 const isVoiceTranscriptionError = Schema.is(VoiceTranscriptionError);
@@ -50,7 +52,7 @@ export function createBrowserVoiceInputPlatform(input: {
 }) {
   return createBrowserPcmCapture(input, async (options, canStream, recording) => {
     const onStatus = input.getStatusListener?.();
-    const recordingOptions = input.getTranscriptionOptions();
+    let recordingOptions = input.getTranscriptionOptions();
     const streamingEnabled = input.getStreamingEnabled();
     const transcribeRecording = async (
       uri: string,
@@ -122,6 +124,12 @@ export function createBrowserVoiceInputPlatform(input: {
         code: "unavailable",
         ...translatableMessage(msg("Could not start voice input")),
       });
+    const packLanguage = speechPackLanguage(status.modelId, status.languages, [
+      recordingOptions.speechLanguage,
+      ...preferredSpeechLanguages(),
+      getLocale(),
+    ]);
+    if (packLanguage) recordingOptions = { ...recordingOptions, speechLanguage: packLanguage };
     const language = status.languages
       ? effectiveSpeechLanguage(
           {

@@ -1,8 +1,12 @@
 import type { EnvironmentSpeechStatus } from "@t3tools/contracts";
-import { speechLanguageLabel } from "@t3tools/client-runtime/speech-model-search";
+import {
+  speechPackLanguage,
+  speechLanguageLabel,
+} from "@t3tools/client-runtime/speech-model-search";
 import { effectiveSpeechLanguage } from "@t3tools/shared/speech";
 import { useGT, useLocale } from "gt-react";
 import { updateClientSettings, useClientSettings } from "../../hooks/useSettings";
+import { preferredSpeechLanguages } from "../../speech/preferredSpeechLanguages";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 
 export function compareLanguageLabels(left: string, right: string, locale: string): number {
@@ -15,7 +19,7 @@ export function compareLanguageLabels(left: string, right: string, locale: strin
 type ModelLanguages = Pick<
   Extract<EnvironmentSpeechStatus, { supported: true }>,
   "languages" | "supportsLanguageDetection"
->;
+> & { readonly modelId?: string };
 
 export function SpeechLanguageSelect({
   model,
@@ -31,7 +35,13 @@ export function SpeechLanguageSelect({
   const resolved = model
     ? effectiveSpeechLanguage(
         { languages, supportsLanguageDetection: model.supportsLanguageDetection ?? false },
-        preference,
+        model.modelId
+          ? (speechPackLanguage(model.modelId, languages, [
+              preference,
+              ...preferredSpeechLanguages(),
+              locale,
+            ]) ?? preference)
+          : preference,
       )
     : preference;
   const effectiveLabel =
