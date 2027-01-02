@@ -18,7 +18,7 @@ jobs:
       T3CODE_RELAY_URL: https://relay.axurion.co
       T3CODE_CLERK_PUBLISHABLE_KEY: ${{ vars.AXCODE_IOS_CLERK_PUBLISHABLE_KEY }}
       T3CODE_CLERK_JWT_TEMPLATE: t3-relay
-      AGE_RECIPIENT: ${{ vars.AXCODE_IOS_RECIPIENT }}
+      AGE_RECIPIENT: ${{ vars.AXCODE_ANDROID_RECIPIENT }}
       EXPO_NO_TELEMETRY: "1"
       EXPO_NO_DOTENV: "1"
       NODE_OPTIONS: --max-old-space-size=4096
@@ -39,6 +39,7 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           sudo apt-get update -qq
           sudo apt-get install -y age
+          age -r "$AGE_RECIPIENT" </dev/null >/dev/null
       - uses: ./.github/actions/setup-ci-deps
         with:
           install-args: --filter=@t3tools/mobile... --filter=@t3tools/scripts...
