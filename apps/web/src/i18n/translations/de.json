@@ -17806,10 +17806,10 @@
   ],
   "302f3a39e1aba8f1": "Speicher am Ziel aktivieren und gemeinsame Notizen auf 2.800 Zeichen begrenzen.",
   "2586d0e0afbc8e95": ["AxBot nach ", ["name"], " verschieben?"],
-  "0807891883d1730a": [
+  "417f8fb9c60910db": [
     "Die bestehende Unterhaltung um ",
     ["count"],
-    " Textnachrichten und Erinnerungen ergänzen. Name, Avatar, Anweisungen, Tagesbericht und Überwachung ersetzen. Das Ziel behält sein Modell. Dateien, andere Zeitpläne und der ursprüngliche Chat bleiben auf ihren Rechnern."
+    " Textnachrichten und Erinnerungen ergänzen. Name, Avatar, Modell, Anweisungen, Tagesbericht und Überwachung ersetzen. Dateien, andere Zeitpläne und der ursprüngliche Chat bleiben auf ihren Rechnern."
   ],
   "4622b783baa36ce4": "AxBot übertragen. Den ursprünglichen Rechner auf doppelte Routinen prüfen.",
   "6d75d19510817be6": "Agenten melden auch selbstständig Probleme mit AXCode, auf die sie stoßen, etwa ein fehlgeschlagenes AXCode-Tool.",

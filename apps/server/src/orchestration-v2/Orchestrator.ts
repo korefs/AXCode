@@ -5628,6 +5628,32 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       });
     }
     if (command.type === "thread.metadata.update" && command.botProfile?.scope) {
+      const home = thread.bot?.scope?.chiefHome;
+      const next = command.botProfile.scope.chiefHome;
+      if (
+        home &&
+        next &&
+        (next.revision < home.revision ||
+          (next.revision === home.revision &&
+            (next.environmentId !== home.environmentId ||
+              next.pendingDestination !== home.pendingDestination)))
+      )
+        return yield* new OrchestratorDispatchError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: "AxBot has already moved. Refresh the machine list before trying again.",
+        });
+      if (isChief && next && next.revision !== home?.revision) {
+        const projection = yield* loadProjectionForCommand(command, ["runs", "runtimeRequests"], {
+          turnItemTypes: [],
+        });
+        if (threadHasUnfinishedWork(projection))
+          return yield* new OrchestratorDispatchError({
+            commandId: command.commandId,
+            commandType: command.type,
+            cause: "Wait for AxBot to finish before changing machines.",
+          });
+      }
       if (thread.archivedAt && command.botProfile.scope.chiefOfStaff)
         return yield* new OrchestratorDispatchError({
           commandId: command.commandId,
@@ -6457,7 +6483,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               ? {
                   bot: {
                     ...command.botProfile,
-                    scope: command.botProfile.scope ?? thread.bot.scope,
+                    scope:
+                      command.botProfile.scope &&
+                      thread.bot.scope?.chiefHome &&
+                      !command.botProfile.scope.chiefHome
+                        ? { ...command.botProfile.scope, chiefHome: thread.bot.scope.chiefHome }
+                        : (command.botProfile.scope ?? thread.bot.scope),
                     initialReviewTime: thread.bot.initialReviewTime,
                   },
                 }

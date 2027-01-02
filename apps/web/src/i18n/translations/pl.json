@@ -19187,10 +19187,10 @@
   ],
   "302f3a39e1aba8f1": "Włącz pamięć na komputerze docelowym i ogranicz sumę notatek do 2800 znaków.",
   "2586d0e0afbc8e95": ["Przenieść AxBot na ", ["name"], "?"],
-  "0807891883d1730a": [
+  "417f8fb9c60910db": [
     "Połącz wiadomości tekstowe (",
     ["count"],
-    ") i pamięć z istniejącą rozmową. Zastąp nazwę, awatar, instrukcje, dzienne podsumowanie i monitorowanie. Komputer docelowy zachowa model. Pliki, inne harmonogramy i oryginalna rozmowa pozostaną na swoich komputerach."
+    ") i pamięć z istniejącą rozmową. Zastąp nazwę, awatar, model, instrukcje, dzienne podsumowanie i monitorowanie. Pliki, inne harmonogramy i oryginalna rozmowa pozostaną na swoich komputerach."
   ],
   "4622b783baa36ce4": "Przeniesiono AxBot. Sprawdź, czy na komputerze źródłowym nie ma powielonych procedur.",
   "6d75d19510817be6": "Agenci zgłaszają też samodzielnie napotkane problemy z AXCode, na przykład narzędzie AXCode, które zawiodło.",

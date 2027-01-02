@@ -151,6 +151,120 @@ it.each(["Mac", "VPS"])(
     }
   },
 );
+it.each([
+  "success",
+  "reject",
+  "lost-prepare",
+  "lost-import",
+  "lost-finalize",
+  "double-click",
+] as const)("keeps a single active chief across a transfer and return (%s)", async (fault) => {
+  const registry = AtomRegistry.make();
+  const mac = EnvironmentId.make("mac");
+  const vps = EnvironmentId.make("vps");
+  const states = new Map(
+    [mac, vps, EnvironmentId.make("desktop")].map((id, i) => [
+      id,
+      {
+        ...shell(id, null),
+        environmentId: id,
+        createdAt: "2026-01-0" + (i + 1),
+        modelSelection: {
+          instanceId: ProviderInstanceId.make("codex"),
+          model: i === 0 ? "source" : "previous",
+        },
+        botAvatar: "mint" as const,
+        botScope: {
+          chiefOfStaff: true,
+          monitorTeam: i === 0,
+          ...(i === 0 ? { briefTime: "07:00" } : {}),
+        },
+      } satisfies EnvironmentThreadShell,
+    ]),
+  );
+  const notes = new Map([
+    [mac, "local"],
+    [vps, "remote"],
+  ]);
+  const errors: string[] = [];
+  const opened: EnvironmentId[] = [];
+  const active: number[] = [];
+  let writes = 0;
+  const move = (destination: EnvironmentId) =>
+    chooseChiefMachine({
+      id: "chief:move:" + destination,
+      machines: [...states.values()].map((state) => ({ ...state })),
+      labels: new Map(),
+      registry,
+      m: mSource,
+      access: {
+        label: "memory",
+        permissionAtom: () => Atom.make(true),
+        run: (_, { environmentId, input }) => {
+          const t = states.get(environmentId)!;
+          if (input.update) {
+            expect(input.update.previous).toBe(notes.get(environmentId));
+            notes.set(environmentId, input.update.text);
+          }
+          return Effect.succeed({
+            engine: "etch" as const,
+            text: notes.get(environmentId) ?? "",
+            chief: {
+              profile: { avatar: t.botAvatar, scope: t.botScope },
+              title: "AxBot",
+              history: [],
+            },
+          });
+        },
+      },
+      update: {
+        label: "metadata",
+        run: (_, { environmentId, input }) => {
+          if (input.modelSelection) {
+            Object.assign(states.get(environmentId)!, { modelSelection: input.modelSelection });
+            return Effect.void;
+          }
+          writes++;
+          if (fault === "reject" && writes === 2) return Effect.fail("refused");
+          const t = states.get(environmentId)!;
+          Object.assign(t, { botScope: input.botProfile!.scope });
+          active.push([...states.values()].filter((s) => s.botScope.monitorTeam).length);
+          if (fault === ["", "lost-prepare", "lost-import", "lost-finalize"][writes])
+            return Effect.fail("lost reply");
+          return Effect.void;
+        },
+      },
+      confirm: () => Promise.resolve(true),
+      error: (message) => errors.push(message),
+      open: (thread) => opened.push(thread.environmentId),
+    });
+  try {
+    await Promise.all([move(vps), fault === "double-click" && move(vps)]);
+    const elected = () =>
+      chiefMachines([...states.values()].reverse()).chiefs.map((t) => t.environmentId);
+    if (fault === "reject") {
+      expect(elected()).toEqual([mac]);
+      expect(errors).toHaveLength(1);
+      expect(notes.get(vps)).toBe("remote");
+      expect(states.get(vps)?.modelSelection.model).toBe("previous");
+      expect(states.get(mac)?.botScope.briefTime).toBe("07:00");
+      await move(vps);
+    } else expect(errors).toEqual([]);
+    expect(elected()).toEqual([vps]);
+    expect(opened).toEqual([vps]);
+    expect(states.get(vps)?.modelSelection.model).toBe("source");
+    expect(states.get(vps)?.botScope.briefTime).toBe("07:00");
+    expect(notes.get(vps)).toBe("remote\nlocal");
+    await move(mac);
+    expect(elected()).toEqual([mac]);
+    expect(opened).toEqual([vps, mac]);
+    expect(notes.get(mac)).toBe("local\nremote");
+    expect(Math.max(...active)).toBe(1);
+    expect(active.at(-1)).toBe(1);
+  } finally {
+    registry.dispose();
+  }
+});
 describe("partitionThreadList", () => {
   it("scopes bots independently by secondary project and environment", () => {
     const bot = {

@@ -6109,6 +6109,34 @@ it.layer(layerTest)("project bot settings", (it) => {
       assert.equal(transferred.messages.filter((m) => m.text === "Remote question").length, 1);
       assert.lengthOf(transferred.visibleTurnItems, 4);
       assert.lengthOf(transferred.runs, 0);
+      for (const revision of [0, 1]) {
+        assert.isTrue(
+          yield* Effect.isFailure(
+            orchestrator.dispatch({
+              type: "thread.metadata.update",
+              commandId: CommandId.make("stale-home-" + revision),
+              threadId: chief.id,
+              botProfile: {
+                avatar: "rose",
+                scope: {
+                  chiefOfStaff: true,
+                  chiefHome: { environmentId: EnvironmentId.make("another-machine"), revision },
+                },
+              },
+            }),
+          ),
+        );
+      }
+      yield* orchestrator.dispatch({
+        type: "thread.metadata.update",
+        commandId: CommandId.make("edit-after-move"),
+        threadId: chief.id,
+        botProfile: { avatar: "iris", scope: { chiefOfStaff: true } },
+      });
+      assert.deepEqual((yield* orchestrator.getThreadShell(chief.id))?.botScope?.chiefHome, {
+        environmentId: EnvironmentId.make("runtime-layer-test"),
+        revision: 1,
+      });
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 });

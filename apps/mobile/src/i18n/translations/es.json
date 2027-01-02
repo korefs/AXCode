@@ -7903,10 +7903,10 @@
   ],
   "302f3a39e1aba8f1": "Activa la memoria en el destino y limita las notas combinadas a 2800 caracteres.",
   "2586d0e0afbc8e95": ["¿Mover AxBot a ", ["name"], "?"],
-  "0807891883d1730a": [
+  "417f8fb9c60910db": [
     "Combinar ",
     ["count"],
-    " mensajes de texto y la memoria con la conversación existente. Reemplazar nombre, avatar, instrucciones, resumen diario y supervisión. El destino conserva su modelo. Los archivos, las demás tareas programadas y la conversación original permanecen en sus máquinas."
+    " mensajes de texto y la memoria con la conversación existente. Reemplazar nombre, avatar, modelo, instrucciones, resumen diario y supervisión. Los archivos, las demás tareas programadas y la conversación original permanecen en sus máquinas."
   ],
   "4622b783baa36ce4": "AxBot transferido. Comprueba si hay rutinas duplicadas en el origen.",
   "b4761d662bed1fc9": "No se puede bifurcar desde la última respuesta.",
