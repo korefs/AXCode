@@ -1,3 +1,6 @@
+import { BotAvatar } from "../bots/BotAvatar";
+import { botMove, incomingBotExchange } from "@t3tools/client-runtime/project-bots";
+import { BotMessageChip } from "./BotMessageChip";
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
 import { copySnapshot as copySnapshotToClipboard } from "./copySnapshot";
 import { APP_BASE_NAME } from "../../branding";
@@ -435,6 +438,10 @@ function ThreadMovedRow(props: {
   readonly toEnvironmentId: EnvironmentId;
 }) {
   const gt = useGT();
+  const m = useMessages();
+  const bot = useQuietThreadShellSelector(use(TimelineRowCtx).threadRef, (shell) =>
+    shell?.botAvatar ? shell : null,
+  );
   const fromLabel = useEnvironmentLabel(props.fromEnvironmentId);
   const toLabel = useEnvironmentLabel(props.toEnvironmentId);
   const fromMachine = useEnvironmentMachine(props.fromEnvironmentId);
@@ -451,9 +458,23 @@ function ThreadMovedRow(props: {
     <TimelineSystemDivider
       icon={MonitorUpIcon}
       // A read-only view has no environment of its own to name as the destination.
-      label={fromLabel !== null && !showDestination ? gt`Thread moved from` : gt`Thread moved`}
+      label={
+        bot
+          ? m(fromLabel !== null && !showDestination ? botMove.from : botMove.moved)
+          : fromLabel !== null && !showDestination
+            ? gt`Thread moved from`
+            : gt`Thread moved`
+      }
       detail={
         <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
+          {bot?.botAvatar ? (
+            <span className="inline-flex max-w-full items-center gap-1.5">
+              <BotAvatar avatar={bot.botAvatar} size={18} />
+              <span className="truncate">
+                <Var>{bot.title}</Var>
+              </span>
+            </span>
+          ) : null}
           {fromLabel === null || props.fromEnvironmentId === null
             ? gt`from another machine`
             : endpoint(fromMachine, fromLabel)}
@@ -703,6 +724,10 @@ function UserTimelineRow({
   const hasLinkedSenderEnvironment = useEnvironmentLabel(linkedSenderEnvironmentId) !== null;
   const canOpenSender =
     senderRef !== null && (linkedSenderEnvironmentId === null || hasLinkedSenderEnvironment);
+  const exchange =
+    folded && use(TimelineRowActivityCtx).botAvatar ? incomingBotExchange(row.message) : null;
+  if (exchange)
+    return <BotMessageChip key={row.message.id} exchange={exchange} text={userMessage.text} />;
   const resolvedContext = resolveUserMessageContext({ ...row.message, text: userMessage.text });
   const body = splitUserMessageFileQuotes(resolvedContext.text, resolvedContext.records);
   const annotationImages = new Map(

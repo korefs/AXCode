@@ -1,3 +1,6 @@
+import { useQuietThreadShellSelector } from "../../state/entities";
+import { BotFace } from "../../components/BotFace";
+import { botMove } from "@t3tools/client-runtime/project-bots";
 import * as Dialog from "../../components/ui/Dialog";
 import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
@@ -22,7 +25,7 @@ import type {
   ServerProvider,
 } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
-import { useGT } from "gt-react-native";
+import { useMessages, useGT } from "gt-react-native";
 import { useMemo } from "react";
 import { Pressable, View, type ColorValue } from "react-native";
 import { Path, Svg } from "react-native-svg";
@@ -61,11 +64,17 @@ function handoffEndpointsAtom(
  * Drawn as a context handoff is, with the two machines in place of the two models.
  */
 export function ThreadMovedDivider(props: {
+  readonly threadId: import("@t3tools/contracts").ThreadId;
   fromEnvironmentId: EnvironmentId | undefined;
   toEnvironmentId: EnvironmentId;
   iconColor: ColorValue;
 }) {
   const gt = useGT();
+  const m = useMessages();
+  const bot = useQuietThreadShellSelector(
+    scopeThreadRef(props.toEnvironmentId, props.threadId),
+    (shell) => (shell?.botAvatar ? shell : null),
+  );
   const { environments } = useEnvironments();
   const find = (id: EnvironmentId | undefined) =>
     environments.find((environment) => environment.environmentId === id);
@@ -90,9 +99,23 @@ export function ThreadMovedDivider(props: {
       <ThreadContextDivider
         icon="arrow.up.right"
         iconColor={props.iconColor}
-        label={from !== undefined && arrives === null ? gt`Thread moved from` : gt`Thread moved`}
+        label={
+          bot
+            ? m(from && !arrives ? botMove.from : botMove.moved)
+            : from !== undefined && arrives === null
+              ? gt`Thread moved from`
+              : gt`Thread moved`
+        }
       >
         <View className="flex-row flex-wrap items-center justify-center gap-1.5">
+          {bot?.botAvatar ? (
+            <>
+              <BotFace avatar={bot.botAvatar} working={false} size={18} />
+              <Text className="shrink text-xs text-foreground-muted" numberOfLines={1}>
+                {bot.title}
+              </Text>
+            </>
+          ) : null}
           {from === undefined ? (
             <Text className="text-xs text-foreground-muted">{gt`from another machine`}</Text>
           ) : (

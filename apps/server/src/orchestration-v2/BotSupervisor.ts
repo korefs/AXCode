@@ -1,11 +1,19 @@
-import { CommandId, MessageId, type OrchestrationV2ServerCommand } from "@t3tools/contracts";
+import {
+  CommandId,
+  MessageId,
+  type OrchestrationV2ServerCommand,
+  type OrchestrationV2AppThread,
+  type OrchestrationV2Run,
+  type ThreadId,
+} from "@t3tools/contracts";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Semaphore from "effect/Semaphore";
 import type { ProjectionStoreV2Shape } from "./ProjectionStore.ts";
 import { excerpt } from "./AgentMemory.ts";
-import type { Job } from "./BotTeamStore.ts";
+import type { OrchestratorV2Shape } from "./Orchestrator.ts";
+import { outsideBotTeam, type Job } from "./BotTeamStore.ts";
 
 const hour = 3600000;
 export function makeBotSupervisor<E>(
@@ -13,12 +21,17 @@ export function makeBotSupervisor<E>(
   dispatch: (
     command: Extract<OrchestrationV2ServerCommand, { type: "message.dispatch" }>,
   ) => Effect.Effect<unknown, E>,
+  record: OrchestratorV2Shape["recordBotExchange"],
 ) {
   const data = store.botTeam;
   const lock = Semaphore.makeUnsafe(1);
   const report = (cause: unknown) =>
     Effect.logWarning("Bot supervision will resume on the next sweep", { cause });
-  const resolve = Effect.fn("BotSupervisor.resolve")(function* (job: Job, now: number) {
+  const resolve = Effect.fn("BotSupervisor.resolve")(function* (
+    job: Job,
+    now: number,
+    owner: OrchestrationV2AppThread,
+  ) {
     if (job.outcome !== null) return job.outcome;
     const target = yield* store.findThread(job.worker);
     if (
@@ -26,7 +39,7 @@ export function makeBotSupervisor<E>(
       target.archivedAt ||
       target.deletedAt ||
       target.guestShare ||
-      target.linkOrigin
+      outsideBotTeam(target)
     )
       return "unavailable";
     const { runs } = yield* store.getThreadRecords(
@@ -58,8 +71,36 @@ export function makeBotSupervisor<E>(
       messageRunIds: [run.id],
       messageRoles: ["assistant"],
     });
-    return run.status + " · " + run.id + " · " + excerpt(messages.at(-1)?.text ?? "", 1800);
+    const answer = messages.at(-1)?.text;
+    if (answer && run.status === "completed" && owner.bot && job.kind !== "incident") {
+      yield* record(
+        job.worker,
+        "reply:" + job.id,
+        { direction: "to", threadId: owner.id, title: owner.title, avatar: owner.bot.avatar },
+        answer,
+        run.id,
+      );
+      yield* record(
+        owner.id,
+        "result:" + job.id,
+        { direction: "from", threadId: target.id, title: target.title, avatar: target.bot.avatar },
+        answer,
+      );
+    }
+    return run.status + " · " + run.id + " · " + excerpt(answer ?? "", 1800);
   });
+  const linkedReply = Effect.fn("BotSupervisor.linkedReply")(
+    function* (threadId: ThreadId, run: OrchestrationV2Run) {
+      const { messages } = yield* store.getThreadRecords(threadId, ["messages"], {
+        messageRunIds: [run.id],
+      });
+      const sender = messages.find((m) => m.id === run.userMessageId)?.linkedSender;
+      const text = messages.findLast((m) => m.role === "assistant")?.text;
+      if (sender && text)
+        yield* record(threadId, "reply:" + run.id, { ...sender, direction: "to" }, text, run.id);
+    },
+    (effect) => effect.pipe(Effect.catchCause(report)),
+  );
   const collect = Effect.gen(function* () {
     const now = yield* Clock.currentTimeMillis;
     const pending = yield* data.open();
@@ -81,7 +122,7 @@ export function makeBotSupervisor<E>(
         }
         const results: string[] = [];
         for (const job of batch) {
-          const outcome = yield* resolve(job, now);
+          const outcome = yield* resolve(job, now, owner);
           if (outcome === null) continue;
           if (job.outcome === null) yield* data.finish(job.id, outcome);
           results.push(job.worker + " · " + outcome);
@@ -135,7 +176,7 @@ export function makeBotSupervisor<E>(
         t.pendingRuntimeRequest ||
         t.blockedOnThreadWait ||
         t.latestRunStopRequested ||
-        t.linkOrigin ||
+        outsideBotTeam(t) ||
         t.activityRunStatus === "waiting"
       )
         continue;
@@ -175,6 +216,7 @@ export function makeBotSupervisor<E>(
   const guard = <Failure>(action: Effect.Effect<void, Failure>) =>
     action.pipe(lock.withPermits(1), Effect.catchCause(report));
   return {
+    linkedReply,
     flush: guard(collect),
     sweep: guard(monitor.pipe(Effect.catchCause(report), Effect.andThen(collect))),
   };

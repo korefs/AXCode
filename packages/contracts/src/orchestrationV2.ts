@@ -159,18 +159,6 @@ export const OrchestrationV2DelegatedFrom = Schema.Struct({
 export type OrchestrationV2DelegatedFrom = typeof OrchestrationV2DelegatedFrom.Type;
 
 /**
- * The thread in a linked environment whose agent sent this message here, and its title
- * then, for a client that cannot reach that environment. `senderThreadId` names only a
- * thread in this environment.
- */
-export const OrchestrationV2LinkedSender = Schema.Struct({
-  environmentId: EnvironmentId,
-  threadId: ThreadId,
-  title: Schema.String,
-});
-export type OrchestrationV2LinkedSender = typeof OrchestrationV2LinkedSender.Type;
-
-/**
  * The workflow run a thread is an agent step of, with the step's name. `environmentId` is where
  * the run lives, which is another environment for a step that runs through a link.
  */
@@ -663,6 +651,28 @@ export const BotAvatar = Schema.Union([
   Schema.Literals(["iris", "rose", "sky", "mint", "amber"]),
 ]);
 export type BotAvatar = typeof BotAvatar.Type;
+
+/**
+ * The thread in a linked environment whose agent sent this message here, and its title
+ * then, for a client that cannot reach that environment. `senderThreadId` names only a
+ * thread in this environment.
+ */
+export const OrchestrationV2LinkedSender = Schema.Struct({
+  environmentId: EnvironmentId,
+  threadId: ThreadId,
+  title: Schema.String,
+  avatar: Schema.optional(BotAvatar),
+});
+export type OrchestrationV2LinkedSender = typeof OrchestrationV2LinkedSender.Type;
+
+export const BotExchange = Schema.Struct({
+  direction: Schema.Literals(["from", "to"]),
+  threadId: ThreadId,
+  environmentId: Schema.optional(EnvironmentId),
+  title: Schema.String,
+  avatar: Schema.optional(BotAvatar),
+});
+export type BotExchange = typeof BotExchange.Type;
 export const ChiefHistory = Schema.Array(
   Schema.Struct({
     id: MessageId,
@@ -1286,6 +1296,9 @@ const DedupedBodyMarker = Schema.optionalKey(Schema.Literal(true));
  * as there. Such a task has no `childThreadId`.
  */
 export const OrchestrationV2RemoteTaskChild = Schema.Struct({
+  /** A persistent teammate shares its thread with unrelated work. Only stop the assigned run. */
+  teamBot: Schema.optional(Schema.Literal(true)),
+  botAvatar: Schema.optional(BotAvatar),
   environmentId: EnvironmentId,
   threadId: ThreadId,
   label: Schema.String,
@@ -2496,6 +2509,7 @@ function turnItemSchema<T extends Schema.DateTimeUtc | Schema.DateTimeUtcFromStr
     Schema.Struct({
       ...base,
       type: Schema.Literal("system_notice"),
+      botExchange: Schema.optional(BotExchange),
       message: Schema.String,
       level: Schema.optional(OrchestrationV2SystemNoticeLevel),
       agentStage: Schema.optionalKey(

@@ -1,3 +1,5 @@
+import { BotFace } from "../../ui/BotFace.tsx";
+import { botMove } from "@t3tools/client-runtime/project-bots";
 import { useAtomValue } from "@effect/atom-react";
 import { environmentTurnedOff } from "@t3tools/client-runtime/state/connections";
 import { threadAwaitsAdoption } from "@t3tools/client-runtime/state/peerLinks";
@@ -52,7 +54,7 @@ function AdoptMovedThread(props: {
     if (result._tag !== "Failure" || isAtomCommandInterrupted(result)) return;
     const failure = squashAtomCommandFailure(result);
     alert(
-      mNow(msg("Could not make it a normal thread")),
+      mNow(props.thread.botAvatar ? botMove.adoptFailed : msg("Could not make it a normal thread")),
       failure instanceof Error ? failure.message : mNow(msg("Try again.")),
     );
   };
@@ -62,17 +64,35 @@ function AdoptMovedThread(props: {
       layout={{ gap: 8, padding: 12, borderWidth: 1 }}
       style={{ background: theme.screen, borderColor: theme.borderSubtle, cornerRadius: 12 }}
     >
+      {props.thread.botAvatar ? (
+        <View layout={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+          <BotFace avatar={props.thread.botAvatar} size={20} working={false} />
+          <Text fontSize={14} fontWeight="medium" numberOfLines={1} color={theme.foreground}>
+            {props.thread.title}
+          </Text>
+        </View>
+      ) : null}
       <Text fontSize={14} fontWeight="bold" color={theme.foreground}>
-        {m(msg("This thread was moved here over a limited link"))}
+        {m(
+          props.thread.botAvatar
+            ? botMove.limited
+            : msg("This thread was moved here over a limited link"),
+        )}
       </Text>
       <Text fontSize={14} color={theme.secondary}>
         {m(
-          msg`Its agent can change only what ${{ origin: props.thread.linkOrigin?.label ?? "" }} started here and cannot use this machine's links, until you make it a normal thread.`,
+          props.thread.botAvatar
+            ? botMove.limit
+            : msg`Its agent can change only what ${{ origin: props.thread.linkOrigin?.label ?? "" }} started here and cannot use this machine's links, until you make it a normal thread.`,
         )}
       </Text>
       {props.canAdopt ? (
         <Button
-          label={adopting ? m(msg("Working…")) : m(msg("Make it a normal thread"))}
+          label={
+            adopting
+              ? m(msg("Working…"))
+              : m(props.thread.botAvatar ? botMove.adopt : msg("Make it a normal thread"))
+          }
           compact
           disabled={adopting}
           onPress={() => void makeNormal()}
@@ -199,7 +219,11 @@ function ThreadHandoffCardContent(props: { readonly thread: EnvironmentThreadShe
         : handoff.state === "departed"
           ? connection.state.phase === "connecting"
             ? m(msg`Connecting to ${{ machine }}…`)
-            : m(msg`This thread continues on ${{ machine }}`)
+            : m(
+                thread.botAvatar
+                  ? botMove.continues(machine)
+                  : msg`This thread continues on ${{ machine }}`,
+              )
           : m(msg`Could not move to ${{ machine }}`);
   const detail =
     handoff.state === "pending"
@@ -215,6 +239,14 @@ function ThreadHandoffCardContent(props: { readonly thread: EnvironmentThreadShe
       layout={{ gap: 8, padding: 12, borderWidth: 1 }}
       style={{ background: theme.screen, borderColor: theme.borderSubtle, cornerRadius: 12 }}
     >
+      {props.thread.botAvatar ? (
+        <View layout={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+          <BotFace avatar={props.thread.botAvatar} size={20} working={false} />
+          <Text fontSize={14} fontWeight="medium" numberOfLines={1} color={theme.foreground}>
+            {props.thread.title}
+          </Text>
+        </View>
+      ) : null}
       <Text
         fontSize={14}
         fontWeight="bold"

@@ -1,3 +1,5 @@
+import { BotFace } from "../../components/BotFace";
+import { botMove } from "@t3tools/client-runtime/project-bots";
 import { useAtomValue } from "@effect/atom-react";
 import { StackActions, useIsFocused, useNavigation } from "@react-navigation/native";
 import {
@@ -7,7 +9,7 @@ import {
 import { environmentTurnedOff } from "@t3tools/client-runtime/state/connections";
 import { threadAwaitsAdoption } from "@t3tools/client-runtime/state/peerLinks";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { useGT } from "gt-react-native";
+import { useGT, useMessages } from "gt-react-native";
 import { useEffect, useEffectEvent, useState } from "react";
 import { View } from "react-native";
 
@@ -34,6 +36,7 @@ function AdoptMovedThread(props: {
   readonly canAdopt: boolean;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const adopt = useAtomCommand(threadHandoffEnvironment.adopt, { reportFailure: false });
   const [adopting, setAdopting] = useState(false);
   const makeNormal = async () => {
@@ -46,21 +49,33 @@ function AdoptMovedThread(props: {
     if (result._tag !== "Failure" || isAtomCommandInterrupted(result)) return;
     const failure = squashAtomCommandFailure(result);
     Dialog.alert(
-      gt`Could not make it a normal thread`,
+      props.thread.botAvatar ? m(botMove.adoptFailed) : gt`Could not make it a normal thread`,
       failure instanceof Error ? failure.message : gt`Try again.`,
     );
   };
   return (
     <View className="mx-3 mb-2 gap-2 rounded-xl border border-border-subtle bg-screen p-3">
+      {props.thread.botAvatar ? (
+        <View className="flex-row items-center gap-2">
+          <BotFace avatar={props.thread.botAvatar} size={20} working={false} />
+          <Text numberOfLines={1} className="shrink font-t3-medium text-foreground">
+            {props.thread.title}
+          </Text>
+        </View>
+      ) : null}
       <Text className="text-sm font-t3-bold text-foreground">
-        {gt`This thread was moved here over a limited link`}
+        {props.thread.botAvatar
+          ? m(botMove.limited)
+          : gt`This thread was moved here over a limited link`}
       </Text>
       <Text className="text-sm text-foreground-secondary">
-        {gt`Its agent can change only what ${{ origin: props.thread.linkOrigin?.label ?? "" }} started here and cannot use this machine's links, until you make it a normal thread.`}
+        {props.thread.botAvatar
+          ? m(botMove.limit)
+          : gt`Its agent can change only what ${{ origin: props.thread.linkOrigin?.label ?? "" }} started here and cannot use this machine's links, until you make it a normal thread.`}
       </Text>
       {props.canAdopt ? (
         <Button
-          label={gt`Make it a normal thread`}
+          label={props.thread.botAvatar ? m(botMove.adopt) : gt`Make it a normal thread`}
           size="compact"
           loading={adopting}
           onPress={() => void makeNormal()}
@@ -78,6 +93,7 @@ function AdoptMovedThread(props: {
  */
 export function ThreadHandoffCard({ thread }: { readonly thread: EnvironmentThreadShell }) {
   const gt = useGT();
+  const m = useMessages();
   const navigation = useNavigation();
   const openThread = useOpenLinkedThread();
   const openLinkedRead = useOpenLinkedThreadRead();
@@ -171,7 +187,9 @@ export function ThreadHandoffCard({ thread }: { readonly thread: EnvironmentThre
         : handoff.state === "departed"
           ? connection.state.phase === "connecting"
             ? gt`Connecting to ${{ machine }}…`
-            : gt`This thread continues on ${{ machine }}`
+            : thread.botAvatar
+              ? m(botMove.continues(machine))
+              : gt`This thread continues on ${{ machine }}`
           : gt`Could not move to ${{ machine }}`;
   const detail =
     handoff.state === "pending"
@@ -184,6 +202,14 @@ export function ThreadHandoffCard({ thread }: { readonly thread: EnvironmentThre
 
   return (
     <View className="mx-3 mb-2 gap-2 rounded-xl border border-border-subtle bg-screen p-3">
+      {thread.botAvatar ? (
+        <View className="flex-row items-center gap-2">
+          <BotFace avatar={thread.botAvatar} size={20} working={false} />
+          <Text numberOfLines={1} className="shrink font-t3-medium text-foreground">
+            {thread.title}
+          </Text>
+        </View>
+      ) : null}
       <Text
         className={cn(
           "text-sm font-t3-bold",

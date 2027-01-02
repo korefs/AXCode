@@ -1,3 +1,4 @@
+import { botMove } from "@t3tools/client-runtime/project-bots";
 import type { ContextMenuItem, KeybindingCommand, ThreadGroup } from "@t3tools/contracts";
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 import { mSource, msg } from "gt-react";
@@ -124,6 +125,7 @@ export interface ThreadActionMenuState {
   readonly isRegeneratingTitle: boolean;
   /** Archive rejects attached providers, so disable it while running. */
   readonly isRunning: boolean;
+  readonly isBot?: boolean;
   readonly chiefOfStaff?: boolean | undefined;
   /** The server marks unread against the latest run's completion, so in-flight runs cannot be. */
   readonly hasCompletedRun: boolean;
@@ -454,7 +456,7 @@ export function buildSidebarThreadMenuItems(
       ? [
           {
             id: "continue-elsewhere" as const,
-            label: resolve(msg("Continue on another machine…")),
+            label: resolve(state.isBot ? botMove.title : msg("Continue on another machine…")),
             // A move waits for nothing: the server refuses one while a turn runs.
             disabled: state.isRunning,
           },
@@ -646,7 +648,7 @@ export function buildThreadActionMenuItems(
       ? [
           {
             id: "continue-elsewhere" as const,
-            label: resolve(msg("Continue on another machine…")),
+            label: resolve(state.isBot ? botMove.title : msg("Continue on another machine…")),
             icon: "monitor-up",
             // A move waits for nothing: the server refuses one while a turn runs.
             disabled: state.isRunning,

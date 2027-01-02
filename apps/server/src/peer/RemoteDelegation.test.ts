@@ -1,3 +1,4 @@
+import { provisioningChief } from "../orchestration-v2/BotTeamStore.ts";
 import * as DocumentText from "../provider/DocumentText.ts";
 import { NodeHttpServer } from "@effect/platform-node";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
@@ -670,6 +671,10 @@ const boxToolkitLayer = (thread: BoxThread, options?: BoxOptions) => {
     Effect.map(ThreadManagement.ThreadManagementService, (base) =>
       ThreadManagement.ThreadManagementService.of({
         ...base,
+        listProjectThreads: (input) =>
+          there(base.listProjectThreads(input), (real) => real.listProjectThreads(input)),
+        getShellSnapshot: (input) =>
+          there(base.getShellSnapshot(input), (real) => real.getShellSnapshot(input)),
         getThreadShell: (threadId) =>
           there(mocked.getThreadShell(threadId), (real) => real.getThreadShell(threadId)),
         getProjectThreadRecords: (input, kinds, options) =>
@@ -918,7 +923,10 @@ const makeLaptop = (
         remoteUrl: "git@github.com:acme/app.git",
       },
     };
-    const layerHere = McpHttpServer.layerOrchestratorToolkit.pipe(
+    const layerHere = Layer.merge(
+      McpHttpServer.layerOrchestratorToolkit,
+      McpHttpServer.layerThreadToolkit,
+    ).pipe(
       Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
       Layer.provideMerge(
         RemoteDelegation.layer.pipe(
@@ -1013,24 +1021,62 @@ const parentScope: McpInvocationContext.McpInvocationScope = {
 const seedParent = (
   laptopEnv: Effect.Success<ReturnType<typeof makeLaptop>>,
   parentModelSelection: ModelSelection = modelSelection,
+  chief = false,
 ) =>
   Effect.gen(function* () {
     const now = yield* DateTime.now;
     const providerThreadId = ProviderThreadId.make("provider-thread:laptop-parent");
-    yield* laptopEnv.orchestrator.dispatch({
-      type: "thread.create",
-      createdBy: "user",
-      creationSource: "web",
-      commandId: CommandId.make("command:create:laptop-parent"),
-      threadId: parentThreadId,
-      projectId: ProjectId.make("project:laptop"),
-      title: "Laptop parent",
-      modelSelection: parentModelSelection,
-      runtimeMode: "full-access",
-      interactionMode: "default",
-      branch: null,
-      worktreePath: null,
-    });
+    yield* laptopEnv.orchestrator
+      .dispatch({
+        type: "thread.create",
+        createdBy: "user",
+        creationSource: "web",
+        commandId: CommandId.make("command:create:laptop-parent"),
+        threadId: parentThreadId,
+        projectId: ProjectId.make("project:laptop"),
+        title: "Laptop parent",
+        ...(chief
+          ? {
+              bot: {
+                avatar: "iris" as const,
+                scope: { chiefOfStaff: true },
+                initialReviewTime: "22:00",
+              },
+            }
+          : {}),
+        modelSelection: parentModelSelection,
+        runtimeMode: "full-access",
+        interactionMode: "default",
+        branch: null,
+        worktreePath: null,
+      })
+      .pipe(Effect.provideService(provisioningChief, chief));
+    if (chief)
+      yield* laptopEnv.sink.write({
+        events: [
+          {
+            id: EventId.make("event:team-request"),
+            threadId: parentThreadId,
+            runId: parentRunId,
+            occurredAt: now,
+            type: "message.updated",
+            payload: {
+              id: MessageId.make("message:seed-user:laptop-parent"),
+              threadId: parentThreadId,
+              runId: parentRunId,
+              nodeId: null,
+              createdBy: "user",
+              creationSource: "web",
+              role: "user",
+              text: "Ask Ada to review",
+              attachments: [],
+              streaming: false,
+              createdAt: now,
+              updatedAt: now,
+            },
+          },
+        ],
+      });
     yield* laptopEnv.sink.write({
       commandId: CommandId.make("command:seed:laptop-parent"),
       events: [
@@ -1193,6 +1239,7 @@ const captureThreadReads = (
 };
 
 const setupDelegation = (options?: {
+  readonly chief?: boolean;
   readonly access?: AuthMcpClientAccess;
   readonly parentModelSelection?: ModelSelection;
   readonly startRemote?: boolean;
@@ -1208,9 +1255,285 @@ const setupDelegation = (options?: {
     const a = yield* makeLaptop(database, offers);
     if (options?.startRemote) yield* a.remote.start();
     yield* linkTo(a.links, b, options?.access ?? "full-access");
-    yield* seedParent(a, options?.parentModelSelection);
+    yield* seedParent(a, options?.parentModelSelection, options?.chief);
     return { thread, b, offers, database, a };
   });
+
+it.effect.each(["answer", "cancel", "direct"] as const)(
+  "the chief finds and tracks a persistent teammate on a linked machine · %s",
+  (finish) =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const { a, thread, b } = yield* setupDelegation({ chief: true, startRemote: true });
+        const worker = ThreadId.make("remote-worker");
+        const other = yield* makeLaptop(
+          yield* SqlitePersistence.layerMemory.pipe(Layer.build),
+          yield* SubscriptionRef.make<
+            ReadonlyArray<ProviderContinuationRequests.ProviderContinuationRequest>
+          >([]),
+        );
+        yield* other.orchestrator.dispatch({
+          type: "thread.create",
+          commandId: CommandId.make("create:worker"),
+          threadId: worker,
+          createdBy: "user",
+          creationSource: "web",
+          projectId: boxProject,
+          title: "Ada",
+          modelSelection,
+          runtimeMode: "full-access",
+          interactionMode: "default",
+          branch: null,
+          worktreePath: null,
+          bot: { avatar: "rose", initialReviewTime: "22:00" },
+        });
+        yield* Ref.set(thread.real, other.threads);
+        const team = (args: Record<string, unknown>) =>
+          a
+            .call("axcode_team", args, {
+              ...parentScope,
+              thread: { ...parentScope.thread!, botChief: true },
+            })
+            .pipe(
+              Effect.map((result) => {
+                expect(result.isError, JSON.stringify(result.content)).toBe(false);
+                return JSON.parse(
+                  String((result.structuredContent as { result: string }).result),
+                ) as Record<string, unknown>;
+              }),
+            );
+        const status = yield* team({ action: "status" });
+        expect(status).toMatchObject({
+          roster: [{ id: worker, title: "Ada", machine: "Box", environmentId: box.environmentId }],
+          unavailable: [],
+        });
+        const read = yield* a.call("axcode_thread_read", {
+          environmentId: box.environmentId,
+          threadId: worker,
+        });
+        expect(read.structuredContent, JSON.stringify(read.content)).toMatchObject({
+          thread: { title: "Ada", botProfile: { avatar: "rose" } },
+        });
+        if (finish === "direct") {
+          const sent = yield* a.call(
+            "axcode_thread_send",
+            {
+              environmentId: box.environmentId,
+              threadId: worker,
+              message: "Quick check",
+              mode: "queue",
+            },
+            { ...parentScope, thread: { ...parentScope.thread!, botChief: true } },
+          );
+          expect(sent.isError, JSON.stringify(sent.content)).toBe(false);
+          const delivered = yield* other.orchestrator.getThreadProjection(worker);
+          expect(delivered.messages[0]?.id).toMatch(/^axbot:/);
+          const source = yield* a.orchestrator.getThreadProjection(parentThreadId);
+          expect(
+            source.turnItems.filter((item) => item.type === "system_notice" && item.botExchange),
+          ).toMatchObject([
+            {
+              message: "Quick check",
+              botExchange: { direction: "to", avatar: "rose", title: "Ada" },
+            },
+          ]);
+          return;
+        }
+        const assignment = {
+          action: "review",
+          machineId: box.environmentId,
+          threadIds: [worker],
+          topic: "Review",
+          message: "Review the patch",
+          doneWhen: "Report any issues",
+          clientRequestId: "review",
+        };
+        expect(yield* team({ action: "inbox" })).toMatchObject({ items: [], unavailable: [] });
+        const receipt = yield* team(assignment);
+        expect(receipt).toMatchObject({
+          receipts: [{ id: worker, tracked: true, taskId: expect.any(String) }],
+        });
+        yield* team(assignment);
+        const remote = yield* other.orchestrator.getThreadProjection(worker);
+        expect(remote.runs).toHaveLength(1);
+        expect(remote.messages[0]?.linkedSender).toMatchObject({
+          threadId: parentThreadId,
+          avatar: "iris",
+        });
+        const parent = yield* a.orchestrator.getThreadProjection(parentThreadId);
+        const taskId = parent.subagents[0]!.id;
+        const now = yield* DateTime.now;
+        const run = remote.runs[0]!;
+        if (finish === "answer") {
+          const text = "No regressions";
+          const messageId = MessageId.make("remote-answer");
+          const event = { threadId: worker, runId: run.id, occurredAt: now };
+          yield* other.sink.write({
+            events: [
+              {
+                ...event,
+                id: EventId.make("remote-message"),
+                type: "message.updated",
+                payload: {
+                  id: messageId,
+                  threadId: worker,
+                  runId: run.id,
+                  nodeId: null,
+                  role: "assistant",
+                  text,
+                  attachments: [],
+                  streaming: false,
+                  createdBy: "agent",
+                  creationSource: "provider",
+                  createdAt: now,
+                  updatedAt: now,
+                },
+              },
+              {
+                ...event,
+                id: EventId.make("remote-item"),
+                type: "turn-item.updated",
+                payload: {
+                  id: TurnItemId.make("reply"),
+                  threadId: worker,
+                  runId: run.id,
+                  nodeId: null,
+                  providerThreadId: null,
+                  providerTurnId: null,
+                  nativeItemRef: null,
+                  parentItemId: null,
+                  ordinal: 200,
+                  status: "completed",
+                  title: null,
+                  startedAt: now,
+                  completedAt: now,
+                  updatedAt: now,
+                  type: "assistant_message",
+                  messageId,
+                  text,
+                  streaming: false,
+                },
+              },
+              {
+                ...event,
+                id: EventId.make("remote-finished"),
+                type: "run.updated",
+                payload: { ...run, status: "completed", completedAt: now },
+              },
+            ],
+          });
+          expect(yield* taskResult(a, taskId)).toMatchObject({
+            status: "completed",
+            result: text,
+          });
+          for (const [env, threadId, direction, avatar] of [
+            [a, parentThreadId, "from", "rose"],
+            [other, worker, "to", "iris"],
+          ] as const) {
+            const receipt = yield* env.orchestrator
+              .streamStoredEventsFrom({
+                threadId,
+                afterSequence: 0,
+                eventType: "turn-item.updated",
+              })
+              .pipe(
+                Stream.filter(
+                  ({ event }) =>
+                    event.type === "turn-item.updated" &&
+                    event.payload.type === "system_notice" &&
+                    event.payload.botExchange?.direction === direction,
+                ),
+                Stream.runHead,
+              );
+            expect(Option.getOrThrow(receipt).event.payload).toMatchObject({
+              message: text,
+              botExchange: { direction, avatar },
+            });
+          }
+          return;
+        }
+        yield* other.sink.write({
+          events: [
+            {
+              id: EventId.make("event:bot-question"),
+              type: "runtime-request.updated",
+              threadId: worker,
+              runId: run.id,
+              occurredAt: now,
+              payload: {
+                id: RuntimeRequestId.make("request:bot-question"),
+                nodeId: run.rootNodeId!,
+                providerTurnId: null,
+                nativeRequestRef: null,
+                kind: "user_input",
+                status: "pending",
+                responseCapability: {
+                  type: "live",
+                  providerSessionId: ProviderSessionId.make("session:box"),
+                },
+                createdAt: now,
+                resolvedAt: null,
+              },
+            },
+          ],
+        });
+        const inbox = yield* team({ action: "inbox" });
+        yield* a.call("task_cancel", { taskId });
+        expect(yield* taskResult(a, taskId)).toMatchObject({ status: "cancelled" });
+        expect(inbox).toMatchObject({
+          items: [
+            {
+              environmentId: box.environmentId,
+              threadId: worker,
+              bot: true,
+              needs: "user_input",
+            },
+          ],
+          unavailable: [],
+        });
+        yield* Ref.set(b.descriptor, descriptorOf("environment-elsewhere", "Elsewhere"));
+        expect(yield* team({ action: "status" })).toMatchObject({
+          unavailable: [{ environmentId: box.environmentId, reason: "unreachable" }],
+        });
+        yield* Ref.set(b.descriptor, box);
+        yield* a.links.unlink(box.environmentId);
+        expect(
+          parent.turnItems.filter((item) => item.type === "system_notice" && item.botExchange),
+        ).toMatchObject([
+          { botExchange: { direction: "to", threadId: worker, title: "Ada", avatar: "rose" } },
+        ]);
+        expect(yield* team({ action: "status", machineId: box.environmentId })).toMatchObject({
+          roster: [],
+          unavailable: [{ reason: "not linked" }],
+        });
+        expect(parent.subagents).toMatchObject([
+          { remoteChild: { teamBot: true, threadId: worker, runId: remote.runs[0]?.id } },
+        ]);
+      }).pipe(Effect.provide(NodeHttpServer.layerTest)),
+    ),
+);
+
+it.effect("the chief cannot dispatch to an existing bot through a read-only link", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const { a } = yield* setupDelegation({ chief: true, access: "read-only" });
+      const refused = yield* a.call(
+        "axcode_team",
+        {
+          action: "assign",
+          machineId: box.environmentId,
+          threadIds: ["worker"],
+          topic: "Test",
+          message: "Run tests",
+          doneWhen: "Report results",
+        },
+        { ...parentScope, thread: { ...parentScope.thread!, botChief: true } },
+      );
+      expect(refused.isError).toBe(true);
+      expect(JSON.stringify(refused.content)).toContain("full-access link");
+    }).pipe(Effect.provide(NodeHttpServer.layerTest)),
+  ),
+);
 
 it.effect("a task delegated to the box wakes the laptop's parent when it ends there", () =>
   Effect.scoped(

@@ -1,5 +1,8 @@
+import { ServerEnvironment } from "../../../environment/ServerEnvironment.ts";
 import { ProjectService } from "../../../project/ProjectService.ts";
 import { ServerSettingsService } from "../../../serverSettings.ts";
+import { PeerForwarding } from "../../../peer/PeerForwarding.ts";
+import { RemoteDelegation } from "../../../peer/RemoteDelegation.ts";
 import { BotTeamInput } from "../../BotTeam.ts";
 import { ProjectionStoreV2 } from "../../../orchestration-v2/ProjectionStore.ts";
 import {
@@ -324,11 +327,14 @@ export const BotMemoryToolkit = Toolkit.make(RememberTool, ReadAppTool);
 const BotTeamTool = Tool.make("axcode_team", {
   ...commandTool,
   description:
-    "Chief of Staff only, current environment. status lists bots and round results (filter by topic or pass threadIds for available skills). inbox shows attention items, mark_read takes one finished thread. For assign, consult, discuss, review, rework or retry pass 1-4 bot threadIds, topic, message, doneWhen and optional workspace files. Same topic shares previous replies. End your turn after dispatch. Results return automatically. configure applies modelSelection, skills, instructions or additionalProjectIds to named bots. memory reads audience personal/team/project (projectId), remember and forget take key and note. history lists changes, undo takes changeId. Only act on direct user requests.",
+    "Chief of Staff only. status and inbox cover home and linked machines. Report unavailable machines. Use machineId (the environmentId in status) to narrow reads or target remote bots. status lists bots and local round results (filter by topic or pass threadIds for available skills). inbox shows attention items, mark_read takes one finished thread. For assign, consult, discuss, review, rework or retry pass 1-4 bot threadIds, topic, message, doneWhen and optional workspace files. Use one machine per call. Remote actions require machineId and support assign, consult, discuss, review and rework only. Local topics share earlier replies. End your turn after dispatch. Results return automatically. configure applies modelSelection, skills, instructions or additionalProjectIds to named bots. memory reads audience personal/team/project (projectId), remember and forget take key and note. history lists changes, undo takes changeId. Only act on direct user requests.",
   parameters: BotTeamInput,
   success: Schema.Struct({ result: Schema.String }),
   dependencies: [
     ...commandTool.dependencies,
+    PeerForwarding,
+    RemoteDelegation,
+    ServerEnvironment,
     ProviderRegistry.ProviderRegistry,
     ProjectionStoreV2,
     ProjectService,

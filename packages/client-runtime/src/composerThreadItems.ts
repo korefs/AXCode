@@ -52,12 +52,13 @@ export function matchComposerProjectItems(input: {
 
 export type ComposerThreadCandidate = ThreadSearchShell &
   Pick<EnvironmentThreadShell, "archivedAt" | "lineage"> &
-  Partial<Pick<EnvironmentThreadShell, "delegatedFrom" | "handoff">>;
+  Partial<Pick<EnvironmentThreadShell, "delegatedFrom" | "handoff" | "botAvatar">>;
 
 export interface ComposerThreadItem {
   readonly id: string;
   readonly type: "thread";
   readonly thread: ScopedThreadRef;
+  readonly botAvatar?: EnvironmentThreadShell["botAvatar"];
   readonly label: string;
   readonly description: string;
 }
@@ -118,11 +119,14 @@ export function matchComposerThreadItems(
         type: "thread",
         thread: { environmentId: shell.environmentId, threadId: shell.id },
         label: shell.title,
-        description: isOwnSideChat(shell)
-          ? resolve(msg("Side chat"))
-          : machine === undefined
-            ? resolve(msg({ context: "noun, search result type" })`Thread`)
-            : resolve(msg`Thread on ${{ machine }}`),
+        ...(shell.botAvatar ? { botAvatar: shell.botAvatar } : {}),
+        description: shell.botAvatar
+          ? [resolve(msg("Bot")), machine].filter(Boolean).join(" · ")
+          : isOwnSideChat(shell)
+            ? resolve(msg("Side chat"))
+            : machine === undefined
+              ? resolve(msg({ context: "noun, search result type" })`Thread`)
+              : resolve(msg`Thread on ${{ machine }}`),
       };
     });
 }

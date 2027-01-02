@@ -1,3 +1,5 @@
+import { BotFace } from "../../ui/BotFace.tsx";
+import type { ComposerThreadItem } from "@t3tools/client-runtime/composerThreadItems";
 import { withNativeSkills, nativeSkillSettings } from "@t3tools/client-runtime/tools-settings";
 import { useAtomValue } from "@effect/atom-react";
 import { appThreadOpens } from "@t3tools/client-runtime/state/thread-search";
@@ -156,13 +158,7 @@ type CommandItem =
       readonly label: string;
       readonly description: string;
     }
-  | {
-      readonly id: string;
-      readonly type: "thread";
-      readonly thread: ScopedThreadRef;
-      readonly label: string;
-      readonly description: string;
-    }
+  | ComposerThreadItem
   | {
       readonly id: string;
       readonly type: "environment";
@@ -624,7 +620,12 @@ function ItemIcon(props: { readonly item: CommandItem; readonly theme: Theme }) 
     const status = pullRequestStatus(item.pullRequest);
     return <Icon name={status.icon} size={14} color={toneColor(theme, status.tone)} />;
   }
-  if (item.type === "thread") return <Icon name="text.bubble" size={14} color={theme.iconSubtle} />;
+  if (item.type === "thread")
+    return item.botAvatar ? (
+      <BotFace avatar={item.botAvatar} working={false} size={18} />
+    ) : (
+      <Icon name="text.bubble" size={14} color={theme.iconSubtle} />
+    );
   if (item.type === "environment") {
     return <Icon name={MACHINE_SYMBOLS[item.machine]} size={14} color={theme.iconSubtle} />;
   }

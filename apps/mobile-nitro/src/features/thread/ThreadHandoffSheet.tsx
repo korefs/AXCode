@@ -1,3 +1,6 @@
+import { botMove, handoffProjectReason } from "@t3tools/client-runtime/project-bots";
+import { BotFace } from "../../ui/BotFace.tsx";
+import { environmentThreadShells } from "../../state/threads.ts";
 import { useAtomValue } from "@effect/atom-react";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import {
@@ -9,7 +12,7 @@ import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
 import { AsyncResult } from "effect/reactivity";
 import { msg } from "gt-i18n";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { type StackNavigationProp, useNavigation, useRoute } from "nitro-ui-navigation";
 import { Text, View } from "nitro-ui-renderer";
 
@@ -39,6 +42,13 @@ export function ThreadHandoffSheet() {
   const focused = useIsFocused();
   const params = useRoute().params as DetailRoutes["ThreadHandoff"];
   const { environmentId, threadId } = params;
+  const bot = useAtomValue(environmentThreadShells.quietThreadShellAtom(params), (shell) =>
+    shell?.botAvatar ? shell : null,
+  );
+  const title = m(bot ? botMove.title : msg("Continue on another machine"));
+  useLayoutEffect(() => {
+    navigation.setOptions({ title });
+  }, [navigation, title]);
   const targets = useAtomValue(
     threadHandoffEnvironment.options({ environmentId, input: { threadId } }),
   );
@@ -79,7 +89,11 @@ export function ThreadHandoffSheet() {
     }
     if (isAtomCommandInterrupted(result)) return;
     const failure = squashAtomCommandFailure(result);
-    setError(failure instanceof Error ? failure.message : mNow(msg("Could not move the thread.")));
+    setError(
+      failure instanceof Error
+        ? failure.message
+        : mNow(bot ? botMove.failed : msg("Could not move the thread.")),
+    );
   };
 
   const options = targetsData?.options ?? [];
@@ -101,12 +115,28 @@ export function ThreadHandoffSheet() {
       paddingHorizontal={20}
       background={theme.sheet}
     >
+      {bot?.botAvatar ? (
+        <View layout={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <BotFace avatar={bot.botAvatar} size={24} working={false} />
+          <Text
+            fontSize={15}
+            fontWeight="medium"
+            color={theme.foreground}
+            numberOfLines={1}
+            layout={{ flexShrink: 1 }}
+          >
+            {bot.title}
+          </Text>
+        </View>
+      ) : null}
       <Text fontSize={14} lineHeight={20} color={theme.secondary}>
-        {m(
-          msg(
-            "The thread moves with its conversation and its code, including commits you have not pushed and uncommitted changes. This copy becomes read-only.",
-          ),
-        )}
+        {bot
+          ? m(botMove.description)
+          : m(
+              msg(
+                "The thread moves with its conversation and its code, including commits you have not pushed and uncommitted changes. This copy becomes read-only.",
+              ),
+            )}
       </Text>
       {outboxWaiting ? (
         <Text fontSize={14} color={theme.danger}>
@@ -157,7 +187,7 @@ export function ThreadHandoffSheet() {
                   </Text>
                   {option.reason === null ? null : (
                     <Text fontSize={12} color={theme.muted}>
-                      {option.reason}
+                      {handoffProjectReason(option.reason, m)}
                     </Text>
                   )}
                 </View>
@@ -170,7 +200,13 @@ export function ThreadHandoffSheet() {
       {project.picker}
       {needsProject && picked !== undefined && (project.clone || project.projectId) ? (
         <Button
-          label={project.clone ? m(msg("Add project and move")) : m(msg("Move"))}
+          label={
+            bot
+              ? m(project.clone ? botMove.add : botMove.move)
+              : project.clone
+                ? m(msg("Add project and move"))
+                : m(msg("Move"))
+          }
           tone="primary"
           fullWidth
           disabled={starting !== null || outboxWaiting}

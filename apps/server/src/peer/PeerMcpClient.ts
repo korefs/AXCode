@@ -1,4 +1,5 @@
 import {
+  BotAvatar,
   type EnvironmentId,
   OrchestratorMcpFailure,
   type PeerLinkError,
@@ -57,6 +58,7 @@ export class PeerMcpClient extends Context.Service<
   }
 >()("t3/peer/PeerMcpClient") {}
 
+const encodeAvatar = Schema.encodeSync(Schema.fromJsonString(BotAvatar));
 const ToolCallResponse = Schema.Struct({
   result: Schema.optional(
     Schema.Struct({
@@ -260,6 +262,11 @@ const make = Effect.gen(function* () {
         input.sender === undefined
           ? {}
           : {
+              ...(input.sender.avatar
+                ? {
+                    [McpInvocationContext.SENDER_AVATAR_HEADER]: encodeAvatar(input.sender.avatar),
+                  }
+                : {}),
               [McpInvocationContext.SENDER_THREAD_HEADER]: [
                 input.sender.environmentId,
                 input.sender.threadId,

@@ -172,6 +172,7 @@ export function useThreadActionMenu(input: {
         supports,
         snoozePresets,
         canShareWithGuest,
+        isBot: !!thread.botAvatar,
         chiefOfStaff: thread.botScope?.chiefOfStaff,
         canMoveWorkspace: !thread.botScope?.chiefOfStaff && canMoveThreadWorkspace(thread),
         canContinueElsewhere:

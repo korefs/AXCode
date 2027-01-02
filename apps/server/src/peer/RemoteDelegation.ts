@@ -113,13 +113,20 @@ export class RemoteDelegation extends Context.Service<
      * A `axcode_thread_send` there that started or queued a run on the thread of
      * one of this thread's tasks that has its result: like a follow-up to a
      * finished child here, that run is a new task, whose id the send returns.
-     * Any other send is returned as it came.
+     * A Chief assignment starts tracking an existing teammate even on the first send.
      */
     readonly followUp: (
       scope: McpInvocationContext.McpInvocationScope,
       environmentId: EnvironmentId,
       request: Pick<OrchestratorMcpThreadSendInput, "message" | "clientRequestId">,
       sent: OrchestratorMcpThreadSendResult,
+      teammate?: {
+        readonly botAvatar?: OrchestrationV2RemoteTaskChild["botAvatar"];
+        readonly title: string;
+        readonly label: string;
+        readonly providerInstanceId: ProviderInstanceId;
+        readonly model: string;
+      },
     ) => Effect.Effect<OrchestratorMcpThreadSendResult, OrchestratorMcpFailure>;
     /**
      * Stops the task's thread there, then completes it here as cancelled. A
@@ -486,27 +493,48 @@ const make = Effect.gen(function* () {
   );
 
   const followUp: RemoteDelegation["Service"]["followUp"] = Effect.fn("RemoteDelegation.followUp")(
-    function* (scope, environmentId, request, sent) {
-      // A steer joins a run that is already some task's, or no one's.
-      if (scope.thread === undefined || (sent.delivery !== "started" && sent.delivery !== "queued"))
-        return sent;
+    function* (scope, environmentId, request, sent, teammate) {
+      if (scope.thread === undefined) return sent;
       const parentThreadId = scope.thread.threadId;
+      if (sent.botRecipient || teammate) {
+        yield* threads.recordBotExchange(
+          parentThreadId,
+          "linked:" + sent.messageId,
+          {
+            direction: "to",
+            threadId: sent.threadId,
+            environmentId,
+            title: sent.botRecipient?.title ?? teammate?.title ?? "",
+            avatar: sent.botRecipient?.avatar ?? teammate?.botAvatar,
+          },
+          request.message,
+        );
+      }
+      // A steer joins a run that is already some task's, or no one's.
+      if (sent.delivery !== "started" && sent.delivery !== "queued") return sent;
       const parent = yield* threads
         .getThreadRecords(parentThreadId, ["runs", "subagents"])
         .pipe(Effect.orElseSucceed(() => undefined));
       const isThere = (task: OrchestrationV2Subagent) =>
         task.remoteChild?.environmentId === environmentId &&
         task.remoteChild.threadId === sent.threadId;
-      const finished = parent?.subagents.find((task) => isThere(task) && task.result !== null);
+      const finished = parent?.subagents.find(
+        (task) => isThere(task) && task.result !== null && !task.remoteChild?.teamBot,
+      );
+      const target = teammate
+        ? { ...teammate, driver: ProviderDriverKind.make("remote") }
+        : finished?.remoteChild && finished.model !== null
+          ? {
+              label: finished.remoteChild.label,
+              title: finished.title,
+              driver: finished.driver,
+              providerInstanceId: finished.providerInstanceId,
+              model: finished.model,
+            }
+          : null;
       // Bound as a follow-up here is: a background caller's foreground run may have ended.
       const parentRun = parent === undefined ? null : followUpOwnerRun(parent.runs);
-      if (
-        finished?.remoteChild === undefined ||
-        finished.model === null ||
-        parentRun === null ||
-        parentRun.rootNodeId === null
-      )
-        return sent;
+      if (target === null || parentRun === null || parentRun.rootNodeId === null) return sent;
       // The message id there is the send's, so a retry that reached the same send records once.
       const commandId = CommandId.make(
         `command:remote-followup:${encodeURIComponent(parentThreadId)}:${encodeURIComponent(environmentId)}:${encodeURIComponent(sent.messageId)}`,
@@ -519,13 +547,16 @@ const make = Effect.gen(function* () {
           parentRunId: parentRun.id,
           parentNodeId: parentRun.rootNodeId,
           task: request.message,
-          ...(finished.title === null ? {} : { title: finished.title }),
-          driver: finished.driver,
-          modelSelection: { instanceId: finished.providerInstanceId, model: finished.model },
+          ...(target.title === null ? {} : { title: target.title }),
+          driver: target.driver,
+          modelSelection: { instanceId: target.providerInstanceId, model: target.model },
           remoteChild: {
             environmentId,
             threadId: sent.threadId,
-            label: finished.remoteChild.label,
+            label: target.label,
+            ...(teammate
+              ? { teamBot: true as const, title: teammate.title, botAvatar: teammate.botAvatar }
+              : {}),
             runId: sent.runId,
           },
           completionWake: "always",
@@ -646,7 +677,7 @@ const make = Effect.gen(function* () {
     forwarding
       .interruptThread(scope, remote.environmentId, {
         threadId: remote.threadId,
-        stop: true,
+        ...(remote.teamBot && remote.runId ? { runId: remote.runId } : { stop: true }),
         ...(reason === undefined ? {} : { reason }),
         clientRequestId: `${key}:${remote.threadId}`,
       })
@@ -665,7 +696,7 @@ const make = Effect.gen(function* () {
     reason?: string,
   ) => {
     const runId = remote.runId;
-    if (runId === undefined) return stopThere(scope, remote, key, reason);
+    if (remote.teamBot || runId === undefined) return stopThere(scope, remote, key, reason);
     return forwarding
       .readThread(scope, remote.environmentId, {
         threadId: remote.threadId,
@@ -1118,10 +1149,28 @@ const make = Effect.gen(function* () {
    * its result, and still owes a stop there for what may follow the run;
    * the next look sends it.
    */
-  const settled = (parentThreadId: ThreadId, taskId: NodeId) =>
-    readTask(parentThreadId, taskId).pipe(
-      Effect.map(({ task }) => task?.remoteChild?.stoppedThere === true),
-    );
+  const settled = Effect.fn("RemoteDelegation.settled")(function* (
+    parentThreadId: ThreadId,
+    taskId: NodeId,
+  ) {
+    const { task } = yield* readTask(parentThreadId, taskId);
+    const remote = task?.remoteChild;
+    if (remote?.teamBot && task?.status === "completed" && task.result && task.result !== noReply) {
+      yield* threads.recordBotExchange(
+        parentThreadId,
+        "result:" + taskId,
+        {
+          direction: "from",
+          environmentId: remote.environmentId,
+          threadId: remote.threadId,
+          title: remote.title ?? remote.label,
+          avatar: remote.botAvatar,
+        },
+        task.result,
+      );
+    }
+    return remote?.stoppedThere === true;
+  });
 
   const following = new Map<
     NodeId,

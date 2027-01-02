@@ -302,7 +302,10 @@ export const layerBotMemory = McpToolAccess.toLayer(
 );
 
 export const layer = McpToolAccess.toLayer(ThreadToolkit, {
-  axcode_team: McpToolAccess.writesThreads((input) => input.threadIds ?? [], runTeam),
+  axcode_team: McpToolAccess.writesThreads(
+    (input, home) => (input.machineId && input.machineId !== home ? [] : (input.threadIds ?? [])),
+    runTeam,
+  ),
   run_scheduled_task_now: McpToolAccess.writesEnvironment((input) =>
     Effect.gen(function* () {
       const scheduler = yield* ScheduledTasks.ScheduledTaskService;

@@ -1,3 +1,7 @@
+import { Atom, AtomRegistry } from "effect/reactivity";
+import * as Effect from "effect/Effect";
+import { mSource } from "gt-i18n";
+import { chooseChiefMachine } from "./chiefMachines.ts";
 import { EnvironmentId, ProjectId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -67,6 +71,55 @@ it("picks one chief independent of connection order and never silently switches 
   expect(chiefMachines([moved, second]).chiefs).toEqual([second]);
   expect(chiefMachines([moved]).chiefs).toEqual([]);
 });
+it.each(["Mac", "VPS"])(
+  "identifies a memory-only %s before writing either chief",
+  async (legacy) => {
+    const machines = ["Mac", "VPS"].map((name, i) => ({
+      ...shell(name, null),
+      environmentId: EnvironmentId.make(name),
+      botAvatar: "mint" as const,
+      botScope: { chiefOfStaff: true },
+      createdAt: "2026-01-0" + (i + 1),
+    }));
+    const registry = AtomRegistry.make();
+    const errors: string[] = [];
+    try {
+      await chooseChiefMachine({
+        id: "chief:move:VPS",
+        machines,
+        registry,
+        m: mSource,
+        labels: new Map(machines.map((t) => [t.environmentId, t.title + " host"])),
+        access: {
+          label: "memory",
+          permissionAtom: () => Atom.make(true),
+          run: (_, { environmentId, input }) => {
+            expect(input.exportChief).toBe(true);
+            return Effect.succeed({
+              engine: "off" as const,
+              text: "",
+              ...(environmentId === legacy
+                ? {}
+                : { chief: { profile: { avatar: "mint" as const }, title: "AxBot", history: [] } }),
+            });
+          },
+        },
+        update: { label: "update", run: () => Effect.die("unexpected write") },
+        error: (message) => errors.push(message),
+        confirm: () => {
+          throw new Error("unexpected confirmation");
+        },
+        open: () => {
+          throw new Error("unexpected navigation");
+        },
+      });
+      expect(errors).toEqual([expect.stringContaining(legacy + " host")]);
+      expect(errors[0]).toContain("0.7.0");
+    } finally {
+      registry.dispose();
+    }
+  },
+);
 describe("partitionThreadList", () => {
   it("scopes bots independently by secondary project and environment", () => {
     const bot = {

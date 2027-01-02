@@ -856,6 +856,15 @@ const make = Effect.gen(function* () {
         },
         ...(scratch === undefined ? { projectId } : {}),
         title: thread.title,
+        ...(thread.bot
+          ? {
+              bot: {
+                avatar: thread.bot.avatar,
+                initialReviewTime: thread.bot.initialReviewTime,
+                ...(thread.bot.instructions ? { instructions: thread.bot.instructions } : {}),
+              },
+            }
+          : {}),
         modelSelection: thread.modelSelection,
         runtimeMode: yield* modeWithinLink(handoff.environmentId, thread.runtimeMode),
         interactionMode: thread.interactionMode,
@@ -1233,6 +1242,11 @@ const make = Effect.gen(function* () {
         .getThreadRecords(threadId, ["runs"], { messageRoles: [] })
         .pipe(Effect.mapError(notFound));
       const thread = records.thread;
+      if (thread.bot?.scope?.chiefOfStaff)
+        return yield* new ThreadHandoffError({
+          reason: "refused",
+          message: "Choose the Chief of Staff’s home machine in its profile instead.",
+        });
       if (thread.archivedAt !== null) {
         return yield* new ThreadHandoffError({
           reason: "refused",
@@ -1301,6 +1315,11 @@ const make = Effect.gen(function* () {
         .getThreadRecords(input.threadId, ["runs"])
         .pipe(Effect.mapError(notFound));
       const thread = records.thread;
+      if (thread.bot?.scope?.chiefOfStaff)
+        return yield* new ThreadHandoffError({
+          reason: "refused",
+          message: "Choose the Chief of Staff’s home machine in its profile instead.",
+        });
       if (thread.archivedAt !== null) {
         return yield* new ThreadHandoffError({
           reason: "refused",

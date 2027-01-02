@@ -1,8 +1,10 @@
+import { outsideBotTeam } from "../orchestration-v2/BotTeamStore.ts";
 import {
   OrchestratorMcpFailure,
   type OrchestrationV2ThreadShell,
   type ThreadId,
 } from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import { readCaller, unavailable } from "./threadAccess.ts";
 
@@ -19,6 +21,32 @@ export const needsUserAttention = (shell: OrchestrationV2ThreadShell) =>
     shell.runningSubagentCount ||
     shell.pendingBackgroundTasks?.length
   );
+
+export function teamAttention(t: OrchestrationV2ThreadShell) {
+  if (
+    t.settledOverride === "settled" ||
+    t.archivedAt ||
+    t.deletedAt ||
+    outsideBotTeam(t) ||
+    t.delegatedFrom ||
+    t.lineage.relationshipToParent === "subagent"
+  )
+    return undefined;
+  const unread =
+    !!t.latestRunCompletedAt &&
+    (!t.lastVisitedAt || DateTime.isGreaterThan(t.latestRunCompletedAt, t.lastVisitedAt));
+  const needs =
+    t.pendingRuntimeRequest?.kind ??
+    (t.pendingGuestMessageCount ? "guest" : undefined) ??
+    (t.status === "failed"
+      ? "failed"
+      : t.hasActionableProposedPlan
+        ? "plan"
+        : t.status === "completed" && unread && !t.latestRunQuiet
+          ? "unread"
+          : undefined);
+  return needs ? { needs, unread } : undefined;
+}
 
 export const chiefContext = Effect.fn("BotTeam.chiefContext")(function* () {
   const context = yield* readCaller();

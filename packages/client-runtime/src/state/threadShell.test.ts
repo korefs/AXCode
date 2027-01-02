@@ -115,6 +115,39 @@ describe("v2 thread shell lists", () => {
     expect(groups()).toEqual([group, group]);
   });
 
+  it("recovers an older bot move by its exact destination until the destination supplies an avatar", () => {
+    const { registry, threads, snapshotAtom } = makeHarness([environmentId, remoteEnvironmentId]);
+    const id = ThreadId.make("thread:import:bot");
+    const destination = {
+      ...v2ThreadShell,
+      id,
+      linkOrigin: { sessionId: "session", label: "Laptop" },
+    };
+    const ref = { environmentId: remoteEnvironmentId, threadId: id };
+    registry.set(snapshotAtom(remoteEnvironmentId), { ...v2ShellSnapshot, threads: [destination] });
+    const shell = threads.threadShellAtom(ref);
+    expect(registry.get(shell)?.botAvatar).toBeUndefined();
+    registry.set(snapshotAtom(environmentId), {
+      ...v2ShellSnapshot,
+      threads: [
+        {
+          ...v2ThreadShell,
+          botAvatar: "rose",
+          handoff: { ...ref, state: "departed", handoffId: "test", label: "Remote" },
+        },
+      ],
+    });
+    expect(registry.get(shell)?.botAvatar).toBe("rose");
+    expect(
+      registry.get(threads.navigationThreadShellsAtom).map((t) => [t.id, t.botAvatar]),
+    ).toEqual([[id, "rose"]]);
+    registry.set(snapshotAtom(remoteEnvironmentId), {
+      ...v2ShellSnapshot,
+      threads: [{ ...destination, botAvatar: "sky" }],
+    });
+    expect(registry.get(shell)?.botAvatar).toBe("sky");
+  });
+
   it("hides a moved thread's copy only once its continuation is known to be archived or deleted", () => {
     const { registry, threads, snapshotAtom, shellStateAtom, threadFamilyAtom, catalogValueAtom } =
       makeHarness([environmentId, remoteEnvironmentId]);

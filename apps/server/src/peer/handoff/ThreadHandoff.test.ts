@@ -442,10 +442,16 @@ const makeLaptop = (
 const threadId = ThreadId.make("thread:laptop-login");
 
 /** The laptop's thread: one finished turn about the bug, on the laptop's checkout. */
+const movedBot = {
+  avatar: { shape: "teardrop", color: "green", finish: "matte" },
+  instructions: "Check the build.",
+  initialReviewTime: "12:30",
+} as const;
 const createThread = (
   laptopEnv: Effect.Success<ReturnType<typeof makeLaptop>>,
   laptopRepo: string,
   id = threadId,
+  bot?: typeof movedBot,
 ) =>
   laptopEnv.orchestrator.dispatch({
     type: "thread.create",
@@ -455,6 +461,7 @@ const createThread = (
     threadId: id,
     projectId: ProjectId.make("project:laptop"),
     title: "Flaky login test",
+    ...(bot ? { bot } : {}),
     modelSelection,
     runtimeMode: "full-access",
     interactionMode: "default",
@@ -462,9 +469,13 @@ const createThread = (
     worktreePath: laptopRepo,
   });
 
-const seedThread = (laptopEnv: Effect.Success<ReturnType<typeof makeLaptop>>, laptopRepo: string) =>
+const seedThread = (
+  laptopEnv: Effect.Success<ReturnType<typeof makeLaptop>>,
+  laptopRepo: string,
+  bot?: typeof movedBot,
+) =>
   Effect.gen(function* () {
-    yield* createThread(laptopEnv, laptopRepo);
+    yield* createThread(laptopEnv, laptopRepo, threadId, bot);
     yield* laptopEnv.orchestrator.dispatch({
       type: "message.dispatch",
       createdBy: "user",
@@ -568,7 +579,8 @@ it.live.each([
         const dropped = yield* Ref.make(lost);
         const a = yield* makeLaptop(laptopRepo, laptopTurns, undefined, dropped);
         yield* linkTo(a.links, b, "full-access");
-        yield* seedThread(a, laptopRepo);
+        const bot = checkoutRemoved ? movedBot : undefined;
+        yield* seedThread(a, laptopRepo, bot);
 
         // The thread's work on the laptop: an unpushed commit, then uncommitted edits.
         yield* git(laptopRepo, ["checkout", "--quiet", "-b", "fix/login"]);
@@ -612,6 +624,11 @@ it.live.each([
         // On the box: the thread, its history, its first run with that context.
         const there = yield* idle(b.orchestrator, moved.threadId);
         expect(there.thread.historyOrigin).toBe("v1_import");
+        expect(there.thread.bot).toEqual(bot);
+        expect(
+          (yield* b.orchestrator.getShellSnapshot()).threads.find((t) => t.id === moved.threadId)
+            ?.botAvatar,
+        ).toEqual(bot?.avatar);
         expect(there.messages.some((message) => message.text.includes("LAPTOP_QUESTION"))).toBe(
           true,
         );

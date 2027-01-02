@@ -15,6 +15,8 @@ import {
   clampManagedRuntimeMode,
 } from "@t3tools/contracts";
 import type {
+  BotExchange,
+  OrchestrationV2LinkedSender,
   BotAppearance,
   BotScope,
   ManagedPolicySummary,
@@ -26,6 +28,49 @@ import type {
   ProjectId,
   ThreadId,
 } from "@t3tools/contracts";
+
+export function handoffProjectReason(reason: string, m: import("gt-i18n").M) {
+  const repository = /^No project there has this repository \((.+)\)\. Add it there first\.$/.exec(
+    reason,
+  )?.[1];
+  return repository
+    ? m(msg`Add the repository ${{ repository }} to a project on the destination machine first.`)
+    : reason;
+}
+
+export const botMove = {
+  title: msg("Move bot to another machine"),
+  description: msg(
+    "The bot moves with its profile, conversation and code, including unpushed commits and uncommitted changes. This copy becomes read-only.",
+  ),
+  move: msg("Move bot"),
+  add: msg("Add project and move bot"),
+  moved: msg("Bot moved"),
+  from: msg("Bot moved from"),
+  failed: msg("Could not move the bot."),
+  continues: (machine: string) => msg`This bot continues on ${{ machine }}`,
+  limited: msg("This bot was moved here over a limited link"),
+  adopt: msg("Adopt bot"),
+  adoptFailed: msg("Could not adopt the bot."),
+  limit: msg(
+    "Until you adopt this bot, it can only change work started by the original link and cannot use this machine’s links.",
+  ),
+};
+export function botExchangeLabel(direction: BotExchange["direction"]) {
+  return direction === "from" ? msg("Message from") : msg("Message to");
+}
+
+export function incomingBotExchange(message: {
+  readonly id: string;
+  readonly senderThreadId?: ThreadId | undefined;
+  readonly linkedSender?: OrchestrationV2LinkedSender | undefined;
+}): BotExchange | null {
+  if (!message.id.startsWith("axteam:") && !message.id.startsWith("axbot:")) return null;
+  const sender =
+    message.linkedSender ??
+    (message.senderThreadId ? { threadId: message.senderThreadId, title: "" } : null);
+  return sender ? { direction: "from", ...sender } : null;
+}
 
 const BOT_NAMES = [
   "Ada",

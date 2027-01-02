@@ -4937,6 +4937,25 @@
   "c3ebf54d06929c29": [["label"], " désactivé"],
   "b1b6544a2908aef6": "Tickets",
   "883cb1fd1467ce6f": "Utilisation",
+  "143628ae0734f21e": [
+    "Ajoutez d’abord le dépôt ",
+    ["repository"],
+    " à un projet sur la machine de destination."
+  ],
+  "8e97d30dcc072cba": "Déplacer le bot sur une autre machine",
+  "1e4eac5273bcedaa": "Le bot conserve son profil, la conversation et le code, y compris les commits non envoyés et les modifications non validées. Cette copie passe en lecture seule.",
+  "66ff7f3696d053b0": "Déplacer le bot",
+  "bc935fd231ff63ec": "Ajouter le projet et déplacer le bot",
+  "924ec315f5b3d27d": "Bot déplacé",
+  "db79d20424901199": "Bot déplacé depuis",
+  "ef472e8756920258": "Impossible de déplacer le bot.",
+  "a345169bf8243c56": ["Ce bot continue sur ", ["machine"]],
+  "b934c9425df90d41": "Ce bot a été déplacé via une connexion limitée",
+  "cda9bae83aae51a0": "Adopter le bot",
+  "e7ced627cfb517a3": "Impossible d’adopter le bot.",
+  "01c22b83eb662fe5": "Avant son adoption, ce bot peut uniquement modifier les travaux lancés via la connexion d’origine et ne peut pas utiliser les connexions de cette machine.",
+  "3f743399e8d9a3a5": "Message de",
+  "6a3ddcbc67e71100": "Message à",
   "95ab0142e916cff9": "J’y réfléchis",
   "7dd1e63a9c68380c": "Je réfléchis",
   "8d1b980fb4314aeb": "Je m’en occupe",
@@ -7915,6 +7934,16 @@
   "a1ebe663f55465b5": "Exécuter sur",
   "77d12fae2f8170f2": "Changer de machine principale",
   "9fec6989aa9b1bd5": "Impossible de transférer AxBot. Vérifiez les connexions et les autorisations.",
+  "e2717263c9e3b6b2": [
+    "Avant le transfert, attendez qu’AxBot termine ou traitez les demandes en attente sur ",
+    ["machine"],
+    "."
+  ],
+  "32a9c03b04eafdde": [
+    "Pour transférer AxBot, mettez à jour le serveur AXCode sur ",
+    ["machines"],
+    " vers la version 0.7.0 ou ultérieure."
+  ],
   "302f3a39e1aba8f1": "Activez la mémoire à destination et limitez les notes combinées à 2 800 caractères.",
   "2586d0e0afbc8e95": ["Déplacer AxBot vers ", ["name"], " ?"],
   "0807891883d1730a": [

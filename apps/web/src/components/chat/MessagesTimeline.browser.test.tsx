@@ -1658,6 +1658,47 @@ const SENDER_THREAD_ID = ThreadId.make("thread-sender");
 const AGENT_MESSAGE = "Review finished\n\nThe migration drops the index before backfilling it.";
 
 describe("MessagesTimeline agent messages", () => {
+  it("shows team messages in both directions without replacing the assistant response", async () => {
+    setup();
+    const onOpenThread = vi.fn();
+    await using screen = await renderTimeline(
+      [
+        message(
+          "Check the version",
+          { createdBy: "agent", senderThreadId: SENDER_THREAD_ID },
+          "axteam:round:worker",
+        ),
+        message("The release is ready", { role: "assistant" }, "answer"),
+        work("outgoing", {
+          label: "Version confirmed",
+          tone: "info",
+          itemType: "system_notice",
+          projectedItem: v2Item("system_notice", {
+            message: "Version confirmed",
+            botExchange: {
+              direction: "to",
+              threadId: SENDER_THREAD_ID,
+              title: "AxBot",
+              avatar: "rose",
+            },
+          }),
+        }),
+      ],
+      {
+        onOpenThread,
+        botWelcome: { avatar: "iris", title: "Ditto Dev", model: "Test", onPickModel: vi.fn() },
+      },
+    );
+    expect(screen.text()).toContain("The release is ready");
+    expect(screen.text()).not.toContain("Check the version");
+    expect(screen.text()).not.toContain("Version confirmed");
+    await click(screen.button(/^Message from/));
+    expect(screen.text()).toContain("Check the version");
+    await click(screen.button(/^Message to/));
+    expect(screen.text()).toContain("Version confirmed");
+    await click(screen.button(/Open thread · AxBot/));
+    expect(onOpenThread).toHaveBeenCalledWith(SENDER_THREAD_ID, ENVIRONMENT_ID);
+  });
   it("folds a message from another agent into a one-line preview", async () => {
     setup();
     const onOpenThread = vi.fn();
