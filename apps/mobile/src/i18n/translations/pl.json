@@ -8604,6 +8604,17 @@
     ]
   ],
   "5906e2d9c2a37c35": ["'", ["name"], "' przekracza limit załącznika ", ["size"], "."],
+  "a1ebe663f55465b5": "Uruchom na",
+  "77d12fae2f8170f2": "Zmień główny komputer",
+  "9fec6989aa9b1bd5": "Nie można przenieść AxBot. Sprawdź oba połączenia i uprawnienia.",
+  "302f3a39e1aba8f1": "Włącz pamięć na komputerze docelowym i ogranicz sumę notatek do 2800 znaków.",
+  "2586d0e0afbc8e95": ["Przenieść AxBot na ", ["name"], "?"],
+  "0807891883d1730a": [
+    "Połącz wiadomości tekstowe (",
+    ["count"],
+    ") i pamięć z istniejącą rozmową. Zastąp nazwę, awatar, instrukcje, dzienne podsumowanie i monitorowanie. Komputer docelowy zachowa model. Pliki, inne harmonogramy i oryginalna rozmowa pozostaną na swoich komputerach."
+  ],
+  "4622b783baa36ce4": "Przeniesiono AxBot. Sprawdź, czy na komputerze źródłowym nie ma powielonych procedur.",
   "b4761d662bed1fc9": "Nie można utworzyć forka z ostatniej odpowiedzi.",
   "3cb6276031d4918b": "Nie udało się dotrzeć do tego środowiska przez Axurion Connect z tego konta.",
   "2cab5cc58b8bf952": "Wersje narzędzi urządzenia nie zostały sprawdzone.",

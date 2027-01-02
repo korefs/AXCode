@@ -1,7 +1,20 @@
 import { useMessages, useGT } from "gt-react-native";
 import { useMemo, useState } from "react";
 import { View, Pressable, Text, ScrollView } from "react-native";
-import { botNavigation } from "@t3tools/client-runtime/state/thread-list";
+import { useAtomValue } from "@effect/atom-react";
+import { appAtomRegistry } from "../../state/atom-registry";
+import { orchestrationEnvironment } from "../../state/orchestration";
+import { threadEnvironment } from "../../state/threads";
+import { useLinkedEnvironments } from "../../state/peerLinks";
+import { useSavedEnvironmentLabels } from "../../state/use-remote-environment-registry";
+import { Alert } from "react-native";
+import {
+  botNavigation,
+  chiefLabels,
+  chiefMenu,
+  chooseChiefMachine,
+  chiefTargetAtom,
+} from "@t3tools/client-runtime/state/thread-list";
 import { isThreadWorking } from "@t3tools/client-runtime/state/thread-inbox";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { BotFace } from "../../components/BotFace";
@@ -22,6 +35,13 @@ export function useBotNavigation(
     () => botNavigation(threads, environmentId, projects, filter, collapsed, searching, m),
     [threads, environmentId, projects, filter, collapsed, searching, m],
   );
+  const labels = chiefLabels(
+    state.machines,
+    useSavedEnvironmentLabels(),
+    useLinkedEnvironments(state.chiefs[0]?.environmentId ?? null),
+  );
+  const target = useAtomValue(chiefTargetAtom);
+  const menu = chiefMenu(state.machines, labels, target, m);
   const controls = searching ? null : (
     <View className="gap-2 px-3 py-2">
       {state.chiefs.map(
@@ -40,6 +60,42 @@ export function useBotNavigation(
               </Text>
             </Pressable>
           ),
+      )}
+      {menu.length > 0 && (
+        <View className="flex-row justify-center gap-2">
+          {menu.map((group) => (
+            <ListFilterMenu
+              key={group.id}
+              label={group.label}
+              accessibilityLabel={group.label}
+              actions={group.children.map((item) => ({
+                id: item.id,
+                title: item.label,
+                state: "checked" in item && item.checked ? "on" : "off",
+              }))}
+              onSelect={(id) =>
+                void chooseChiefMachine({
+                  id,
+                  machines: state.machines,
+                  labels,
+                  m,
+                  registry: appAtomRegistry,
+                  access: orchestrationEnvironment.botMemory,
+                  update: threadEnvironment.updateMetadata,
+                  open: onSelect,
+                  error: (message) => Alert.alert("AxBot", message),
+                  confirm: (message) =>
+                    new Promise((resolve) =>
+                      Alert.alert("AxBot", message, [
+                        { text: gt`Cancel`, style: "cancel", onPress: () => resolve(false) },
+                        { text: gt`Move`, onPress: () => resolve(true) },
+                      ]),
+                    ),
+                })
+              }
+            />
+          ))}
+        </View>
       )}
       <ScrollView
         horizontal

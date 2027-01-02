@@ -159,6 +159,7 @@ export interface VisitThreadInput extends ThreadCommandInput {
 export type MarkThreadUnreadInput = ThreadCommandInput;
 
 export interface UpdateThreadMetadataInput extends ThreadCommandInput {
+  readonly chiefHistory?: typeof import("@t3tools/contracts").ChiefHistory.Type;
   readonly botProfile?: import("@t3tools/contracts").BotProfile;
   readonly limitRecovery?: import("@t3tools/contracts").OrchestrationV2LimitRecoveryUpdate | null;
   readonly title?: string;
@@ -821,6 +822,7 @@ export const updateThreadMetadata = Effect.fn("EnvironmentCommands.updateThreadM
       result = yield* dispatch({
         type: "thread.metadata.update",
         ...(input.limitRecovery === undefined ? {} : { limitRecovery: input.limitRecovery }),
+        ...(input.chiefHistory === undefined ? {} : { chiefHistory: input.chiefHistory }),
         ...(input.botProfile === undefined ? {} : { botProfile: input.botProfile }),
         commandId,
         threadId: input.threadId,

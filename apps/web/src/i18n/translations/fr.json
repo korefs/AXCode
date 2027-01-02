@@ -17785,6 +17785,16 @@
   "30744965b7824336": "Désactivé",
   "67b629d0f2dcabdb": "À ma demande",
   "7649181bd2173f19": "Automatique",
+  "77d12fae2f8170f2": "Changer de machine principale",
+  "9fec6989aa9b1bd5": "Impossible de transférer AxBot. Vérifiez les connexions et les autorisations.",
+  "302f3a39e1aba8f1": "Activez la mémoire à destination et limitez les notes combinées à 2 800 caractères.",
+  "2586d0e0afbc8e95": ["Déplacer AxBot vers ", ["name"], " ?"],
+  "0807891883d1730a": [
+    "Fusionner ",
+    ["count"],
+    " messages et la mémoire avec la conversation existante. Remplacer le nom, l’avatar, les instructions, le résumé quotidien et le suivi. La destination garde son modèle. Les fichiers, les autres tâches planifiées et la conversation d’origine restent sur leurs machines."
+  ],
+  "4622b783baa36ce4": "AxBot transféré. Vérifiez les routines en double sur la machine source.",
   "6d75d19510817be6": "Les agents signalent aussi spontanément les problèmes qu'ils rencontrent dans AXCode, comme un outil AXCode qui échoue.",
   "9d32746c0e493ffb": "Bêta",
   "305873990baf4738": "Regroupe les fils de la barre latérale dans des dossiers de projet. Les fils épinglés restent en haut, les fils reportés et clos restent sous les dossiers.",

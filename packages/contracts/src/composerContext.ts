@@ -329,6 +329,9 @@ export type GuestMessageAttribution = typeof GuestMessageAttribution.Type;
 
 /** Structured context riding on a user message. Undecodable records are dropped, not fatal. */
 export const OrchestrationMessageContext = Schema.Struct({
+  chiefExecution: Schema.optional(
+    Schema.Union([Schema.Literal("home"), Schema.Struct({ environmentId: EnvironmentId })]),
+  ),
   version: Schema.Literal(1),
   guest: Schema.optional(GuestMessageAttribution),
   records: Schema.Array(Schema.Unknown)

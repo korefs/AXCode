@@ -5,6 +5,7 @@ import { mSource, msg } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
 
 export type ThreadActionMenuId =
+  | `chief:${string}`
   | "find"
   | "popout"
   | "new-thread-on-branch"

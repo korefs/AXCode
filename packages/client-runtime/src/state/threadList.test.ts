@@ -2,7 +2,7 @@ import { EnvironmentId, ProjectId, ProviderInstanceId, ThreadId } from "@t3tools
 import { describe, expect, it } from "vite-plus/test";
 
 import { type EnvironmentThreadShell, resolveThreadProviderStack } from "./models.ts";
-import { partitionThreadList, separateSidebarBots } from "./threadList.ts";
+import { chiefMachines, partitionThreadList, separateSidebarBots } from "./threadList.ts";
 
 function shell(id: string, snoozedUntil: string | null): EnvironmentThreadShell {
   const thread: Partial<EnvironmentThreadShell> = {
@@ -48,6 +48,25 @@ it("shows only a bot's selected provider when idle and the serving provider duri
   ]);
 });
 
+it("picks one chief independent of connection order and never silently switches after a move", () => {
+  const first = {
+    ...shell("mac", null),
+    botAvatar: "mint" as const,
+    botScope: { chiefOfStaff: true },
+    createdAt: "2026-01-01",
+  };
+  const second = { ...first, environmentId: EnvironmentId.make("vps"), createdAt: "2026-01-02" };
+  expect(chiefMachines([second, first]).chiefs).toEqual([first]);
+  const moved = {
+    ...first,
+    botScope: {
+      ...first.botScope,
+      chiefHome: { environmentId: second.environmentId, revision: 1 },
+    },
+  };
+  expect(chiefMachines([moved, second]).chiefs).toEqual([second]);
+  expect(chiefMachines([moved]).chiefs).toEqual([]);
+});
 describe("partitionThreadList", () => {
   it("scopes bots independently by secondary project and environment", () => {
     const bot = {

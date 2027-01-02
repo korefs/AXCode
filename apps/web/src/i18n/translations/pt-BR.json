@@ -17733,6 +17733,16 @@
   "30744965b7824336": "Desativado",
   "67b629d0f2dcabdb": "Quando eu pedir",
   "7649181bd2173f19": "Automático",
+  "77d12fae2f8170f2": "Mudar máquina principal",
+  "9fec6989aa9b1bd5": "Não foi possível transferir o AxBot. Confira as conexões e permissões das duas máquinas.",
+  "302f3a39e1aba8f1": "Ative a memória no destino e limite as notas combinadas a 2.800 caracteres.",
+  "2586d0e0afbc8e95": ["Mover o AxBot para ", ["name"], "?"],
+  "0807891883d1730a": [
+    "Mesclar ",
+    ["count"],
+    " mensagens de texto e a memória com a conversa existente. Substituir nome, avatar, instruções, resumo diário e monitoramento. O destino mantém seu modelo. Arquivos, outros agendamentos e a conversa original permanecem nas respectivas máquinas."
+  ],
+  "4622b783baa36ce4": "AxBot transferido. Confira se há rotinas duplicadas na máquina de origem.",
   "6d75d19510817be6": "Os agentes também relatam por conta própria os problemas que encontram no AXCode, como uma ferramenta do AXCode que falhou.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Agrupa as threads da barra lateral em pastas de projeto. As threads fixadas ficam no topo, e Adiadas e Concluídas ficam abaixo das pastas.",

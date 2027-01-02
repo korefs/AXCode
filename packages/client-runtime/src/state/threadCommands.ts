@@ -1,3 +1,4 @@
+import { chiefTargetAtom } from "./chiefMachines.ts";
 import { CommandId, type ModelSelection, type RunId, type ThreadId } from "@t3tools/contracts";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -280,6 +281,7 @@ export function createThreadEnvironmentAtoms<R, E>(
     input: { readonly threadId: ThreadId; readonly server: string; readonly noticeAt: number },
   ) =>
     mcpNoticeSignedInFamily(JSON.stringify([mcpSignInKey(environmentId, input), input.noticeAt]));
+  const start = threadCommand("start-turn", startThreadTurn);
   const sent = {
     armTitleRegeneration: threadCommand("regenerate-title", armTitleRegeneration),
 
@@ -316,7 +318,40 @@ export function createThreadEnvironmentAtoms<R, E>(
     setInteractionMode: threadCommand("set-interaction-mode", setThreadInteractionMode),
     setToolOverrides: threadCommand("set-tool-overrides", setThreadToolOverrides),
     confirmSideChatTurn: threadCommand("confirm-side-chat-turn", confirmSideChatTurn),
-    startTurn: threadCommand("start-turn", startThreadTurn),
+    startTurn: {
+      ...start,
+      run(registry, target) {
+        const choice = registry.get(chiefTargetAtom);
+        const { input, environmentId } = target;
+        if (
+          !choice ||
+          choice.threadId !== input.threadId ||
+          choice.environmentId !== environmentId ||
+          input.manualContinuationOfRunId ||
+          input.message.idleCompaction
+        )
+          return start.run(registry, target);
+        const message = {
+          ...input.message,
+          context: {
+            version: 1 as const,
+            records: [],
+            ...input.message.context,
+            chiefExecution:
+              choice.destination === environmentId
+                ? ("home" as const)
+                : { environmentId: choice.destination },
+          },
+        };
+        return start.run(registry, { environmentId, input: { ...input, message } }).pipe(
+          Effect.tap(() =>
+            Effect.sync(() => {
+              if (registry.get(chiefTargetAtom) === choice) registry.set(chiefTargetAtom, null);
+            }),
+          ),
+        );
+      },
+    } satisfies typeof start,
     interruptTurn: threadCommand("interrupt-turn", interruptTurn),
     respondToApproval: threadCommand("respond-to-approval", respondToThreadApproval),
     respondToUserInput: threadCommand("respond-to-user-input", respondToThreadUserInput),

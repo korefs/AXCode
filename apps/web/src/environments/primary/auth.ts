@@ -288,7 +288,8 @@ async function waitForAuthenticatedSessionAfterBootstrap(): Promise<AuthSessionS
 }
 
 const TRANSIENT_BOOTSTRAP_STATUS_CODES = new Set([502, 503, 504]);
-const BOOTSTRAP_RETRY_TIMEOUT_MS = 15_000;
+// Vite can reload the client before the dev server finishes restarting after a shared edit.
+const BOOTSTRAP_RETRY_TIMEOUT_MS = import.meta.env.DEV && !import.meta.env.TEST ? 60_000 : 15_000;
 const BOOTSTRAP_RETRY_STEP_MS = 500;
 
 async function retryTransientBootstrap<T>(operation: () => Promise<T>): Promise<T> {

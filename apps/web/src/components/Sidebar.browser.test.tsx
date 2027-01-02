@@ -339,6 +339,13 @@ it("keeps the chief reachable when bots are collapsed and opens requests from th
   vi.mocked(useProjects).mockReturnValue([web, api]);
   vi.mocked(useQuietThreadShells).mockReturnValue([
     chief,
+    {
+      ...chief,
+      id: ThreadId.make("remote-chief"),
+      environmentId: EnvironmentId.make("remote"),
+      title: "Remote Chief",
+      createdAt: "2099-01-01T00:00:00.000Z",
+    },
     bot,
     threadShell(web.id, 2),
     { ...threadShell(api.id, 3), title: "Ada", botAvatar: "iris" },
@@ -358,6 +365,8 @@ it("keeps the chief reachable when bots are collapsed and opens requests from th
       </div>
     </SidebarProvider>,
   );
+  await expect.element(screen.getByText("Remote Chief")).not.toBeInTheDocument();
+  await expect.element(screen.getByRole("button", { name: /Automatic/ })).toBeVisible();
   await expect.element(screen.getByText("Radar").first()).toBeVisible();
   await screen.getByRole("combobox", { name: "Bot projects" }).click();
   await page.getByRole("option", { name: /api/ }).click();

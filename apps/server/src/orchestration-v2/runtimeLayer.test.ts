@@ -6045,6 +6045,32 @@ it.layer(layerTest)("project bot settings", (it) => {
       assert.equal(updated.thread.title, "Nova");
       assert.isTrue(updated.thread.bot?.scope?.chiefOfStaff);
       assert.lengthOf(updated.messages, 3);
+      for (const attempt of [1, 2]) {
+        yield* orchestrator.dispatch({
+          type: "thread.metadata.update",
+          commandId: CommandId.make("import-" + attempt),
+          threadId: chief.id,
+          botProfile: {
+            avatar: "rose",
+            scope: {
+              chiefOfStaff: true,
+              chiefHome: { environmentId: EnvironmentId.make("runtime-layer-test"), revision: 1 },
+            },
+          },
+          chiefHistory: [
+            {
+              id: MessageId.make("from-mac"),
+              role: "user",
+              text: "Remote question",
+              createdAt: updated.thread.createdAt,
+            },
+          ],
+        });
+      }
+      const transferred = yield* orchestrator.getThreadProjection(chief.id);
+      assert.equal(transferred.messages.filter((m) => m.text === "Remote question").length, 1);
+      assert.lengthOf(transferred.visibleTurnItems, 4);
+      assert.lengthOf(transferred.runs, 0);
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );
 });

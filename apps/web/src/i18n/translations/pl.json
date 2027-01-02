@@ -19154,6 +19154,16 @@
   "30744965b7824336": "Wyłączone",
   "67b629d0f2dcabdb": "Kiedy o to poproszę",
   "7649181bd2173f19": "Automatyczne",
+  "77d12fae2f8170f2": "Zmień główny komputer",
+  "9fec6989aa9b1bd5": "Nie można przenieść AxBot. Sprawdź oba połączenia i uprawnienia.",
+  "302f3a39e1aba8f1": "Włącz pamięć na komputerze docelowym i ogranicz sumę notatek do 2800 znaków.",
+  "2586d0e0afbc8e95": ["Przenieść AxBot na ", ["name"], "?"],
+  "0807891883d1730a": [
+    "Połącz wiadomości tekstowe (",
+    ["count"],
+    ") i pamięć z istniejącą rozmową. Zastąp nazwę, awatar, instrukcje, dzienne podsumowanie i monitorowanie. Komputer docelowy zachowa model. Pliki, inne harmonogramy i oryginalna rozmowa pozostaną na swoich komputerach."
+  ],
+  "4622b783baa36ce4": "Przeniesiono AxBot. Sprawdź, czy na komputerze źródłowym nie ma powielonych procedur.",
   "6d75d19510817be6": "Agenci zgłaszają też samodzielnie napotkane problemy z AXCode, na przykład narzędzie AXCode, które zawiodło.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Grupuj wątki panelu bocznego w foldery projektów. Przypięte wątki zostają na górze, a Uśpione i Dokończone pod folderami.",

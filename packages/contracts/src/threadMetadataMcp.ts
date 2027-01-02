@@ -8,7 +8,7 @@ import {
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
 import { ModelSelection } from "./modelSelection.ts";
-import { BotProfile } from "./orchestrationV2.ts";
+import { McpBotProfile } from "./orchestrationV2.ts";
 import { ThreadLinkedPullRequest } from "./threadPullRequest.ts";
 import { ThreadTitleRegeneration } from "./threadTitle.ts";
 
@@ -54,7 +54,7 @@ export const ThreadMetadataMcpUpdateInput = Schema.Struct({
   threadId: Schema.optional(ThreadId),
   action: ThreadMetadataMcpAction,
   title: Schema.optional(ThreadMetadataTitle),
-  botProfile: Schema.optional(BotProfile),
+  botProfile: Schema.optional(McpBotProfile),
   modelSelection: Schema.optional(ModelSelection),
   clientRequestId: Schema.optional(ThreadMetadataClientRequestId),
 }).check(

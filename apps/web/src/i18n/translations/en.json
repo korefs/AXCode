@@ -17494,6 +17494,16 @@
   "30744965b7824336": "Off",
   "67b629d0f2dcabdb": "When I ask",
   "7649181bd2173f19": "Automatic",
+  "77d12fae2f8170f2": "Change primary machine",
+  "9fec6989aa9b1bd5": "Could not transfer AxBot. Check both connections and permissions.",
+  "302f3a39e1aba8f1": "Enable memory on the destination and keep combined notes under 2,800 characters.",
+  "2586d0e0afbc8e95": ["Move AxBot to ", ["name"], "?"],
+  "0807891883d1730a": [
+    "Merge ",
+    ["count"],
+    " text messages and memory with the existing conversation. Replace the name, avatar, instructions, daily brief and monitoring. The destination keeps its model. Files, other schedules and the original conversation stay on their machines."
+  ],
+  "4622b783baa36ce4": "AxBot moved. Check the original machine for duplicate routines.",
   "6d75d19510817be6": "Agents also report AXCode problems they hit on their own, such as an AXCode tool that failed.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.",

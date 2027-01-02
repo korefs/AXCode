@@ -96,6 +96,17 @@ import {
   View,
 } from "nitro-ui-renderer";
 
+import { useChiefLinks } from "../../state/peerLinks.ts";
+import { appAtomRegistry } from "../../state/registry.ts";
+import { orchestrationEnvironment } from "../../state/orchestration.ts";
+import { threadEnvironment } from "../../state/threads.ts";
+import { alert, confirm } from "../../ui/uikit.ts";
+import {
+  chiefLabels,
+  chiefMenu,
+  chooseChiefMachine,
+  chiefTargetAtom,
+} from "@t3tools/client-runtime/state/thread-list";
 import { useMessages } from "../../i18n/messages.ts";
 import { useIsFocused } from "../../lib/screenState.ts";
 import {
@@ -930,6 +941,7 @@ function ChatsContent() {
   );
   const [botsCollapsed, setBotsCollapsed] = useState(false);
   const [botFilter, setBotFilter] = useState("all");
+  const chiefTarget = useAtomValue(chiefTargetAtom);
   const bots = useMemo(
     () =>
       botNavigation(
@@ -942,6 +954,11 @@ function ChatsContent() {
         m,
       ),
     [threads, environmentFilter, projectScopes, botFilter, botsCollapsed, searching, m],
+  );
+  const machineLabels = chiefLabels(
+    bots.machines,
+    labelByEnvironmentId,
+    useChiefLinks(bots.chiefs[0]?.environmentId ?? null),
   );
   const layout = useMemo(
     () =>
@@ -1816,6 +1833,38 @@ function ChatsContent() {
                   </Text>
                 </Pressable>
               ),
+          )}
+          {machineLabels.size > 1 && (
+            <ChipRow>
+              {chiefMenu(bots.machines, machineLabels, chiefTarget, m).map((group) => (
+                <FilterMenuChip
+                  key={group.id}
+                  accessibilityTitle={group.label}
+                  label={group.label}
+                  items={group.children.map((item) => ({
+                    id: item.id,
+                    title: item.label,
+                    group: group.id,
+                    on: "checked" in item && !!item.checked,
+                  }))}
+                  onSelect={(id) =>
+                    void chooseChiefMachine({
+                      id,
+                      machines: bots.machines,
+                      labels: machineLabels,
+                      m,
+                      registry: appAtomRegistry,
+                      access: orchestrationEnvironment.botMemory,
+                      update: threadEnvironment.updateMetadata,
+                      open: openBotItem,
+                      error: (message) => alert("AxBot", message),
+                      confirm: (message) =>
+                        confirm({ title: "AxBot", message, confirmText: m(msg("Move")) }),
+                    })
+                  }
+                />
+              ))}
+            </ChipRow>
           )}
           <ChipRow>
             <ButtonChip

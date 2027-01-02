@@ -4,6 +4,7 @@ import {
   GitRefName,
   NonNegativeInt,
   ProjectBot,
+  McpBotProfile,
   ModelSelection,
   PROJECT_TRACKED_FOLDERS_MAX,
   TrimmedNonEmptyString,
@@ -180,7 +181,12 @@ const ThreadLaunchTool = Tool.make("axcode_thread_launch", {
       }),
     ),
     title: TrimmedNonEmptyString,
-    bot: Schema.optional(ProjectBot),
+    bot: Schema.optional(
+      Schema.Struct({
+        ...McpBotProfile.fields,
+        initialReviewTime: ProjectBot.fields.initialReviewTime,
+      }),
+    ),
     generateTitle: Schema.optional(Schema.Boolean),
     modelSelection: Schema.optional(OrchestratorMcpModelSelection),
     runtimeMode: Schema.optional(RuntimeMode),

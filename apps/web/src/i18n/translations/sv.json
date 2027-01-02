@@ -17604,6 +17604,16 @@
   "30744965b7824336": "Av",
   "67b629d0f2dcabdb": "När jag ber om det",
   "7649181bd2173f19": "Automatisk",
+  "77d12fae2f8170f2": "Byt huvuddator",
+  "9fec6989aa9b1bd5": "Det gick inte att flytta AxBot. Kontrollera båda anslutningarna och behörigheterna.",
+  "302f3a39e1aba8f1": "Aktivera minnet på måldatorn och begränsa anteckningarna till totalt 2 800 tecken.",
+  "2586d0e0afbc8e95": ["Flytta AxBot till ", ["name"], "?"],
+  "0807891883d1730a": [
+    "Slå ihop ",
+    ["count"],
+    " textmeddelanden och minnet med den befintliga konversationen. Ersätt namn, avatar, instruktioner, daglig sammanfattning och övervakning. Måldatorn behåller sin modell. Filer, andra scheman och den ursprungliga konversationen finns kvar på sina datorer."
+  ],
+  "4622b783baa36ce4": "AxBot har flyttats. Kontrollera om rutiner finns dubbelt på ursprungsdatorn.",
   "6d75d19510817be6": "Agenter rapporterar även problem med AXCode som de själva stöter på, till exempel ett AXCode-verktyg som misslyckats.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Gruppera trådar i sidofältet i projektmappar. Fästa trådar ligger överst, och Snoozade och Klara ligger under mapparna.",

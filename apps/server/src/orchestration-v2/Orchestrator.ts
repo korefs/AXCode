@@ -4919,10 +4919,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     }
   });
 
-  const emitChiefWelcome = Effect.fn("Orchestrator.emitChiefWelcome")(function* (
+  const emitChiefMessages = Effect.fn("Orchestrator.emitChiefMessages")(function* (
     emitEvent: ReturnType<typeof emit>,
     thread: OrchestrationV2AppThread,
     now: DateTime.Utc,
+    history?: typeof import("@t3tools/contracts").ChiefHistory.Type,
   ) {
     const welcome = [
       "Oi! Sou o " +
@@ -4931,9 +4932,15 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       "Posso dividir uma tarefa entre os bots, pedir uma segunda opinião e trazer as respostas em um só lugar. Também posso ajustar modelos e instruções quando você pedir.",
       "Para começar, experimente perguntar “O que está pendente nos meus projetos?” ou “Quem pode revisar minha última alteração?”",
     ];
-    for (const [i, text] of welcome.entries()) {
-      const at = DateTime.subtract(thread.createdAt, { milliseconds: welcome.length - i });
-      const messageId = MessageId.make("axbot:welcome:" + thread.id + ":" + i);
+    const rows =
+      history ??
+      welcome.map((text, i) => ({
+        text,
+        role: "assistant" as const,
+        createdAt: DateTime.subtract(thread.createdAt, { milliseconds: welcome.length - i }),
+        id: MessageId.make("axbot:welcome:" + thread.id + ":" + i),
+      }));
+    for (const [i, { text, role, createdAt: at, id: messageId }] of rows.entries()) {
       yield* emitEvent({
         type: "message.updated",
         threadId: thread.id,
@@ -4943,9 +4950,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           threadId: thread.id,
           runId: null,
           nodeId: null,
-          createdBy: "system",
+          createdBy: role === "user" ? "user" : "system",
           creationSource: "server",
-          role: "assistant",
+          role,
           text,
           attachments: [],
           streaming: false,
@@ -4972,10 +4979,17 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           startedAt: at,
           completedAt: at,
           updatedAt: at,
-          type: "assistant_message",
           messageId,
           text,
-          streaming: false,
+          ...(role === "user"
+            ? {
+                type: "user_message" as const,
+                createdBy: "user" as const,
+                creationSource: "server" as const,
+                inputIntent: "turn_start" as const,
+                attachments: [],
+              }
+            : { type: "assistant_message" as const, streaming: false }),
         },
       });
     }
@@ -5078,7 +5092,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       occurredAt: now,
       payload: thread,
     });
-    if (thread.bot?.scope?.chiefOfStaff) yield* emitChiefWelcome(emitEvent, thread, now);
+    if (thread.bot?.scope?.chiefOfStaff) yield* emitChiefMessages(emitEvent, thread, now);
     if (command.importedNativeThread !== undefined) {
       const providerThreadId = nativeImportProviderThreadId(
         command.modelSelection.instanceId,
@@ -6048,8 +6062,32 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     }
 
     const now = yield* DateTime.now;
+    if (command.type === "thread.metadata.update" && command.chiefHistory) {
+      if (
+        !isChief ||
+        !command.botProfile?.scope?.chiefHome ||
+        thread.guestShare ||
+        thread.linkOrigin
+      )
+        return yield* new OrchestratorDispatchError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: "Only a local Chief can receive a transfer.",
+        });
+      const { messages } = yield* loadProjectionForCommand(command, ["messages"]);
+      const seen = new Set(messages.map((m) => m.id));
+      const incoming = command.chiefHistory.flatMap((row) => {
+        const id = MessageId.make(
+          row.id.startsWith("axbot:import:") ? row.id : "axbot:import:" + row.id,
+        );
+        if (seen.has(id) || seen.has(MessageId.make(id.slice("axbot:import:".length)))) return [];
+        seen.add(id);
+        return [{ ...row, id }];
+      });
+      yield* emitChiefMessages(emit(events, command), thread, now, incoming);
+    }
     if (isChief && command.type === "thread.metadata.update" && (yield* provisioningChief)) {
-      yield* emitChiefWelcome(emit(events, command), thread, now);
+      yield* emitChiefMessages(emit(events, command), thread, now);
     }
     if (toolOverridesChanged) {
       const projection = yield* loadProjectionForCommand(command, ["runs", "runtimeRequests"], {

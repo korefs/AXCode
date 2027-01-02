@@ -37,6 +37,20 @@ const mintPairingCode = createPeerPairingCodeCommand(connectionAtomRuntime);
 
 const NO_LINKS = Atom.make(AsyncResult.initial<{ readonly links: ReadonlyArray<never> }>());
 const NO_PERMISSION = Atom.make(false);
+export function useChiefLinks(environmentId: EnvironmentId | null) {
+  const offered = useAtomValue(
+    environmentServerConfigsAtom,
+    (configs) => environmentId !== null && offersLinkedEnvironments(configs.get(environmentId)),
+  );
+  const names = useAtomValue(
+    offered && environmentId ? peerLinkEnvironment.names({ environmentId, input: {} }) : NO_LINKS,
+  );
+  return new Map(
+    AsyncResult.isSuccess(names)
+      ? names.value.links.map((link) => [link.environmentId, link.label] as const)
+      : [],
+  );
+}
 
 /** Whether `environmentId` offers links and this app may move its threads over one. */
 export function useCanMoveThreads(environmentId: EnvironmentId | null): boolean {

@@ -7806,6 +7806,17 @@
     ]
   ],
   "5906e2d9c2a37c35": ["”", ["name"], "” överskrider gränsen på ", ["size"], " för bilagor."],
+  "a1ebe663f55465b5": "Kör på",
+  "77d12fae2f8170f2": "Byt huvuddator",
+  "9fec6989aa9b1bd5": "Det gick inte att flytta AxBot. Kontrollera båda anslutningarna och behörigheterna.",
+  "302f3a39e1aba8f1": "Aktivera minnet på måldatorn och begränsa anteckningarna till totalt 2 800 tecken.",
+  "2586d0e0afbc8e95": ["Flytta AxBot till ", ["name"], "?"],
+  "0807891883d1730a": [
+    "Slå ihop ",
+    ["count"],
+    " textmeddelanden och minnet med den befintliga konversationen. Ersätt namn, avatar, instruktioner, daglig sammanfattning och övervakning. Måldatorn behåller sin modell. Filer, andra scheman och den ursprungliga konversationen finns kvar på sina datorer."
+  ],
+  "4622b783baa36ce4": "AxBot har flyttats. Kontrollera om rutiner finns dubbelt på ursprungsdatorn.",
   "b4761d662bed1fc9": "Det går inte att forka från det senaste svaret.",
   "3cb6276031d4918b": "Kunde inte nå den miljön via Axurion Connect med det här kontot.",
   "2cab5cc58b8bf952": "Versionerna av enhetsverktygen har inte kontrollerats.",

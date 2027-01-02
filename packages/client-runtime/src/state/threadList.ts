@@ -1,3 +1,4 @@
+import { chiefMachines } from "./chiefMachines.ts";
 import type { HomeProjectScope } from "./homeProjectScopes.ts";
 import { msg, type M } from "gt-i18n";
 import { ProjectId, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
@@ -147,13 +148,13 @@ export function botNavigation(
   m: M,
 ) {
   const visible = filterVisibleThreadListThreads(threads, { environmentId });
-  const chiefs = visible.filter((t) => t.botAvatar && t.botScope?.chiefOfStaff);
+  const { chiefs, machines } = chiefMachines(threads);
   const options = projects.filter((p) => !p.archived);
   const project = options.find((p) => p.key === filter);
   const keys = project
     ? new Set(project.projectRefs.map((ref) => `${ref.environmentId}:${ref.projectId}`))
     : null;
-  const entries = inboxEntries(visible);
+  const entries = inboxEntries(visible.filter((t) => !t.botScope?.chiefOfStaff || t === chiefs[0]));
   const inbox = entries.map(({ thread, status, unread }) => ({
     id: scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
     title: (unread ? "● " : "") + thread.title + " · " + m(inboxLabels[status]),
@@ -161,8 +162,9 @@ export function botNavigation(
   }));
   return {
     chiefs,
+    machines,
     threads: searching
-      ? threads
+      ? threads.filter((t) => !t.botScope?.chiefOfStaff || t === chiefs[0])
       : threads.filter(
           (t) =>
             !t.botScope?.chiefOfStaff &&
@@ -607,3 +609,11 @@ export function resolveOlderSettledScopes(input: {
 }
 
 export * from "./threadListLayout.ts";
+
+export {
+  chiefLabels,
+  chiefMachines,
+  chiefMenu,
+  chooseChiefMachine,
+  chiefTargetAtom,
+} from "./chiefMachines.ts";

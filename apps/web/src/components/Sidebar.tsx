@@ -48,6 +48,11 @@ import {
   searchThreadList,
   THREAD_LIST_SETTLED_INITIAL_COUNT,
   THREAD_LIST_SETTLED_PAGE_COUNT,
+  chiefLabels,
+  chiefMachines,
+  chiefMenu,
+  chooseChiefMachine,
+  chiefTargetAtom,
 } from "@t3tools/client-runtime/state/thread-list";
 import { activeSortKeys, sortSettledThreads } from "@t3tools/client-runtime/state/thread-sort";
 import {
@@ -172,6 +177,7 @@ import {
 import { environmentPresentations } from "../state/presentation";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { environmentProjects, projectIconFallbacksByKeyAtom } from "../state/projects";
+import { orchestrationEnvironment } from "../state/orchestration";
 import { threadEnvironment } from "../state/threads";
 import { useOlderSettledShelf, useOlderSettledShelfGrowth } from "../state/olderSettledShelf";
 import { useThreadSearch } from "../state/queries";
@@ -184,6 +190,7 @@ import {
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
+import { useLinkedEnvironments } from "../state/peerLinks";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import { canMoveThreadWorkspace, openThreadWorkspaceDialog } from "../state/threadWorkspace";
 import { openThreadHandoffDialog, readCanMoveThreads } from "../state/threadHandoff";
@@ -1259,10 +1266,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const showRecentSearches = searchFocused && !isSearchingThreads && recentSearches.length > 0;
   const showThreadList = !isSearchingThreads && !showRecentSearches;
   const allThreads = useQuietThreadShells(isSearchingThreads);
+  const { chiefs, machines } = chiefMachines(allThreads);
   const threads =
-    excludedEnvironmentIds.size === 0
+    excludedEnvironmentIds.size === 0 && machines.length === chiefs.length
       ? allThreads
-      : allThreads.filter((thread) => !excludedEnvironmentIds.has(thread.environmentId));
+      : allThreads.filter((thread) =>
+          thread.botScope?.chiefOfStaff
+            ? thread === chiefs[0]
+            : !excludedEnvironmentIds.has(thread.environmentId),
+        );
   const [botsOnly, setBotsOnly] = useState(false);
   const [botsCollapsed, setBotsCollapsed] = useState(false);
   const botKeys = useUiStateStore((s) => s.sidebarBotProjectScopeKeys);
@@ -1278,7 +1290,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     canClearMissingScope: allProjectSnapshotsReady && allProjectConfigsReady,
   });
   const inboxThreads = filterVisibleThreadListThreads(threads, { delegatedUnderParent });
-  const chiefs = inboxThreads.filter((t) => t.botAvatar && t.botScope?.chiefOfStaff);
+  const machineLabels = chiefLabels(
+    machines,
+    environmentLabelById,
+    useLinkedEnvironments(chiefs[0]?.environmentId ?? null),
+  );
+  const chiefTarget = useAtomValue(chiefTargetAtom);
   const hasChief = chiefs.length > 0;
   const openSearch = () => {
     flushSync(() => {
@@ -3443,6 +3460,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         // Search results also reach threads in collapsed shelves, which are not rendered rows.
         const thread =
           threadByKeyRef.current.get(threadKey) ??
+          chiefs.find((candidate) => threadShellKey(candidate) === threadKey) ??
           searchableThreads.find((candidate) => threadShellKey(candidate) === threadKey);
         if (!thread) return;
         const threadWorkspacePath =
@@ -3464,59 +3482,81 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const wasPoppedOut = isThreadPoppedOut(threadRef);
         const clicked = await settlePromise(() =>
           api.contextMenu.show(
-            buildSidebarThreadMenuItems(
-              {
-                canOperate: readEnvironmentScope(
-                  threadRef.environmentId,
-                  AuthOrchestrationOperateScope,
-                ),
-                canTriage: threadTriagePermitted(threadRef.environmentId),
-                ...(readEnvironmentThreadGroupsEnabled(thread.environmentId)
-                  ? { grouped: !!thread.group }
-                  : {}),
-                branch: thread.branch ?? null,
-                isPinned,
-                isSettled,
-                isSnoozed,
-                canSnoozeNow: canSnooze(thread, { now: new Date().toISOString() }),
-                isRegeneratingTitle,
-                isRunning: !threadRuntimeCanArchive(thread.runtime),
-                hasCompletedRun: canMarkLatestRunUnread(thread.latestRun, thread.source),
-                canShareWithGuest: appAtomRegistry.get(
-                  canShareWithGuestAtom(threadRef.environmentId),
-                ),
-                chiefOfStaff: thread.botScope?.chiefOfStaff,
-                canMoveWorkspace: !thread.botScope?.chiefOfStaff && canMoveThreadWorkspace(thread),
-                canContinueElsewhere:
-                  !thread.botScope?.chiefOfStaff &&
-                  threadCanStartHandoff(thread.handoff) &&
-                  readCanMoveThreads(threadRef.environmentId),
-                canTurnIntoProject:
-                  !thread.botScope?.chiefOfStaff && canTurnThreadIntoProject(threadRef),
-                canRename: !fromSearch,
-                // With Labs off, an open window still offers its way back.
-                canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
-                isPoppedOut: wasPoppedOut,
-                ...(threadKey === routeThreadKey
-                  ? { shortcutLabel: (command) => shortcutLabelForCommand(keybindings, command) }
-                  : {}),
-                supports: {
-                  settlement: !thread.botAvatar && configLoaded,
-                  snooze: !thread.botAvatar && configLoaded,
-                  pinning: configLoaded,
-                  titleRegeneration: configLoaded,
+            [
+              ...(thread.botScope?.chiefOfStaff &&
+              readEnvironmentScope(threadRef.environmentId, AuthOrchestrationOperateScope)
+                ? chiefMenu(machines, machineLabels, chiefTarget, messages)
+                : []),
+              ...buildSidebarThreadMenuItems(
+                {
+                  canOperate: readEnvironmentScope(
+                    threadRef.environmentId,
+                    AuthOrchestrationOperateScope,
+                  ),
+                  canTriage: threadTriagePermitted(threadRef.environmentId),
+                  ...(readEnvironmentThreadGroupsEnabled(thread.environmentId)
+                    ? { grouped: !!thread.group }
+                    : {}),
+                  branch: thread.branch ?? null,
+                  isPinned,
+                  isSettled,
+                  isSnoozed,
+                  canSnoozeNow: canSnooze(thread, { now: new Date().toISOString() }),
+                  isRegeneratingTitle,
+                  isRunning: !threadRuntimeCanArchive(thread.runtime),
+                  hasCompletedRun: canMarkLatestRunUnread(thread.latestRun, thread.source),
+                  canShareWithGuest: appAtomRegistry.get(
+                    canShareWithGuestAtom(threadRef.environmentId),
+                  ),
+                  chiefOfStaff: thread.botScope?.chiefOfStaff,
+                  canMoveWorkspace:
+                    !thread.botScope?.chiefOfStaff && canMoveThreadWorkspace(thread),
+                  canContinueElsewhere:
+                    !thread.botScope?.chiefOfStaff &&
+                    threadCanStartHandoff(thread.handoff) &&
+                    readCanMoveThreads(threadRef.environmentId),
+                  canTurnIntoProject:
+                    !thread.botScope?.chiefOfStaff && canTurnThreadIntoProject(threadRef),
+                  canRename: !fromSearch,
+                  // With Labs off, an open window still offers its way back.
+                  canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
+                  isPoppedOut: wasPoppedOut,
+                  ...(threadKey === routeThreadKey
+                    ? { shortcutLabel: (command) => shortcutLabelForCommand(keybindings, command) }
+                    : {}),
+                  supports: {
+                    settlement: !thread.botAvatar && configLoaded,
+                    snooze: !thread.botAvatar && configLoaded,
+                    pinning: configLoaded,
+                    titleRegeneration: configLoaded,
+                  },
+                  snoozePresets,
+                  confirmsDelete: confirmThreadDelete,
                 },
-                snoozePresets,
-                confirmsDelete: confirmThreadDelete,
-              },
-              messages,
-            ),
+                messages,
+              ),
+            ],
             position,
             source,
             { minWidth: 176 },
           ),
         );
         if (clicked._tag === "Failure" || clicked.value === null) return;
+        if (clicked.value.startsWith("chief:")) {
+          await chooseChiefMachine({
+            id: clicked.value,
+            machines,
+            labels: machineLabels,
+            m: messages,
+            registry: appAtomRegistry,
+            access: orchestrationEnvironment.botMemory,
+            update: threadEnvironment.updateMetadata,
+            confirm: (message) => api.dialogs.confirm(message),
+            error: (title) => toastManager.add({ type: "warning", title }),
+            open: (t) => void navigateToThread(scopeThreadRef(t.environmentId, t.id)),
+          });
+          return;
+        }
         if (
           threadActionRequiresOperate(clicked.value) &&
           !checkThreadOperations([thread], isThreadTriageAction(clicked.value), messages)
@@ -4059,7 +4099,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             }}
           >
             {hasChief && !searchFocused && !isSearchingThreads ? (
-              <div className="flex justify-center gap-2 overflow-x-auto">
+              <div className="flex flex-col items-center gap-1 overflow-x-auto">
                 {chiefs.map((t) => (
                   <ChiefCard
                     key={threadShellKey(t)}
@@ -4076,6 +4116,28 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     }
                   />
                 ))}
+                {machineLabels.size > 1 &&
+                  chiefs.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className="max-w-full truncate text-xs text-muted-foreground hover:text-foreground"
+                      onClick={(e) =>
+                        handleThreadContextMenu(
+                          scopeThreadRef(t.environmentId, t.id),
+                          { x: e.clientX, y: e.clientY },
+                          "mouse",
+                          true,
+                        )
+                      }
+                    >
+                      {machineLabels.get(t.environmentId)} ·{" "}
+                      {chiefTarget?.threadId === t.id
+                        ? machineLabels.get(chiefTarget.destination)
+                        : gt`Automatic`}{" "}
+                      ⌄
+                    </button>
+                  ))}
               </div>
             ) : (
               <div className="flex items-center gap-1">

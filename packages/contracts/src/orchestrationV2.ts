@@ -1,3 +1,4 @@
+import * as Struct from "effect/Struct";
 import { OrchestrationMessageContext } from "./composerContext.ts";
 import { withRecordIdTable } from "./orchestrationV2IdTable.ts";
 import { withCompactShellWire } from "./orchestrationV2ShellWire.ts";
@@ -662,7 +663,23 @@ export const BotAvatar = Schema.Union([
   Schema.Literals(["iris", "rose", "sky", "mint", "amber"]),
 ]);
 export type BotAvatar = typeof BotAvatar.Type;
+export const ChiefHistory = Schema.Array(
+  Schema.Struct({
+    id: MessageId,
+    role: Schema.Literals(["user", "assistant"]),
+    text: Schema.String,
+    createdAt: Schema.DateTimeUtc,
+  }),
+).check(
+  Schema.isMaxLength(2000),
+  Schema.makeFilter(
+    (items) =>
+      items.reduce((n, item) => n + item.text.length, 0) <= 1000000 ||
+      "Chief history exceeds the transfer limit.",
+  ),
+);
 export const BotScope = Schema.Struct({
+  chiefHome: Schema.optional(Schema.Struct({ environmentId: EnvironmentId, revision: Schema.Int })),
   chiefOfStaff: Schema.optional(Schema.Boolean),
   monitorTeam: Schema.optional(Schema.Boolean),
   briefTime: Schema.optional(Schema.String.check(Schema.isPattern(/^([01]\d|2[0-3]):[0-5]\d$/))),
@@ -691,6 +708,11 @@ export const BotProfile = Schema.Struct({
   ),
 });
 export type BotProfile = typeof BotProfile.Type;
+// Machine selection belongs to the user, outside the profile an agent can set.
+export const McpBotProfile = Schema.Struct({
+  ...BotProfile.fields,
+  scope: Schema.optional(BotScope.mapFields(Struct.omit(["chiefHome"]))),
+});
 export const ProjectBot = Schema.Struct({
   ...BotProfile.fields,
   initialReviewTime: Schema.String.check(Schema.isPattern(/^([01]\d|2[0-3]):[0-5]\d$/)),
@@ -3884,6 +3906,7 @@ export const OrchestrationV2Command = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("thread.metadata.update"),
     botProfile: Schema.optional(BotProfile),
+    chiefHistory: Schema.optional(ChiefHistory),
     commandId: CommandId,
     threadId: ThreadId,
     title: Schema.optional(TrimmedNonEmptyString),
@@ -5445,6 +5468,7 @@ export const OrchestrationV2RpcSchemas = {
   },
   botMemory: {
     input: Schema.Struct({
+      exportChief: Schema.optional(Schema.Boolean),
       threadId: ThreadId,
       update: Schema.optional(
         Schema.Struct({
@@ -5455,6 +5479,9 @@ export const OrchestrationV2RpcSchemas = {
       ),
     }),
     output: Schema.Struct({
+      chief: Schema.optional(
+        Schema.Struct({ profile: BotProfile, title: Schema.String, history: ChiefHistory }),
+      ),
       engine: AgentMemory,
       text: Schema.String,
       synced: Schema.optional(Schema.Boolean),

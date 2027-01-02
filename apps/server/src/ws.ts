@@ -3720,16 +3720,20 @@ const layerWsRpc = (
           [ORCHESTRATION_V2_WS_METHODS.getArchivedShellSnapshot]: (input) =>
             getOrchestrationV2ArchivedShellSnapshot(input),
           [ORCHESTRATION_V2_WS_METHODS.botMemory]: (input) =>
-            threadManagement.getThreadRecords(input.threadId, []).pipe(
-              Effect.flatMap(({ thread }) => memory.botMemory(thread, input.update)),
-              Effect.mapError(
-                (cause) =>
-                  new OrchestrationV2GetShellSnapshotError({
-                    message: typeof cause === "string" ? cause : "Could not access bot memory.",
-                    cause,
-                  }),
+            threadManagement
+              .getThreadRecords(input.threadId, input.exportChief ? ["messages"] : [])
+              .pipe(
+                Effect.flatMap(({ thread, messages }) =>
+                  memory.botMemory(thread, input.update, input.exportChief ? messages : undefined),
+                ),
+                Effect.mapError(
+                  (cause) =>
+                    new OrchestrationV2GetShellSnapshotError({
+                      message: typeof cause === "string" ? cause : "Could not access bot memory.",
+                      cause,
+                    }),
+                ),
               ),
-            ),
           [ORCHESTRATION_V2_WS_METHODS.getThreadLinkMetadata]: (input) =>
             threadManagement.getThreadLinkMetadata(input.threadIds).pipe(
               Effect.mapError(
