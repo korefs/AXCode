@@ -1,0 +1,81 @@
+name: AXCode Android beta
+on:
+  push:
+    branches: [build/axcode-android-0.7.0]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    if: github.repository == 'korefs/AXCode'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      APP_VARIANT: production
+      AXCODE_MOBILE_UPDATES_ENABLED: "0"
+      AXCODE_HOSTED_APP_URL: https://app.axurion.co
+      AXCODE_RELAY_URL: https://relay.axurion.co
+      AXCODE_CLERK_PUBLISHABLE_KEY: ${{ vars.AXCODE_IOS_CLERK_PUBLISHABLE_KEY }}
+      AXCODE_CLERK_JWT_TEMPLATE: t3-relay
+      AGE_RECIPIENT: ${{ vars.AXCODE_ANDROID_RECIPIENT }}
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_NO_DOTENV: "1"
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+      - name: Check beta settings
+        run: |
+          [[ "$AXCODE_CLERK_PUBLISHABLE_KEY" == pk_live_* ]]
+          [[ "$AGE_RECIPIENT" == age1* ]]
+          test "$(cat version.txt)" = 0.7.0
+          echo "AXCODE_MOBILE_VERSION=$(cat version.txt)" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          sudo apt-get update -qq
+          sudo apt-get install -y age
+          age -r "$AGE_RECIPIENT" </dev/null >/dev/null
+      - uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --filter=@t3tools/mobile... --filter=@t3tools/scripts...
+          save-pnpm-store: "false"
+      - name: Build Android release
+        working-directory: apps/mobile
+        run: |
+          sed -i 's/package: variant.androidPackage,/package: variant.androidPackage, versionCode: 700,/' app.config.ts
+          # Android resource IDs omit the extension, so GIFs collide with still PNGs.
+          for gif in ../../assets/landscapes/*.gif; do
+            mv "$gif" "${gif%.gif}_animated.gif"
+          done
+          sed -i 's/\.gif"/_animated.gif"/g' src/components/landscapes.ts
+          node_modules/.bin/expo prebuild --platform android --no-install
+          cd android
+          ./gradlew :app:assembleRelease --no-daemon --max-workers=3 -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - name: Verify and encrypt the APK for local signing
+        run: |
+          set -euo pipefail
+          umask 077
+          export PATH="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1):$PATH"
+          input="$PWD/apps/mobile/android/app/build/outputs/apk/release/app-release.apk"
+          cd "$RUNNER_TEMP"
+          aapt dump badging "$input" > badging.txt
+          grep -F "package: name='co.axurion.axcode'" badging.txt | grep -F "versionCode='700'" | grep -F "versionName='0.7.0'"
+          unzip -p "$input" assets/app.config | node -e '
+            const c = JSON.parse(require("fs").readFileSync(0));
+            if (c.extra.relay.url !== process.env.AXCODE_RELAY_URL ||
+                c.extra.clerk.publishableKey !== process.env.AXCODE_CLERK_PUBLISHABLE_KEY) process.exit(1)'
+          apksigner verify "$input"
+          sha256sum "$input"
+          age -r "$AGE_RECIPIENT" -o AXCode-0.7.0.apk.age "$input"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: AXCode-Android-encrypted
+          path: ${{ runner.temp }}/AXCode-0.7.0.apk.age
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
