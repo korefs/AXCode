@@ -1,5 +1,12 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
-import { speechLanguageLabel } from "@t3tools/client-runtime/speech-model-search";
+import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import { appAtomRegistry } from "../../state/atom-registry";
+import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
+import {
+  deviceSpeechLanguage,
+  selectedPackLanguage,
+  speechLanguageLabel,
+} from "@t3tools/client-runtime/speech-model-search";
 import { useMessages, T, useGT, useLocale, Var } from "gt-react-native";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import { useIsFocused, useNavigation } from "@react-navigation/native";
@@ -13,6 +20,7 @@ import {
   AuthSettingsWriteScope,
   type EnvironmentId,
   type EnvironmentSpeechModel,
+  type EnvironmentSpeechModels,
   type SpeechBenchmarkTier,
 } from "@t3tools/contracts";
 import { chooseSetupSpeechModel, speechModelDownloadPercent } from "@t3tools/shared/speech";
@@ -84,6 +92,15 @@ export function useVoiceModels(environmentId: EnvironmentId, label: string) {
     refreshModels();
     refreshStatus();
   };
+  const rememberLanguage = async (
+    result: EnvironmentSpeechModels,
+    id: string,
+    language: string,
+  ) => {
+    const speechPackLanguage = selectedPackLanguage(result, id, language);
+    if (speechPackLanguage)
+      await runAtomCommand(appAtomRegistry, saveMobilePreferences, { speechPackLanguage });
+  };
   const ready = connection !== null && status?.supported === true;
   return {
     connection,
@@ -99,7 +116,7 @@ export function useVoiceModels(environmentId: EnvironmentId, label: string) {
     busy,
     downloading,
     label,
-    download: (model: EnvironmentSpeechModel) => {
+    download: (model: EnvironmentSpeechModel, language = deviceSpeechLanguage()) => {
       if (!ready) return;
       Dialog.confirm({
         title: gt`Download ${{ model: model.name }}?`,
@@ -108,15 +125,28 @@ export function useVoiceModels(environmentId: EnvironmentId, label: string) {
         onConfirm: () =>
           void run(
             gt`Could not download the model`,
-            () => runSpeech(installEnvironmentSpeechModel(connection, model.id)),
+            async () =>
+              rememberLanguage(
+                await runSpeech(installEnvironmentSpeechModel(connection, model.id)),
+                model.id,
+                language,
+              ),
             model.id,
           ),
       });
     },
-    select: (model: EnvironmentSpeechModel) => {
-      if (!ready || model.active) return;
-      void run(gt`Could not select the model`, () =>
-        runSpeech(selectEnvironmentSpeechModel(connection, model.id)),
+    select: (model: EnvironmentSpeechModel, language: string) => {
+      if (!ready) return;
+      if (model.active) {
+        void rememberLanguage({ models }, model.id, language);
+        return;
+      }
+      void run(gt`Could not select the model`, async () =>
+        rememberLanguage(
+          await runSpeech(selectEnvironmentSpeechModel(connection, model.id)),
+          model.id,
+          language,
+        ),
       );
     },
     cancel: (model: EnvironmentSpeechModel) => {
@@ -255,7 +285,7 @@ export function VoiceModelRow(props: {
         selected={model.active}
         separated={separated}
         disabled={!voice.canManage || voice.busy || voice.downloading}
-        onPress={() => voice.select(model)}
+        onPress={() => voice.select(model, props.language)}
       />
     );
   const percent =
@@ -291,7 +321,7 @@ export function VoiceModelRow(props: {
         description={model.description}
         meta={meta}
         disabled={!voice.canManage || voice.busy || voice.downloading}
-        onPress={() => voice.download(model)}
+        onPress={() => voice.download(model, props.language)}
       />
     </View>
   );
@@ -393,10 +423,6 @@ export function ModelMemorySection(props: {
   );
 }
 
-/** The device's language, which the recommended model must transcribe. */
-export const deviceSpeechLanguage = () =>
-  new Intl.DateTimeFormat().resolvedOptions().locale.split("-")[0]!.toLowerCase();
-
 /** A row that only reports, styled like the pressable rows around it. */
 export function VoiceStatusRow(props: Parameters<typeof ListRowLayout>[0]) {
   return (
@@ -415,7 +441,9 @@ export function EnvironmentVoiceStatus(props: {
   const navigation = useNavigation();
   const voice = useVoiceModels(props.environmentId, props.label);
   const { status } = voice;
-  const language = deviceSpeechLanguage();
+  const language = deviceSpeechLanguage(
+    AsyncResult.getOrElse(useAtomValue(mobilePreferencesAtom), () => undefined),
+  );
   const openModels = () =>
     navigation.navigate("SettingsVoiceModels", { environmentId: props.environmentId });
   if (!voice.connection || !status || !status.supported)
@@ -509,7 +537,7 @@ function RecommendedModelRow(props: {
           : size
       }
       disabled={props.voice.busy || props.voice.downloading}
-      onPress={() => props.voice.download(choice.model)}
+      onPress={() => props.voice.download(choice.model, props.language)}
     />
   );
 }

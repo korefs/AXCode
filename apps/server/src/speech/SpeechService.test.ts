@@ -15,6 +15,7 @@ import * as SpeechCleanupTagger from "./cleanup/CleanupTagger.ts";
 import * as SpeechModelStore from "./SpeechModelStore.ts";
 import * as SpeechService from "./SpeechService.ts";
 import type { loadNativeSpeechModel } from "./native.ts";
+import { TINY_ASR_VAD } from "./model.ts";
 import { SILERO_VAD } from "./silero.ts";
 
 const PRIMARY_MODEL_ID = "handy-computer/parakeet-unified-en-0.6b-gguf";
@@ -93,6 +94,26 @@ const makeHarness = (initialModelId = PRIMARY_MODEL_ID) => {
 };
 
 const pcm = () => new Uint8Array(new Float32Array([0.25]).buffer);
+
+it.effect("requires the TinyASR detector and never fetches Handy Silero for a pack", () => {
+  const id = "tinyasr/en-es-it-pt";
+  const { layer, readyModels, download, loadNative } = makeHarness(id);
+  return Effect.gen(function* () {
+    const speech = yield* SpeechService.SpeechService;
+    readyModels.add(id);
+    expect(yield* speech.status).toMatchObject({ state: "missing-model" });
+    yield* speech.downloadModel(id);
+    expect(download.mock.calls.map(([file]) => file.id).sort()).toEqual([id, TINY_ASR_VAD.id]);
+    readyModels.add(TINY_ASR_VAD.id);
+    expect(yield* speech.status).toMatchObject({ state: "ready", benchmarkTier: "cpu" });
+    yield* speech.transcribe(pcm(), {
+      ...DEFAULT_SPEECH_TRANSCRIPTION_OPTIONS,
+      speechLanguage: "pt",
+    });
+    expect(loadNative.mock.calls[0]?.slice(3)).toEqual(["cpu", "test.gguf", "pt"]);
+    expect(download).toHaveBeenCalledTimes(2);
+  }).pipe(Effect.provide(layer));
+});
 
 it("decodes a pooled Node Buffer without reading adjacent bytes", () => {
   const pool = Buffer.allocUnsafe(64);

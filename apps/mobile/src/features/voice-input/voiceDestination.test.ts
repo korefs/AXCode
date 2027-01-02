@@ -55,6 +55,11 @@ vi.mock("../../state/presentation", () => ({
     }),
   },
 }));
+vi.mock("../../state/preferences", async () => ({
+  mobilePreferencesAtom: Atom.make(
+    (await import("effect/reactivity")).AsyncResult.success({ speechPackLanguage: "pt" }),
+  ),
+}));
 vi.mock("../../state/session", async () => {
   const Option = await import("effect/Option");
   return {
@@ -145,7 +150,8 @@ it("keeps local as the default and never reuses consent for an offline or resele
         Response.json({
           supported: true,
           state: "ready",
-          modelId: "fixture",
+          modelId: "tinyasr/romance",
+          languages: ["es", "it", "pt"],
           model: "Fixture",
           size: 1,
           supportsStreaming: false,
@@ -160,6 +166,7 @@ it("keeps local as the default and never reuses consent for an offline or resele
     const options = { signal: new AbortController().signal };
     const recording = await current!.prepare(options);
     await expect(recording.transcribe("file:///voice.m4a", options)).resolves.toBe("hello");
+    expect(recording.locale).toBe("pt");
     expect(mocks.fetch.mock.calls.map(([url, init]) => [String(url), init?.redirect])).toEqual([
       ["https://my-server.test/api/voice/status", "error"],
       ["https://my-server.test/api/voice/transcribe", "error"],

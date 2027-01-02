@@ -466,3 +466,12 @@ minimumReleaseAgeExclude:
   - nitro-ui-runtime@0.6.1
   - knip@6.53.0
   - agent-device@0.22.0
+  - tinyasr-node-darwin-arm64@0.1.2
+  - tinyasr-node-darwin-x64@0.1.2
+  - tinyasr-node-linux-arm64-gnu@0.1.2
+  - tinyasr-node-linux-arm64-musl@0.1.2
+  - tinyasr-node-linux-x64-gnu@0.1.2
+  - tinyasr-node-linux-x64-musl@0.1.2
+  - tinyasr-node-win32-arm64-msvc@0.1.2
+  - tinyasr-node-win32-x64-msvc@0.1.2
+  - tinyasr-node@0.1.2

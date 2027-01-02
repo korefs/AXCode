@@ -39,6 +39,7 @@ import {
   effectiveSpeechLanguage,
   getSpeechModel,
   SPEECH_MODELS,
+  TINY_ASR_VAD,
   type SpeechModel,
 } from "./model.ts";
 import { listNativeSpeechGpuDevices, loadNativeSpeechModel } from "./native.ts";
@@ -340,6 +341,13 @@ const make = Effect.gen(function* () {
   const selectedModel = (settings: SettingsSnapshot): SpeechModel =>
     getSpeechModel(settings.speechModelId) ?? getSpeechModel(DEFAULT_SPEECH_MODEL_ID)!;
 
+  const isTinyAsr = (definition: SpeechModel) => definition.id.startsWith("tinyasr/");
+  // Unlike Handy's optional silence filter, TinyASR requires its own ONNX detector.
+  const isReady = Effect.fn("SpeechService.isReady")(function* (definition: SpeechModel) {
+    if (!(yield* store.isReady(definition))) return false;
+    return !isTinyAsr(definition) || (yield* store.isReady(TINY_ASR_VAD));
+  });
+
   let silenceRetryAt = 0;
   const acquireSilenceModel = Effect.fn("SpeechService.acquireSilenceModel")(function* (
     purpose: "installation" | "recording",
@@ -385,7 +393,15 @@ const make = Effect.gen(function* () {
       })
       .pipe(
         (modelDownload) =>
-          Effect.all([modelDownload, acquireSilenceModel("installation")], { concurrency: 2 }),
+          Effect.all(
+            [
+              modelDownload,
+              isTinyAsr(definition)
+                ? store.download(TINY_ASR_VAD)
+                : acquireSilenceModel("installation"),
+            ],
+            { concurrency: 2 },
+          ),
         Effect.map(([modelPath]) => modelPath),
         Effect.mapError((cause) => speechError("model download", cause)),
         Effect.forkIn(scope),
@@ -407,10 +423,17 @@ const make = Effect.gen(function* () {
       : Effect.failCause(exit.cause);
   });
 
-  const installedModelPath = (definition: SpeechModel) =>
-    store.installedPath(definition).pipe(
+  const installedModelPaths = (definition: SpeechModel) =>
+    Effect.all(
+      [
+        store.installedPath(definition),
+        store.installedPath(isTinyAsr(definition) ? TINY_ASR_VAD : SILERO_VAD),
+      ],
+      { concurrency: 2 },
+    ).pipe(
       Effect.filterOrFail(
-        (modelPath) => modelPath !== undefined,
+        (paths): paths is [string, string | undefined] =>
+          paths[0] !== undefined && (!isTinyAsr(definition) || paths[1] !== undefined),
         () => new SpeechModelNotFoundError({ modelId: definition.id }),
       ),
     );
@@ -424,7 +447,7 @@ const make = Effect.gen(function* () {
     prewarmTimeout?: SpeechModelUnloadTimeout,
   ) => {
     const acceleration =
-      requestedAcceleration === "auto" && autoCpuModel === definition.id
+      isTinyAsr(definition) || (requestedAcceleration === "auto" && autoCpuModel === definition.id)
         ? "cpu"
         : requestedAcceleration;
     const scheduleAfterLoad = () =>
@@ -456,6 +479,7 @@ const make = Effect.gen(function* () {
           undefined,
           acceleration,
           vadPath,
+          isTinyAsr(definition) ? definition.languages[0] : undefined,
         );
       })
       .then(async (loaded) => {
@@ -546,7 +570,7 @@ const make = Effect.gen(function* () {
   ): Effect.fn.Return<EnvironmentSpeechStatus> {
     if (unsupportedReason) return { supported: false, reason: unsupportedReason };
     const definition = selectedModel(settings);
-    const ready = yield* store.isReady(definition);
+    const ready = yield* isReady(definition);
     const gpuDevices = yield* discoverGpuDevices.pipe(Effect.orElseSucceed(() => []));
     const autoUsesCpu =
       gpuDevices.length === 0 ||
@@ -570,6 +594,7 @@ const make = Effect.gen(function* () {
       supportsLanguageDetection: definition.supportsLanguageDetection,
       acceleration: settings.speechAcceleration,
       benchmarkTier:
+        isTinyAsr(definition) ||
         settings.speechAcceleration === "cpu" ||
         (settings.speechAcceleration === "auto" && autoUsesCpu)
           ? "cpu"
@@ -588,35 +613,37 @@ const make = Effect.gen(function* () {
     const models = yield* Effect.forEach(
       SPEECH_MODELS,
       (definition) =>
-        Effect.all([store.isReady(definition), store.linkedFrom(definition)]).pipe(
-          Effect.map(([ready, linkedFrom]): EnvironmentSpeechModel => {
-            const operation = downloading?.modelId === definition.id ? downloading : undefined;
-            return {
-              id: definition.id,
-              name: definition.name,
-              description: definition.description,
-              size: definition.size,
-              languages: definition.languages,
-              accuracy: definition.accuracy,
-              speed: definition.speed,
-              ...(includeBenchmarks ? { benchmark: definition.benchmark } : {}),
-              recommended: definition.recommended,
-              supportsStreaming: definition.supportsStreaming,
-              supportsLanguageDetection: definition.supportsLanguageDetection,
-              supportsTranslation: definition.supportsTranslation,
-              active: ready && selected.id === definition.id,
-              state: operation
-                ? operation.verifying
-                  ? "verifying"
-                  : "downloading"
-                : ready
-                  ? "installed"
-                  : "downloadable",
-              ...(operation ? { downloaded: operation.downloaded } : {}),
-              ...(ready && linkedFrom ? { linkedFrom } : {}),
-            };
-          }),
-        ),
+        Effect.gen(function* (): Effect.fn.Return<EnvironmentSpeechModel> {
+          const ready = yield* isReady(definition);
+          const linkedFrom = ready ? yield* store.linkedFrom(definition) : undefined;
+          const operation = downloading?.modelId === definition.id ? downloading : undefined;
+          return {
+            id: definition.id,
+            name: definition.name,
+            description: definition.description,
+            size: definition.size,
+            languages: definition.languages,
+            accuracy: definition.accuracy,
+            speed: definition.speed,
+            ...(includeBenchmarks && definition.benchmark
+              ? { benchmark: definition.benchmark }
+              : {}),
+            recommended: definition.recommended,
+            supportsStreaming: definition.supportsStreaming,
+            supportsLanguageDetection: definition.supportsLanguageDetection,
+            supportsTranslation: definition.supportsTranslation,
+            active: ready && selected.id === definition.id,
+            state: operation
+              ? operation.verifying
+                ? "verifying"
+                : "downloading"
+              : ready
+                ? "installed"
+                : "downloadable",
+            ...(operation ? { downloaded: operation.downloaded } : {}),
+            ...(ready && linkedFrom ? { linkedFrom } : {}),
+          };
+        }),
       { concurrency: "unbounded" },
     );
     return { models };
@@ -670,8 +697,7 @@ const make = Effect.gen(function* () {
     yield* requireSupported;
     const definition = selectedModel(settings);
     if (closing || downloading?.modelId === definition.id) return;
-    const modelPath = yield* installedModelPath(definition);
-    const vadPath = yield* store.installedPath(SILERO_VAD);
+    const [modelPath, vadPath] = yield* installedModelPaths(definition);
     // The load and its deadline run in the service scope: a client that leaves must not abort a
     // load a recording may be waiting on, and a stalled load must still end.
     // oxlint-disable-next-line effecttsgo/abort-controller-in-effect -- The load outlives the request fiber by design.
@@ -712,11 +738,15 @@ const make = Effect.gen(function* () {
   }).pipe(Effect.withSpan("SpeechService.prepareModel"));
 
   const silenceModelPath = Effect.fn("SpeechService.silenceModelPath")(function* (
+    definition: SpeechModel,
     loaded: LoadedModel,
     options: SpeechTranscriptionOptions,
     nativeStreaming: boolean,
   ) {
-    if (!options.speechSilenceFiltering && (nativeStreaming || loaded.supportsLongForm))
+    if (
+      isTinyAsr(definition) ||
+      (!options.speechSilenceFiltering && (nativeStreaming || loaded.supportsLongForm))
+    )
       return undefined;
     return yield* acquireSilenceModel("recording");
   });
@@ -729,10 +759,7 @@ const make = Effect.gen(function* () {
         Effect.gen(function* () {
           yield* requireSupported;
           const definition = selectedModel(settings);
-          const [modelPath, installedVadPath] = yield* Effect.all(
-            [installedModelPath(definition), store.installedPath(SILERO_VAD)],
-            { concurrency: "unbounded" },
-          );
+          const [modelPath, installedVadPath] = yield* installedModelPaths(definition);
           // Bound decoded PCM16 to the same duration as a 1 GiB Float32 upload.
           const samples =
             encoding === "m4a"
@@ -766,7 +793,7 @@ const make = Effect.gen(function* () {
                 ),
               catch: (cause) => speechError("model preparation", cause),
             });
-            const vadPath = yield* silenceModelPath(loaded, options, false);
+            const vadPath = yield* silenceModelPath(definition, loaded, options, false);
             const dictionary = normalizeSpeechCustomWords(options.speechCustomWords);
             const customWords = dictionary.map(({ term }) => term);
             const recognitionWords = speechRecognitionWords(options.speechHints, customWords);
@@ -907,15 +934,17 @@ const make = Effect.gen(function* () {
     const customWords = dictionary.map(({ term }) => term);
     const recognitionWords = speechRecognitionWords(options.speechHints, customWords);
     let correct: (text: string) => string = (text) => text;
-    const [modelPath, installedVadPath] = yield* Effect.all(
-      [installedModelPath(definition), store.installedPath(SILERO_VAD)],
-      { concurrency: "unbounded" },
-    );
+    const [modelPath, installedVadPath] = yield* installedModelPaths(definition);
     let streamModel = yield* attempt(operation, () =>
       loadModel(modelPath, definition, signal, settings.speechAcceleration, installedVadPath),
     );
     loaded = streamModel;
-    const vadPath = yield* silenceModelPath(streamModel, options, streamModel.supportsStreaming);
+    const vadPath = yield* silenceModelPath(
+      definition,
+      streamModel,
+      options,
+      streamModel.supportsStreaming,
+    );
     let translateToEnglish = false;
     // Native streaming decoders ignore vocabulary, so a stream with dictionary terms decodes
     // the finished recording once more the way a batch transcription would. Hints alone
@@ -923,7 +952,7 @@ const make = Effect.gen(function* () {
     const finalPass = () =>
       streamModel.supportsStreaming && streamModel.supportsVocabulary && customWords.length > 0;
     const finalVadPath = finalPass()
-      ? yield* silenceModelPath(streamModel, options, false)
+      ? yield* silenceModelPath(definition, streamModel, options, false)
       : undefined;
     let nativeOptions: Parameters<LoadedModel["begin"]>[0] = { timestamps: "none" };
     const beginStream = async () => {
@@ -1121,7 +1150,7 @@ const make = Effect.gen(function* () {
         "model selection",
         Effect.gen(function* () {
           const definition = getSpeechModel(modelId);
-          if (!definition || !(yield* store.isReady(definition)))
+          if (!definition || !(yield* isReady(definition)))
             return yield* new SpeechModelNotFoundError({ modelId });
           yield* attempt("model selection", unloadModel);
           yield* writeSettings("model selection", { speechModelId: modelId });
@@ -1153,8 +1182,7 @@ const make = Effect.gen(function* () {
           if (selectedModel(settings).id !== modelId) return;
           const candidates = yield* Effect.forEach(
             SPEECH_MODELS.filter((candidate) => candidate.id !== modelId),
-            (candidate) =>
-              store.isReady(candidate).pipe(Effect.map((ready) => ({ candidate, ready }))),
+            (candidate) => isReady(candidate).pipe(Effect.map((ready) => ({ candidate, ready }))),
             { concurrency: "unbounded" },
           );
           const replacement = candidates.find(({ ready }) => ready)?.candidate;
@@ -1168,12 +1196,15 @@ const make = Effect.gen(function* () {
       const linked = yield* exclusive(
         "model linking",
         store
-          .link(SPEECH_MODELS, source)
+          .link([...SPEECH_MODELS, TINY_ASR_VAD], source)
           .pipe(Effect.mapError((cause) => speechError("model linking", cause))),
       );
-      const first = linked[0]?.id;
+      const hasDetector = yield* store.isReady(TINY_ASR_VAD);
+      const first = linked.find(
+        (file) => file.id !== TINY_ASR_VAD.id && (hasDetector || !file.id.startsWith("tinyasr/")),
+      )?.id;
       if (first === undefined) return yield* new SpeechModelNotFoundError({ modelId: source });
-      if (!(yield* store.isReady(selectedModel(settings))))
+      if (!(yield* isReady(selectedModel(settings))))
         yield* writeSettings("model linking", { speechModelId: first });
       return yield* modelsEffect;
     }),

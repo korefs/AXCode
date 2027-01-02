@@ -8,6 +8,7 @@ import { rawAsset } from "../rawAsset.ts";
 
 const entry =
   `const createSpeechAudio = ${createSpeechAudio.toString()};\n` +
+  rawAsset("speech/tinyAsr.raw.mjs") +
   rawAsset("speech/dictation.raw.mjs");
 
 type Reply = {
@@ -119,7 +120,18 @@ export async function loadNativeSpeechModel(
   moduleUrl?: string,
   acceleration = "auto",
   vadPath?: string,
+  tinyAsrLanguage?: string,
 ) {
+  if (tinyAsrLanguage !== undefined) {
+    return await loadNativeSpeechModelOnce(
+      path,
+      signal,
+      moduleUrl,
+      "cpu",
+      vadPath,
+      tinyAsrLanguage,
+    );
+  }
   try {
     return await loadNativeSpeechModelOnce(path, signal, moduleUrl, acceleration, vadPath);
   } catch (error) {
@@ -134,8 +146,10 @@ async function loadNativeSpeechModelOnce(
   moduleUrl?: string,
   acceleration = "auto",
   vadPath?: string,
+  tinyAsrLanguage?: string,
 ) {
   signal.throwIfAborted();
+  const engine = tinyAsrLanguage !== undefined ? "tinyasr" : "speech";
   const child = NodeChildProcess.spawn(process.execPath, speechWorkerArgs("model"), {
     stdio: ["ignore", "ignore", "pipe", "ipc"],
     serialization: "advanced",
@@ -191,7 +205,7 @@ async function loadNativeSpeechModelOnce(
     if (pending) return Promise.reject(new Error("Speech process is busy."));
     const request = Promise.withResolvers<Reply>();
     pending = request;
-    child.send(message, (error) => {
+    child.send({ engine, ...message }, (error) => {
       if (error) {
         request.reject(error);
         if (pending === request) pending = undefined;
@@ -212,6 +226,7 @@ async function loadNativeSpeechModelOnce(
       moduleUrl,
       acceleration,
       vadPath,
+      tinyAsrLanguage,
       // The library default is a thread per core, and those threads spin while they wait on
       // each other, so a decode on a machine busy with agents slows down several times over.
       // Half the cores avoids most of that at a modest cost when the machine is idle.
