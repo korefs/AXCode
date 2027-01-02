@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.8.0](https://github.com/korefs/AXCode/compare/v0.7.0...v0.8.0) (2027-01-02)
+
+
+### Features
+
+* coordinate bots across machines and preserve bot identity in chat and transfers ([385fd13](https://github.com/korefs/AXCode/commit/385fd134e293b75f471bb0d1658b27036ce4a4d8))
+* coordinate bots across machines and preserve bot identity in chat and transfers ([985383f](https://github.com/korefs/AXCode/commit/985383f8fbe514a11e4a6dc8993f8386632204d6))
+* **mobile:** simplify the home screen and put the inbox beside search ([70b2ea8](https://github.com/korefs/AXCode/commit/70b2ea88d09773b6f294c5b6aad7660bc90148ad))
+* **mobile:** simplify the home screen and put the inbox beside search ([987b7d9](https://github.com/korefs/AXCode/commit/987b7d927ec6c38f2348b08083a33e0ce082b3e5))
+
+
+### Bug Fixes
+
+* **bots:** keep one visible AxBot and preserve bot state across machine moves ([e0268a6](https://github.com/korefs/AXCode/commit/e0268a6c0233be1923c245f58abfa6ca5b137350))
+* **bots:** keep one visible AxBot and preserve bot state across machine moves ([eef334b](https://github.com/korefs/AXCode/commit/eef334b7a0166d553cb6d044ee320a8dff1d21dc))
+* **bots:** reserve each AxBot move for one transfer attempt ([7ea5def](https://github.com/korefs/AXCode/commit/7ea5defe45c351e113bd28664fc8f1e9a6bf4170))
+* **mobile:** keep chat scroll position and refresh the visible sidebar inbox ([1b7c762](https://github.com/korefs/AXCode/commit/1b7c76245a0d7664c1bf000d1a4414450945702b))
+* **server:** follow restart continuations when cancelling a linked bot assignment ([a09c998](https://github.com/korefs/AXCode/commit/a09c99873576084b761288004838369e86641ac4))
+
 ## [0.7.0](https://github.com/korefs/AXCode/compare/v0.6.1...v0.7.0) (2027-01-02)
 
 
