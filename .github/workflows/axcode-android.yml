@@ -47,6 +47,11 @@ jobs:
         working-directory: apps/mobile
         run: |
           sed -i 's/androidPackage: "com.t3tools.t3code"/androidPackage: "co.axurion.axcode"/; s/scheme: "t3code"/scheme: "axcode"/' app.config.ts
+          # Android resource IDs omit the extension, so GIFs collide with still PNGs.
+          for gif in ../../assets/landscapes/*.gif; do
+            mv "$gif" "${gif%.gif}_animated.gif"
+          done
+          sed -i 's/\.gif"/_animated.gif"/g' src/components/landscapes.ts
           node_modules/.bin/expo prebuild --platform android --no-install
           cd android
           ./gradlew :app:assembleRelease --no-daemon --max-workers=3 -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
