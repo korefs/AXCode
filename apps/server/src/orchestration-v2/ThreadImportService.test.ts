@@ -1,3 +1,6 @@
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import * as ServerConfig from "../config.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { assert, it } from "@effect/vitest";
 import {
@@ -106,7 +109,18 @@ const layerFor = (dispatched: Ref.Ref<ReadonlyArray<CommandId>>, rejectContinuat
   return Layer.mergeAll(
     baseRuntime,
     ThreadImportService.layer.pipe(
-      Layer.provide(Layer.mergeAll(baseRuntime, decoratedThreads, NodeCrypto.layer)),
+      Layer.provide(
+        Layer.mergeAll(
+          baseRuntime,
+          decoratedThreads,
+          NodeCrypto.layer,
+          NodeServices.layer,
+          ServerSettings.layerTest(),
+          ServerConfig.layerTest(process.cwd(), { prefix: "bot-import-" }).pipe(
+            Layer.provide(NodeServices.layer),
+          ),
+        ),
+      ),
     ),
   );
 };
@@ -118,6 +132,14 @@ it.effect("an import writes the conversation as imported history, once", () =>
       const imports = yield* ThreadImportService.ThreadImportService;
       const projections = yield* ProjectionStore.ProjectionStoreV2;
 
+      const refusal = yield* imports
+        .importThread({
+          ...request,
+          bot: { avatar: "rose", initialReviewTime: "08:30" },
+          botMemory: "password: test-only",
+        })
+        .pipe(Effect.flip);
+      assert.equal(refusal._tag, "ThreadImportMemoryError");
       const first = yield* imports.importThread(request);
       assert.isTrue(first.created);
       assert.isNotNull(first.runId);

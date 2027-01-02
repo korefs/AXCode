@@ -1,6 +1,9 @@
 import { useBotNavigation } from "./BotNavigation";
 import { createListedThreadGroupsCache } from "@t3tools/client-runtime/state/thread-groups";
-import { threadGroupHeadingPermissions } from "@t3tools/client-runtime/state/thread-list";
+import {
+  conversationHeaderIndex,
+  threadGroupHeadingPermissions,
+} from "@t3tools/client-runtime/state/thread-list";
 import { useGT, useMessages } from "gt-react-native";
 
 import { useContentTopInset } from "../../components/ui/useBarInset";
@@ -199,7 +202,10 @@ interface HomeScreenProps {
 
 const ESTIMATED_THREAD_LIST_ROW_HEIGHT = 72;
 
-type HomeListItem = ThreadListRowItem | ThreadListShelfSpacerItem;
+type HomeListItem =
+  | { readonly type: "list-filters"; readonly key: string }
+  | ThreadListRowItem
+  | ThreadListShelfSpacerItem;
 // Rows away from the viewport skip their swipe actions (see
 // swipe-row-activation), so render further ahead: a fast fling then reaches
 // rows that are already built instead of rows still being rebuilt.
@@ -527,13 +533,7 @@ export function HomeScreen(props: HomeScreenProps) {
     useThreadListSnoozePresets(snoozePresetsByEnvironmentId, now);
   const resolveProviderInstance = useThreadRowProviderInstanceResolver(providersByEnvironmentId);
   const pendingOrder = usePendingThreadOrder();
-  const bots = useBotNavigation(
-    props.threads,
-    props.selectedEnvironmentId,
-    projectScopes,
-    hasSearchQuery,
-    props.onSelectThread,
-  );
+  const bots = useBotNavigation(props.threads, projectScopes, hasSearchQuery, props.onSelectThread);
   const {
     layout: threadListLayout,
     items: threadListItems,
@@ -612,7 +612,43 @@ export function HomeScreen(props: HomeScreenProps) {
     actions: props.bulkActions,
     onBeforeEnterSelection: () => openSwipeableRef.current?.close(),
   });
-  const homeListItems = insertThreadListShelfSpacer(threadListItems);
+  const showFilters = Platform.OS === "ios" && !!workspace;
+  const filterIndex = showFilters && !hasSearchQuery ? conversationHeaderIndex(threadListItems) : 0;
+  const withFilters: readonly HomeListItem[] =
+    filterIndex > 0
+      ? [
+          ...threadListItems.slice(0, filterIndex),
+          { type: "list-filters", key: "list-filters" },
+          ...threadListItems.slice(filterIndex),
+        ]
+      : threadListItems;
+  const homeListItems = insertThreadListShelfSpacer(withFilters);
+  const filters = showFilters ? (
+    <ThreadListFilters
+      environments={props.environments}
+      projects={pickableProjectGroups(
+        sortHomeProjectScopes({
+          scopes: projectScopes,
+          threads: props.threads,
+          pendingTasks: [],
+          projectSortOrder: "updated_at",
+        }),
+      ).map((scope) => ({
+        key: scope.key,
+        label: scope.title,
+      }))}
+      selectedEnvironmentId={props.selectedEnvironmentId}
+      selectedProjectKey={props.selectedProjectKey}
+      onEnvironmentChange={props.onEnvironmentChange}
+      onProjectChange={props.onProjectChange}
+      selectionActive={selectionMode}
+      onToggleSelectionMode={
+        visibleThreads.length > 0 || selectionMode
+          ? () => (selectionMode ? cancelSelection() : startSelection())
+          : undefined
+      }
+    />
+  ) : null;
   const hasAnyThreads =
     props.threads.some((thread) => thread.archivedAt === null) ||
     props.pendingTasks.length > 0 ||
@@ -648,7 +684,7 @@ export function HomeScreen(props: HomeScreenProps) {
     estimatedItemSize: ESTIMATED_THREAD_LIST_ROW_HEIGHT,
     nativeTopInset: Platform.OS === "ios" ? contentTopInset : 0,
     paddingBottom: listPaddingBottom,
-    hasShelves: homeListItems !== threadListItems,
+    hasShelves: homeListItems !== withFilters,
   });
   const { bindContainer, maintainVisibleContentPosition } = useThreadListScrollAnchor(
     homeListItems,
@@ -679,6 +715,7 @@ export function HomeScreen(props: HomeScreenProps) {
   };
 
   const renderItem = ({ item }: { readonly item: HomeListItem }) => {
+    if (item.type === "list-filters") return filters;
     if (item.type === "list-shelf-spacer") {
       return <ThreadListShelfSpacer store={shelfAnchor.store} />;
     }
@@ -1021,33 +1058,7 @@ export function HomeScreen(props: HomeScreenProps) {
     <>
       {topSpacer}
       {bots.controls}
-      {Platform.OS === "ios" && workspace ? (
-        <ThreadListFilters
-          gutter={sidebarSurface ? 8 : 0}
-          environments={props.environments}
-          projects={pickableProjectGroups(
-            sortHomeProjectScopes({
-              scopes: projectScopes,
-              threads: props.threads,
-              pendingTasks: [],
-              projectSortOrder: "updated_at",
-            }),
-          ).map((scope) => ({
-            key: scope.key,
-            label: scope.title,
-          }))}
-          selectedEnvironmentId={props.selectedEnvironmentId}
-          selectedProjectKey={props.selectedProjectKey}
-          onEnvironmentChange={props.onEnvironmentChange}
-          onProjectChange={props.onProjectChange}
-          selectionActive={selectionMode}
-          onToggleSelectionMode={
-            visibleThreads.length > 0 || selectionMode
-              ? () => (selectionMode ? cancelSelection() : startSelection())
-              : undefined
-          }
-        />
-      ) : null}
+      {showFilters && filterIndex === 0 ? filters : null}
     </>
   );
 

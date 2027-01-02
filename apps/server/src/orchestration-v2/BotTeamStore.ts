@@ -137,7 +137,8 @@ export function makeBotTeamStore(sql: SqlClient.SqlClient) {
        ORDER BY thread_id LIMIT 24`,
     bots: () => sql<{ id: ThreadId; chief: number | null; monitor: number | null }>`
       SELECT thread_id AS id,json_extract(payload_json,'$.bot.scope.chiefOfStaff') AS chief,
-        json_extract(payload_json,'$.bot.scope.monitorTeam') AS monitor FROM orchestration_v2_projection_threads
+        CASE WHEN json_extract(payload_json,'$.bot.scope.chiefHome.pendingDestination') IS NULL
+             THEN json_extract(payload_json,'$.bot.scope.monitorTeam') END AS monitor FROM orchestration_v2_projection_threads
       WHERE archived_at IS NULL AND deleted_at IS NULL AND json_valid(payload_json) AND json_extract(payload_json,'$.bot') IS NOT NULL
        AND json_extract(payload_json,'$.handoff.state') IS NOT 'departed'`,
     recent: (owner: ThreadId, since: number) =>

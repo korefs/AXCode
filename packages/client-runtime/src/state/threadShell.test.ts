@@ -139,6 +139,11 @@ describe("v2 thread shell lists", () => {
     });
     expect(registry.get(shell)?.botAvatar).toBe("rose");
     expect(
+      filterVisibleThreadListThreads(registry.get(threads.threadShellsAtom), {
+        environmentId,
+      }),
+    ).toEqual([]);
+    expect(
       registry.get(threads.navigationThreadShellsAtom).map((t) => [t.id, t.botAvatar]),
     ).toEqual([[id, "rose"]]);
     registry.set(snapshotAtom(remoteEnvironmentId), {

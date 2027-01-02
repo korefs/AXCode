@@ -1,3 +1,4 @@
+import { useInboxMenu } from "../../home/useInboxMenu";
 import { msg, useGT, useMessages } from "gt-react-native";
 import { useActiveNewTask } from "../../../state/active-new-task";
 import { Toolbar } from "../../../components/ui/Toolbar";
@@ -58,6 +59,7 @@ export function WorkspaceToolbar(props: {
   const settingsMenu = useSettingsEnvironmentMenu();
   // The Settings list takes the selected tab's place, so search follows it.
   const selectedTab = workspace.settingsOpen ? "settings" : workspace.state.selectedTab;
+  const inbox = useInboxMenu({ active: selectedTab === "threads" });
   const tab = workspace.state.tabs[selectedTab];
   const searchLabel = m(
     SEARCH_LABELS[selectedTab === "usage" || selectedTab === "workflows" ? "threads" : selectedTab],
@@ -246,6 +248,7 @@ export function WorkspaceToolbar(props: {
         <Toolbar placement="right">
           {searchButton}
           {nativeToolbarCompose && foldedSearch ? <Toolbar.Spacer width={8} /> : null}
+          {selectedTab === "threads" ? createNativeHeaderMenu(inbox) : null}
           {nativeToolbarCompose ? composeButton : null}
           {headerComposeButton}
           {NATIVE_LIQUID_GLASS_SUPPORTED ? null : (

@@ -1,7 +1,14 @@
+import { useInboxMenu } from "../../home/useInboxMenu";
 import { useGT } from "gt-react-native";
 import { useEffect, useRef, useState } from "react";
 import { useNavigation, useNavigationState } from "@react-navigation/native";
-import { BackHandler, Keyboard, type TextInputInstance } from "react-native";
+import { AndroidAnchoredMenu } from "../../../components/ui/AndroidAnchoredMenu.android";
+import { ScreenHeaderButton } from "../../../components/ui/ScreenHeaderButton.android";
+import {
+  findAppBarMenuItem,
+  menuActionsFromAppBarItems,
+} from "../../../components/ui/menuActionItems";
+import { View, BackHandler, Keyboard, type TextInputInstance } from "react-native";
 
 import { AppBar } from "../../../components/ui/AppBar";
 import { useWorkspaceConnectionState } from "../../../state/workspace";
@@ -15,6 +22,7 @@ import {
 } from "./WorkspaceListHeader.types";
 
 export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
+  const inbox = useInboxMenu({ sidebarVisible: props.sidebar?.visible });
   const gt = useGT();
   const navigation = useNavigation();
   const workspace = useWorkspaceTabControls();
@@ -68,10 +76,35 @@ export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
     <AppBar
       title="AXCode"
       titleContent={
-        <WorkspaceBrandTitle
-          accessibilityLabel={props.accessibilityLabel}
-          onOpenEnvironments={props.onOpenEnvironments}
-        />
+        <View className="flex-row items-center">
+          <View className="flex-1">
+            <WorkspaceBrandTitle
+              accessibilityLabel={props.accessibilityLabel}
+              onOpenEnvironments={props.onOpenEnvironments}
+            />
+          </View>
+          {connectionState.hasConnections && (
+            <AndroidAnchoredMenu
+              actions={menuActionsFromAppBarItems(inbox.items)}
+              title={inbox.title}
+              onPressAction={({ nativeEvent }) =>
+                findAppBarMenuItem(inbox.items, nativeEvent.event)?.onPress()
+              }
+            >
+              {(open) => (
+                <View>
+                  <ScreenHeaderButton accessibilityLabel={inbox.title} icon="tray" onPress={open} />
+                  {inbox.icon === "tray.full.fill" && (
+                    <View
+                      pointerEvents="none"
+                      className="absolute right-1 top-1 size-2 rounded-full bg-blue-500"
+                    />
+                  )}
+                </View>
+              )}
+            </AndroidAnchoredMenu>
+          )}
+        </View>
       }
       search={{
         inputRef: searchInputRef,

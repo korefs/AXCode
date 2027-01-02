@@ -38,6 +38,7 @@ import { runtimeModeRank } from "../../mcp/delegatedTaskModes.ts";
 import type * as McpInvocationContext from "../../mcp/McpInvocationContext.ts";
 import { AttachmentToolkit } from "../../mcp/toolkits/attachment/tools.ts";
 import { ProjectToolkit } from "../../mcp/toolkits/project/tools.ts";
+import * as AgentMemory from "../../orchestration-v2/AgentMemory.ts";
 import * as CommandReceiptStore from "../../orchestration-v2/CommandReceiptStore.ts";
 import * as ProjectionStore from "../../orchestration-v2/ProjectionStore.ts";
 import { importedThreadId } from "../../orchestration-v2/ThreadImportService.ts";
@@ -221,6 +222,7 @@ const reportMessages = (summary: string, sections: ReadonlyArray<string>) => {
 
 const make = Effect.gen(function* () {
   const handoffs = yield* Scope.Scope;
+  const memory = yield* AgentMemory.makeStore;
   const threads = yield* ThreadManagement.ThreadManagementService;
   const receipts = yield* CommandReceiptStore.CommandReceiptStoreV2;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
@@ -679,6 +681,24 @@ const make = Effect.gen(function* () {
     const scope = scopeFor(thread);
     let replaceBundle = false;
     const attempt = Effect.gen(function* () {
+      const botMemory = thread.bot
+        ? (yield* memory.botMemory(thread, undefined).pipe(
+            Effect.mapError(
+              (cause) =>
+                new ThreadHandoffError({
+                  cause,
+                  reason: "refused",
+                  message: "Could not read the bot's memory.",
+                }),
+            ),
+          )).text
+        : "";
+      if (botMemory && (AgentMemory.sensitive.test(botMemory) || botMemory.length > 2800))
+        return yield* new ThreadHandoffError({
+          reason: "refused",
+          message:
+            "Remove sensitive text and keep bot memory under 2,800 characters before moving.",
+        });
       const projectId =
         handoff.sentScratch !== undefined
           ? undefined
@@ -856,10 +876,12 @@ const make = Effect.gen(function* () {
         },
         ...(scratch === undefined ? { projectId } : {}),
         title: thread.title,
+        ...(botMemory ? { botMemory } : {}),
         ...(thread.bot
           ? {
               bot: {
                 avatar: thread.bot.avatar,
+                ...(thread.bot.fallbackModels ? { fallbackModels: thread.bot.fallbackModels } : {}),
                 initialReviewTime: thread.bot.initialReviewTime,
                 ...(thread.bot.instructions ? { instructions: thread.bot.instructions } : {}),
               },

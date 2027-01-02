@@ -20,6 +20,7 @@ import * as ServerConfig from "../config.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { botReviewId } from "../scheduledTasks/botReview.ts";
+import { outsideBotTeam } from "./BotTeamStore.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 
 // Profile edits, scheduled reviews and agent tools use different store instances.
@@ -392,11 +393,12 @@ export const make = Effect.gen(function* () {
             .map((t) => excerpt(t.title, 60).replaceAll("\n", " ") + " (" + t.id + ")")
             .join(", ")
         : "";
+    const movedBot = !!thread.bot && !!thread.linkOrigin && !outsideBotTeam(thread);
     const identity =
       thread.bot &&
       message.scheduledTaskId !== botReviewId(thread.id) &&
       !thread.guestShare &&
-      !thread.linkOrigin &&
+      (!thread.linkOrigin || movedBot) &&
       !message.context?.guest
         ? baseIdentity +
           botAppInstructions +
@@ -416,7 +418,7 @@ export const make = Effect.gen(function* () {
       (yield* projections.findThread(message.senderThreadId))?.bot?.scope?.chiefOfStaff;
     if (
       thread.guestShare ||
-      thread.linkOrigin ||
+      (thread.linkOrigin && !movedBot) ||
       message.context?.guest ||
       thread.lineage.sideChat ||
       thread.lineage.relationshipToParent === "subagent" ||
@@ -430,7 +432,7 @@ export const make = Effect.gen(function* () {
     const current = yield* store.read(thread).pipe(Effect.orElseSucceed(() => null));
     if (!current || current.engine === "off") return { context: identity };
     const notes =
-      thread.bot && !review
+      thread.bot && !review && !thread.linkOrigin
         ? yield* projections.botTeam
             .notes([
               "team",

@@ -9,6 +9,7 @@ import { threadGroupEditTargets } from "./threadGroups.ts";
 import {
   buildThreadListItems,
   buildThreadListRowItems,
+  conversationHeaderIndex,
   changeThreadSwipe,
   DEFAULT_THREAD_SWIPES,
   partitionThreadList,
@@ -26,6 +27,25 @@ const [pinned, active, working, settledOpen, settledOther] = previewThreads({
   now: Date.parse(NOW),
   random: null,
 }).map((sample) => ({ ...sample.thread, pinnedAt: null, settledOverride: null }));
+
+it("keeps queued tasks below the bots with the conversation controls", () => {
+  const rows = buildThreadListRowItems({
+    items: [
+      {
+        thread: { ...active!, botAvatar: "iris" },
+        variant: "card",
+        pinned: true,
+        snoozed: false,
+        wokeAt: null,
+        isLast: true,
+      },
+    ],
+    pendingTasks: [{ key: "queued" }],
+  });
+  expect(rows.map((row) => row.type)).toEqual(["list-thread", "list-pending"]);
+  expect(conversationHeaderIndex(rows)).toBe(1);
+  expect(conversationHeaderIndex(rows.slice(1))).toBe(0);
+});
 
 it("offers the matching pin action in the title menu only for eligible threads", () => {
   const thread = active!;

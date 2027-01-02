@@ -1948,6 +1948,17 @@ const hasRunningDelegatedTasks = (subagents: ReadonlyArray<OrchestrationV2Subage
       isOrchestrationV2WorkActive(task.status),
   );
 
+function updatedBotScope(
+  current: import("@t3tools/contracts").BotScope | undefined,
+  next: import("@t3tools/contracts").BotScope | undefined,
+) {
+  if (!next) return current;
+  // Keep the original routines for a retry while the scheduler and supervisor are paused.
+  if (next.chiefHome?.pendingDestination) return { ...current, chiefHome: next.chiefHome };
+  if (current?.chiefHome && !next.chiefHome) return { ...next, chiefHome: current.chiefHome };
+  return next;
+}
+
 function movedBotFields(thread: OrchestrationV2AppThread, projectId: ProjectId) {
   if (!thread.bot || thread.projectId === projectId) return {};
   const { scope } = thread.bot;
@@ -5628,6 +5639,44 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       });
     }
     if (command.type === "thread.metadata.update" && command.botProfile?.scope) {
+      const home = thread.bot?.scope?.chiefHome;
+      const next = command.botProfile.scope.chiefHome;
+      // A second client may see the same pending destination after its own write failed.
+      // Only the preparing attempt can finish or roll back. Allow abandoned moves to be retried.
+      const rival = home?.pendingDestination && next && home.transferId !== next.transferId;
+      const retry =
+        rival &&
+        next.pendingDestination &&
+        next.revision > home.revision &&
+        DateTime.toEpochMillis(yield* DateTime.now) - DateTime.toEpochMillis(thread.updatedAt) >=
+          300_000;
+      if (
+        (next?.pendingDestination && !next.transferId) ||
+        (rival && !retry) ||
+        (home &&
+          next &&
+          (next.revision < home.revision ||
+            (next.revision === home.revision &&
+              (next.environmentId !== home.environmentId ||
+                next.transferId !== home.transferId ||
+                next.pendingDestination !== home.pendingDestination))))
+      )
+        return yield* new OrchestratorDispatchError({
+          commandId: command.commandId,
+          commandType: command.type,
+          cause: "AxBot has already moved. Refresh the machine list before trying again.",
+        });
+      if (isChief && next && next.revision !== home?.revision) {
+        const projection = yield* loadProjectionForCommand(command, ["runs", "runtimeRequests"], {
+          turnItemTypes: [],
+        });
+        if (threadHasUnfinishedWork(projection))
+          return yield* new OrchestratorDispatchError({
+            commandId: command.commandId,
+            commandType: command.type,
+            cause: "Wait for AxBot to finish before changing machines.",
+          });
+      }
       if (thread.archivedAt && command.botProfile.scope.chiefOfStaff)
         return yield* new OrchestratorDispatchError({
           commandId: command.commandId,
@@ -6457,7 +6506,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               ? {
                   bot: {
                     ...command.botProfile,
-                    scope: command.botProfile.scope ?? thread.bot.scope,
+                    scope: updatedBotScope(thread.bot.scope, command.botProfile.scope),
                     initialReviewTime: thread.bot.initialReviewTime,
                   },
                 }

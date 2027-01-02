@@ -4,7 +4,7 @@ import type {
 } from "@react-navigation/native-stack";
 import { mSource, msg } from "gt-react-native";
 
-import type { AppBarMenuItem } from "../../../components/ui/AppBar.types";
+import type { AppBarMenu, AppBarMenuItem } from "../../../components/ui/AppBar.types";
 import type { MessageResolver } from "../../../i18n/messages";
 import { withNativeGlassHeaderItem } from "../native-glass-header-items";
 
@@ -36,6 +36,7 @@ function toNativeHeaderMenuItems(items: ReadonlyArray<AppBarMenuItem>): NativeHe
 
 /** The sidebar column's bar items, as native header items so the title can size around them. */
 export function createWorkspaceListHeaderItems(input: {
+  readonly inbox?: AppBarMenu;
   readonly filter: {
     readonly accessibilityLabel: string;
     readonly icon: string;
@@ -58,6 +59,20 @@ export function createWorkspaceListHeaderItems(input: {
         items: toNativeHeaderMenuItems(input.filter.items),
       },
     }),
+    ...(input.inbox
+      ? [
+          withNativeGlassHeaderItem({
+            type: "menu",
+            axisBehavior: "horizontalOnly",
+            label: "",
+            accessibilityLabel: input.inbox.title,
+            icon: sfSymbolIcon(
+              typeof input.inbox.icon === "string" ? input.inbox.icon : input.inbox.icon.ios,
+            ),
+            menu: { title: input.inbox.title, items: toNativeHeaderMenuItems(input.inbox.items) },
+          }),
+        ]
+      : []),
     ...(input.onOpenSettings
       ? [
           withNativeGlassHeaderItem({

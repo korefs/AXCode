@@ -45,6 +45,7 @@ import * as Orchestrator from "../../orchestration-v2/Orchestrator.ts";
 import * as ProjectStore from "../../orchestration-v2/ProjectStore.ts";
 import * as ProjectionStore from "../../orchestration-v2/ProjectionStore.ts";
 import * as ProviderAdapterRegistry from "../../orchestration-v2/ProviderAdapterRegistry.ts";
+import * as AgentMemory from "../../orchestration-v2/AgentMemory.ts";
 import * as ThreadImportService from "../../orchestration-v2/ThreadImportService.ts";
 import * as ThreadManagement from "../../orchestration-v2/ThreadManagementService.ts";
 import {
@@ -286,6 +287,10 @@ const serveBox = (
     );
     return {
       ...served,
+      memory: yield* AgentMemory.makeStore.pipe(
+        Effect.provide(core),
+        Effect.provide(ServerConfig.layerTest(process.cwd(), stateDir)),
+      ),
       orchestrator: Context.get(core, Orchestrator.OrchestratorV2),
     };
   });
@@ -431,6 +436,7 @@ const makeLaptop = (
     );
     const here = yield* Layer.build(layerHere);
     return {
+      memory: yield* AgentMemory.makeStore.pipe(Effect.provide(core)),
       links: Context.get(linking, PeerLinks.PeerLinks),
       sink: Context.get(core, EventSink.EventSinkV2),
       orchestrator: Context.get(core, Orchestrator.OrchestratorV2),
@@ -445,6 +451,7 @@ const threadId = ThreadId.make("thread:laptop-login");
 const movedBot = {
   avatar: { shape: "teardrop", color: "green", finish: "matte" },
   instructions: "Check the build.",
+  fallbackModels: [{ ...modelSelection, model: "alternate" }],
   initialReviewTime: "12:30",
 } as const;
 const createThread = (
@@ -581,6 +588,13 @@ it.live.each([
         yield* linkTo(a.links, b, "full-access");
         const bot = checkoutRemoved ? movedBot : undefined;
         yield* seedThread(a, laptopRepo, bot);
+        if (bot) {
+          const local = yield* a.memory.read(
+            (yield* a.orchestrator.getThreadProjection(threadId)).thread,
+          );
+          if (local.engine === "off") return yield* Effect.die("expected memory");
+          yield* local.write("Use the staging cluster.");
+        }
 
         // The thread's work on the laptop: an unpushed commit, then uncommitted edits.
         yield* git(laptopRepo, ["checkout", "--quiet", "-b", "fix/login"]);
@@ -625,6 +639,7 @@ it.live.each([
         const there = yield* idle(b.orchestrator, moved.threadId);
         expect(there.thread.historyOrigin).toBe("v1_import");
         expect(there.thread.bot).toEqual(bot);
+        if (bot) expect((yield* b.memory.read(there.thread)).text).toBe("Use the staging cluster.");
         expect(
           (yield* b.orchestrator.getShellSnapshot()).threads.find((t) => t.id === moved.threadId)
             ?.botAvatar,

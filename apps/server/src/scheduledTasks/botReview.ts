@@ -30,7 +30,10 @@ export const insertBotReview = Effect.fn("BotReview.insert")(function* (
 });
 
 function briefTime(thread: OrchestrationV2AppThread | null) {
-  return thread?.bot?.scope?.chiefOfStaff && !thread.archivedAt && !thread.deletedAt
+  return thread?.bot?.scope?.chiefOfStaff &&
+    !thread.bot.scope.chiefHome?.pendingDestination &&
+    !thread.archivedAt &&
+    !thread.deletedAt
     ? thread.bot.scope.briefTime
     : undefined;
 }

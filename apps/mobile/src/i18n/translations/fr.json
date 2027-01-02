@@ -607,6 +607,7 @@
   ],
   "1c4e9b198e796a3b": "Liste",
   "ec7b0cdfbad3781b": "Recherches récentes",
+  "6d2537bcb225589c": "Conversations",
   "864ca44018ff0359": "Effacer l'historique de recherche",
   "9b5fb6b0463a9e37": "Environnement",
   "51bac5d7ec223674": "Tous les environnements",
@@ -7946,10 +7947,10 @@
   ],
   "302f3a39e1aba8f1": "Activez la mémoire à destination et limitez les notes combinées à 2 800 caractères.",
   "2586d0e0afbc8e95": ["Déplacer AxBot vers ", ["name"], " ?"],
-  "0807891883d1730a": [
+  "417f8fb9c60910db": [
     "Fusionner ",
     ["count"],
-    " messages et la mémoire avec la conversation existante. Remplacer le nom, l’avatar, les instructions, le résumé quotidien et le suivi. La destination garde son modèle. Les fichiers, les autres tâches planifiées et la conversation d’origine restent sur leurs machines."
+    " messages et la mémoire avec la conversation existante. Remplacer le nom, l’avatar, le modèle, les instructions, le résumé quotidien et le suivi. Les fichiers, les autres tâches planifiées et la conversation d’origine restent sur leurs machines."
   ],
   "4622b783baa36ce4": "AxBot transféré. Vérifiez les routines en double sur la machine source.",
   "b4761d662bed1fc9": "Impossible de créer un fork depuis la dernière réponse.",
@@ -11882,8 +11883,6 @@
   ],
   "ca51eee9940b17a5": "AXCode, Conversations",
   "da26d922c7e1895b": ["Forcer l’arrêt de ", ["name"]],
-  "c4664e872a13bbbb": "Filtrer les fils par environnement",
-  "52df2c66071357de": "Filtrer les fils par projet",
   "e0b74d6b4e32d3af": "Réinitialiser les filtres de fils",
   "f046283284b14165": "Ouvre les paramètres de l’environnement",
   "c9490daa2b447b64": "Supprimer le brouillon ?",

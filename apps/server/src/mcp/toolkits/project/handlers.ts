@@ -829,6 +829,8 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
         const catalog = OrchestrationMcp.withWorkspaceModels(providers, cwd);
         const provider = catalog.find((candidate) => candidate.instanceId === instanceId);
         yield* checkAgentSelectionModes(runtimeMode, input.modelSelection, catalog);
+        for (const fallback of input.bot?.fallbackModels ?? [])
+          yield* checkAgentSelectionModes(runtimeMode, fallback, catalog);
         // A mode this provider does not offer steps down, so the thread shows what it runs in.
         const offeredMode = yield* resolveRuntimeMode(runtimeMode, undefined, {
           modelSelection: input.modelSelection,
@@ -866,9 +868,10 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
             Effect.mapError(
               (error) =>
                 new OrchestratorMcpFailure({
-                  // Only workspace preparation runs after the locked lookup found no imported thread.
+                  // Preparation failed after the locked lookup confirmed there was no imported thread.
                   code:
-                    error._tag === "OrchestratorMcpFailure"
+                    error._tag === "OrchestratorMcpFailure" ||
+                    error._tag === "ThreadImportMemoryError"
                       ? "thread_not_found"
                       : "orchestration_error",
                   message: error.message,

@@ -689,7 +689,14 @@ export const ChiefHistory = Schema.Array(
   ),
 );
 export const BotScope = Schema.Struct({
-  chiefHome: Schema.optional(Schema.Struct({ environmentId: EnvironmentId, revision: Schema.Int })),
+  chiefHome: Schema.optional(
+    Schema.Struct({
+      environmentId: EnvironmentId,
+      revision: Schema.Int,
+      pendingDestination: Schema.optional(EnvironmentId),
+      transferId: Schema.optional(TrimmedNonEmptyString.check(Schema.isMaxLength(128))),
+    }),
+  ),
   chiefOfStaff: Schema.optional(Schema.Boolean),
   monitorTeam: Schema.optional(Schema.Boolean),
   briefTime: Schema.optional(Schema.String.check(Schema.isPattern(/^([01]\d|2[0-3]):[0-5]\d$/))),

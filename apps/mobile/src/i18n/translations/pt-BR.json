@@ -600,6 +600,7 @@
   ],
   "1c4e9b198e796a3b": "Lista",
   "ec7b0cdfbad3781b": "Pesquisas recentes",
+  "6d2537bcb225589c": "Conversas",
   "864ca44018ff0359": "Limpar histórico de pesquisa",
   "9b5fb6b0463a9e37": "Ambiente",
   "51bac5d7ec223674": "Todos os ambientes",
@@ -7887,10 +7888,10 @@
   ],
   "302f3a39e1aba8f1": "Ative a memória no destino e limite as notas combinadas a 2.800 caracteres.",
   "2586d0e0afbc8e95": ["Mover o AxBot para ", ["name"], "?"],
-  "0807891883d1730a": [
+  "417f8fb9c60910db": [
     "Mesclar ",
     ["count"],
-    " mensagens de texto e a memória com a conversa existente. Substituir nome, avatar, instruções, resumo diário e monitoramento. O destino mantém seu modelo. Arquivos, outros agendamentos e a conversa original permanecem nas respectivas máquinas."
+    " mensagens de texto e a memória com a conversa existente. Substituir nome, avatar, modelo, instruções, resumo diário e monitoramento. Arquivos, outros agendamentos e a conversa original permanecem nas respectivas máquinas."
   ],
   "4622b783baa36ce4": "AxBot transferido. Confira se há rotinas duplicadas na máquina de origem.",
   "b4761d662bed1fc9": "Não é possível criar um fork a partir da última resposta.",
@@ -11819,8 +11820,6 @@
   ],
   "ca51eee9940b17a5": "AXCode, Threads",
   "da26d922c7e1895b": ["Forçar parada de ", ["name"]],
-  "c4664e872a13bbbb": "Filtrar threads por ambiente",
-  "52df2c66071357de": "Filtrar threads por projeto",
   "e0b74d6b4e32d3af": "Redefinir filtros de threads",
   "f046283284b14165": "Abre as configurações do ambiente",
   "c9490daa2b447b64": "Descartar rascunho?",
