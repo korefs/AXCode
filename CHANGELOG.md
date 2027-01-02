@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/korefs/AXCode/compare/v0.6.0...v0.6.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* use the Windows Vite+ launcher to install server archive dependencies ([930682e](https://github.com/korefs/AXCode/commit/930682e5699a495adb30e991687c0ffb3da63fab))
+
 ## [0.6.0](https://github.com/korefs/AXCode/compare/v0.5.0...v0.6.0) (2027-01-02)
 
 
