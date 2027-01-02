@@ -4577,6 +4577,11 @@ const make = Effect.gen(function* () {
           }),
           threadId: input.threadId,
           ...(input.runId === undefined ? {} : { runId: input.runId }),
+          // A linked assignment owns its restart chain, never the bot's next independent turn.
+          followRestart:
+            scope.client?.linked === true &&
+            target.thread.bot !== undefined &&
+            input.runId !== undefined,
           reason: agentStopReason(input.reason),
         })
         .pipe(

@@ -1259,12 +1259,15 @@ const setupDelegation = (options?: {
     return { thread, b, offers, database, a };
   });
 
-it.effect.each(["answer", "cancel", "direct"] as const)(
+it.effect.each(["answer", "cancel", "direct", "restart"] as const)(
   "the chief finds and tracks a persistent teammate on a linked machine · %s",
   (finish) =>
     Effect.scoped(
       Effect.gen(function* () {
-        const { a, thread, b } = yield* setupDelegation({ chief: true, startRemote: true });
+        const { a, thread, b } = yield* setupDelegation({
+          chief: true,
+          startRemote: finish !== "restart",
+        });
         const worker = ThreadId.make("remote-worker");
         const other = yield* makeLaptop(
           yield* SqlitePersistence.layerMemory.pipe(Layer.build),
@@ -1364,6 +1367,43 @@ it.effect.each(["answer", "cancel", "direct"] as const)(
         const taskId = parent.subagents[0]!.id;
         const now = yield* DateTime.now;
         const run = remote.runs[0]!;
+        if (finish === "restart") {
+          const queued = (id: RunId, ordinal: number): OrchestrationV2Run => ({
+            ...run,
+            id,
+            ordinal,
+            status: "queued",
+            queuePosition: ordinal - 1,
+            userMessageId: MessageId.make("message:" + id),
+            rootNodeId: null,
+            activeAttemptId: null,
+            startedAt: null,
+            completedAt: null,
+          });
+          const runs: OrchestrationV2Run[] = [
+            { ...run, status: "interrupted", completedAt: now },
+            { ...queued(continuationOf(run.id), 2), restartContinuationOfRunId: run.id },
+            queued(RunId.make("unrelated"), 3),
+          ];
+          yield* other.sink.write({
+            events: runs.map((payload) => ({
+              type: "run.updated" as const,
+              id: EventId.make("event:restart:" + payload.id),
+              threadId: worker,
+              runId: payload.id,
+              occurredAt: now,
+              payload,
+            })),
+          });
+          yield* a.call("task_cancel", { taskId });
+          const stopped = yield* other.orchestrator.getThreadProjection(worker);
+          expect(stopped.runs.map((entry) => [entry.id, entry.status])).toEqual([
+            [run.id, "interrupted"],
+            [continuationOf(run.id), "cancelled"],
+            [RunId.make("unrelated"), "queued"],
+          ]);
+          return;
+        }
         if (finish === "answer") {
           const text = "No regressions";
           const messageId = MessageId.make("remote-answer");
