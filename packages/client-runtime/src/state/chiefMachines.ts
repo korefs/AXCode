@@ -1,4 +1,10 @@
-import type { EnvironmentId, OrchestrationV2RpcSchemas, ThreadId } from "@t3tools/contracts";
+import type {
+  BotScope,
+  EnvironmentId,
+  OrchestrationV2RpcSchemas,
+  ThreadId,
+} from "@t3tools/contracts";
+import { modelSelectionsEqual } from "@t3tools/shared/model";
 import { Atom, type AtomRegistry } from "effect/reactivity";
 import { msg, type M } from "gt-i18n";
 import type { UpdateThreadMetadataInput } from "../operations/commands.ts";
@@ -73,7 +79,9 @@ export function chiefLabels(
     result.set(t.environmentId, labels.get(t.environmentId) ?? t.environmentId);
   return result;
 }
-export async function chooseChiefMachine(input: {
+const moving = new WeakSet<AtomRegistry.AtomRegistry>();
+
+type Choice = {
   id: string;
   machines: readonly Shell[];
   labels: ReadonlyMap<EnvironmentId, string>;
@@ -86,7 +94,20 @@ export async function chooseChiefMachine(input: {
   confirm: (message: string) => Promise<boolean>;
   error: (message: string) => void;
   open: (thread: Shell) => void;
-}) {
+};
+
+export async function chooseChiefMachine(input: Choice) {
+  if (!input.id.startsWith("chief:move:")) return applyChoice(input);
+  if (moving.has(input.registry)) return;
+  moving.add(input.registry);
+  try {
+    await applyChoice(input);
+  } finally {
+    moving.delete(input.registry);
+  }
+}
+
+async function applyChoice(input: Choice) {
   const { id, machines, labels, m, registry, access, update, confirm, error, open } = input;
   const {
     chiefs: [source],
@@ -148,9 +169,16 @@ export async function chooseChiefMachine(input: {
       ),
     );
   }
+  const sameHome = (left: BotScope | undefined, right: BotScope | undefined) =>
+    left?.chiefHome?.environmentId === right?.chiefHome?.environmentId &&
+    left?.chiefHome?.revision === right?.chiefHome?.revision &&
+    left?.chiefHome?.pendingDestination === right?.chiefHome?.pendingDestination;
+  if (!sameHome(a.profile.scope, source.botScope) || !sameHome(b.profile.scope, dest.botScope))
+    return error(failed);
+  const existing = new Set(to.value.text.split("\n"));
   const merged = [
     to.value.text,
-    ...from.value.text.split("\n").filter((line) => !to.value.text.split("\n").includes(line)),
+    ...from.value.text.split("\n").filter((line) => !existing.has(line)),
   ]
     .filter(Boolean)
     .join("\n")
@@ -165,15 +193,51 @@ export async function chooseChiefMachine(input: {
       m(msg`Move AxBot to ${{ name }}?`) +
         "\n\n" +
         m(
-          msg`Merge ${{ count: a.history.length }} text messages and memory with the existing conversation. Replace the name, avatar, instructions, daily brief and monitoring. The destination keeps its model. Files, other schedules and the original conversation stay on their machines.`,
+          msg`Merge ${{ count: a.history.length }} text messages and memory with the existing conversation. Replace the name, avatar, model, instructions, daily brief and monitoring. Files, other schedules and the original conversation stay on their machines.`,
         ),
     ))
   )
     return;
-  const chiefHome = {
-    environmentId: dest.environmentId,
+  const pending = {
+    pendingDestination: dest.environmentId,
+    environmentId: source.environmentId,
     revision: Math.max(...machines.map((t) => t.botScope?.chiefHome?.revision ?? 0)) + 1,
   };
+  const chiefHome = { environmentId: dest.environmentId, revision: pending.revision + 1 };
+  // Stop the old routines before starting the new ones. A lost reply can follow a committed write.
+  const pointSource = (home: NonNullable<BotScope["chiefHome"]>) =>
+    runAtomCommand(registry, update, {
+      environmentId: source.environmentId,
+      input: {
+        threadId: source.id,
+        botProfile: { ...a.profile, scope: { chiefOfStaff: true, chiefHome: home } },
+      },
+    });
+  const paused = await pointSource(pending);
+  if (paused._tag === "Failure") {
+    const current = await read(source);
+    if (
+      current._tag === "Failure" ||
+      !sameHome(current.value.chief?.profile.scope, { chiefHome: pending })
+    ) {
+      return error(failed);
+    }
+  }
+  const restore = () =>
+    runAtomCommand(registry, update, {
+      environmentId: source.environmentId,
+      input: {
+        threadId: source.id,
+        botProfile: {
+          ...a.profile,
+          scope: {
+            ...a.profile.scope,
+            chiefOfStaff: true,
+            chiefHome: { environmentId: source.environmentId, revision: chiefHome.revision + 1 },
+          },
+        },
+      },
+    });
   if (merged !== to.value.text) {
     const saved = await runAtomCommand(registry, access, {
       environmentId: dest.environmentId,
@@ -182,8 +246,34 @@ export async function chooseChiefMachine(input: {
         update: { previous: to.value.text, text: merged, engine: to.value.engine },
       },
     });
-    if (saved._tag === "Failure") return error(failed);
+    if (saved._tag === "Failure") {
+      await restore();
+      return error(failed);
+    }
   }
+  const undoMemory = async () => {
+    if (merged !== to.value.text)
+      await runAtomCommand(registry, access, {
+        environmentId: dest.environmentId,
+        input: {
+          threadId: dest.id,
+          update: { engine: to.value.engine, previous: merged, text: to.value.text },
+        },
+      });
+  };
+
+  const setModel = (modelSelection: Shell["modelSelection"]) =>
+    runAtomCommand(registry, update, {
+      environmentId: dest.environmentId,
+      input: { threadId: dest.id, modelSelection },
+    });
+  const changeModel = !modelSelectionsEqual(source.modelSelection, dest.modelSelection);
+  if (changeModel && (await setModel(source.modelSelection))._tag === "Failure") {
+    await undoMemory();
+    await restore();
+    return error(failed);
+  }
+
   const result = await runAtomCommand(registry, update, {
     environmentId: dest.environmentId,
     input: {
@@ -193,7 +283,7 @@ export async function chooseChiefMachine(input: {
       botProfile: {
         avatar: a.profile.avatar,
         instructions: a.profile.instructions,
-        fallbackModels: b.profile.fallbackModels,
+        fallbackModels: a.profile.fallbackModels,
         scope: {
           chiefOfStaff: true,
           chiefHome,
@@ -204,25 +294,24 @@ export async function chooseChiefMachine(input: {
     },
   });
   if (result._tag === "Failure") {
-    if (merged !== to.value.text)
-      await runAtomCommand(registry, access, {
-        environmentId: dest.environmentId,
-        input: {
-          threadId: dest.id,
-          update: { engine: to.value.engine, previous: merged, text: to.value.text },
-        },
-      });
-    return error(failed);
+    const current = await read(dest);
+    if (current._tag === "Failure" || !current.value.chief) return error(failed);
+    const scope = current.value.chief.profile.scope;
+    if (!sameHome(scope, { chiefHome })) {
+      if (sameHome(scope, b.profile.scope)) {
+        if (changeModel) await setModel(dest.modelSelection);
+        await undoMemory();
+        await restore();
+      }
+      return error(failed);
+    }
   }
   registry.set(chiefTargetAtom, null);
-  const paused = await runAtomCommand(registry, update, {
-    environmentId: source.environmentId,
-    input: {
-      threadId: source.id,
-      botProfile: { ...a.profile, scope: { chiefOfStaff: true, chiefHome } },
-    },
-  });
+  const finished = await pointSource(chiefHome);
   open(dest);
-  if (paused._tag === "Failure")
-    error(m(msg("AxBot moved. Check the original machine for duplicate routines.")));
+  if (finished._tag === "Failure") {
+    const current = await read(source);
+    if (current._tag === "Failure" || !sameHome(current.value.chief?.profile.scope, { chiefHome }))
+      error(m(msg("AxBot moved. Check the original machine for duplicate routines.")));
+  }
 }

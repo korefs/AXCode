@@ -108,6 +108,7 @@ export function makeBotSupervisor<E>(
       yield* Effect.gen(function* () {
         const first = batch[0]!;
         const owner = yield* store.findThread(first.owner);
+        if (owner?.bot?.scope?.chiefHome?.pendingDestination) return;
         const incident = first.kind === "incident";
         if (
           !owner?.bot?.scope?.chiefOfStaff ||

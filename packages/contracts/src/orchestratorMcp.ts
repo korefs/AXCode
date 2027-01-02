@@ -805,10 +805,12 @@ export type OrchestratorMcpImportedMessage = typeof OrchestratorMcpImportedMessa
 export const MAX_HANDOFF_SUBAGENT_BRANCHES = 500;
 
 export const OrchestratorMcpThreadImportInput = Schema.Struct({
-  // Project IDs, provider fallbacks and chief privileges belong to the source machine.
+  botMemory: Schema.optional(Schema.String.check(Schema.isMaxLength(2800))),
+  // Project IDs and chief privileges belong to the source machine.
   bot: Schema.optional(
     Schema.Struct({
       avatar: ProjectBot.fields.avatar,
+      fallbackModels: ProjectBot.fields.fallbackModels,
       instructions: ProjectBot.fields.instructions,
       initialReviewTime: ProjectBot.fields.initialReviewTime,
     }),

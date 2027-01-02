@@ -23,6 +23,7 @@ import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
 import { DispatchModeLimit } from "./DispatchModeLimit.ts";
+import * as AgentMemory from "./AgentMemory.ts";
 import * as EventSink from "./EventSink.ts";
 import * as ImportedHistory from "./importedHistory.ts";
 import * as ThreadManagement from "./ThreadManagementService.ts";
@@ -59,7 +60,17 @@ export class ThreadImportOtherLinkError extends Schema.TaggedError<ThreadImportO
   }
 }
 
+export class ThreadImportMemoryError extends Schema.TaggedError<ThreadImportMemoryError>()(
+  "ThreadImportMemoryError",
+  { threadId: ThreadId, cause: Schema.Defect() },
+) {
+  override get message(): string {
+    return "Could not transfer bot memory. Check that memory is enabled on the destination and retry.";
+  }
+}
+
 export type ThreadImportError =
+  | ThreadImportMemoryError
   | ThreadImportWriteError
   | ThreadImportOtherLinkError
   | ThreadImportProjectMismatchError;
@@ -111,6 +122,7 @@ export const importedThreadId = (
 
 const make = Effect.gen(function* () {
   const sink = yield* EventSink.EventSinkV2;
+  const memory = yield* AgentMemory.makeStore;
   const threads = yield* ThreadManagement.ThreadManagementService;
   const crypto = yield* Digest.Digest;
   const imports = yield* KeyedLock.make<ThreadId>();
@@ -182,6 +194,22 @@ const make = Effect.gen(function* () {
             lastVisitedAt: null,
             deletedAt: null,
           };
+          const note = input.botMemory;
+          if (note && thread.bot) {
+            yield* Effect.gen(function* () {
+              const current = yield* memory.read(thread);
+              if (
+                current.engine === "off" ||
+                AgentMemory.sensitive.test(note) ||
+                (current.text && current.text !== note)
+              )
+                return yield* Effect.fail("The destination cannot accept the bot's memory.");
+              if (!current.text) yield* current.write(note);
+            }).pipe(
+              Effect.tapError(() => workspace?.undo ?? Effect.void),
+              Effect.mapError((cause) => new ThreadImportMemoryError({ threadId, cause })),
+            );
+          }
           landed = yield* sink
             .write({
               events: [

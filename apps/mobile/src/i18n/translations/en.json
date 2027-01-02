@@ -7766,10 +7766,10 @@
   ],
   "302f3a39e1aba8f1": "Enable memory on the destination and keep combined notes under 2,800 characters.",
   "2586d0e0afbc8e95": ["Move AxBot to ", ["name"], "?"],
-  "0807891883d1730a": [
+  "417f8fb9c60910db": [
     "Merge ",
     ["count"],
-    " text messages and memory with the existing conversation. Replace the name, avatar, instructions, daily brief and monitoring. The destination keeps its model. Files, other schedules and the original conversation stay on their machines."
+    " text messages and memory with the existing conversation. Replace the name, avatar, model, instructions, daily brief and monitoring. Files, other schedules and the original conversation stay on their machines."
   ],
   "4622b783baa36ce4": "AxBot moved. Check the original machine for duplicate routines.",
   "b4761d662bed1fc9": "Cannot fork from the last response.",

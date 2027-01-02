@@ -7840,10 +7840,10 @@
   ],
   "302f3a39e1aba8f1": "Aktivera minnet på måldatorn och begränsa anteckningarna till totalt 2 800 tecken.",
   "2586d0e0afbc8e95": ["Flytta AxBot till ", ["name"], "?"],
-  "0807891883d1730a": [
+  "417f8fb9c60910db": [
     "Slå ihop ",
     ["count"],
-    " textmeddelanden och minnet med den befintliga konversationen. Ersätt namn, avatar, instruktioner, daglig sammanfattning och övervakning. Måldatorn behåller sin modell. Filer, andra scheman och den ursprungliga konversationen finns kvar på sina datorer."
+    " textmeddelanden och minnet med den befintliga konversationen. Ersätt namn, avatar, modell, instruktioner, daglig sammanfattning och övervakning. Filer, andra scheman och den ursprungliga konversationen finns kvar på sina datorer."
   ],
   "4622b783baa36ce4": "AxBot har flyttats. Kontrollera om rutiner finns dubbelt på ursprungsdatorn.",
   "b4761d662bed1fc9": "Det går inte att forka från det senaste svaret.",

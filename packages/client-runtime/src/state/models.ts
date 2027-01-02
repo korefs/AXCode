@@ -371,6 +371,10 @@ export function presentThreadShell(
   );
   const pullRequests = threadPullRequestsOf(thread);
   const branchPullRequest = thread.branchPullRequest ?? null;
+  // Older clients cached the server-provisioned chief without its scope.
+  const legacyChief =
+    thread.createdBy === "system" && thread.creationSource === "server" && thread.title === "AxBot";
+  const botScope = thread.botScope ?? (legacyChief ? { chiefOfStaff: true } : undefined);
   return {
     environmentId,
     id: thread.id,
@@ -443,7 +447,7 @@ export function presentThreadShell(
     ...(thread.activeOrderAt === undefined
       ? {}
       : { activeOrderAt: nullableIso(thread.activeOrderAt) }),
-    ...(thread.botAvatar ? { botAvatar: thread.botAvatar, botScope: thread.botScope } : {}),
+    ...(thread.botAvatar ? { botAvatar: thread.botAvatar, botScope } : {}),
     ...(thread.group ? { group: thread.group } : {}),
     ...(thread.lastVisitedAt === undefined
       ? {}
