@@ -6145,6 +6145,7 @@ it.layer(layerTest)("project bot settings", (it) => {
         const chiefHome = {
           environmentId: local,
           revision,
+          ...(revision >= 3 ? { transferId: "owner" } : {}),
           ...(pending ? { pendingDestination: EnvironmentId.make("vps") } : {}),
         };
         yield* orchestrator.dispatch({
@@ -6156,6 +6157,27 @@ it.layer(layerTest)("project bot settings", (it) => {
             scope: pending ? { chiefOfStaff: true, chiefHome } : { ...routines, chiefHome },
           },
         });
+        if (pending) {
+          for (const rival of [
+            chiefHome,
+            { ...chiefHome, revision: 4 },
+            { environmentId: local, revision: 5 },
+          ]) {
+            assert.isTrue(
+              yield* Effect.isFailure(
+                orchestrator.dispatch({
+                  type: "thread.metadata.update",
+                  commandId: CommandId.make("rival-" + rival.revision),
+                  threadId: chief.id,
+                  botProfile: {
+                    avatar: "iris",
+                    scope: { ...routines, chiefHome: { ...rival, transferId: "rival" } },
+                  },
+                }),
+              ),
+            );
+          }
+        }
         assert.deepEqual((yield* orchestrator.getThreadShell(chief.id))?.botScope, {
           ...routines,
           chiefHome,

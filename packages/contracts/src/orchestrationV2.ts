@@ -694,6 +694,7 @@ export const BotScope = Schema.Struct({
       environmentId: EnvironmentId,
       revision: Schema.Int,
       pendingDestination: Schema.optional(EnvironmentId),
+      transferId: Schema.optional(TrimmedNonEmptyString.check(Schema.isMaxLength(128))),
     }),
   ),
   chiefOfStaff: Schema.optional(Schema.Boolean),

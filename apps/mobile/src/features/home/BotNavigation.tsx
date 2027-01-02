@@ -1,6 +1,7 @@
 import { useMessages, useGT } from "gt-react-native";
 import { useMemo, useState } from "react";
 import { View, Pressable, Text, ScrollView } from "react-native";
+import { uuidv4 } from "../../lib/uuid";
 import { useAtomValue } from "@effect/atom-react";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { orchestrationEnvironment } from "../../state/orchestration";
@@ -75,6 +76,7 @@ export function useBotNavigation(
               }))}
               onSelect={(id) =>
                 void chooseChiefMachine({
+                  newTransferId: uuidv4,
                   id,
                   machines: state.machines,
                   labels,

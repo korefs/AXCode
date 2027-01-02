@@ -82,6 +82,7 @@ export function chiefLabels(
 const moving = new WeakSet<AtomRegistry.AtomRegistry>();
 
 type Choice = {
+  newTransferId: () => string;
   id: string;
   machines: readonly Shell[];
   labels: ReadonlyMap<EnvironmentId, string>;
@@ -171,6 +172,7 @@ async function applyChoice(input: Choice) {
   }
   const sameHome = (left: BotScope | undefined, right: BotScope | undefined) =>
     left?.chiefHome?.environmentId === right?.chiefHome?.environmentId &&
+    left?.chiefHome?.transferId === right?.chiefHome?.transferId &&
     left?.chiefHome?.revision === right?.chiefHome?.revision &&
     left?.chiefHome?.pendingDestination === right?.chiefHome?.pendingDestination;
   if (!sameHome(a.profile.scope, source.botScope) || !sameHome(b.profile.scope, dest.botScope))
@@ -198,12 +200,18 @@ async function applyChoice(input: Choice) {
     ))
   )
     return;
+  const transferId = input.newTransferId();
   const pending = {
+    transferId,
     pendingDestination: dest.environmentId,
     environmentId: source.environmentId,
     revision: Math.max(...machines.map((t) => t.botScope?.chiefHome?.revision ?? 0)) + 1,
   };
-  const chiefHome = { environmentId: dest.environmentId, revision: pending.revision + 1 };
+  const chiefHome = {
+    transferId,
+    environmentId: dest.environmentId,
+    revision: pending.revision + 1,
+  };
   // Stop the old routines before starting the new ones. A lost reply can follow a committed write.
   const pointSource = (home: NonNullable<BotScope["chiefHome"]>) =>
     runAtomCommand(registry, update, {
@@ -233,7 +241,11 @@ async function applyChoice(input: Choice) {
           scope: {
             ...a.profile.scope,
             chiefOfStaff: true,
-            chiefHome: { environmentId: source.environmentId, revision: chiefHome.revision + 1 },
+            chiefHome: {
+              transferId,
+              environmentId: source.environmentId,
+              revision: chiefHome.revision + 1,
+            },
           },
         },
       },

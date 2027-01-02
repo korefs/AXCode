@@ -116,6 +116,7 @@ it.each(["Mac", "VPS"])(
     const errors: string[] = [];
     try {
       await chooseChiefMachine({
+        newTransferId: () => "unused",
         id: "chief:move:VPS",
         machines,
         registry,
@@ -158,6 +159,7 @@ it.each([
   "lost-import",
   "lost-finalize",
   "double-click",
+  "rival-prepare",
 ] as const)("keeps a single active chief across a transfer and return (%s)", async (fault) => {
   const registry = AtomRegistry.make();
   const mac = EnvironmentId.make("mac");
@@ -192,6 +194,7 @@ it.each([
   let writes = 0;
   const move = (destination: EnvironmentId) =>
     chooseChiefMachine({
+      newTransferId: () => String(writes),
       id: "chief:move:" + destination,
       machines: [...states.values()].map((state) => ({ ...state })),
       labels: new Map(),
@@ -228,6 +231,15 @@ it.each([
           if (fault === "reject" && writes === 2) return Effect.fail("refused");
           const t = states.get(environmentId)!;
           Object.assign(t, { botScope: input.botProfile!.scope });
+          if (fault === "rival-prepare" && writes === 1) {
+            Object.assign(t, {
+              botScope: {
+                ...t.botScope,
+                chiefHome: { ...input.botProfile!.scope!.chiefHome, transferId: "winner" },
+              },
+            });
+            return Effect.fail("another client prepared this move");
+          }
           active.push([...states.values()].filter((s) => s.botScope.monitorTeam).length);
           if (fault === ["", "lost-prepare", "lost-import", "lost-finalize"][writes])
             return Effect.fail("lost reply");
@@ -242,6 +254,13 @@ it.each([
     await Promise.all([move(vps), fault === "double-click" && move(vps)]);
     const elected = () =>
       chiefMachines([...states.values()].reverse()).chiefs.map((t) => t.environmentId);
+    if (fault === "rival-prepare") {
+      expect(errors).toHaveLength(1);
+      expect(writes).toBe(1);
+      expect(notes.get(vps)).toBe("remote");
+      expect(opened).toEqual([]);
+      return;
+    }
     if (fault === "reject") {
       expect(elected()).toEqual([mac]);
       expect(errors).toHaveLength(1);

@@ -1,4 +1,5 @@
 import { foldSearchText } from "@t3tools/shared/path";
+import { randomUUID } from "../../platform/native.ts";
 import { useAtomValue } from "@effect/atom-react";
 import type {
   EnvironmentProject,
@@ -1849,6 +1850,7 @@ function ChatsContent() {
                   }))}
                   onSelect={(id) =>
                     void chooseChiefMachine({
+                      newTransferId: randomUUID,
                       id,
                       machines: bots.machines,
                       labels: machineLabels,

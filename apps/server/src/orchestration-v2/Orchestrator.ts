@@ -5641,13 +5641,25 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     if (command.type === "thread.metadata.update" && command.botProfile?.scope) {
       const home = thread.bot?.scope?.chiefHome;
       const next = command.botProfile.scope.chiefHome;
+      // A second client may see the same pending destination after its own write failed.
+      // Only the preparing attempt can finish or roll back. Allow abandoned moves to be retried.
+      const rival = home?.pendingDestination && next && home.transferId !== next.transferId;
+      const retry =
+        rival &&
+        next.pendingDestination &&
+        next.revision > home.revision &&
+        DateTime.toEpochMillis(yield* DateTime.now) - DateTime.toEpochMillis(thread.updatedAt) >=
+          300_000;
       if (
-        home &&
-        next &&
-        (next.revision < home.revision ||
-          (next.revision === home.revision &&
-            (next.environmentId !== home.environmentId ||
-              next.pendingDestination !== home.pendingDestination)))
+        (next?.pendingDestination && !next.transferId) ||
+        (rival && !retry) ||
+        (home &&
+          next &&
+          (next.revision < home.revision ||
+            (next.revision === home.revision &&
+              (next.environmentId !== home.environmentId ||
+                next.transferId !== home.transferId ||
+                next.pendingDestination !== home.pendingDestination))))
       )
         return yield* new OrchestratorDispatchError({
           commandId: command.commandId,
